@@ -1,0 +1,16 @@
+.juego-semaforo {
+  text-align: center;
+}
+
+.juego-semaforo .mando-pulsador {
+  border: 2px solid #6f071b;
+  border-radius: 0.75rem;
+  background: #b10e29;
+  color: #fff;
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  font-weight: 700;
+}
+
+.juego-semaforo .mando-pulsador:active {
+  background: #830d22;
+}
