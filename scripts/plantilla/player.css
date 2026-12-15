@@ -1,0 +1,2 @@
+.juego-{{id}} { text-align: center; }
+.juego-{{id}} button { touch-action: manipulation; }

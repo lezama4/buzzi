@@ -1,0 +1,16 @@
+{
+  "id": "{{id}}",
+  "nombre": "{{nombre}}",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 8,
+  "duracion_aprox": 30,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "👆",
+  "frase_mando": "¡Pulsa tres veces!",
+  "explicacion": ["Pulsa el botón tres veces.", "¡La primera persona gana!"],
+  "explicacion_corta": "¡Pulsa tres veces para ganar!",
+  "consejo_nino": "Pulsa rápido y diviértete.",
+  "demo": { "segundos": 8 }
+}
