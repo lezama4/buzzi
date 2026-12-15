@@ -3,51 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>¡PULSA! — Tele</title>
+  <title>Tele</title>
+  <link rel="stylesheet" href="/comun/estilo.css">
   <link rel="stylesheet" href="/host/host.css">
   <script src="/socket.io/socket.io.js" defer></script>
   <script type="module" src="/host/host.js"></script>
 </head>
 <body>
+  <div class="focos" aria-hidden="true"><i></i><i></i><i></i></div>
   <main class="plato">
     <header class="cabecera">
-      <h1 id="nombre-juego">¡PULSA!</h1>
-      <button id="pantalla-completa" type="button" hidden>Pantalla completa</button>
+      <h1 id="nombre-juego"></h1>
+      <div class="ajustes">
+        <button id="silencio" type="button" aria-label="Silenciar sonido" aria-pressed="false">🔊</button>
+        <button id="pantalla-completa" type="button" hidden>Pantalla completa</button>
+      </div>
     </header>
     <p id="conexion" role="status">Conectando…</p>
 
-    <section id="vista-sala" class="sala" aria-labelledby="titulo-sala" hidden>
-      <h2 id="titulo-sala">Únete a la partida</h2>
-      <p>Código: <strong id="codigo-sala" class="codigo-sala"></strong></p>
-      <img id="qr-sala" class="qr-sala" width="224" height="224" alt="Código QR para abrir el mando">
-      <p><a id="url-sala"></a></p>
-      <label id="campo-ip" hidden>Dirección de red <select id="ip-sala"></select></label>
-      <p>¿No conectan los móviles? Activa el punto de acceso del portátil o de un móvil y conectaos todos a él</p>
+    <section id="vista-sala" class="escena sala" aria-labelledby="titulo-sala" hidden>
+      <img id="qr-sala" class="qr-sala" width="300" height="300" alt="Código QR para abrir el mando">
+      <div>
+        <h2 id="titulo-sala">Únete a la partida</h2>
+        <p class="rotulo">Código de sala</p>
+        <strong id="codigo-sala" class="codigo-sala"></strong>
+        <p><a id="url-sala"></a></p>
+        <label id="campo-ip" hidden>Dirección de red <select id="ip-sala"></select></label>
+        <p class="ayuda-sala">¿No conectan los móviles? Activa el punto de acceso y conectaos todos a la misma red.</p>
+      </div>
     </section>
 
-    <section id="vista-cortinilla" class="cortinilla" aria-labelledby="titulo-cortinilla" hidden>
-      <p id="numero-ronda"></p>
+    <section id="vista-cortinilla" class="escena cortinilla" aria-labelledby="titulo-cortinilla" hidden>
+      <p id="numero-ronda" class="rotulo"></p>
+      <span id="icono-cortinilla" class="icono-cortinilla" aria-hidden="true"></span>
       <h2 id="titulo-cortinilla"></h2>
     </section>
 
-    <section id="vista-explicacion" class="explicacion" aria-labelledby="titulo-explicacion" hidden>
+    <section id="vista-explicacion" class="escena explicacion" aria-labelledby="titulo-explicacion" hidden>
       <h2 id="titulo-explicacion"></h2>
       <div id="bocadillo" class="bocadillo"></div>
-      <p id="entendidos" role="status"></p>
-      <div id="demo-juego" class="demo-juego"></div>
+      <div id="demo-juego" class="demo-juego" aria-label="Demostración"></div>
+      <p id="entendidos" class="rotulo" role="status"></p>
     </section>
 
-    <section id="vista-partida" class="partida" aria-labelledby="titulo-partida" hidden>
+    <section id="vista-partida" class="escena partida" aria-labelledby="titulo-partida" hidden>
       <h2 id="titulo-partida"></h2>
       <div id="minijuego" class="minijuego"></div>
     </section>
 
-    <section id="vista-marcador" class="marcador" aria-labelledby="titulo-marcador" hidden>
+    <section id="vista-marcador" class="escena marcador" aria-labelledby="titulo-marcador" hidden>
       <h2 id="titulo-marcador">Marcador</h2>
       <ol id="clasificacion"></ol>
     </section>
 
-    <section id="vista-podio" class="podio" aria-labelledby="titulo-podio" hidden>
+    <section id="vista-podio" class="escena podio" aria-labelledby="titulo-podio" hidden>
       <h2 id="titulo-podio">Podio</h2>
       <ol id="clasificacion-final"></ol>
     </section>
@@ -55,8 +64,11 @@
     <aside id="zona-atriles" class="atriles" aria-label="Jugadores" hidden>
       <ul id="jugadores"></ul>
     </aside>
-    <p id="presentador" class="presentador" role="status" hidden></p>
-    <p id="celebracion" class="celebracion" role="status" hidden>¡Bravo!</p>
+    <aside id="presentador" class="presentador">
+      <img class="micro" src="/comun/presentador.svg" width="240" height="270" alt="Presentador: un micrófono con gafas">
+      <p id="mensaje-presentador" class="bocadillo" role="status" hidden></p>
+    </aside>
+    <div id="celebracion" class="confeti" aria-hidden="true" hidden></div>
     <footer>
       <small>Pulsa la barra espaciadora para avanzar.</small>
       <small id="aviso-audio" role="status">Pulsa cualquier tecla para activar el sonido</small>
