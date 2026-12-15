@@ -23,6 +23,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 | 1.4 | `npm run validar` (data/ + meta.json) con tests | TERRA | 0.x | hecha | tarea/1-4-validar |
 | 1.5 | `npm run nuevo-juego <id>` + plantilla + docs/NUEVO_MINIJUEGO.md | TERRA | 0.x | hecha | tarea/1-5-nuevo-juego |
 | 1.6 | Simulador de bots (`npm run bots`) | TERRA | 1.1 (para probar: 1.2) | pendiente | tarea/1-6-bots |
+| C.1 | Contenido: que-es-esto (20), quien-es-mas-probable (25), telefono (20), pictionary (60) | TERRA | 1.4 | en curso | tarea/c-1-contenido |
 
 Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final contra Semáforo cuando 1.2 entre).
 
@@ -35,8 +36,6 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | 4 | Modo equipos + "Pictionary por equipos" | Ruleta de equipos (visual), pruebas con 3/4/6 bots |
 | 5 | Modo eliminación con fantasmas + "Isla que se hunde" | Sonidos Web Audio + podio final |
 | 6 | "El mentiroso" + pulido del presentador | Preguntas de "El mentiroso", jugar.bat/jugar.sh, README |
-
-| C.1 | Contenido: que-es-esto (20), quien-es-mas-probable (25), telefono (20), pictionary (60) | TERRA | 1.4 | en curso | tarea/c-1-contenido |
 
 Contenido JSON (todos los formatos ya están en ARQUITECTURA.md §8): TERRA lo adelanta en los huecos libres.
 
