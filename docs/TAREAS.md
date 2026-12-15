@@ -20,8 +20,8 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 | 1.1 | Núcleo: servidor, IP LAN, salas, QR, unirse, reconexión, anfitrión, registro, partida (fases + explicación + entendido + prueba + marcador + podio sencillos), shells mínimos de /host y /play con los modos estándar del mando, ctx falso para tests | SOL | 0.x | en curso | tarea/1-1-nucleo |
 | 1.2 | Semáforo completo (server, host con demo, tests) | SOL | 1.1 | pendiente | tarea/1-2-semaforo |
 | 1.3 | Estilo visual base: plató, focos, atriles, mando estilo pulsador de plástico, presentador SVG (entrar/hablar/celebrar/burlarse), cortinillas, cuenta atrás circular, fuente local, Wake Lock, pantalla completa, voz es-ES | SOL | 1.2 | pendiente | tarea/1-3-estilo |
-| 1.4 | `npm run validar` (data/ + meta.json) con tests | TERRA | 0.x | en curso | tarea/1-4-validar |
-| 1.5 | `npm run nuevo-juego <id>` + plantilla + docs/NUEVO_MINIJUEGO.md | TERRA | 0.x | pendiente | tarea/1-5-nuevo-juego |
+| 1.4 | `npm run validar` (data/ + meta.json) con tests | TERRA | 0.x | hecha | tarea/1-4-validar |
+| 1.5 | `npm run nuevo-juego <id>` + plantilla + docs/NUEVO_MINIJUEGO.md | TERRA | 0.x | en curso | tarea/1-5-nuevo-juego |
 | 1.6 | Simulador de bots (`npm run bots`) | TERRA | 1.1 (para probar: 1.2) | pendiente | tarea/1-6-bots |
 
 Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final contra Semáforo cuando 1.2 entre).
@@ -42,3 +42,4 @@ Contenido JSON (todos los formatos ya están en ARQUITECTURA.md §8): TERRA lo a
 
 - 2026-12-15 — Fase 0 completada. Pendiente de aprobación del plan antes de repartir.
 - 2026-12-15 — Plan aprobado. Enviadas 1.1 (SOL, t2n) y 1.4 (TERRA, t2p).
+- 2026-12-15 — 1.4 integrada (1 corrección de legibilidad). Enviada 1.5 a TERRA.
