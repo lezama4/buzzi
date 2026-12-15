@@ -32,6 +32,7 @@ export async function arrancar({
   }
   app.use('/shared', express.static(join(raiz, 'shared')))
   app.use('/comun', express.static(join(raiz, 'public', 'comun')))
+  // Solo se publican las vistas del juego, nunca su código de servidor.
   app.get('/games/:id/:archivo', (req, res, next) => {
     const { id, archivo } = req.params
     if (!ID_JUEGO.test(id) || !archivosJuego.has(archivo)) return res.sendStatus(404)
@@ -73,10 +74,13 @@ export async function arrancar({
     sala.partida = new Partida({
       sala, registro, partidaRapida: config.partidaRapida,
       notificar: () => {
-        sala.host?.emit(EV.HOST_ESTADO, sala.partida.estadoHost())
-        for (const [id, mando] of sala.mandos) {
-          mando.emit(EV.JUGADOR_ESTADO, sala.partida.estadoJugador(id))
-        }
+        const fase = sala.fase
+        const host = sala.host && sala.partida.estadoHost()
+        const mandos = [...sala.mandos].map(([id, mando]) => [mando, sala.partida.estadoJugador(id)])
+        // Si un getter cerró la ronda, el cambio de fase ya notificó a todos.
+        if (fase !== sala.fase) return
+        if (host) sala.host.emit(EV.HOST_ESTADO, host)
+        for (const [mando, estado] of mandos) mando.emit(EV.JUGADOR_ESTADO, estado)
       },
       eventoHost: (tipo, datos) => sala.host?.emit(EV.HOST_EVENTO, { tipo, datos }),
       eventoJugador: (id, tipo, datos) => sala.mandos.get(id)?.emit(EV.JUGADOR_EVENTO, { tipo, datos }),
@@ -88,6 +92,7 @@ export async function arrancar({
   io.on('connection', socket => {
     let sala
     let jugadorId
+    // Una conexión reemplazada deja de tener autoridad antes de que llegue su disconnect.
     const esTele = () => sala?.host === socket
     const esMando = () => sala?.mandos.get(jugadorId) === socket
     const responder = (ack, datos) => { if (typeof ack === 'function') ack(datos) }
@@ -96,6 +101,7 @@ export async function arrancar({
       if (esTele()) sala.host = null
       if (esMando()) {
         sala.mandos.delete(jugadorId)
+        // Salas elige al siguiente anfitrión conectado antes de publicar el cambio.
         salas.desconectar(sala, jugadorId)
         if (!cerrando) sala.partida.cambioJugadores()
       }
@@ -155,6 +161,7 @@ export async function arrancar({
     socket.on('disconnect', desvincular)
   })
 
+  // El mismo reloj del servidor hace avanzar las cortinillas y los minijuegos.
   const intervalo = setInterval(() => {
     for (const sala of salas.salas.values()) sala.partida.tick()
   }, 100)
@@ -168,6 +175,7 @@ export async function arrancar({
     puerto,
     cerrar() {
       if (!cerrando) {
+        // Detén los ticks antes de limpiar los juegos y cerrar las conexiones.
         clearInterval(intervalo)
         cerrando = Promise.resolve().then(async () => {
           try {

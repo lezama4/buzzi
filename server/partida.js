@@ -37,6 +37,9 @@ export class Partida {
   }
 
   estadoHost() {
+    // El getter puede cerrar la ronda; compón la instantánea después de llamarlo.
+    const ronda = this.ronda
+    const estado = ronda && this.llamarJuego('getHostState', () => ronda.juego.getHostState())
     const { codigo, urls, ips, ipElegida, nombreJuego, anfitrionId } = this.sala
     const marcador = [FASE.MARCADOR, FASE.PODIO].includes(this.fase)
       ? this.sala.jugadores.map(({ id, puntos }) => ({
@@ -50,7 +53,7 @@ export class Partida {
         id: this.actual.meta.id, meta: this.actual.meta, numero: this.indice + 1,
         total: this.secuencia.length, rondaFinal: this.final,
         prueba: this.ronda?.prueba ?? false, yaJugado: this.corta,
-        entendidos: [...this.entendidos], estado: this.ronda?.juego.getHostState() ?? {},
+        entendidos: [...this.entendidos], estado: this.ronda === ronda ? estado ?? {} : {},
       } : null,
     }
   }
@@ -59,7 +62,9 @@ export class Partida {
     const yo = this.sala.jugadores.find(jugador => jugador.id === jugadorId)
     if (!yo) return null
     const { meta } = this.actual ?? {}
-    const { mando = { modo: MANDO.ESPERA }, ...estado } = this.ronda?.juego.getPlayerState(jugadorId) ?? {}
+    const ronda = this.ronda
+    const estadoJuego = ronda && this.llamarJuego('getPlayerState', () => ronda.juego.getPlayerState(jugadorId))
+    const { mando = { modo: MANDO.ESPERA }, ...estado } = (this.ronda === ronda ? estadoJuego : null) ?? {}
     return {
       yo: { ...yo }, esAnfitrion: this.sala.anfitrionId === jugadorId, fase: this.fase, estado,
       juego: meta ? {
@@ -74,10 +79,12 @@ export class Partida {
   }
 
   accion(accion, datos) {
+    // La tele y el anfitrión comparten estas transiciones; fuera de fase no hacen nada.
     if (accion === ACCION.EMPEZAR && this.fase === FASE.SALA) return this.empezar(datos)
 
     if (accion === ACCION.TERMINAR && ![FASE.SALA, FASE.PODIO].includes(this.fase)) {
-      this.cerrarRonda()
+      const prueba = this.ronda?.prueba
+      if (!this.cerrarRonda()) return this.salirRonda(prueba)
       this.entendidos.clear()
       return this.cambiarFase(FASE.PODIO)
     }
@@ -125,6 +132,7 @@ export class Partida {
     this.indice++
     this.yaJugado = this.jugados.has(this.actual.meta.id)
     this.explicacionLarga = false
+    // El marcador anima la diferencia respecto al comienzo de la ronda.
     this.puntosAntes = new Map(this.sala.jugadores.map(jugador => [jugador.id, jugador.puntos]))
     this.hastaCortinilla = this.ahora() + CORTINILLA_MS
     this.cambiarFase(FASE.CORTINILLA)
@@ -144,6 +152,7 @@ export class Partida {
   }
 
   cambioJugadores() {
+    // Una desconexión también puede desbloquear la explicación.
     if (this.fase === FASE.EXPLICACION) {
       const conectados = this.sala.jugadores.filter(jugador => jugador.conectado)
       if (conectados.length && conectados.every(jugador => this.entendidos.has(jugador.id))) return this.jugar()
@@ -155,8 +164,8 @@ export class Partida {
     const { meta, Clase } = this.actual
     const ronda = { prueba }
     const rondaFinal = this.final
-    // Los callbacks de una ronda anterior no pueden tocar la siguiente.
-    const vigente = () => this.ronda === ronda
+    // El ctx solo puede modificar la partida entre la construcción y el cierre.
+    const vigente = () => this.ronda === ronda && ronda.juego
     const ctx = {
       id: meta.id, meta, opciones: { prueba, rondaFinal, modo: 'normal' },
       jugadores: () => this.jugadores(),
@@ -173,23 +182,43 @@ export class Partida {
       eventoJugador: (id, tipo, datos) => { if (vigente()) this.eventoJugador(id, tipo, datos) },
       terminar: () => { if (vigente()) this.terminarRonda() },
     }
-    ronda.juego = new Clase(ctx)
     this.ronda = ronda
     this.entendidos.clear()
     this.sala.fase = FASE.JUGANDO
-    ronda.juego.init()
+    ronda.juego = this.llamarJuego('constructor', () => new Clase(ctx))
+    if (!vigente()) return
+    this.llamarJuego('init', () => ronda.juego.init())
     if (vigente()) this.notificar()
+  }
+
+  llamarJuego(metodo, llamar) {
+    const ronda = this.ronda
+    try {
+      return llamar()
+    } catch (error) {
+      console.error(`Falló el minijuego ${this.actual.meta.id} en ${metodo}.`, error)
+      if (ronda && this.ronda === ronda) this.terminarRonda()
+    }
   }
 
   cerrarRonda() {
     const ronda = this.ronda
+    // Invalida el ctx antes de end() para impedir un cierre recursivo.
     this.ronda = null
-    ronda?.juego.end()
+    if (!ronda?.juego) return true
+    return this.llamarJuego('end', () => {
+      ronda.juego.end()
+      return true
+    })
   }
 
   terminarRonda() {
     const { prueba } = this.ronda
     this.cerrarRonda()
+    this.salirRonda(prueba)
+  }
+
+  salirRonda(prueba) {
     if (prueba) return this.explicar()
     this.jugados.add(this.actual.meta.id)
     this.cambiarFase(FASE.MARCADOR)
@@ -198,31 +227,38 @@ export class Partida {
   tick() {
     const ahora = this.ahora()
     if (this.fase === FASE.CORTINILLA && ahora >= this.hastaCortinilla) return this.explicar()
-    this.ronda?.juego.tick(ahora)
+    if (this.ronda) this.llamarJuego('tick', () => this.ronda.juego.tick(ahora))
   }
 
   input(jugadorId, input, t = this.ahora()) {
-    if (!this.ronda || !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
-    const juego = this.ronda.juego
-    switch (input?.tipo) {
+    const ronda = this.ronda
+    if (!ronda || !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
+    const { juego } = ronda
+    // Valida la forma del input; las reglas de la ronda le corresponden al juego.
+    const limpio = { tipo: input?.tipo }
+    switch (limpio.tipo) {
       case 'pulsar':
-        return juego.onPlayerInput(jugadorId, { tipo: input.tipo }, t)
+        break
       case 'color':
         if (!Number.isInteger(input.valor) || input.valor < 0 || input.valor > 3) return
+        limpio.valor = input.valor
         break
       case 'texto': {
         if (typeof input.valor !== 'string') return
-        const limite = juego.getPlayerState(jugadorId)?.mando?.maxLength
+        const limite = this.llamarJuego('getPlayerState', () => juego.getPlayerState(jugadorId))?.mando?.maxLength
+        if (this.ronda !== ronda) return
         const maxLength = Number.isSafeInteger(limite) && limite >= 0 ? limite : 60
-        return juego.onPlayerInput(jugadorId, { tipo: input.tipo, valor: input.valor.slice(0, maxLength) }, t)
+        limpio.valor = input.valor.slice(0, maxLength)
+        break
       }
       case 'voto':
       case 'sabotaje':
         if (input.valor === undefined) return
+        limpio.valor = input.valor
         break
       default:
         return
     }
-    juego.onPlayerInput(jugadorId, { tipo: input.tipo, valor: input.valor }, t)
+    this.llamarJuego('onPlayerInput', () => juego.onPlayerInput(jugadorId, limpio, t))
   }
 }

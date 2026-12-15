@@ -92,3 +92,44 @@ test('partida: fases, entendidos, prueba sin puntos, explicación corta y ronda 
   assert.equal(host().fase, FASE.PODIO)
   assert.equal(host().marcador[0].jugadorId, uno)
 })
+
+for (const [metodo, prueba, faseFinal] of [
+  ['tick', false, FASE.MARCADOR],
+  ['getPlayerState', true, FASE.EXPLICACION],
+]) {
+  test('partida: aísla un fallo de ' + metodo, async (t) => {
+    const { partida, jugadores: [uno], avanzar, pulsar } = await crear()
+    const entrada = partida.registro.get('eco')
+    const error = new Error('Fallo del minijuego')
+    const registroError = t.mock.method(console, 'error', () => {})
+    let cierres = 0
+    entrada.Clase = class extends entrada.Clase {
+      [metodo]() { throw error }
+      end() {
+        cierres++
+        this.ctx.terminar()
+      }
+    }
+
+    partida.accion(ACCION.EMPEZAR, { modo: 'rapida' })
+    partida.accion(ACCION.SIGUIENTE)
+    partida.accion(prueba ? ACCION.RONDA_PRUEBA : ACCION.SALTAR)
+    assert.equal(partida.fase, FASE.JUGANDO)
+    if (prueba) {
+      assert.equal(partida.estadoJugador(uno).mando.modo, MANDO.ENTENDIDO)
+    } else {
+      avanzar(100)
+      assert.equal(partida.estadoJugador(uno).mando.modo, MANDO.ESPERA)
+    }
+
+    avanzar(100)
+    pulsar(uno)
+    assert.equal(partida.estadoHost().fase, faseFinal)
+    assert.equal(partida.estadoJugador(uno).fase, faseFinal)
+    assert.equal(cierres, 1)
+    assert.equal(registroError.mock.callCount(), 1)
+    const [mensaje, causa] = registroError.mock.calls[0].arguments
+    assert.match(mensaje, /eco/)
+    assert.equal(causa, error)
+  })
+}
