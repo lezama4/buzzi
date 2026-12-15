@@ -1,0 +1,202 @@
+[
+  {
+    "pregunta": "¿Cuántos corazones tiene un pulpo?",
+    "respuesta": "Tres",
+    "sugerencias_nino": [
+      "Uno",
+      "Dos",
+      "Cinco"
+    ],
+    "fuente": "Smithsonian Ocean, cefalópodos"
+  },
+  {
+    "pregunta": "¿De qué color es la sangre oxigenada de un pulpo?",
+    "respuesta": "Azul",
+    "sugerencias_nino": [
+      "Verde",
+      "Amarilla",
+      "Naranja"
+    ],
+    "fuente": "Smithsonian Ocean, cefalópodos"
+  },
+  {
+    "pregunta": "¿Con qué parte del cuerpo pueden saborear las mariposas?",
+    "respuesta": "Las patas",
+    "sugerencias_nino": [
+      "Las antenas",
+      "Las alas",
+      "Los ojos"
+    ],
+    "fuente": "National Geographic, sentidos de los insectos"
+  },
+  {
+    "pregunta": "¿Quién lleva los huevos en una bolsa en los caballitos de mar?",
+    "respuesta": "El macho",
+    "sugerencias_nino": [
+      "La hembra",
+      "La abuela",
+      "La hermana"
+    ],
+    "fuente": "National Geographic, caballitos de mar"
+  },
+  {
+    "pregunta": "¿Cómo se llama el hueso más pequeño del cuerpo humano?",
+    "respuesta": "Estribo",
+    "sugerencias_nino": [
+      "Yunque",
+      "Martillo",
+      "Rótula"
+    ],
+    "fuente": "Cleveland Clinic, huesos"
+  },
+  {
+    "pregunta": "¿En qué parte del cuerpo está el estribo?",
+    "respuesta": "El oído",
+    "sugerencias_nino": [
+      "La nariz",
+      "La rodilla",
+      "El codo"
+    ],
+    "fuente": "Cleveland Clinic, huesos"
+  },
+  {
+    "pregunta": "¿Cuál es el hueso más largo del cuerpo humano?",
+    "respuesta": "Fémur",
+    "sugerencias_nino": [
+      "Húmero",
+      "Tibia",
+      "Peroné"
+    ],
+    "fuente": "Cleveland Clinic, huesos"
+  },
+  {
+    "pregunta": "¿Cuál es el órgano más grande del cuerpo humano?",
+    "respuesta": "La piel",
+    "sugerencias_nino": [
+      "El corazón",
+      "El cerebro",
+      "El hígado"
+    ],
+    "fuente": "Cleveland Clinic, la piel"
+  },
+  {
+    "pregunta": "¿Qué planeta tiene una gran tormenta llamada Gran Mancha Roja?",
+    "respuesta": "Júpiter",
+    "sugerencias_nino": [
+      "Marte",
+      "Venus",
+      "Mercurio"
+    ],
+    "fuente": "NASA, ficha de Júpiter"
+  },
+  {
+    "pregunta": "¿Qué planeta gira casi de lado alrededor del Sol?",
+    "respuesta": "Urano",
+    "sugerencias_nino": [
+      "Marte",
+      "Mercurio",
+      "Saturno"
+    ],
+    "fuente": "NASA, ficha de Urano"
+  },
+  {
+    "pregunta": "¿En qué planeta está el volcán Monte Olimpo?",
+    "respuesta": "Marte",
+    "sugerencias_nino": [
+      "Venus",
+      "Mercurio",
+      "La Tierra"
+    ],
+    "fuente": "NASA, ficha de Marte"
+  },
+  {
+    "pregunta": "¿Qué planeta es el más caliente del sistema solar?",
+    "respuesta": "Venus",
+    "sugerencias_nino": [
+      "Mercurio",
+      "Marte",
+      "Júpiter"
+    ],
+    "fuente": "NASA, ficha de Venus"
+  },
+  {
+    "pregunta": "¿Por dónde sale el Sol visto desde Venus?",
+    "respuesta": "El oeste",
+    "sugerencias_nino": [
+      "El este",
+      "El norte",
+      "El sur"
+    ],
+    "fuente": "NASA Space Place, Venus"
+  },
+  {
+    "pregunta": "¿De dónde procede la luz que refleja la Luna?",
+    "respuesta": "Del Sol",
+    "sugerencias_nino": [
+      "De Marte",
+      "De Júpiter",
+      "De Venus"
+    ],
+    "fuente": "NASA, preguntas sobre la Luna"
+  },
+  {
+    "pregunta": "¿Cuántas lunas tiene Marte?",
+    "respuesta": "Dos",
+    "sugerencias_nino": [
+      "Una",
+      "Tres",
+      "Cinco"
+    ],
+    "fuente": "NASA JPL, datos de Marte"
+  },
+  {
+    "pregunta": "¿Cuántos años tenía Frank Epperson cuando dejó fuera la bebida que se congeló con un palito?",
+    "respuesta": "Once",
+    "sugerencias_nino": [
+      "Siete",
+      "Catorce",
+      "Dieciocho"
+    ],
+    "fuente": "Smithsonian Lemelson Center, historia del polo helado"
+  },
+  {
+    "pregunta": "¿Qué alimento se utilizó en el primer experimento de cocina con microondas de Percy Spencer?",
+    "respuesta": "Maíz",
+    "sugerencias_nino": [
+      "Arroz",
+      "Patata",
+      "Zanahoria"
+    ],
+    "fuente": "Smithsonian, Cook Today Tomorrow’s Way"
+  },
+  {
+    "pregunta": "¿Qué forma de patatas permitió apilarlas en tubos de cartón?",
+    "respuesta": "Patatas Pringles",
+    "sugerencias_nino": [
+      "Patatas fritas clásicas",
+      "Patatas paja",
+      "Patatas en dados"
+    ],
+    "fuente": "Smithsonian, Snack Engineering"
+  },
+  {
+    "pregunta": "¿En qué país se encuentra la Gran Pirámide de Guiza?",
+    "respuesta": "Egipto",
+    "sugerencias_nino": [
+      "México",
+      "Grecia",
+      "India"
+    ],
+    "fuente": "HISTORY, Gran Pirámide de Guiza"
+  },
+  {
+    "pregunta": "¿Para qué faraón se construyó la Gran Pirámide de Guiza?",
+    "respuesta": "Keops",
+    "sugerencias_nino": [
+      "Tutankamón",
+      "Ramsés II",
+      "Akenatón"
+    ],
+    "fuente": "HISTORY, Gran Pirámide de Guiza"
+  }
+]
