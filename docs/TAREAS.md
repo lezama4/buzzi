@@ -36,6 +36,8 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | 5 | Modo eliminación con fantasmas + "Isla que se hunde" | Sonidos Web Audio + podio final |
 | 6 | "El mentiroso" + pulido del presentador | Preguntas de "El mentiroso", jugar.bat/jugar.sh, README |
 
+| C.1 | Contenido: que-es-esto (20), quien-es-mas-probable (25), telefono (20), pictionary (60) | TERRA | 1.4 | en curso | tarea/c-1-contenido |
+
 Contenido JSON (todos los formatos ya están en ARQUITECTURA.md §8): TERRA lo adelanta en los huecos libres.
 
 ## Registro
