@@ -3,6 +3,8 @@
 Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra).
 Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
 
+**PENDIENTE: integrar AMPLIACION_01 v3** (docs/AMPLIACION_01.md, al cerrar la fase 1)
+
 Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 
 ## Fase 0 — Preparación (orquestador)
