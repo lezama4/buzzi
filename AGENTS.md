@@ -1,57 +1,65 @@
-# AGENTS.md — convenciones de ¡PULSA!
+# AGENTS.md — convenciones de "Juegos en Casa"
 
-Juego de fiesta para la tele (/host) con los móviles como mandos (/play). Lee **docs/ARQUITECTURA.md** antes de tocar nada: es el contrato entre módulos.
+Plataforma de juegos para la tele (/host) con móviles Android como mandos (/play). BUZZI (concurso de minijuegos) es una de sus apps. Lee **docs/ARQUITECTURA.md** antes de tocar nada: es el contrato entre módulos. Lo funcional está en docs/AMPLIACION_01.md y docs/AMPLIACION_02.md.
+
+> Hasta que se integre el refactor R.1, el código sigue la estructura v1 (server/, shared/, public/, games/, data/: docs/ARQUITECTURA_v1.md).
 
 ## Stack
 
-- Node.js ≥ 20, Express 5, Socket.IO 4, `qrcode`. Módulos ES (`import`), sin TypeScript, sin bundler.
-- Frontend en HTML/CSS/JS vanilla. Nada de frameworks.
-- 100 % offline: **prohibido** cargar nada de internet (CDN, Google Fonts...). Fuentes, sonidos e imágenes van en el repo.
-- Estado en memoria. Sin base de datos.
+- Node.js ≥ 20, Express 5, Socket.IO 4, `qrcode`. Módulos ES, sin TypeScript, sin bundler. Frontend vanilla.
+- 100 % offline en la LAN: **prohibido** cargar nada de internet (CDN, Google Fonts...). Fuentes, sonidos e imágenes van en el repo. Excepción explícita futura: renovación del certificado HTTPS.
+- Estado en memoria; lo persistente (historial de contenido, estadísticas, partidas guardadas) en `saves/` con escritura atómica.
 - **No añadas dependencias.** Si crees que hace falta una, para y explícalo en tu resumen.
 
-## Estructura
+## Estructura (v2)
 
 ```
-server/   shared/   public/{host,play,comun}/   games/<id>/   data/<id>/   scripts/   test/   docs/
+config.json   config/jugadores.json   core/{servidor,presentador,entrada,compartido,cliente}/
+apps/<id>/   apps/buzzi/minijuegos/<id>/   apps/buzzi/data/<id>/   saves/   scripts/   test/   docs/
 ```
 
-Detalle en docs/ARQUITECTURA.md §1.
+## Reglas del proyecto
+
+- **Perfiles fijos** (Atxitxe, Leire, Belén, Amets, Koldobika): el `jugadorId` es el id del perfil. Nada de escribir nombres para unirse.
+- **1 a 5 jugadores** en todo juego principal, con **CPU** si hace falta. Prueba con 1, 3 y 5.
+- **Contenido sin repeticiones**: nunca elijas contenido con `Math.random` sobre un JSON; usa `ctx.contenido.elegir` y marca con `ctx.contenido.mostrado`.
+- **Presentador**: no escribas frases en el juego; envía eventos con `ctx.presentador(tipo, {...})`.
+- **Entrada abstracta**: el juego recibe acciones (§8 de ARQUITECTURA), nunca táctil, sensores ni Gamepad directamente. Todo juego se debe poder jugar con los 4 tipos de control (normal, sencillo, movimiento, físico).
+- **Android + Chrome** únicamente. No añadas arreglos de iOS/Safari.
+- **Batería**: mando ligero (sin 3D, sin animaciones continuas, fondo oscuro), sensores solo durante el juego que los usa, movimiento ≤ 30 Hz y solo con cambios, Wake Lock solo jugando, vibración ≤ 40 ms y solo en momentos importantes.
+- **Se juega sentado**: gestos pequeños de muñeca; nunca movimientos amplios.
+- El servidor manda: tiempos, orden (`t` de llegada), física y puntos se calculan en el servidor.
+- Nadie pasa más de 30 s sin poder hacer nada.
 
 ## Estilo de código
 
-- Código sencillo, funciones cortas, **comentarios en español** explicando el porqué.
-- Textos de la interfaz en español, aptos para un niño de 10 años.
-- Nombres de eventos, acciones, fases y modos de mando: **siempre** desde `shared/eventos.js`, nunca como texto suelto.
-- Sin sobreingeniería: nada de capas, factorías ni configuración "por si acaso".
-- El servidor manda: tiempos, orden de pulsación y puntos se calculan en el servidor con `t` (hora de llegada). El cliente nunca decide.
-- CSS de un minijuego siempre bajo `.juego-<id>`.
+- Código sencillo, funciones cortas, una sentencia por línea, **comentarios en español** explicando el porqué. Se rechaza código compactado.
+- Textos de la interfaz en español, aptos para un niño de 10 años. Humor blanco.
+- Nombres de eventos, acciones, fases y modos de mando siempre desde `core/compartido/eventos.js` (v1: `shared/eventos.js`).
+- Sin sobreingeniería. CSS de una app bajo `.app-<id>`, de un minijuego bajo `.juego-<id>`.
 
 ## Cómo probar
 
 ```bash
 npm install
-npm test                                           # node:test (test/**/*.test.js y games/**/*.test.js)
-npm run validar                                    # JSON de data/ y meta.json
-npm run bots -- --jugadores 4 --juego <id>         # partida simulada, sale con 0 si va bien
-npm start                                          # servidor real: abre /host en el navegador
+npm test                                              # node:test
+npm run validar                                       # JSON de contenido, manifests y meta.json
+npm run bots -- --app <id> [--minijuego <id>] --jugadores 3   # (v1: --juego <id>)
+npm start                                             # abre /host en el navegador; /play en el móvil
 ```
 
-Prueba siempre con 3 y con 8 bots. La lógica del `server.js` de un minijuego se prueba con node:test usando un ctx falso (hora y azar controlados).
+Pruebas en navegador: tele a 1920x1080 y móvil Android a 412x915 (Chromium).
 
 ## Qué NO tocar
 
-- Solo los archivos que tu tarea lista como permitidos. Si necesitas tocar otro, para y dilo en tu resumen.
-- `docs/ARQUITECTURA.md`, `shared/eventos.js`, `server/JuegoBase.js`, `AGENTS.md`, `CLAUDE.md`, `docs/TAREAS.md`: los cambia el orquestador, salvo que tu tarea lo permita expresamente.
+- Solo los archivos que tu tarea lista como permitidos. Si necesitas otro, para y dilo.
+- `docs/ARQUITECTURA.md`, `core/compartido/eventos.js`, `core/compartido/JuegoBase.js`, `AGENTS.md`, `CLAUDE.md`, `docs/TAREAS.md`, `docs/AMPLIACION_*.md`: los cambia el orquestador salvo permiso expreso de la tarea.
 - `package.json` / `package-lock.json`: no añadir dependencias.
-- No hagas merge, rebase de `main` ni push. No toques otras ramas ni otros worktrees.
+- No hagas merge, rebase de `main` ni push. No toques otras ramas ni worktrees. No crees documentos de seguimiento propios (el tablero es docs/TAREAS.md y lo lleva el orquestador).
 
 ## Cómo trabajar una tarea
 
-1. Trabajas en tu worktree `worktrees/<tarea>` (rama `tarea/<tarea>`), que te da el orquestador. Ejecuta todo desde ahí (`npm install` la primera vez).
-2. Cumple los criterios de aceptación de la tarea. Si algo del contrato no encaja, no lo inventes: dilo.
-3. Antes de cerrar: `npm test`, `npm run validar` y los bots que pida la tarea deben pasar.
-4. Cierra con **commits en tu rama** (Conventional Commits en español, p. ej. `feat(semaforo): rondas y puntuación`) y responde con:
-   - **Resumen** de cambios (archivos y qué hacen).
-   - **Cómo probarlo** (comandos exactos y qué se debe ver).
-   - **Pendiente / dudas** (lo que no hiciste y por qué).
+1. Trabaja en el worktree `worktrees/<tarea>` (rama `tarea/<tarea>`) que te da el orquestador. `cd` ahí y `npm install` la primera vez.
+2. Cumple los criterios de aceptación. Si algo del contrato no encaja, no lo inventes: dilo.
+3. Antes de cerrar: `npm test`, `npm run validar` y los bots que pida la tarea en verde.
+4. Cierra con **commits en tu rama** (Conventional Commits en español) y responde con **Resumen**, **Cómo probarlo** y **Pendiente / dudas**.

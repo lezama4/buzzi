@@ -3,8 +3,7 @@
 Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra).
 Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
 
-**PENDIENTE: integrar AMPLIACION_01 v3** (docs/AMPLIACION_01.md, al cerrar la fase 1)
-**PENDIENTE: integrar AMPLIACION_02** (docs/AMPLIACION_02.md, después de AMPLIACION_01)
+**EN CURSO: integración de AMPLIACION_01 v3 y AMPLIACION_02** (contratos hechos; falta R.1 y la aprobación del plan)
 
 Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 
@@ -32,17 +31,28 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 
 Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final contra Semáforo cuando 1.2 entre).
 
-## Fases siguientes (orientativo, se detalla al empezar cada una)
+## Cierre de fase 1 — Integración de AMPLIACION_01 v3 y AMPLIACION_02
+
+| Id | Tarea | Quién | Depende de | Estado | Rama |
+|---|---|---|---|---|---|
+| I.1 | Contratos v2: ARQUITECTURA.md (v1 en ARQUITECTURA_v1.md), AGENTS.md, plan de fases | Orquestador | – | hecha | main |
+| R.1 | Refactor estructural sin funciones nuevas: server/shared/public → core/, games/data → apps/buzzi/, nombres "Juegos en Casa" y "BUZZI", quitar lo específico de iOS | SOL | 1.7 | pendiente | tarea/r-1-estructura |
+
+## Plan de fases (v2, pendiente de aprobación)
 
 | Fase | SOL | TERRA |
 |---|---|---|
-| 2 | Marcador animado entre juegos + partida rápida | "¿Quién es más probable…?" y "¿Qué es esto?" (+ contenido) |
-| 3 | Motor de dibujo + "Teléfono escacharrado" | Frases iniciales, 60 palabras Pictionary, galería |
-| 4 | Modo equipos + "Pictionary por equipos" | Ruleta de equipos (visual), pruebas con 3/4/6 bots |
-| 5 | Modo eliminación con fantasmas + "Isla que se hunde" | Sonidos Web Audio + podio final |
-| 6 | "El mentiroso" + pulido del presentador | Preguntas de "El mentiroso", jugar.bat/jugar.sh, README |
-
-Contenido JSON (todos los formatos ya están en ARQUITECTURA.md §8): TERRA lo adelanta en los huecos libres.
+| F2 Plataforma | Sesión + menú + registro de apps + BUZZI como app contenedora; perfiles fijos + tarjetas + reconexión por perfil; elegir jugadores + interfaz CPU; servicio de contenido + historial; motor del presentador; contrato de acciones (§8) | config/jugadores.json, manifests "próximamente", nueva-app/nuevo-minijuego + NUEVA_APP.md, banco inicial de frases del presentador, bots con --app y 1-5, docs/CONTENIDO.md |
+| F3 Buzzi 2 + Bingo + HTTPS | Marcador animado + partida rápida por nº de jugadores (reto/duelo/normal) + aviso de contenido bajo; HTTPS con dominio (DNS-01, registro A, rebinding, respaldo mkcert) | "¿Qué es esto?" y "¿Quién es más probable…?" (bancos a mínimos); BINGO completo + cantes 1-90 + rimas; /instalar-certificado |
+| F4 Dibujo | Motor de dibujo + Teléfono escacharrado + generador por plantillas | Pictionary a 300 palabras, galería |
+| F5 Equipos | Modo equipos + Pictionary por equipos + cooperativo de 2 | Ruleta de equipos, pruebas 1-5 con CPU |
+| F6 Eliminación | Modo fantasmas + Isla que se hunde | Sonidos, podio, Copa de la noche, premios de broma |
+| F7 Mentiroso + contenido | El mentiroso (falsas_cpu) + pulido del presentador | 80 preguntas verificadas, generar/aprobar contenido, presentador a mínimos, tests de no repetición, jugar.bat/sh, README |
+| F8 Quién es quién | Generador de personajes SVG | QUIÉN ES QUIÉN + CPU |
+| F9 Mandos | Capa de entrada completa, mando físico (Gamepad), movimiento (filtros, gestos, puntero, calibración), batería | /test-movimiento, simulador de movimiento para bots, ajustes de perfil, asignación de mandos, README de mandos |
+| F10 Penaltis | 8a escena 3D + física · 8b mecánica + servidor + CPU · 8c animaciones (se para en cada subfase) | Assets CC0 + LICENSES.md, sonido de estadio, comentarista, rótulos, torneo/liguilla |
+| F11 Parchís | Reglas, tableros 4 y 6, CPU, guardado, tests | Tableros visuales, eventos del presentador, bots |
+| F12-F15 | Motor de carreras + Huida → Karts → Carrera de obstáculos → Barracas (Dardos, Camellos) | Piezas y generadores de recorridos, ambientación, frases, README |
 
 ## Registro
 
