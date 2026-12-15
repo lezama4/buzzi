@@ -1,0 +1,64 @@
+.juego-semaforo {
+  text-align: center;
+}
+
+.juego-semaforo .ronda-semaforo,
+.juego-semaforo .indicacion-semaforo {
+  margin: 0.35em 0;
+  font-size: clamp(1.5rem, 3vw, 3.5rem);
+}
+
+.juego-semaforo .indicacion-semaforo {
+  font-weight: 700;
+}
+
+.juego-semaforo .luces-semaforo:not([hidden]) {
+  display: grid;
+  gap: 0.55rem;
+  width: clamp(5.5rem, 12vw, 12rem);
+  margin: 0 auto;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: #18212b;
+}
+
+.juego-semaforo.semaforo-demo .luces-semaforo {
+  width: clamp(4.5rem, 7vw, 7rem);
+}
+
+.juego-semaforo .luces-semaforo span {
+  aspect-ratio: 1;
+  border: 0.15rem solid #657181;
+  border-radius: 50%;
+  background: #303b48;
+}
+
+.juego-semaforo .luces-semaforo[data-luz="rojo"] [data-color="rojo"] {
+  border-color: #ffb6b9;
+  background: #ff454f;
+}
+
+.juego-semaforo .luces-semaforo[data-luz="verde"] [data-color="verde"] {
+  border-color: #b7ffc5;
+  background: #38df71;
+}
+
+.juego-semaforo .resultados-semaforo {
+  max-width: 46rem;
+  margin: 0.5rem auto;
+  padding-inline-start: 2em;
+  text-align: start;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.juego-semaforo .resultados-semaforo li {
+  padding: 0.15em 0;
+}
+
+.juego-semaforo .resultados-semaforo li span + span,
+.juego-semaforo .resultados-semaforo li strong {
+  margin-inline-start: 0.5em;
+  white-space: nowrap;
+}
