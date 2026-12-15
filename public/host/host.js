@@ -18,6 +18,10 @@ let estado
 let claveVista
 let vistaJuego
 let audio
+const avisoAudio = el('aviso-audio')
+const sintesis = window.speechSynthesis
+let textoVoz
+let temporizadorVoz
 
 function enviarAccion(accion, datos) {
   if (socket.connected && estado) socket.emit(EV.HOST_ACCION, { accion, datos })
@@ -85,14 +89,23 @@ function pintarMarcador() {
   lista.replaceChildren(...filas)
 }
 
-function hablar(frases) {
-  const voz = window.speechSynthesis?.getVoices().find((voz) =>
-    voz.localService === true && voz.lang.toLowerCase() === 'es-es')
-  if (!voz || !frases.length) return
-  const mensaje = new SpeechSynthesisUtterance(frases.join(' '))
-  mensaje.voice = voz
-  mensaje.lang = 'es-ES'
-  window.speechSynthesis.speak(mensaje)
+function hablar() {
+  if (!sintesis || !textoVoz || temporizadorVoz !== undefined) return
+  const idioma = ({ lang }) => lang.replace('_', '-').toLowerCase()
+  // Las voces remotas pueden necesitar conexión a internet.
+  const voces = sintesis.getVoices().filter((voz) => voz.localService && idioma(voz).startsWith('es'))
+  const voz = voces.find((voz) => idioma(voz) === 'es-es') ?? voces[0]
+  if (!voz) return
+
+  // Algunos motores ignoran speak() si llega justo después de cancel().
+  temporizadorVoz = setTimeout(() => {
+    const mensaje = new SpeechSynthesisUtterance(textoVoz)
+    mensaje.voice = voz
+    mensaje.lang = idioma(voz)
+    textoVoz = undefined
+    temporizadorVoz = undefined
+    sintesis.speak(mensaje)
+  }, 50)
 }
 
 function sonido(nombre) {
@@ -177,7 +190,10 @@ function montarJuego(juego, esDemo) {
 }
 
 function limpiarVista() {
-  window.speechSynthesis?.cancel()
+  clearTimeout(temporizadorVoz)
+  temporizadorVoz = undefined
+  textoVoz = undefined
+  sintesis?.cancel()
   if (vistaJuego) {
     const anterior = vistaJuego
     vistaJuego = null
@@ -212,7 +228,8 @@ function cambiarVista(juego) {
         parrafo.textContent = frase
         return parrafo
       }))
-      hablar(frases)
+      textoVoz = frases.join(' ')
+      hablar()
       if (!juego.yaJugado) montarJuego(juego, true)
       break
     }
@@ -235,11 +252,13 @@ socket.on('connect', () => {
     else el('conexion').textContent = 'No se pudo abrir la sala.'
   })
 })
-socket.on('disconnect', () => {
+socket.on('disconnect', (motivo) => {
   estado = null
   claveVista = null
   limpiarVista()
-  el('conexion').textContent = 'Sin conexión. Reconectando…'
+  el('conexion').textContent = motivo === 'io server disconnect'
+    ? 'La tele se abrió en otra pestaña'
+    : 'Sin conexión. Reconectando…'
 })
 socket.on('connect_error', () => {
   el('conexion').textContent = 'No se pudo conectar. Volviendo a intentar…'
@@ -301,6 +320,7 @@ ipSala.addEventListener('change', () => {
 const pantallaCompleta = el('pantalla-completa')
 pantallaCompleta.hidden = !document.fullscreenEnabled
 pantallaCompleta.addEventListener('click', async () => {
+  pantallaCompleta.blur()
   try {
     if (document.fullscreenElement) await document.exitFullscreen()
     else await document.documentElement.requestFullscreen()
@@ -313,11 +333,18 @@ document.addEventListener('fullscreenchange', () => {
 })
 
 function activarAudio() {
-  if (window.AudioContext) {
-    audio ??= new AudioContext()
-    if (audio.state === 'suspended') audio.resume().catch(() => {})
+  if (!window.AudioContext) return
+  if (!audio) {
+    audio = new AudioContext()
+    audio.addEventListener('statechange', actualizarAvisoAudio)
+    actualizarAvisoAudio()
   }
+  if (audio.state !== 'running') audio.resume().catch(() => {})
 }
+function actualizarAvisoAudio() {
+  avisoAudio.hidden = !window.AudioContext || audio?.state === 'running'
+}
+actualizarAvisoAudio()
 document.addEventListener('pointerdown', activarAudio)
 document.addEventListener('keydown', (evento) => {
   if (evento.repeat) return
@@ -327,6 +354,7 @@ document.addEventListener('keydown', (evento) => {
   enviarAccion(ACCION.SIGUIENTE)
 })
 
-// Algunos navegadores cargan el catálogo de voces al consultarlo por primera vez.
-window.speechSynthesis?.getVoices()
+// El catálogo inicial puede estar vacío y completarse durante la explicación.
+sintesis?.addEventListener('voiceschanged', hablar)
+sintesis?.getVoices()
 socket.connect()
