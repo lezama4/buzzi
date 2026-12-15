@@ -5,6 +5,9 @@ import { arrancar } from '../server/index.js'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+// Cada oportunidad es una decisión independiente, sin conocer el estado del juego.
+const PROB_PULSAR = 0.3
+
 // Lee y valida las opciones de la línea de comandos.
 export function leerArgumentos(argv) {
   const opciones = { jugadores: 4, juego: 'rapida', url: undefined, ninos: 1, semilla: 42, juegosDir: undefined, prueba: false, lento: false }
@@ -84,6 +87,7 @@ export async function jugarPartida(opciones = {}) {
   const programar = (funcion, tiempo) => {
     const timer = setTimeout(() => { temporizadores.delete(timer); if (!terminado) funcion() }, tiempo)
     temporizadores.add(timer)
+    return timer
   }
   try {
     leerArgumentos(['--jugadores', String(config.jugadores), '--ninos', String(config.ninos), '--semilla', String(config.semilla)])
@@ -142,27 +146,45 @@ export async function jugarPartida(opciones = {}) {
       const socket = await conectar()
       const bot = { socket, pendiente: false, ultima: 0, estado: null }
       bots.push(bot)
+      // Cancela la espera anterior para reaccionar a cada estado nuevo.
       function recibirEstado(estado) {
         const errores = comprobarEstadoJugador(estado)
         if (errores.length) return rechazar(new Error(errores.join(', ')))
         bot.estado = estado
-        if (bot.pendiente) return
-        const entendido = estado.mando.modo === MANDO.ENTENDIDO && !estado.mando.hecho
+        if (bot.pendiente) {
+          clearTimeout(bot.pendiente)
+          temporizadores.delete(bot.pendiente)
+          bot.pendiente = null
+        }
+        evaluar()
+      }
+
+      // Si no pulsa, vuelve a intentarlo aunque el servidor no mande otro estado.
+      function evaluar() {
+        const estado = bot.estado
+        if (estado.mando.hecho) return
+        const pulsador = estado.mando.modo === MANDO.PULSADOR
+        const entendido = estado.mando.modo === MANDO.ENTENDIDO
         const input = elegirInput(estado.mando, azar)
         if (!entendido && !input) return
-        const retardo = config.lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
-        const espera = Math.max(retardo, input?.tipo === 'pulsar' ? 300 - (Date.now() - bot.ultima) : 0)
-        bot.pendiente = true
-        programar(() => {
-          bot.pendiente = false
-          if (bot.estado.fase !== estado.fase || bot.estado.mando.modo !== estado.mando.modo || bot.estado.mando.hecho) {
-            recibirEstado(bot.estado)
-            return
-          }
-          if (entendido) socket.emit(EV.JUGADOR_ENTENDIDO, {})
-          else {
+        const pulsar = !pulsador || azar() < PROB_PULSAR
+        let espera
+        if (pulsador && !pulsar) {
+          espera = 400 + Math.floor(azar() * 1101)
+        } else {
+          espera = config.lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
+          if (pulsador) espera = Math.max(espera, 300 - (Date.now() - bot.ultima))
+        }
+        bot.pendiente = programar(() => {
+          bot.pendiente = null
+          if (pulsador && !pulsar) {
+            evaluar()
+          } else if (entendido) {
+            socket.emit(EV.JUGADOR_ENTENDIDO, {})
+          } else {
             bot.ultima = Date.now()
             socket.emit(EV.JUGADOR_INPUT, input)
+            if (pulsador) evaluar()
           }
         }, espera)
       }

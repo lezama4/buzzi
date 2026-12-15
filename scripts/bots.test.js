@@ -50,3 +50,9 @@ test('completa una ronda de prueba antes de la partida real', { timeout: 15000 }
   assert.equal(resultado.ok, true, resultado.errores.join(', '))
   assert.equal(resultado.clasificacion.length, 3)
 })
+
+test('los bots vuelven a intentar el pulsador hasta completar eco', { timeout: 20000 }, async () => {
+  const resultado = await jugarPartida({ jugadores: 3, ninos: 1, juego: 'eco', juegosDir: 'test/fixtures/games', semilla: 1 })
+  assert.equal(resultado.ok, true, resultado.errores.join(', '))
+  assert.equal(resultado.clasificacion.length, 3)
+})
