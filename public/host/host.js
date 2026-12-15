@@ -1,4 +1,5 @@
 import { ACCION, EV, FASE } from '/shared/eventos.js'
+import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 
 const el = (id) => document.getElementById(id)
 const vistas = {
@@ -12,6 +13,17 @@ const vistas = {
 
 const socket = window.io({ autoConnect: false })
 const claveSala = 'pulsa:host:sala'
+const claveSilencio = 'pulsa:host:silencio'
+const plato = document.querySelector('.plato')
+const micro = el('presentador').querySelector('.micro')
+const mensajePresentador = el('mensaje-presentador')
+const botonSilencio = el('silencio')
+const confeti = el('celebracion')
+const duracionAtril = { iluminar: 600, saltar: 500, apagar: 1000 }
+let silencio = localStorage.getItem(claveSilencio) === '1'
+let ganancia
+let temporizadorMensaje
+let temporizadorConfeti
 const atriles = new Map()
 const ipSala = el('ip-sala')
 let estado
@@ -44,53 +56,45 @@ function pintarSala({ sala, urls, ips, ipElegida }) {
 function pintarAtriles() {
   for (const [id, atril] of atriles) {
     if (estado.jugadores.some((jugador) => jugador.id === id)) continue
+    animar(atril)
     atril.remove()
     atriles.delete(id)
   }
-  for (const jugador of estado.jugadores) {
-    let atril = atriles.get(jugador.id)
+  const enExplicacion = estado.fase === FASE.EXPLICACION
+  const listos = enExplicacion ? estado.juego.entendidos : []
+  for (const { id, avatar, nombre, puntos, color, conectado } of estado.jugadores) {
+    let atril = atriles.get(id)
     if (!atril) {
-      atril = document.createElement('li')
-      atril.className = 'atril'
-      atril.style.setProperty('--color-jugador', jugador.color)
-      atriles.set(jugador.id, atril)
+      atril = nodo('li', 'atril')
+      atril.style.setProperty('--color-jugador', color)
+      atriles.set(id, atril)
       el('jugadores').append(atril)
+      if (estado.fase === FASE.SALA) animar(atril, 'saltar', duracionAtril.saltar)
     }
-    const anfitrion = jugador.id === estado.anfitrionId ? ' · Anfitrión' : ''
-    const fuera = jugador.conectado ? '' : ' · Sin conexión'
-    const texto = `${jugador.avatar} ${jugador.nombre} · ${jugador.puntos} pts${anfitrion}${fuera}`
-    if (atril.textContent !== texto) atril.textContent = texto
+    const anfitrion = id === estado.anfitrionId ? ' · Anfitrión' : ''
+    const fuera = conectado ? '' : ' · Sin conexión'
+    const texto = `${avatar} ${nombre} · ${puntos} pts${anfitrion}${fuera}`
+    // Semáforo reutiliza el texto del atril para nombrar a cada jugador.
+    if (atril.textContent !== texto) atril.replaceChildren(
+      nodo('span', 'avatar', avatar + ' '),
+      nodo('strong', 'nombre', nombre),
+      nodo('span', 'separador-atril', ' · '),
+      nodo('strong', 'puntos', puntos + ' pts'),
+      nodo('span', 'separador-atril', anfitrion + fuera),
+    )
+    atril.dataset.conectado = conectado
+    atril.dataset.listo = conectado && listos.includes(id)
+    atril.setAttribute('aria-label', texto + (atril.dataset.listo === 'true' ? ' · Entendido' : ''))
   }
   el('zona-atriles').hidden = ![FASE.SALA, FASE.EXPLICACION, FASE.JUGANDO].includes(estado.fase)
-}
-
-function pintarMarcador() {
-  const final = estado.fase === FASE.PODIO
-  const lista = el(final ? 'clasificacion-final' : 'clasificacion')
-  const anterior = estado.marcador.map(({ puntosAntes }) => puntosAntes)
-  const maximo = Math.max(1, ...anterior, ...estado.marcador.map(({ puntos }) => puntos))
-  const filas = estado.marcador.map(({ jugadorId, puntos, puntosAntes }) => {
-    const jugador = estado.jugadores.find(({ id }) => id === jugadorId)
-    const fila = document.createElement('li')
-    fila.textContent = `${jugador?.avatar ?? ''} ${jugador?.nombre ?? ''} · ${puntos} pts`
-    if (!final) {
-      const barra = document.createElement('span')
-      const porcentaje = (valor) => Math.max(0, valor) / maximo * 100 + '%'
-      barra.className = 'barra-puntos'
-      barra.setAttribute('aria-hidden', 'true')
-      barra.style.width = porcentaje(puntosAntes)
-      fila.append(barra)
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        barra.style.width = porcentaje(puntos)
-      }))
-    }
-    return fila
-  })
-  lista.replaceChildren(...filas)
+  if (enExplicacion) {
+    const conectados = estado.jugadores.filter(({ conectado }) => conectado)
+    el('entendidos').textContent = `${conectados.filter(({ id }) => listos.includes(id)).length} de ${conectados.length} listos`
+  }
 }
 
 function hablar() {
-  if (!sintesis || !textoVoz || temporizadorVoz !== undefined) return
+  if (silencio || !sintesis || !textoVoz || temporizadorVoz !== undefined) return
   const idioma = ({ lang }) => lang.replace('_', '-').toLowerCase()
   // Las voces remotas pueden necesitar conexión a internet.
   const voces = sintesis.getVoices().filter((voz) => voz.localService && idioma(voz).startsWith('es'))
@@ -99,11 +103,12 @@ function hablar() {
 
   // Algunos motores ignoran speak() si llega justo después de cancel().
   temporizadorVoz = setTimeout(() => {
+    temporizadorVoz = undefined
+    if (silencio) return
     const mensaje = new SpeechSynthesisUtterance(textoVoz)
     mensaje.voice = voz
     mensaje.lang = idioma(voz)
     textoVoz = undefined
-    temporizadorVoz = undefined
     sintesis.speak(mensaje)
   }, 50)
 }
@@ -111,28 +116,56 @@ function hablar() {
 function sonido(nombre) {
   const notas = {
     pulsar: [440], acierto: [523, 659], fallo: [220, 165], tic: [660],
-    eliminacion: [330, 165], fanfarria: [392, 523, 659],
+    eliminacion: [330, 220, 165], fanfarria: [392, 523, 659, 784],
   }[nombre]
-  if (!Array.isArray(notas) || audio?.state !== 'running') return
+  if (silencio || !Array.isArray(notas) || audio?.state !== 'running') return
   notas.forEach((frecuencia, i) => {
     const tono = audio.createOscillator()
     const volumen = audio.createGain()
     const inicio = audio.currentTime + 0.12 * i
     tono.frequency.value = frecuencia
-    volumen.gain.value = 0.1
-    tono.connect(volumen).connect(audio.destination)
+    tono.type = nombre === 'fanfarria' || nombre === 'fallo' ? 'triangle' : 'sine'
+    const duracion = nombre === 'fanfarria' && i === notas.length - 1 ? 0.28 : 0.11
+    volumen.gain.setValueAtTime(0.001, inicio)
+    volumen.gain.exponentialRampToValueAtTime(0.14, inicio + 0.012)
+    volumen.gain.exponentialRampToValueAtTime(0.001, inicio + duracion)
+    tono.connect(volumen).connect(ganancia)
     tono.start(inicio)
-    tono.stop(inicio + 0.1)
+    tono.stop(inicio + duracion)
+    tono.onended = () => { tono.disconnect(); volumen.disconnect() }
   })
 }
 
 function presentador(animacion, texto) {
-  const mensaje = el('presentador')
-  mensaje.dataset.animacion = animacion ?? ''
   if (typeof texto === 'string') {
-    mensaje.textContent = texto
-    mensaje.hidden = !texto
+    clearTimeout(temporizadorMensaje)
+    mensajePresentador.hidden = !texto
+    mensajePresentador.textContent = texto
+    if (texto) temporizadorMensaje = setTimeout(() => {
+      mensajePresentador.hidden = true
+      if (micro.dataset.efecto === 'hablar' && estado?.fase !== FASE.EXPLICACION) animar(micro)
+    }, 4000)
   }
+  if (animacion === 'hablar' || (!animacion && texto)) animar(micro, 'hablar')
+  else if (['entrar', 'celebrar', 'burlarse'].includes(animacion)) {
+    animar(micro, animacion, 680, () => {
+      if (!mensajePresentador.hidden || estado?.fase === FASE.EXPLICACION) animar(micro, 'hablar')
+    })
+  }
+}
+
+function celebrar() {
+  clearTimeout(temporizadorConfeti)
+  confeti.hidden = false
+  confeti.replaceChildren(...Array.from({ length: 30 }, (_, i) => {
+    const papel = nodo('i')
+    papel.style.setProperty('--x', Math.random() * 100 + '%')
+    papel.style.setProperty('--deriva', (Math.random() * 24 - 12) + 'vw')
+    papel.style.setProperty('--demora', Math.random() * 0.45 + 's')
+    papel.style.setProperty('--papel', ['var(--azul)', 'var(--naranja)', 'var(--verde)', 'var(--amarillo)', 'var(--rojo)'][i % 5])
+    return papel
+  }))
+  temporizadorConfeti = setTimeout(() => { confeti.hidden = true; confeti.replaceChildren() }, 2450)
 }
 
 function montarJuego(juego, esDemo) {
@@ -155,18 +188,13 @@ function montarJuego(juego, esDemo) {
     sonido,
     presentador,
     cuentaAtras(elemento, segundos) {
-      clearInterval(vista.temporizadores.get(elemento))
-      const fin = performance.now() + Math.max(0, segundos) * 1000
-      function mostrar() {
-        const restantes = Math.max(0, Math.ceil((fin - performance.now()) / 1000))
-        elemento.textContent = restantes
-        if (!restantes) {
-          clearInterval(vista.temporizadores.get(elemento))
-          vista.temporizadores.delete(elemento)
-        }
+      vista.temporizadores.get(elemento)?.()
+      const terminar = () => {
+        vista.temporizadores.get(elemento)?.()
+        vista.temporizadores.delete(elemento)
       }
-      vista.temporizadores.set(elemento, setInterval(mostrar, 100))
-      mostrar()
+      const cancelar = iniciarCuentaAtras(elemento, segundos, () => sonido('tic'), terminar)
+      if (segundos > 0 && Number.isFinite(segundos)) vista.temporizadores.set(elemento, cancelar)
     },
     atriles,
   }
@@ -202,20 +230,30 @@ function limpiarVista() {
     } catch (error) {
       console.warn('No se pudo desmontar el minijuego:', error)
     }
-    for (const temporizador of anterior.temporizadores.values()) clearInterval(temporizador)
+    for (const cancelar of anterior.temporizadores.values()) cancelar()
     anterior.css.remove()
     anterior.contenedor.remove()
   }
-  el('presentador').hidden = true
-  el('celebracion').hidden = true
+  clearTimeout(temporizadorMensaje)
+  mensajePresentador.hidden = true
+  animar(micro)
+  clearTimeout(temporizadorConfeti)
+  confeti.hidden = true
+  confeti.replaceChildren()
 }
 
 function cambiarVista(juego) {
   limpiarVista()
   for (const [fase, seccion] of Object.entries(vistas)) seccion.hidden = fase !== estado.fase
+  plato.dataset.fase = estado.fase
   const titulo = juego?.meta.nombre
   switch (estado.fase) {
+    case FASE.SALA:
+      presentador('entrar')
+      break
     case FASE.CORTINILLA:
+      presentador('entrar')
+      el('icono-cortinilla').textContent = juego.meta.icono ?? ''
       el('titulo-cortinilla').textContent = titulo
       el('numero-ronda').textContent = `Ronda ${juego.numero} de ${juego.total}${juego.rondaFinal ? ' · Final: puntos dobles' : ''}`
       break
@@ -228,6 +266,8 @@ function cambiarVista(juego) {
         parrafo.textContent = frase
         return parrafo
       }))
+      el('demo-juego').hidden = juego.yaJugado
+      presentador('hablar')
       textoVoz = frases.join(' ')
       hablar()
       if (!juego.yaJugado) montarJuego(juego, true)
@@ -238,8 +278,14 @@ function cambiarVista(juego) {
       montarJuego(juego, false)
       break
     case FASE.MARCADOR:
+      presentador('entrar')
+      pintarMarcador(el('clasificacion'), estado.marcador, estado.jugadores, false)
+      break
     case FASE.PODIO:
-      pintarMarcador()
+      pintarMarcador(el('clasificacion-final'), estado.marcador, estado.jugadores, true)
+      presentador('celebrar')
+      celebrar()
+      sonido('fanfarria')
       break
   }
 }
@@ -268,6 +314,7 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   estado = nuevoEstado
   el('conexion').textContent = ''
   el('nombre-juego').textContent = estado.nombreJuego
+  document.title = estado.nombreJuego + ' — Tele'
   const { fase, juego } = estado
   pintarAtriles()
   const clave = JSON.stringify([estado.sala, fase, juego?.id, juego?.numero, juego?.prueba, juego?.yaJugado])
@@ -277,11 +324,6 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   }
   if (fase === FASE.SALA) pintarSala(estado)
   if (fase === FASE.JUGANDO) vistaJuego?.modulo?.actualizar?.(juego.estado)
-  if (fase === FASE.EXPLICACION) {
-    const listos = estado.jugadores.filter(({ id, conectado }) => conectado && juego.entendidos.includes(id))
-    const conectados = estado.jugadores.filter(({ conectado }) => conectado)
-    el('entendidos').textContent = `${listos.length} de ${conectados.length} listos`
-  }
 })
 
 socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
@@ -293,11 +335,11 @@ socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
       presentador(datos?.animacion, datos?.texto)
       break
     case 'confeti':
-      el('celebracion').hidden = false
+      celebrar()
       break
     case 'atril': {
       const atril = atriles.get(datos?.jugadorId)
-      if (atril) atril.dataset.efecto = datos.efecto
+      if (atril && Object.hasOwn(duracionAtril, datos.efecto)) animar(atril, datos.efecto, duracionAtril[datos.efecto])
       break
     }
     case ACCION.REPETIR_EXPLICACION:
@@ -333,18 +375,36 @@ document.addEventListener('fullscreenchange', () => {
 })
 
 function activarAudio() {
-  if (!window.AudioContext) return
+  if (!window.AudioContext || silencio) return
   if (!audio) {
     audio = new AudioContext()
+    ganancia = audio.createGain()
+    ganancia.connect(audio.destination)
     audio.addEventListener('statechange', actualizarAvisoAudio)
     actualizarAvisoAudio()
   }
   if (audio.state !== 'running') audio.resume().catch(() => {})
 }
 function actualizarAvisoAudio() {
-  avisoAudio.hidden = !window.AudioContext || audio?.state === 'running'
+  avisoAudio.hidden = silencio || !window.AudioContext || audio?.state === 'running'
 }
-actualizarAvisoAudio()
+function pintarSilencio() {
+  botonSilencio.textContent = silencio ? '🔇' : '🔊'
+  botonSilencio.setAttribute('aria-pressed', silencio)
+  if (ganancia) ganancia.gain.value = silencio ? 0 : 1
+  actualizarAvisoAudio()
+}
+botonSilencio.addEventListener('click', () => {
+  silencio = !silencio
+  localStorage.setItem(claveSilencio, silencio ? '1' : '0')
+  pintarSilencio()
+  if (silencio) sintesis?.cancel()
+  else {
+    activarAudio()
+    hablar()
+  }
+})
+pintarSilencio()
 document.addEventListener('pointerdown', activarAudio)
 document.addEventListener('keydown', (evento) => {
   if (evento.repeat) return
