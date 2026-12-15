@@ -58,6 +58,9 @@ for (const cantidad of [3, 8]) {
         assert.equal((await fetch(origen + modulo)).status, 200)
       }
       assert.equal((await fetch(origen + '/games/eco/server.js')).status, 404)
+      const mandoOpcional = await fetch(origen + '/games/eco/player.js')
+      assert.equal(mandoOpcional.status, 404)
+      assert.equal(await mandoOpcional.text(), 'Not Found')
       const qr = await fetch(origen + '/qr.svg?texto=' + encodeURIComponent(urls.play))
       assert.match(qr.headers.get('content-type'), /image\/svg\+xml/)
       assert.match(await qr.text(), /<svg/)

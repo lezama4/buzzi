@@ -32,10 +32,14 @@ export async function arrancar({
   }
   app.use('/shared', express.static(join(raiz, 'shared')))
   app.use('/comun', express.static(join(raiz, 'public', 'comun')))
-  app.get('/games/:id/:archivo', (req, res) => {
+  app.get('/games/:id/:archivo', (req, res, next) => {
     const { id, archivo } = req.params
     if (!ID_JUEGO.test(id) || !archivosJuego.has(archivo)) return res.sendStatus(404)
-    res.sendFile(`${id}/${archivo}`, { root: directorio })
+    res.sendFile(`${id}/${archivo}`, { root: directorio }, (error) => {
+      // player.js y player.css son opcionales: su ausencia es un 404 normal.
+      if (error?.status === 404) res.sendStatus(404)
+      else if (error) next(error)
+    })
   })
   app.get('/data/:id/svg/:archivo', (req, res) => {
     const { id, archivo } = req.params
