@@ -17,12 +17,12 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 
 | Id | Tarea | Quién | Depende de | Estado | Rama |
 |---|---|---|---|---|---|
-| 1.1 | Núcleo: servidor, IP LAN, salas, QR, unirse, reconexión, anfitrión, registro, partida (fases + explicación + entendido + prueba + marcador + podio sencillos), shells mínimos de /host y /play con los modos estándar del mando, ctx falso para tests | SOL | 0.x | en curso | tarea/1-1-nucleo |
+| 1.1 | Núcleo: servidor, IP LAN, salas, QR, unirse, reconexión, anfitrión, registro, partida (fases + explicación + entendido + prueba + marcador + podio sencillos), shells mínimos de /host y /play con los modos estándar del mando, ctx falso para tests | SOL | 0.x | revisión (correcciones) | tarea/1-1-nucleo |
 | 1.2 | Semáforo completo (server, host con demo, tests) | SOL | 1.1 | pendiente | tarea/1-2-semaforo |
 | 1.3 | Estilo visual base: plató, focos, atriles, mando estilo pulsador de plástico, presentador SVG (entrar/hablar/celebrar/burlarse), cortinillas, cuenta atrás circular, fuente local, Wake Lock, pantalla completa, voz es-ES | SOL | 1.2 | pendiente | tarea/1-3-estilo |
 | 1.4 | `npm run validar` (data/ + meta.json) con tests | TERRA | 0.x | hecha | tarea/1-4-validar |
 | 1.5 | `npm run nuevo-juego <id>` + plantilla + docs/NUEVO_MINIJUEGO.md | TERRA | 0.x | hecha | tarea/1-5-nuevo-juego |
-| 1.6 | Simulador de bots (`npm run bots`) | TERRA | 1.1 (para probar: 1.2) | pendiente | tarea/1-6-bots |
+| 1.6 | Simulador de bots (`npm run bots`) | TERRA | 1.1 (para probar: 1.2) | en curso | tarea/1-6-bots |
 | C.1 | Contenido: que-es-esto (20), quien-es-mas-probable (25), telefono (20), pictionary (60) | TERRA | 1.4 | hecha | tarea/c-1-contenido |
 | C.2 | Contenido: 20 preguntas de El mentiroso | TERRA | 1.4 | hecha | tarea/c-2-mentiroso |
 
@@ -48,3 +48,4 @@ Contenido JSON (todos los formatos ya están en ARQUITECTURA.md §8): TERRA lo a
 - 2026-12-15 — 1.5 integrada a la primera. El test de la plantilla usa test/ayudas/ctx-falso.js (API de 1.1): verificar al integrar 1.1.
 - 2026-12-15 — C.1 integrada (1 corrección por error del orquestador: subjuntivo en las frases).
 - 2026-12-15 — C.2 integrada (1 corrección: 7 preguntas demasiado conocidas sustituidas).
+- 2026-12-15 — 1.1 entregada; revisión con 1 tanda de correcciones (aislar fallos de juegos, pointerdown, iOS, sonido/voz). Codex de SOL perdió conexión y se reanudó la sesión. 1.6 enviada a TERRA sobre la rama de 1.1.
