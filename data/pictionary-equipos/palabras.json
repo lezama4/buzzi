@@ -1,0 +1,242 @@
+[
+  {
+    "palabra": "Perro",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Gato",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Elefante",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Jirafa",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Pez",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Mariposa",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Caracol",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Pingüino",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Tortuga",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Conejo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Casa",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Árbol",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Flor",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Sol",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Luna",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Nube",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Paraguas",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Zapato",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Sombrero",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Mesa",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Silla",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Llave",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Reloj",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Taza",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Manzana",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Plátano",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Zanahoria",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Helado",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Barco",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Avión",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Montaña rusa",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Hacer la maleta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Castillo de arena",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Subir una escalera",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Tocar la guitarra",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Buzón de correos",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Globo aerostático",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Semáforo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Telescopio",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cepillo de dientes",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Regadera",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Paracaídas",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Brújula",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Prismáticos",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Esquí acuático",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Telaraña",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Trampolín",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Molino de viento",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cámara de fotos",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Pista de patinaje",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Hacer una voltereta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Jugar al ajedrez",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Apagar una vela",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Peluquería",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Faro marítimo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cortar el césped",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Hornear pan",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Colgar la ropa",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Tienda de campaña",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Escalar una montaña",
+    "nivel": "normal"
+  }
+]
