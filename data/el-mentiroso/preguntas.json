@@ -50,34 +50,34 @@
     "fuente": "Cleveland Clinic, huesos"
   },
   {
-    "pregunta": "¿En qué parte del cuerpo está el estribo?",
-    "respuesta": "El oído",
+    "pregunta": "¿Qué animal australiano tiene huellas dactilares parecidas a las humanas?",
+    "respuesta": "El koala",
     "sugerencias_nino": [
-      "La nariz",
-      "La rodilla",
-      "El codo"
+      "El canguro",
+      "El ornitorrinco",
+      "El wombat"
     ],
-    "fuente": "Cleveland Clinic, huesos"
+    "fuente": "Universidad McGill, huellas de los koalas"
   },
   {
-    "pregunta": "¿Cuál es el hueso más largo del cuerpo humano?",
-    "respuesta": "Fémur",
+    "pregunta": "¿Qué intentaban inventar los creadores del plástico de burbujas?",
+    "respuesta": "Papel pintado",
     "sugerencias_nino": [
-      "Húmero",
-      "Tibia",
-      "Peroné"
+      "Una cortina",
+      "Una alfombra",
+      "Un mantel"
     ],
-    "fuente": "Cleveland Clinic, huesos"
+    "fuente": "Smithsonian Magazine, invención del plástico de burbujas"
   },
   {
-    "pregunta": "¿Cuál es el órgano más grande del cuerpo humano?",
-    "respuesta": "La piel",
+    "pregunta": "¿Qué tarda más en Venus: una vuelta sobre sí mismo o una vuelta alrededor del Sol?",
+    "respuesta": "Sobre sí mismo",
     "sugerencias_nino": [
-      "El corazón",
-      "El cerebro",
-      "El hígado"
+      "Alrededor del Sol",
+      "Las dos igual",
+      "Ninguna de las dos"
     ],
-    "fuente": "Cleveland Clinic, la piel"
+    "fuente": "NASA, ficha de Venus: órbita y rotación"
   },
   {
     "pregunta": "¿Qué planeta tiene una gran tormenta llamada Gran Mancha Roja?",
@@ -130,24 +130,24 @@
     "fuente": "NASA Space Place, Venus"
   },
   {
-    "pregunta": "¿De dónde procede la luz que refleja la Luna?",
-    "respuesta": "Del Sol",
+    "pregunta": "En la Luna, ¿qué llegó antes al suelo cuando un astronauta soltó a la vez un martillo y una pluma?",
+    "respuesta": "Llegaron a la vez",
     "sugerencias_nino": [
-      "De Marte",
-      "De Júpiter",
-      "De Venus"
+      "El martillo",
+      "La pluma",
+      "No cayó ninguno"
     ],
-    "fuente": "NASA, preguntas sobre la Luna"
+    "fuente": "NASA, experimento del martillo y la pluma del Apolo 15"
   },
   {
-    "pregunta": "¿Cuántas lunas tiene Marte?",
+    "pregunta": "Cuando un cometa se acerca al Sol, ¿cuántas colas puede formar?",
     "respuesta": "Dos",
     "sugerencias_nino": [
       "Una",
       "Tres",
-      "Cinco"
+      "Cuatro"
     ],
-    "fuente": "NASA JPL, datos de Marte"
+    "fuente": "NASA, datos sobre los cometas"
   },
   {
     "pregunta": "¿Cuántos años tenía Frank Epperson cuando dejó fuera la bebida que se congeló con un palito?",
@@ -170,24 +170,24 @@
     "fuente": "Smithsonian, Cook Today Tomorrow’s Way"
   },
   {
-    "pregunta": "¿Qué forma de patatas permitió apilarlas en tubos de cartón?",
-    "respuesta": "Patatas Pringles",
+    "pregunta": "¿Qué material de los volcanes usaban los antiguos romanos para fabricar hormigón?",
+    "respuesta": "Ceniza volcánica",
     "sugerencias_nino": [
-      "Patatas fritas clásicas",
-      "Patatas paja",
-      "Patatas en dados"
+      "Lava líquida",
+      "Piedra pómez",
+      "Obsidiana"
     ],
-    "fuente": "Smithsonian, Snack Engineering"
+    "fuente": "Smithsonian Magazine, edificios de la antigua Roma"
   },
   {
-    "pregunta": "¿En qué país se encuentra la Gran Pirámide de Guiza?",
-    "respuesta": "Egipto",
+    "pregunta": "¿Qué es más antiguo: la Universidad de Oxford o el Imperio azteca?",
+    "respuesta": "La Universidad de Oxford",
     "sugerencias_nino": [
-      "México",
-      "Grecia",
-      "India"
+      "El Imperio azteca",
+      "Son de la misma época",
+      "Se fundaron el mismo año"
     ],
-    "fuente": "HISTORY, Gran Pirámide de Guiza"
+    "fuente": "Smithsonian Magazine, Oxford y el Imperio azteca"
   },
   {
     "pregunta": "¿Para qué faraón se construyó la Gran Pirámide de Guiza?",
