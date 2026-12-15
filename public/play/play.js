@@ -200,14 +200,34 @@ function pintarAnfitrion() {
     return
   }
   for (const [accion, texto] of [...accionesPorFase[fase] ?? [], [ACCION.TERMINAR, 'Terminar partida']]) {
-    anfitrion.append(boton(texto, () => enviar(EV.ANFITRION_ACCION, { accion })))
+    let limite = 0
+    let temporizador
+    const control = boton(texto, () => {
+      if (accion === ACCION.TERMINAR) {
+        clearTimeout(temporizador)
+        if (performance.now() >= limite) {
+          limite = performance.now() + 3000
+          control.textContent = '¿Seguro?'
+          temporizador = setTimeout(() => { control.textContent = texto }, 3000)
+          return
+        }
+        limite = 0
+        control.textContent = texto
+      }
+      enviar(EV.ANFITRION_ACCION, { accion })
+    })
+    anfitrion.append(control)
   }
 }
 
 function desmontarVista() {
   const anterior = vista
   vista = null
-  anterior?.modulo?.desmontar?.()
+  try {
+    anterior?.modulo?.desmontar?.()
+  } catch (error) {
+    console.error('Error al desmontar el mando de ' + anterior.id, error)
+  }
   anterior?.estilos?.remove()
   controles.replaceChildren()
 }
@@ -234,28 +254,47 @@ async function cargarMandoPersonalizado(actual, id) {
   const contenedor = document.createElement('div')
   contenedor.className = 'juego-' + id
   controles.replaceChildren(contenedor)
-  actual.modulo = modulo.montar(contenedor, {
-    enviar: input => { if (vista === actual) enviar(EV.JUGADOR_INPUT, input) },
-    mando: crearPintorMando(contenedor, {
-      enviar: input => { if (vista === actual) enviar(EV.JUGADOR_INPUT, input) },
-      entendido: () => {},
-    }),
-    vibrar,
-  }) ?? {}
-  actual.modulo.actualizar?.(estado)
+  const enviarInput = input => { if (vista === actual) enviar(EV.JUGADOR_INPUT, input) }
+  try {
+    actual.modulo = modulo.montar(contenedor, {
+      enviar: enviarInput,
+      mando: crearPintorMando(contenedor, { enviar: enviarInput, entendido: () => {} }),
+      vibrar,
+    }) ?? {}
+  } catch (error) {
+    volverAlMandoEstandar(actual, error)
+    return
+  }
+  actualizarVista(actual)
+}
+
+function volverAlMandoEstandar(actual, error) {
+  console.error('Error en el mando de ' + actual.id, error)
+  desmontarVista()
+  // Conserva la clave de ronda para no volver a cargar el mismo módulo fallido.
+  vista = { clave: actual.clave }
+  pintarMando(estado.mando, true)
+}
+
+function actualizarVista(actual) {
+  try {
+    actual.modulo.actualizar?.(estado)
+  } catch (error) {
+    volverAlMandoEstandar(actual, error)
+  }
 }
 
 function pintarControles() {
   const { fase, juego, mando } = estado
   const clave = [fase, juego?.id, juego?.numero, juego?.prueba].join(':')
   if (vista?.clave === clave) {
-    if (vista.modulo) vista.modulo.actualizar?.(estado)
+    if (vista.modulo) actualizarVista(vista)
     else pintarMando(mando)
     return
   }
 
   desmontarVista()
-  vista = { clave }
+  vista = { clave, id: juego?.id }
   pintarMando(mando, true)
   if (fase === FASE.JUGANDO && juego) cargarMandoPersonalizado(vista, juego.id)
 }
@@ -322,6 +361,8 @@ socket.on(EV.JUGADOR_EVENTO, ({ tipo, datos }) => {
   if (tipo === 'vibrar') vibrar(datos?.ms)
 })
 
+// Safari en iOS puede ignorar user-scalable=no en el viewport.
+document.addEventListener('gesturestart', evento => evento.preventDefault(), { passive: false })
 document.addEventListener('visibilitychange', mantenerPantalla)
 identidad = await recuperarIdentidad()
 socket.connect()

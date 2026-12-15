@@ -4,6 +4,12 @@ body {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .mando {
@@ -15,7 +21,7 @@ body {
 .formulario-unirse:not([hidden]),
 .controles-mando form,
 .controles-anfitrion:not([hidden]),
-.mando-opciones {
+.mando-opciones:not([hidden]) {
   display: grid;
   gap: 0.5rem;
 }

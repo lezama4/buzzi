@@ -13,11 +13,21 @@ export function boton(texto, accion) {
   return nodo
 }
 
+function botonRapido(texto, accion) {
+  // El clic sin puntero conserva la activación por teclado y tecnologías de asistencia.
+  const nodo = boton(texto, evento => {
+    if (evento.detail === 0 && !evento.pointerType && !nodo.disabled) accion()
+  })
+  nodo.addEventListener('pointerdown', evento => {
+    if (evento.button === 0 && !nodo.disabled) accion()
+  })
+  nodo.addEventListener('contextmenu', evento => evento.preventDefault())
+  return nodo
+}
+
 function entradaTexto(contenedor, mando, enviar, borrador) {
   const formulario = elemento('form')
   const entrada = elemento('input')
-  entrada.setAttribute('aria-label', mando.texto || 'Tu respuesta')
-  entrada.maxLength = mando.maxLength ?? 60
   entrada.value = borrador
   entrada.required = true
   const enviarTexto = elemento('button', 'Enviar')
@@ -36,6 +46,7 @@ function entradaTexto(contenedor, mando, enviar, borrador) {
   }
   formulario.addEventListener('submit', evento => {
     evento.preventDefault()
+    if (enviarTexto.disabled) return
     const valor = entrada.value.trim()
     if (valor) enviar({ tipo: 'texto', valor })
   })
@@ -44,70 +55,105 @@ function entradaTexto(contenedor, mando, enviar, borrador) {
 
 export function crearPintorMando(contenedor, { enviar, entendido }) {
   let anterior
+  let titulo
+  let mensaje
+  let hecho
+  let acciones
 
   return (mando, reiniciar = false) => {
-    const clave = JSON.stringify(mando)
-    // Una instantánea ajena a la respuesta no debe borrar el texto ni robar el foco.
-    if (!reiniciar && anterior === clave) return
-    const borrador = !reiniciar && contenedor.querySelector('input')?.value || ''
-    anterior = clave
-    contenedor.replaceChildren()
-    if (mando.titulo) contenedor.append(elemento('h2', mando.titulo))
-    if (mando.hecho) {
-      contenedor.append(elemento('p', '¡Hecho!'))
-      return
+    const clave = JSON.stringify([mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias])
+    // Los cambios de texto conservan el input, su selección y el teclado abierto.
+    if (reiniciar || anterior !== clave) {
+      const borrador = !reiniciar && mando.modo === MANDO.ESCRIBIR
+        ? acciones?.querySelector('input')?.value ?? ''
+        : ''
+      anterior = clave
+      titulo = elemento('h2')
+      mensaje = elemento('p')
+      hecho = elemento('p', '¡Hecho!')
+      hecho.setAttribute('role', 'status')
+      acciones = elemento('div')
+      contenedor.replaceChildren(titulo, mensaje, hecho, acciones)
+
+      switch (mando.modo) {
+        case MANDO.PULSADOR: {
+          const pulsar = botonRapido('', () => enviar({ tipo: 'pulsar' }))
+          pulsar.className = 'mando-pulsador'
+          acciones.append(pulsar)
+          break
+        }
+        case MANDO.COLORES: {
+          acciones.className = 'mando-opciones mando-colores'
+          COLORES.forEach((color, valor) => {
+            const etiqueta = mando.etiquetas?.[valor] || color
+            const opcion = botonRapido(etiqueta, () => enviar({ tipo: 'color', valor }))
+            if (etiqueta !== color) opcion.setAttribute('aria-label', etiqueta + ', ' + color)
+            opcion.className = 'color-' + color
+            acciones.append(opcion)
+          })
+          break
+        }
+        case MANDO.ESCRIBIR:
+          entradaTexto(acciones, mando, enviar, borrador)
+          break
+        case MANDO.VOTAR:
+          acciones.className = 'mando-opciones'
+          for (const { valor, etiqueta, avatar } of mando.opciones ?? []) {
+            acciones.append(boton(avatar ? avatar + ' ' + etiqueta : etiqueta, () => enviar({ tipo: 'voto', valor })))
+          }
+          break
+        case MANDO.ENTENDIDO:
+          acciones.append(boton('¡Entendido!', entendido))
+          break
+        case MANDO.DIBUJAR:
+          acciones.append(elemento('p', 'Dibujo: próximamente.'))
+          break
+      }
     }
 
+    const ocupado = Boolean(mando.hecho)
+    titulo.textContent = mando.titulo ?? ''
+    titulo.hidden = !mando.titulo
+    hecho.hidden = !ocupado
+    acciones.hidden = ocupado
+
+    let texto = mando.texto
     switch (mando.modo) {
-      case MANDO.PULSADOR: {
-        const pulsar = boton(mando.texto || '¡PULSA!', () => enviar({ tipo: 'pulsar' }))
-        pulsar.className = 'mando-pulsador'
-        contenedor.append(pulsar)
+      case MANDO.PULSADOR:
+        acciones.firstElementChild.textContent = texto || '¡PULSA!'
+        texto = ''
         break
-      }
-      case MANDO.COLORES: {
-        if (mando.texto) contenedor.append(elemento('p', mando.texto))
-        const opciones = elemento('div')
-        opciones.className = 'mando-opciones mando-colores'
-        COLORES.forEach((color, valor) => {
-          const etiqueta = mando.etiquetas?.[valor] || color
-          const opcion = boton(etiqueta, () => enviar({ tipo: 'color', valor }))
-          if (etiqueta !== color) opcion.setAttribute('aria-label', etiqueta + ', ' + color)
-          opcion.className = 'color-' + color
-          opcion.disabled = mando.deshabilitados?.includes(valor) ?? false
-          opciones.append(opcion)
-        })
-        contenedor.append(opciones)
-        break
-      }
-      case MANDO.ESCRIBIR:
-        if (mando.texto) contenedor.append(elemento('p', mando.texto))
-        entradaTexto(contenedor, mando, enviar, borrador)
-        break
-      case MANDO.VOTAR: {
-        if (mando.texto) contenedor.append(elemento('p', mando.texto))
-        const opciones = elemento('div')
-        opciones.className = 'mando-opciones'
-        for (const { valor, etiqueta, avatar } of mando.opciones ?? []) {
-          opciones.append(boton(avatar ? avatar + ' ' + etiqueta : etiqueta, () => enviar({ tipo: 'voto', valor })))
+      case MANDO.COLORES:
+        for (const [valor, opcion] of Array.from(acciones.children).entries()) {
+          opcion.disabled = ocupado || (mando.deshabilitados?.includes(valor) ?? false)
         }
-        contenedor.append(opciones)
+        break
+      case MANDO.ESCRIBIR: {
+        const entrada = acciones.querySelector('input')
+        entrada.setAttribute('aria-label', texto || 'Tu respuesta')
+        entrada.maxLength = mando.maxLength ?? 60
+        entrada.disabled = ocupado
         break
       }
       case MANDO.ENTENDIDO:
-        if (mando.texto || mando.icono) contenedor.append(elemento('p', [mando.icono, mando.texto].filter(Boolean).join(' ')))
-        contenedor.append(boton('¡Entendido!', entendido))
+        texto = [mando.icono, texto].filter(Boolean).join(' ')
         break
-      case MANDO.DIBUJAR:
       case MANDO.FANTASMA:
-        if (mando.texto) contenedor.append(elemento('p', mando.texto))
-        contenedor.append(elemento('p', mando.modo === MANDO.DIBUJAR ? 'Dibujo: próximamente.' : 'Modo fantasma: próximamente.'))
+        texto ||= 'Eliminado: modo fantasma 👻'
         break
       case MANDO.BLOQUEADO:
-        contenedor.append(elemento('p', mando.texto || 'Bloqueado'))
+        texto ||= 'Bloqueado'
+        break
+      case MANDO.VOTAR:
+      case MANDO.DIBUJAR:
         break
       default:
-        contenedor.append(elemento('p', mando.texto || '¡Espera!'))
+        texto ||= '¡Espera!'
     }
+    if (mando.modo !== MANDO.COLORES) {
+      for (const boton of acciones.querySelectorAll('button')) boton.disabled = ocupado
+    }
+    mensaje.textContent = texto ?? ''
+    mensaje.hidden = ocupado || !texto
   }
 }
