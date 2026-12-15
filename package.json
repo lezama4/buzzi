@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test",
+    "test": "node --test \"test/**/*.test.js\" \"games/**/*.test.js\" \"scripts/**/*.test.js\"",
     "bots": "node scripts/bots.js",
     "validar": "node scripts/validar.js",
     "nuevo-juego": "node scripts/nuevo-juego.js"
