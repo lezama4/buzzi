@@ -5,10 +5,7 @@ import { arrancar } from '../server/index.js'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-// Cada oportunidad es una decisión independiente, sin conocer el estado del juego.
-const PROB_PULSAR = 0.12
-// Un estado nuevo ofrece otra oportunidad de reaccionar.
-const PROB_ESTADO_NUEVO = 0.12
+const ESPERAS_PULSADOR = [[1400, 3000], [3650, 4050], [6250, 6500]]
 
 // Lee y valida las opciones de la línea de comandos.
 export function leerArgumentos(argv) {
@@ -38,6 +35,17 @@ export function crearAzar(semilla) {
     let valor = Math.imul(semilla ^ semilla >>> 15, 1 | semilla)
     valor ^= valor + Math.imul(valor ^ valor >>> 7, 61 | valor)
     return ((valor ^ valor >>> 14) >>> 0) / 4294967296
+  }
+}
+
+// Reparte ritmos para que incluso una sala pequeña tenga bots impacientes y pacientes.
+export function crearReaccion(semilla, indice) {
+  const giro = Math.floor(crearAzar(semilla)() * ESPERAS_PULSADOR.length)
+  const esperaInicial = ESPERAS_PULSADOR[(indice + giro) % ESPERAS_PULSADOR.length]
+  const azar = crearAzar(semilla + indice + 1)
+  return (reintento = false) => {
+    const [minimo, maximo] = reintento ? [300, 900] : esperaInicial
+    return minimo + Math.floor(azar() * (maximo - minimo + 1))
   }
 }
 
@@ -146,49 +154,42 @@ export async function jugarPartida(opciones = {}) {
     })
     for (let indice = 0; indice < config.jugadores; indice++) {
       const socket = await conectar()
-      const bot = { socket, pendiente: false, ultima: 0, estado: null }
+      const bot = { socket, pendiente: null, estado: null }
+      const reaccion = crearReaccion(config.semilla, indice)
       bots.push(bot)
-      // Cancela la espera anterior para reaccionar a cada estado nuevo.
+
       function recibirEstado(estado) {
         const errores = comprobarEstadoJugador(estado)
         if (errores.length) return rechazar(new Error(errores.join(', ')))
-        const yaEraPulsador = bot.estado?.mando?.modo === MANDO.PULSADOR
+        const anterior = bot.estado
         bot.estado = estado
+        // Una instantánea no cambia la espera si el pulsador sigue activo.
+        if (bot.pendiente && anterior.fase === estado.fase &&
+            anterior.mando.modo === MANDO.PULSADOR && estado.mando.modo === MANDO.PULSADOR &&
+            !estado.mando.hecho) return
         if (bot.pendiente) {
           clearTimeout(bot.pendiente)
           temporizadores.delete(bot.pendiente)
           bot.pendiente = null
         }
-        evaluar(yaEraPulsador)
+        evaluar()
       }
 
-      // Si no pulsa, vuelve a intentarlo aunque el servidor no mande otro estado.
-      function evaluar(estadoNuevo = false) {
-        const estado = bot.estado
-        if (estado.mando.hecho) return
-        const pulsador = estado.mando.modo === MANDO.PULSADOR
-        const entendido = estado.mando.modo === MANDO.ENTENDIDO
-        const input = elegirInput(estado.mando, azar)
+      function evaluar(reintento = false) {
+        const { mando } = bot.estado
+        if (mando.hecho) return
+        const pulsador = mando.modo === MANDO.PULSADOR
+        const entendido = mando.modo === MANDO.ENTENDIDO
+        const input = elegirInput(mando, azar)
         if (!entendido && !input) return
-        const pulsar = !pulsador || azar() < (estadoNuevo ? PROB_ESTADO_NUEVO : PROB_PULSAR)
-        let espera
-        if (pulsador && !pulsar) {
-          espera = 300 + Math.floor(azar() * 601)
-        } else {
-          espera = config.lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
-          if (pulsador) espera = Math.max(espera, 300 - (Date.now() - bot.ultima))
-        }
+        const espera = pulsador ? reaccion(reintento) + (config.lento ? 200 : 0)
+          : config.lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
         bot.pendiente = programar(() => {
           bot.pendiente = null
-          if (pulsador && !pulsar) {
-            evaluar()
-          } else if (entendido) {
-            socket.emit(EV.JUGADOR_ENTENDIDO, {})
-          } else {
-            bot.ultima = Date.now()
-            socket.emit(EV.JUGADOR_INPUT, input)
-            if (pulsador) evaluar()
-          }
+          if (entendido) socket.emit(EV.JUGADOR_ENTENDIDO, {})
+          else socket.emit(EV.JUGADOR_INPUT, input)
+          // Algunos juegos aceptan varias pulsaciones sin cambiar el modo del mando.
+          if (pulsador) evaluar(true)
         }, espera)
       }
       socket.on(EV.JUGADOR_ESTADO, recibirEstado)
