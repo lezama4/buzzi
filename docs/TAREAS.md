@@ -24,7 +24,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 | 1.5 | `npm run nuevo-juego <id>` + plantilla + docs/NUEVO_MINIJUEGO.md | TERRA | 0.x | hecha | tarea/1-5-nuevo-juego |
 | 1.6 | Simulador de bots (`npm run bots`) | TERRA | 1.1 (para probar: 1.2) | pendiente | tarea/1-6-bots |
 | C.1 | Contenido: que-es-esto (20), quien-es-mas-probable (25), telefono (20), pictionary (60) | TERRA | 1.4 | hecha | tarea/c-1-contenido |
-| C.2 | Contenido: 20 preguntas de El mentiroso | TERRA | 1.4 | en curso | tarea/c-2-mentiroso |
+| C.2 | Contenido: 20 preguntas de El mentiroso | TERRA | 1.4 | hecha | tarea/c-2-mentiroso |
 
 Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final contra Semáforo cuando 1.2 entre).
 
@@ -47,3 +47,4 @@ Contenido JSON (todos los formatos ya están en ARQUITECTURA.md §8): TERRA lo a
 - 2026-12-15 — 1.4 integrada (1 corrección de legibilidad). Enviada 1.5 a TERRA.
 - 2026-12-15 — 1.5 integrada a la primera. El test de la plantilla usa test/ayudas/ctx-falso.js (API de 1.1): verificar al integrar 1.1.
 - 2026-12-15 — C.1 integrada (1 corrección por error del orquestador: subjuntivo en las frases).
+- 2026-12-15 — C.2 integrada (1 corrección: 7 preguntas demasiado conocidas sustituidas).
