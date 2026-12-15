@@ -1,0 +1,3 @@
+.juego-{{id}} ul { list-style: none; padding: 0; }
+.juego-{{id}} li { margin: 0.5rem 0; }
+.juego-{{id}} progress { width: 10rem; }
