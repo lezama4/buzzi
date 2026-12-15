@@ -6,7 +6,9 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 // Cada oportunidad es una decisión independiente, sin conocer el estado del juego.
-const PROB_PULSAR = 0.3
+const PROB_PULSAR = 0.12
+// Un estado nuevo ofrece otra oportunidad de reaccionar.
+const PROB_ESTADO_NUEVO = 0.12
 
 // Lee y valida las opciones de la línea de comandos.
 export function leerArgumentos(argv) {
@@ -150,27 +152,28 @@ export async function jugarPartida(opciones = {}) {
       function recibirEstado(estado) {
         const errores = comprobarEstadoJugador(estado)
         if (errores.length) return rechazar(new Error(errores.join(', ')))
+        const yaEraPulsador = bot.estado?.mando?.modo === MANDO.PULSADOR
         bot.estado = estado
         if (bot.pendiente) {
           clearTimeout(bot.pendiente)
           temporizadores.delete(bot.pendiente)
           bot.pendiente = null
         }
-        evaluar()
+        evaluar(yaEraPulsador)
       }
 
       // Si no pulsa, vuelve a intentarlo aunque el servidor no mande otro estado.
-      function evaluar() {
+      function evaluar(estadoNuevo = false) {
         const estado = bot.estado
         if (estado.mando.hecho) return
         const pulsador = estado.mando.modo === MANDO.PULSADOR
         const entendido = estado.mando.modo === MANDO.ENTENDIDO
         const input = elegirInput(estado.mando, azar)
         if (!entendido && !input) return
-        const pulsar = !pulsador || azar() < PROB_PULSAR
+        const pulsar = !pulsador || azar() < (estadoNuevo ? PROB_ESTADO_NUEVO : PROB_PULSAR)
         let espera
         if (pulsador && !pulsar) {
-          espera = 400 + Math.floor(azar() * 1101)
+          espera = 300 + Math.floor(azar() * 601)
         } else {
           espera = config.lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
           if (pulsador) espera = Math.max(espera, 300 - (Date.now() - bot.ultima))
