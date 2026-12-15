@@ -1,0 +1,242 @@
+[
+  {
+    "id": "perro",
+    "nivel": "facil",
+    "emoji": "🐶",
+    "respuesta": "Perro",
+    "opciones": [
+      "Gato",
+      "Perro",
+      "Conejo",
+      "Oso"
+    ]
+  },
+  {
+    "id": "gato",
+    "nivel": "facil",
+    "emoji": "🐱",
+    "respuesta": "Gato",
+    "opciones": [
+      "Gato",
+      "Ratón",
+      "Tigre",
+      "Zorro"
+    ]
+  },
+  {
+    "id": "manzana",
+    "nivel": "facil",
+    "emoji": "🍎",
+    "respuesta": "Manzana",
+    "opciones": [
+      "Pera",
+      "Cereza",
+      "Manzana",
+      "Naranja"
+    ]
+  },
+  {
+    "id": "platano",
+    "nivel": "facil",
+    "emoji": "🍌",
+    "respuesta": "Plátano",
+    "opciones": [
+      "Piña",
+      "Melón",
+      "Sandía",
+      "Plátano"
+    ]
+  },
+  {
+    "id": "coche",
+    "nivel": "facil",
+    "emoji": "🚗",
+    "respuesta": "Coche",
+    "opciones": [
+      "Autobús",
+      "Coche",
+      "Tren",
+      "Avión"
+    ]
+  },
+  {
+    "id": "pelota",
+    "nivel": "facil",
+    "emoji": "⚽",
+    "respuesta": "Balón de fútbol",
+    "opciones": [
+      "Balón de baloncesto",
+      "Pelota de tenis",
+      "Balón de fútbol",
+      "Balón de rugby"
+    ]
+  },
+  {
+    "id": "sol",
+    "nivel": "facil",
+    "emoji": "☀️",
+    "respuesta": "Sol",
+    "opciones": [
+      "Luna",
+      "Estrella",
+      "Nube",
+      "Sol"
+    ]
+  },
+  {
+    "id": "casa",
+    "nivel": "facil",
+    "emoji": "🏠",
+    "respuesta": "Casa",
+    "opciones": [
+      "Casa",
+      "Castillo",
+      "Tienda de campaña",
+      "Faro"
+    ]
+  },
+  {
+    "id": "flor",
+    "nivel": "facil",
+    "emoji": "🌻",
+    "respuesta": "Girasol",
+    "opciones": [
+      "Rosa",
+      "Tulipán",
+      "Girasol",
+      "Margarita"
+    ]
+  },
+  {
+    "id": "pez",
+    "nivel": "facil",
+    "emoji": "🐟",
+    "respuesta": "Pez",
+    "opciones": [
+      "Delfín",
+      "Pez",
+      "Pulpo",
+      "Medusa"
+    ]
+  },
+  {
+    "id": "jirafa",
+    "nivel": "normal",
+    "emoji": "🦒",
+    "respuesta": "Jirafa",
+    "opciones": [
+      "Camello",
+      "Ciervo",
+      "Caballo",
+      "Jirafa"
+    ]
+  },
+  {
+    "id": "cebra",
+    "nivel": "normal",
+    "emoji": "🦓",
+    "respuesta": "Cebra",
+    "opciones": [
+      "Cebra",
+      "Burro",
+      "Caballo",
+      "Vaca"
+    ]
+  },
+  {
+    "id": "koala",
+    "nivel": "normal",
+    "emoji": "🐨",
+    "respuesta": "Koala",
+    "opciones": [
+      "Oso panda",
+      "Koala",
+      "Mapache",
+      "Perezoso"
+    ]
+  },
+  {
+    "id": "brocoli",
+    "nivel": "normal",
+    "emoji": "🥦",
+    "respuesta": "Brócoli",
+    "opciones": [
+      "Lechuga",
+      "Alcachofa",
+      "Brócoli",
+      "Espinaca"
+    ]
+  },
+  {
+    "id": "berenjena",
+    "nivel": "normal",
+    "emoji": "🍆",
+    "respuesta": "Berenjena",
+    "opciones": [
+      "Calabacín",
+      "Berenjena",
+      "Pepino",
+      "Zanahoria"
+    ]
+  },
+  {
+    "id": "trompeta",
+    "nivel": "normal",
+    "emoji": "🎺",
+    "respuesta": "Trompeta",
+    "opciones": [
+      "Saxofón",
+      "Trombón",
+      "Clarinete",
+      "Trompeta"
+    ]
+  },
+  {
+    "id": "caracol",
+    "nivel": "normal",
+    "emoji": "🐌",
+    "respuesta": "Caracol",
+    "opciones": [
+      "Caracol",
+      "Babosa",
+      "Gusano",
+      "Oruga"
+    ]
+  },
+  {
+    "id": "buho",
+    "nivel": "normal",
+    "emoji": "🦉",
+    "respuesta": "Búho",
+    "opciones": [
+      "Pingüino",
+      "Loro",
+      "Búho",
+      "Pato"
+    ]
+  },
+  {
+    "id": "helicoptero",
+    "nivel": "normal",
+    "emoji": "🚁",
+    "respuesta": "Helicóptero",
+    "opciones": [
+      "Avioneta",
+      "Cohete",
+      "Dirigible",
+      "Helicóptero"
+    ]
+  },
+  {
+    "id": "castillo",
+    "nivel": "normal",
+    "emoji": "🏰",
+    "respuesta": "Castillo",
+    "opciones": [
+      "Faro",
+      "Castillo",
+      "Iglesia",
+      "Molino"
+    ]
+  }
+]
