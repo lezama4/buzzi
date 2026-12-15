@@ -8,6 +8,7 @@ const enviarFormulario = formulario.querySelector('button')
 const codigo = porId('sala')
 const aviso = porId('aviso')
 const partida = porId('partida')
+const ficha = porId('ficha')
 const controles = porId('controles')
 const anfitrion = porId('anfitrion')
 const salaUrl = new URLSearchParams(location.search).get('sala')?.trim().toUpperCase()
@@ -27,6 +28,7 @@ let vista
 let faseAnfitrion
 let bloqueo
 let solicitandoBloqueo = false
+let paginaActiva = true
 
 porId('nivel').append(new Option('Adulto', NIVEL.ADULTO), new Option('Niño', NIVEL.NINO))
 codigo.value = salaUrl || sessionStorage.getItem(claveSala) || localStorage.getItem(claveSala) || ''
@@ -115,18 +117,18 @@ formulario.addEventListener('submit', evento => {
     porId('nombre').focus()
     return
   }
-  vibrar()
   unirse(datos)
 })
 
 function vibrar(ms = 35) {
-  navigator.vibrate?.(ms)
+  const duracion = Number.isFinite(ms) ? Math.min(ms, 40) : 0
+  if (duracion > 0) navigator.vibrate?.(duracion)
 }
 
 function enviar(evento, datos) {
   if (!socket.connected || !estado) return
-  vibrar()
   socket.emit(evento, datos)
+  if (evento === EV.JUGADOR_INPUT || evento === EV.JUGADOR_ENTENDIDO) vibrar()
 }
 
 function iniciar(datos) {
@@ -299,9 +301,13 @@ function pintarControles() {
   if (fase === FASE.JUGANDO && juego) cargarMandoPersonalizado(vista, juego.id)
 }
 
+function necesitaPantalla() {
+  return paginaActiva && !document.hidden &&
+    (estado?.fase === FASE.JUGANDO || estado?.fase === FASE.EXPLICACION)
+}
+
 async function mantenerPantalla() {
-  const activa = estado && estado.fase !== FASE.PODIO && !document.hidden
-  if (!activa) {
+  if (!necesitaPantalla()) {
     if (bloqueo) {
       bloqueo.release().catch(() => {})
       bloqueo = null
@@ -312,7 +318,8 @@ async function mantenerPantalla() {
   solicitandoBloqueo = true
   try {
     bloqueo = await navigator.wakeLock.request('screen')
-    if (!estado || estado.fase === FASE.PODIO || document.hidden) mantenerPantalla()
+    // La fase o la visibilidad pueden haber cambiado durante la solicitud.
+    if (!necesitaPantalla()) mantenerPantalla()
   } catch {
     // Si el navegador no permite mantener la pantalla encendida, el mando sigue funcionando.
   } finally {
@@ -346,23 +353,40 @@ socket.on('connect_error', () => {
 
 socket.on(EV.JUGADOR_ESTADO, nuevo => {
   if (!nuevo || nuevo.yo.id !== identidad?.jugadorId) return
+  const pantallaAnterior = necesitaPantalla()
   estado = nuevo
   partida.hidden = false
-  porId('ficha').textContent = nuevo.yo.avatar + ' ' + nuevo.yo.nombre + ' · ' + nuevo.yo.puntos + ' puntos'
-  porId('ronda').textContent = nuevo.juego
-    ? nuevo.juego.nombre + ' · ' + nuevo.juego.numero + '/' + nuevo.juego.total + (nuevo.juego.prueba ? ' · Ronda de prueba' : '')
-    : 'Mira la tele para empezar.'
+  ficha.style.setProperty('--color-jugador', nuevo.yo.color)
+  porId('avatar-jugador').textContent = nuevo.yo.avatar
+  porId('nombre-jugador').textContent = nuevo.yo.nombre
+  porId('puntos-jugador').textContent = nuevo.yo.puntos + ' puntos'
+  const { fase, juego } = nuevo
+  const etiqueta = {
+    [FASE.CORTINILLA]: 'A continuación',
+    [FASE.EXPLICACION]: 'Cómo se juega',
+    [FASE.MARCADOR]: 'Marcador',
+    [FASE.PODIO]: 'Podio',
+  }[fase]
+  const ronda = juego && juego.nombre + ' · ' + juego.numero + '/' + juego.total +
+    (juego.prueba ? ' · Ronda de prueba' : '')
+  porId('ronda').textContent = [etiqueta, ronda].filter(Boolean).join(' · ') || 'Mira la tele para empezar.'
   pintarAnfitrion()
   pintarControles()
-  mantenerPantalla()
+  if (pantallaAnterior !== necesitaPantalla()) mantenerPantalla()
 })
 
 socket.on(EV.JUGADOR_EVENTO, ({ tipo, datos }) => {
   if (tipo === 'vibrar') vibrar(datos?.ms)
 })
 
-// Safari en iOS puede ignorar user-scalable=no en el viewport.
-document.addEventListener('gesturestart', evento => evento.preventDefault(), { passive: false })
 document.addEventListener('visibilitychange', mantenerPantalla)
+window.addEventListener('pagehide', () => {
+  paginaActiva = false
+  mantenerPantalla()
+})
+window.addEventListener('pageshow', () => {
+  paginaActiva = true
+  mantenerPantalla()
+})
 identidad = await recuperarIdentidad()
 socket.connect()

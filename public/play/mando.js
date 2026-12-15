@@ -19,8 +19,13 @@ function botonRapido(texto, accion) {
     if (evento.detail === 0 && !evento.pointerType && !nodo.disabled) accion()
   })
   nodo.addEventListener('pointerdown', evento => {
-    if (evento.button === 0 && !nodo.disabled) accion()
+    if (evento.button !== 0 || nodo.disabled) return
+    nodo.classList.add('pulsado')
+    accion()
   })
+  for (const tipo of ['pointerup', 'pointercancel', 'pointerleave']) {
+    nodo.addEventListener(tipo, () => nodo.classList.remove('pulsado'))
+  }
   nodo.addEventListener('contextmenu', evento => evento.preventDefault())
   return nodo
 }
@@ -55,6 +60,7 @@ function entradaTexto(contenedor, mando, enviar, borrador) {
 
 export function crearPintorMando(contenedor, { enviar, entendido }) {
   let anterior
+  let modoAnterior
   let titulo
   let mensaje
   let hecho
@@ -68,12 +74,20 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
         ? acciones?.querySelector('input')?.value ?? ''
         : ''
       anterior = clave
+      const vista = elemento('div')
+      vista.className = 'mando-modo'
+      vista.dataset.modo = mando.modo
+      vista.classList.toggle('modo-nuevo', modoAnterior !== mando.modo)
+      modoAnterior = mando.modo
       titulo = elemento('h2')
       mensaje = elemento('p')
+      mensaje.className = 'mando-mensaje'
       hecho = elemento('p', '¡Hecho!')
+      hecho.className = 'mando-hecho'
       hecho.setAttribute('role', 'status')
       acciones = elemento('div')
-      contenedor.replaceChildren(titulo, mensaje, hecho, acciones)
+      vista.append(titulo, mensaje, hecho, acciones)
+      contenedor.replaceChildren(vista)
 
       switch (mando.modo) {
         case MANDO.PULSADOR: {

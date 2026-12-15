@@ -1,50 +1,279 @@
 body {
   margin: 0;
-  font: 1rem system-ui, sans-serif;
+  padding: clamp(0.5rem, 3vw, 1rem);
+  background: #0a0c13;
+  color: #f7f5ff;
+  font: 500 1rem var(--fuente, system-ui), sans-serif;
+  color-scheme: dark;
   touch-action: manipulation;
   user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-input, textarea {
-  user-select: text;
-  -webkit-user-select: text;
 }
 
 .mando {
+  --plastico: #4a3e83;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 2 * clamp(0.5rem, 3vw, 1rem));
   max-width: 32rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: clamp(0.75rem, 4vw, 1.5rem);
+  border: 2px solid #444d67;
+  border-radius: 2rem;
+  background: #181e30;
+  box-shadow: inset 0 2px #ffffff20, inset 0 -7px #090e1b;
+  text-align: center;
 }
+
+.mando h1 {
+  margin: 0 0 0.6rem;
+  color: #aab4cf;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+#aviso:empty { display: none; }
 
 .formulario-unirse:not([hidden]),
 .controles-mando form,
-.controles-anfitrion:not([hidden]),
 .mando-opciones:not([hidden]) {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
-.controles-anfitrion {
-  margin-top: 1rem;
+.formulario-unirse {
+  text-align: start;
+  padding: 1rem 0;
 }
 
-button, input, select {
+.formulario-unirse label { margin-bottom: -0.5rem; }
+
+.formulario-unirse button { margin-top: 0.75rem; }
+
+button,
+input,
+select {
+  box-sizing: border-box;
   min-height: 2.75rem;
   font: inherit;
 }
 
-.mando-pulsador {
+.mando button {
+  max-width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #ffffff36;
+  border-radius: 0.85rem;
+  background: radial-gradient(ellipse at 32% 0%, #fff4, transparent 70%), var(--plastico);
+  box-shadow: 0 0.25rem #090c15;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 110ms ease-out;
+}
+
+.mando button:not(:disabled):is(:active, .pulsado) {
+  transform: translateY(0.2rem);
+  box-shadow: 0 0.05rem #090c15;
+}
+
+.mando button:disabled {
+  --plastico: #383b49;
+  color: #c4c6ce;
+  box-shadow: none;
+  cursor: default;
+}
+
+.mando :is(button, input, select, summary):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.mando :is(input:not([type="checkbox"]), select) {
   width: 100%;
-  min-height: 30vh;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #677393;
+  border-radius: 0.65rem;
+  background: #101524;
+  color: #fff;
+  user-select: text;
 }
 
-.mando-colores {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.partida:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.color-azul { border-bottom: 0.4rem solid #1565c0; }
-.color-naranja { border-bottom: 0.4rem solid #e65100; }
-.color-verde { border-bottom: 0.4rem solid #2e7d32; }
-.color-amarillo { border-bottom: 0.4rem solid #e0ad00; }
+.ficha-jugador {
+  --color-jugador: #7480a3;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 1rem;
+  border-inline-start: 0.45rem solid var(--color-jugador);
+  background: #101524;
+  text-align: start;
+}
+
+.ficha-jugador > div { min-width: 0; }
+
+#avatar-jugador {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+#nombre-jugador {
+  display: block;
+  color: color-mix(in srgb, var(--color-jugador) 46%, white);
+  font-size: 1.45rem;
+  overflow-wrap: anywhere;
+}
+
+#puntos-jugador { color: #c4cbe0; }
+
+.ronda {
+  margin: 0;
+  padding: 0.35rem;
+  color: #bac5de;
+  font-weight: 600;
+}
+
+.controles-mando {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  padding: 0.55rem 0 0.8rem;
+  min-width: 0;
+}
+
+.mando-modo h2 {
+  margin: 0 0 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.modo-nuevo { animation: modo-nuevo 180ms ease-out; }
+
+@keyframes modo-nuevo {
+  from { opacity: 0; transform: translateY(0.3rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.controles-mando button {
+  min-height: 3.25rem;
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+  overflow-wrap: anywhere;
+}
+
+.mando .mando-pulsador {
+  --plastico: var(--rojo, #e53935);
+  width: 88%;
+  min-height: clamp(11rem, 31svh, 18rem);
+  padding: 1rem;
+  border-radius: 2rem;
+  background: radial-gradient(ellipse at 34% 0%, #fff6, transparent 62%), var(--plastico);
+  box-shadow: inset 0 -5px #8f151f6b, 0 0.65rem #66101d;
+  color: #221018;
+  font-size: clamp(1.85rem, 8vw, 3.2rem);
+  text-shadow: 0 1px #ffffff42;
+}
+
+.mando .mando-pulsador:not(:disabled):is(:active, .pulsado) {
+  transform: translateY(0.45rem);
+  box-shadow: inset 0 -3px #8f151f6b, 0 0.2rem #66101d;
+}
+
+.mando-colores button { color: #171922; }
+
+.mando-colores button:disabled { color: #d3d5df; }
+
+.color-azul { --plastico: var(--azul, #1e88e5); }
+.color-naranja { --plastico: var(--naranja, #fb8c00); }
+.color-verde { --plastico: var(--verde, #43a047); }
+.color-amarillo { --plastico: var(--amarillo, #fdd835); }
+
+.mando-mensaje,
+.mando-hecho {
+  margin: 0 0 0.8rem;
+  padding: 1.15rem 0.8rem;
+  border-radius: 1rem;
+  background: #34394a;
+  color: #f0eff5;
+  font-size: clamp(1.4rem, 5.2vw, 2rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.mando-hecho {
+  background: #15432e;
+  color: #e3f7ea;
+}
+
+.mando-modo[data-modo="bloqueado"] .mando-mensaje::before { content: "🔒 "; }
+
+.mando-modo[data-modo="fantasma"] .mando-mensaje {
+  background: #35363c;
+  color: #ebebee;
+}
+
+.mando-modo[data-modo="entendido"] .mando-mensaje {
+  background: #263358;
+}
+
+.mando-modo[data-modo="entendido"] button {
+  --plastico: #245c4b;
+  width: 100%;
+}
+
+.controles-anfitrion:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.controles-anfitrion {
+  margin-top: auto;
+  padding-block: 0.75rem 0.35rem;
+  border-top: 1px solid #465273;
+  text-align: center;
+}
+
+.controles-anfitrion :is(button, summary) {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #57617b;
+  border-radius: 0.5rem;
+  background: #272f42;
+  box-shadow: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.controles-anfitrion summary {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding-block: 0.65rem;
+  cursor: pointer;
+}
+
+.controles-anfitrion details[open] { width: 100%; }
+
+.controles-anfitrion fieldset {
+  margin: 0.5rem 0 0;
+  border: 1px solid #57617b;
+  border-radius: 0.5rem;
+  text-align: start;
+}
+
+.controles-anfitrion :is(input[type="checkbox"], label) {
+  min-height: 0;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modo-nuevo { animation: none; }
+  .mando button { transition: none; }
+}

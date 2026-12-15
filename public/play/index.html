@@ -2,15 +2,17 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Mando · ¡PULSA!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111522">
+  <title>Mando</title>
+  <link rel="stylesheet" href="/comun/estilo.css">
   <link rel="stylesheet" href="/play/play.css">
   <script src="/socket.io/socket.io.js" defer></script>
   <script type="module" src="/play/play.js"></script>
 </head>
 <body>
   <main class="mando">
-    <h1>¡PULSA!</h1>
+    <h1>Mando</h1>
     <p id="aviso" role="status">Conectando…</p>
     <form id="unirse" class="formulario-unirse" hidden>
       <label for="sala">Código de sala</label>
@@ -42,7 +44,13 @@
     </form>
 
     <section id="partida" class="partida" aria-label="Tu partida" hidden>
-      <p id="ficha" class="ficha-jugador"></p>
+      <div id="ficha" class="ficha-jugador">
+        <span id="avatar-jugador" aria-hidden="true"></span>
+        <div>
+          <strong id="nombre-jugador"></strong>
+          <span id="puntos-jugador"></span>
+        </div>
+      </div>
       <p id="ronda" class="ronda"></p>
       <div id="controles" class="controles-mando"></div>
       <section id="anfitrion" class="controles-anfitrion" aria-label="Controles del anfitrión" hidden></section>
