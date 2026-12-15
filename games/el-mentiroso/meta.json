@@ -1,0 +1,22 @@
+{
+  "id": "el-mentiroso",
+  "nombre": "El mentiroso",
+  "tipo": "risas",
+  "jugadores_min": 3,
+  "jugadores_max": 8,
+  "duracion_aprox": 240,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🤥",
+  "frase_mando": "Escribe una mentira creíble y luego busca la verdad.",
+  "explicacion": [
+    "Os haré una pregunta rarísima.",
+    "Escribid una respuesta FALSA que parezca de verdad.",
+    "Luego buscad la respuesta real… ¡y ganad puntos si alguien se cree vuestra mentira!"
+  ],
+  "explicacion_corta": "¡Vuelven las mentiras! Engañad y buscad la verdad.",
+  "consejo_nino": "Si no se te ocurre nada, pulsa una sugerencia.",
+  "demo": {
+    "segundos": 8
+  }
+}

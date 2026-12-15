@@ -1,0 +1,6 @@
+{
+  "nombre": "¡PULSA!",
+  "puerto": 3000,
+  "maxJugadores": 8,
+  "partidaRapida": ["semaforo", "quien-es-mas-probable", "que-es-esto", "el-mentiroso", "telefono-escacharrado", "isla-que-se-hunde"]
+}

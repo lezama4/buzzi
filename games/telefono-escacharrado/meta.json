@@ -1,0 +1,21 @@
+{
+  "id": "telefono-escacharrado",
+  "nombre": "Teléfono escacharrado",
+  "tipo": "dibujo",
+  "jugadores_min": 3,
+  "jugadores_max": 8,
+  "duracion_aprox": 420,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "📞",
+  "frase_mando": "Escribe, dibuja o adivina lo que te toque.",
+  "explicacion": [
+    "Escribid una frase, el siguiente la dibuja, el siguiente adivina el dibujo…",
+    "¡Y al final veremos en qué se ha convertido!"
+  ],
+  "explicacion_corta": "¡Otra cadena de dibujos! A ver qué sale esta vez.",
+  "consejo_nino": "No hace falta dibujar bien: dibuja lo más importante y grande.",
+  "demo": {
+    "segundos": 8
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "pictionary-equipos",
+  "nombre": "Pictionary por equipos",
+  "tipo": "equipos",
+  "jugadores_min": 3,
+  "jugadores_max": 8,
+  "duracion_aprox": 360,
+  "admite_equipos": true,
+  "admite_eliminacion": false,
+  "icono": "🎨",
+  "frase_mando": "Si te toca, dibuja; si no, adivina con tu equipo.",
+  "explicacion": [
+    "Uno de vuestro equipo dibuja y los demás adivinan.",
+    "¡Si no lo sacáis a tiempo, el otro equipo puede robaros los puntos!"
+  ],
+  "explicacion_corta": "¡Pictionary otra vez! Dibujad rápido.",
+  "consejo_nino": "Si dibujas tú, empieza por la forma grande.",
+  "demo": {
+    "segundos": 8
+  }
+}

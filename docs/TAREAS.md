@@ -1,0 +1,43 @@
+# Tablero de tareas
+
+Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra).
+Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
+
+Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
+
+## Fase 0 — Preparación (orquestador)
+
+| Id | Tarea | Quién | Estado | Rama |
+|---|---|---|---|---|
+| 0.1 | CLI de Herdr App (`hc`), identificar paneles | Orquestador | hecha | main |
+| 0.2 | AGENTS.md, CLAUDE.md, ARQUITECTURA.md, TAREAS.md | Orquestador | hecha | main |
+| 0.3 | Esqueleto: package.json + deps, config.json, `shared/eventos.js`, `server/JuegoBase.js`, 7 `meta.json` | Orquestador | hecha | main |
+
+## Fase 1 — Base + Semáforo
+
+| Id | Tarea | Quién | Depende de | Estado | Rama |
+|---|---|---|---|---|---|
+| 1.1 | Núcleo: servidor, IP LAN, salas, QR, unirse, reconexión, anfitrión, registro, partida (fases + explicación + entendido + prueba + marcador + podio sencillos), shells mínimos de /host y /play con los modos estándar del mando, ctx falso para tests | SOL | 0.x | pendiente | tarea/1-1-nucleo |
+| 1.2 | Semáforo completo (server, host con demo, tests) | SOL | 1.1 | pendiente | tarea/1-2-semaforo |
+| 1.3 | Estilo visual base: plató, focos, atriles, mando estilo pulsador de plástico, presentador SVG (entrar/hablar/celebrar/burlarse), cortinillas, cuenta atrás circular, fuente local, Wake Lock, pantalla completa, voz es-ES | SOL | 1.2 | pendiente | tarea/1-3-estilo |
+| 1.4 | `npm run validar` (data/ + meta.json) con tests | TERRA | 0.x | pendiente | tarea/1-4-validar |
+| 1.5 | `npm run nuevo-juego <id>` + plantilla + docs/NUEVO_MINIJUEGO.md | TERRA | 0.x | pendiente | tarea/1-5-nuevo-juego |
+| 1.6 | Simulador de bots (`npm run bots`) | TERRA | 1.1 (para probar: 1.2) | pendiente | tarea/1-6-bots |
+
+Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final contra Semáforo cuando 1.2 entre).
+
+## Fases siguientes (orientativo, se detalla al empezar cada una)
+
+| Fase | SOL | TERRA |
+|---|---|---|
+| 2 | Marcador animado entre juegos + partida rápida | "¿Quién es más probable…?" y "¿Qué es esto?" (+ contenido) |
+| 3 | Motor de dibujo + "Teléfono escacharrado" | Frases iniciales, 60 palabras Pictionary, galería |
+| 4 | Modo equipos + "Pictionary por equipos" | Ruleta de equipos (visual), pruebas con 3/4/6 bots |
+| 5 | Modo eliminación con fantasmas + "Isla que se hunde" | Sonidos Web Audio + podio final |
+| 6 | "El mentiroso" + pulido del presentador | Preguntas de "El mentiroso", jugar.bat/jugar.sh, README |
+
+Contenido JSON (todos los formatos ya están en ARQUITECTURA.md §8): TERRA lo adelanta en los huecos libres.
+
+## Registro
+
+- 2026-12-15 — Fase 0 completada. Pendiente de aprobación del plan antes de repartir.

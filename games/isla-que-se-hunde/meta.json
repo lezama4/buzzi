@@ -1,0 +1,22 @@
+{
+  "id": "isla-que-se-hunde",
+  "nombre": "Isla que se hunde",
+  "tipo": "eliminacion",
+  "jugadores_min": 3,
+  "jugadores_max": 8,
+  "duracion_aprox": 180,
+  "admite_equipos": false,
+  "admite_eliminacion": true,
+  "icono": "🏝️",
+  "frase_mando": "Elige una plataforma de color. ¡Que no se hunda la tuya!",
+  "explicacion": [
+    "Elegid una plataforma de color. ¡Una se va a hundir!",
+    "Si estáis encima, quedáis eliminados…",
+    "Pero como fantasmas podréis decidir cuál se hunde después. ¡Muajaja!"
+  ],
+  "explicacion_corta": "¡La isla se hunde otra vez! Elegid bien.",
+  "consejo_nino": "Fíjate en qué plataforma eligen menos fantasmas.",
+  "demo": {
+    "segundos": 8
+  }
+}
