@@ -28,7 +28,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 | 1.6 | Simulador de bots (`npm run bots`) | TERRA | 1.1 (para probar: 1.2) | hecha | tarea/1-6-bots |
 | C.1 | Contenido: que-es-esto (20), quien-es-mas-probable (25), telefono (20), pictionary (60) | TERRA | 1.4 | hecha | tarea/c-1-contenido |
 | C.2 | Contenido: 20 preguntas de El mentiroso | TERRA | 1.4 | hecha | tarea/c-2-mentiroso |
-| 1.7 | Bots: pulsador con paciencia aleatoria (para que los juegos de reflejos puntúen) | TERRA | 1.6 | en curso | tarea/1-7-bots-reflejos |
+| 1.7 | Bots: pulsador con paciencia aleatoria (para que los juegos de reflejos puntúen) | TERRA→SOL | 1.6 | bloqueada: TERRA falló 2 veces (5/6 partidas puntúan); pasa a SOL tras 1.3 | tarea/1-7-bots-reflejos |
 
 Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final contra Semáforo cuando 1.2 entre).
 
@@ -55,3 +55,4 @@ Contenido JSON (todos los formatos ya están en ARQUITECTURA.md §8): TERRA lo a
 - 2026-12-15 — 1.1 entregada; revisión con 1 tanda de correcciones (aislar fallos de juegos, pointerdown, iOS, sonido/voz). Codex de SOL perdió conexión y se reanudó la sesión. 1.6 enviada a TERRA sobre la rama de 1.1.
 - 2026-12-16 — 1.1 integrada tras 1 corrección (49 tests, bots 3 y 8 OK). 1.6 integrada. Plantilla adaptada a ctx-falso. AMPLIACION_01 v3 y 02 guardadas, pendientes al cerrar fase 1.
 - 2026-12-16 — 1.2 integrada a la primera (59 tests). Puntuación verificada con jugadores que pulsan en verde; los bots pulsaban siempre en rojo → 1.7 para TERRA.
+- 2026-12-16 — 1.7: TERRA 2 intentos, con 3 bots y semilla 3 nadie puntúa. Pasa a SOL tras 1.3 (regla de reparto). La puntuación de Semáforo está verificada aparte.
