@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>¡PULSA! — Tele</title>
+  <link rel="stylesheet" href="/host/host.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script type="module" src="/host/host.js"></script>
+</head>
+<body>
+  <main class="plato">
+    <header class="cabecera">
+      <h1 id="nombre-juego">¡PULSA!</h1>
+      <button id="pantalla-completa" type="button" hidden>Pantalla completa</button>
+    </header>
+    <p id="conexion" role="status">Conectando…</p>
+
+    <section id="vista-sala" class="sala" aria-labelledby="titulo-sala" hidden>
+      <h2 id="titulo-sala">Únete a la partida</h2>
+      <p>Código: <strong id="codigo-sala" class="codigo-sala"></strong></p>
+      <img id="qr-sala" class="qr-sala" width="224" height="224" alt="Código QR para abrir el mando">
+      <p><a id="url-sala"></a></p>
+      <label id="campo-ip" hidden>Dirección de red <select id="ip-sala"></select></label>
+      <p>¿No conectan los móviles? Activa el punto de acceso del portátil o de un móvil y conectaos todos a él</p>
+    </section>
+
+    <section id="vista-cortinilla" class="cortinilla" aria-labelledby="titulo-cortinilla" hidden>
+      <p id="numero-ronda"></p>
+      <h2 id="titulo-cortinilla"></h2>
+    </section>
+
+    <section id="vista-explicacion" class="explicacion" aria-labelledby="titulo-explicacion" hidden>
+      <h2 id="titulo-explicacion"></h2>
+      <div id="bocadillo" class="bocadillo"></div>
+      <p id="entendidos" role="status"></p>
+      <div id="demo-juego" class="demo-juego"></div>
+    </section>
+
+    <section id="vista-partida" class="partida" aria-labelledby="titulo-partida" hidden>
+      <h2 id="titulo-partida"></h2>
+      <div id="minijuego" class="minijuego"></div>
+    </section>
+
+    <section id="vista-marcador" class="marcador" aria-labelledby="titulo-marcador" hidden>
+      <h2 id="titulo-marcador">Marcador</h2>
+      <ol id="clasificacion"></ol>
+    </section>
+
+    <section id="vista-podio" class="podio" aria-labelledby="titulo-podio" hidden>
+      <h2 id="titulo-podio">Podio</h2>
+      <ol id="clasificacion-final"></ol>
+    </section>
+
+    <aside id="zona-atriles" class="atriles" aria-label="Jugadores" hidden>
+      <ul id="jugadores"></ul>
+    </aside>
+    <p id="presentador" class="presentador" role="status" hidden></p>
+    <p id="celebracion" class="celebracion" role="status" hidden>¡Bravo!</p>
+    <footer><small>Pulsa la barra espaciadora para avanzar.</small></footer>
+  </main>
+</body>
+</html>

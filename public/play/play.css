@@ -1,0 +1,44 @@
+body {
+  margin: 0;
+  font: 1rem system-ui, sans-serif;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mando {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.formulario-unirse:not([hidden]),
+.controles-mando form,
+.controles-anfitrion:not([hidden]),
+.mando-opciones {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.controles-anfitrion {
+  margin-top: 1rem;
+}
+
+button, input, select {
+  min-height: 2.75rem;
+  font: inherit;
+}
+
+.mando-pulsador {
+  width: 100%;
+  min-height: 30vh;
+}
+
+.mando-colores {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.color-azul { border-bottom: 0.4rem solid #1565c0; }
+.color-naranja { border-bottom: 0.4rem solid #e65100; }
+.color-verde { border-bottom: 0.4rem solid #2e7d32; }
+.color-amarillo { border-bottom: 0.4rem solid #e0ad00; }

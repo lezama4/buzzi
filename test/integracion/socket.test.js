@@ -51,6 +51,12 @@ for (const cantidad of [3, 8]) {
         '/games/eco/meta.json', '/games/eco/host.js', '/games/eco/host.css']) {
         assert.equal((await fetch(origen + ruta)).status, 200, ruta)
       }
+      for (const [ruta, modulo] of [['/host', '/host/host.js'], ['/play?sala=' + sala, '/play/play.js']]) {
+        const shell = await fetch(origen + ruta)
+        assert.equal(shell.status, 200)
+        assert.ok((await shell.text()).includes(modulo))
+        assert.equal((await fetch(origen + modulo)).status, 200)
+      }
       assert.equal((await fetch(origen + '/games/eco/server.js')).status, 404)
       const qr = await fetch(origen + '/qr.svg?texto=' + encodeURIComponent(urls.play))
       assert.match(qr.headers.get('content-type'), /image\/svg\+xml/)
