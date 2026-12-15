@@ -22,13 +22,13 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 |---|---|---|---|---|---|
 | 1.1 | Núcleo: servidor, IP LAN, salas, QR, unirse, reconexión, anfitrión, registro, partida (fases + explicación + entendido + prueba + marcador + podio sencillos), shells mínimos de /host y /play con los modos estándar del mando, ctx falso para tests | SOL | 0.x | hecha | tarea/1-1-nucleo |
 | 1.2 | Semáforo completo (server, host con demo, tests) | SOL | 1.1 | hecha | tarea/1-2-semaforo |
-| 1.3 | Estilo visual base: plató, focos, atriles, mando estilo pulsador de plástico, presentador SVG (entrar/hablar/celebrar/burlarse), cortinillas, cuenta atrás circular, fuente local, Wake Lock, pantalla completa, voz es-ES | SOL | 1.2 | en curso | tarea/1-3-estilo |
+| 1.3 | Estilo visual base: plató, focos, atriles, mando estilo pulsador de plástico, presentador SVG (entrar/hablar/celebrar/burlarse), cortinillas, cuenta atrás circular, fuente local, Wake Lock, pantalla completa, voz es-ES | SOL | 1.2 | hecha | tarea/1-3-estilo |
 | 1.4 | `npm run validar` (data/ + meta.json) con tests | TERRA | 0.x | hecha | tarea/1-4-validar |
 | 1.5 | `npm run nuevo-juego <id>` + plantilla + docs/NUEVO_MINIJUEGO.md | TERRA | 0.x | hecha | tarea/1-5-nuevo-juego |
 | 1.6 | Simulador de bots (`npm run bots`) | TERRA | 1.1 (para probar: 1.2) | hecha | tarea/1-6-bots |
 | C.1 | Contenido: que-es-esto (20), quien-es-mas-probable (25), telefono (20), pictionary (60) | TERRA | 1.4 | hecha | tarea/c-1-contenido |
 | C.2 | Contenido: 20 preguntas de El mentiroso | TERRA | 1.4 | hecha | tarea/c-2-mentiroso |
-| 1.7 | Bots: pulsador con paciencia aleatoria (para que los juegos de reflejos puntúen) | TERRA→SOL | 1.6 | bloqueada: TERRA falló 2 veces (5/6 partidas puntúan); pasa a SOL tras 1.3 | tarea/1-7-bots-reflejos |
+| 1.7 | Bots: pulsador con paciencia aleatoria (para que los juegos de reflejos puntúen) | TERRA→SOL | 1.6 | en curso (SOL): TERRA falló 2 veces | tarea/1-7-bots-reflejos |
 
 Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final contra Semáforo cuando 1.2 entre).
 
@@ -56,3 +56,4 @@ Contenido JSON (todos los formatos ya están en ARQUITECTURA.md §8): TERRA lo a
 - 2026-12-16 — 1.1 integrada tras 1 corrección (49 tests, bots 3 y 8 OK). 1.6 integrada. Plantilla adaptada a ctx-falso. AMPLIACION_01 v3 y 02 guardadas, pendientes al cerrar fase 1.
 - 2026-12-16 — 1.2 integrada a la primera (59 tests). Puntuación verificada con jugadores que pulsan en verde; los bots pulsaban siempre en rojo → 1.7 para TERRA.
 - 2026-12-16 — 1.7: TERRA 2 intentos, con 3 bots y semilla 3 nadie puntúa. Pasa a SOL tras 1.3 (regla de reparto). La puntuación de Semáforo está verificada aparte.
+- 2026-12-16 — 1.3 integrada a la primera. 1.7 enviada a SOL.
