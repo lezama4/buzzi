@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { ACCION, FASE, MANDO } from '../../shared/eventos.js'
+import { Partida } from '../../server/partida.js'
+import { Salas } from '../../server/salas.js'
+import { cargarJuegos } from '../../server/registro.js'
+
+const juegosEco = fileURLToPath(new URL('../fixtures/games', import.meta.url))
+const crear = async (cantidad = 2) => {
+  const registro = await cargarJuegos(juegosEco)
+  const salas = new Salas()
+  const sala = salas.crear()
+  const jugadores = Array.from({ length: cantidad }, (_, i) =>
+    salas.unirse({ sala: sala.codigo, nombre: 'Jugador ' + i, avatar: '🦊', nivel: 'adulto' }).jugadorId)
+  let hora = 100
+  const eventos = []
+  const partida = new Partida({
+    sala, registro, partidaRapida: ['ausente', 'eco'], ahora: () => hora,
+    eventoHost: (tipo, datos) => eventos.push({ tipo, datos }),
+  })
+  const avanzar = (ms) => { hora += ms; partida.tick() }
+  const pulsar = (id, t = hora) => partida.input(id, { tipo: 'pulsar' }, t)
+  return { partida, jugadores, avanzar, pulsar, eventos }
+}
+
+test('partida rápida: filtra juegos inexistentes y los incompatibles por aforo', async () => {
+  const { partida } = await crear(1)
+  partida.accion(ACCION.EMPEZAR, { modo: 'rapida' })
+  assert.equal(partida.estadoHost().fase, FASE.SALA)
+  const { partida: compatible } = await crear()
+  compatible.accion(ACCION.EMPEZAR, { modo: 'rapida' })
+  assert.equal(compatible.estadoHost().juego.id, 'eco')
+  assert.equal(compatible.estadoHost().juego.total, 1)
+})
+
+test('partida: fases, entendidos, prueba sin puntos, explicación corta y ronda final x2', async () => {
+  const { partida, jugadores: [uno, dos], avanzar, pulsar } = await crear()
+  const host = () => partida.estadoHost()
+  const yo = () => partida.estadoJugador(uno)
+  assert.equal(host().fase, FASE.SALA)
+  partida.accion(ACCION.EMPEZAR, { modo: 'manual', juegos: ['eco', 'eco'] })
+  assert.equal(host().fase, FASE.CORTINILLA)
+  avanzar(2499)
+  assert.equal(host().fase, FASE.CORTINILLA)
+  avanzar(1)
+  assert.equal(host().fase, FASE.EXPLICACION)
+  assert.equal(yo().mando.modo, MANDO.ENTENDIDO)
+  partida.accion(ACCION.SIGUIENTE)
+  assert.equal(host().fase, FASE.EXPLICACION)
+  partida.entendido(uno)
+  partida.entendido(uno)
+  assert.deepEqual(host().juego.entendidos, [uno])
+  partida.accion(ACCION.RONDA_PRUEBA)
+  assert.equal(host().fase, FASE.JUGANDO)
+  assert.equal(host().juego.prueba, true)
+  for (let i = 0; i < 3; i++) pulsar(uno, 3000 + i)
+  assert.equal(host().fase, FASE.EXPLICACION)
+  assert.equal(yo().yo.puntos, 0)
+  assert.deepEqual(host().juego.entendidos, [])
+
+  partida.entendido(uno)
+  partida.entendido(dos)
+  assert.equal(host().fase, FASE.JUGANDO)
+  pulsar(uno, 4000)
+  assert.equal(host().juego.estado.ultima, 4000)
+  assert.equal(yo().estado.restantes, 2)
+  assert.equal('mando' in yo().estado, false)
+  pulsar(uno)
+  pulsar(dos)
+  assert.equal(host().fase, FASE.MARCADOR)
+  assert.deepEqual(host().marcador.find(({ jugadorId }) => jugadorId === uno), {
+    jugadorId: uno, puntos: 20, puntosAntes: 0,
+  })
+
+  partida.accion(ACCION.SIGUIENTE)
+  assert.equal(host().fase, FASE.CORTINILLA)
+  partida.accion(ACCION.SIGUIENTE)
+  assert.equal(host().fase, FASE.EXPLICACION)
+  assert.equal(host().juego.yaJugado, true)
+  assert.equal(host().juego.rondaFinal, true)
+  partida.accion(ACCION.REPETIR_EXPLICACION)
+  assert.equal(host().juego.yaJugado, false)
+  partida.accion(ACCION.SALTAR)
+  for (let i = 0; i < 3; i++) pulsar(uno)
+  assert.equal(host().fase, FASE.MARCADOR)
+  assert.equal(yo().yo.puntos, 80)
+  assert.deepEqual(host().marcador.find(({ jugadorId }) => jugadorId === uno), {
+    jugadorId: uno, puntos: 80, puntosAntes: 20,
+  })
+  partida.accion(ACCION.SIGUIENTE)
+  assert.equal(host().fase, FASE.PODIO)
+  assert.equal(host().marcador[0].jugadorId, uno)
+})
+
+for (const [metodo, prueba, faseFinal] of [
+  ['tick', false, FASE.MARCADOR],
+  ['getPlayerState', true, FASE.EXPLICACION],
+]) {
+  test('partida: aísla un fallo de ' + metodo, async (t) => {
+    const { partida, jugadores: [uno], avanzar, pulsar } = await crear()
+    const entrada = partida.registro.get('eco')
+    const error = new Error('Fallo del minijuego')
+    const registroError = t.mock.method(console, 'error', () => {})
+    let cierres = 0
+    entrada.Clase = class extends entrada.Clase {
+      [metodo]() { throw error }
+      end() {
+        cierres++
+        this.ctx.terminar()
+      }
+    }
+
+    partida.accion(ACCION.EMPEZAR, { modo: 'rapida' })
+    partida.accion(ACCION.SIGUIENTE)
+    partida.accion(prueba ? ACCION.RONDA_PRUEBA : ACCION.SALTAR)
+    assert.equal(partida.fase, FASE.JUGANDO)
+    if (prueba) {
+      assert.equal(partida.estadoJugador(uno).mando.modo, MANDO.ENTENDIDO)
+    } else {
+      avanzar(100)
+      assert.equal(partida.estadoJugador(uno).mando.modo, MANDO.ESPERA)
+    }
+
+    avanzar(100)
+    pulsar(uno)
+    assert.equal(partida.estadoHost().fase, faseFinal)
+    assert.equal(partida.estadoJugador(uno).fase, faseFinal)
+    assert.equal(cierres, 1)
+    assert.equal(registroError.mock.callCount(), 1)
+    const [mensaje, causa] = registroError.mock.calls[0].arguments
+    assert.match(mensaje, /eco/)
+    assert.equal(causa, error)
+  })
+}

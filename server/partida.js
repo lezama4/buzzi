@@ -1,0 +1,264 @@
+import { readFileSync } from 'node:fs'
+import { ACCION, FASE, MANDO } from '../shared/eventos.js'
+
+const contenidoCache = new Map()
+const CORTINILLA_MS = 2500
+
+function contenido(id, nombre) {
+  if (!/^[\w-]+$/.test(nombre)) throw new Error('Nombre de contenido no válido.')
+  const ruta = new URL(`../data/${id}/${nombre}.json`, import.meta.url)
+  if (!contenidoCache.has(ruta.href)) {
+    contenidoCache.set(ruta.href, JSON.parse(readFileSync(ruta, 'utf8')))
+  }
+  return contenidoCache.get(ruta.href)
+}
+
+export class Partida {
+  constructor({
+    sala, registro, partidaRapida = [], ahora = Date.now, aleatorio = Math.random,
+    notificar = () => {}, eventoHost = () => {}, eventoJugador = () => {},
+  }) {
+    Object.assign(this, { sala, registro, partidaRapida, ahora, aleatorio, notificar, eventoHost, eventoJugador })
+    this.secuencia = []
+    this.indice = -1
+    this.jugados = new Set()
+    this.entendidos = new Set()
+    this.puntosAntes = new Map()
+    this.ronda = null
+  }
+
+  get fase() { return this.sala.fase }
+  get actual() { return this.secuencia[this.indice] }
+  get final() { return this.indice === this.secuencia.length - 1 }
+  get corta() { return !this.explicacionLarga && this.yaJugado }
+
+  jugadores() {
+    return this.sala.jugadores.map(jugador => ({ ...jugador }))
+  }
+
+  estadoHost() {
+    // El getter puede cerrar la ronda; compón la instantánea después de llamarlo.
+    const ronda = this.ronda
+    const estado = ronda && this.llamarJuego('getHostState', () => ronda.juego.getHostState())
+    const { codigo, urls, ips, ipElegida, nombreJuego, anfitrionId } = this.sala
+    const marcador = [FASE.MARCADOR, FASE.PODIO].includes(this.fase)
+      ? this.sala.jugadores.map(({ id, puntos }) => ({
+        jugadorId: id, puntos, puntosAntes: this.puntosAntes.get(id) ?? puntos,
+      })).sort((a, b) => b.puntos - a.puntos)
+      : []
+    return {
+      sala: codigo, urls, ips, ipElegida, nombreJuego, fase: this.fase,
+      jugadores: this.jugadores(), anfitrionId, marcador,
+      juego: this.actual ? {
+        id: this.actual.meta.id, meta: this.actual.meta, numero: this.indice + 1,
+        total: this.secuencia.length, rondaFinal: this.final,
+        prueba: this.ronda?.prueba ?? false, yaJugado: this.corta,
+        entendidos: [...this.entendidos], estado: this.ronda === ronda ? estado ?? {} : {},
+      } : null,
+    }
+  }
+
+  estadoJugador(jugadorId) {
+    const yo = this.sala.jugadores.find(jugador => jugador.id === jugadorId)
+    if (!yo) return null
+    const { meta } = this.actual ?? {}
+    const ronda = this.ronda
+    const estadoJuego = ronda && this.llamarJuego('getPlayerState', () => ronda.juego.getPlayerState(jugadorId))
+    const { mando = { modo: MANDO.ESPERA }, ...estado } = (this.ronda === ronda ? estadoJuego : null) ?? {}
+    return {
+      yo: { ...yo }, esAnfitrion: this.sala.anfitrionId === jugadorId, fase: this.fase, estado,
+      juego: meta ? {
+        id: meta.id, nombre: meta.nombre, numero: this.indice + 1,
+        total: this.secuencia.length, prueba: this.ronda?.prueba ?? false,
+      } : null,
+      mando: this.fase === FASE.EXPLICACION ? {
+        modo: MANDO.ENTENDIDO, texto: meta.frase_mando, icono: meta.icono,
+        hecho: this.entendidos.has(jugadorId),
+      } : mando,
+    }
+  }
+
+  accion(accion, datos) {
+    // La tele y el anfitrión comparten estas transiciones; fuera de fase no hacen nada.
+    if (accion === ACCION.EMPEZAR && this.fase === FASE.SALA) return this.empezar(datos)
+
+    if (accion === ACCION.TERMINAR && ![FASE.SALA, FASE.PODIO].includes(this.fase)) {
+      const prueba = this.ronda?.prueba
+      if (!this.cerrarRonda()) return this.salirRonda(prueba)
+      this.entendidos.clear()
+      return this.cambiarFase(FASE.PODIO)
+    }
+
+    if (accion === ACCION.SIGUIENTE) {
+      if (this.fase === FASE.CORTINILLA) return this.explicar()
+      if (this.fase === FASE.MARCADOR) {
+        return this.final ? this.cambiarFase(FASE.PODIO) : this.cortinilla()
+      }
+    }
+
+    if (accion === ACCION.SALTAR) {
+      if (this.fase === FASE.EXPLICACION) return this.jugar()
+      if (this.fase === FASE.JUGANDO) return this.terminarRonda()
+    }
+
+    if (accion === ACCION.RONDA_PRUEBA && this.fase === FASE.EXPLICACION) return this.jugar(true)
+
+    if (accion === ACCION.REPETIR_EXPLICACION && this.fase === FASE.EXPLICACION) {
+      const repiteLarga = !this.corta
+      this.explicacionLarga = true
+      this.explicar()
+      // Si la explicación ya era larga, la instantánea no basta para reiniciar voz y demo.
+      if (repiteLarga) this.eventoHost(ACCION.REPETIR_EXPLICACION, {})
+    }
+  }
+
+  empezar(datos) {
+    const cantidad = this.sala.jugadores.filter(jugador => jugador.conectado).length
+    const ids = datos?.modo === 'rapida' ? this.partidaRapida
+      : datos?.modo === 'manual' && Array.isArray(datos.juegos) ? datos.juegos : []
+    const secuencia = ids.map(id => this.registro.get(id)).filter(disponible =>
+      disponible && cantidad >= disponible.meta.jugadores_min && cantidad <= disponible.meta.jugadores_max)
+    if (!secuencia.length || !cantidad) return
+    this.secuencia = secuencia
+    this.cortinilla()
+  }
+
+  cambiarFase(fase) {
+    this.sala.fase = fase
+    this.notificar()
+  }
+
+  cortinilla() {
+    this.indice++
+    this.yaJugado = this.jugados.has(this.actual.meta.id)
+    this.explicacionLarga = false
+    // El marcador anima la diferencia respecto al comienzo de la ronda.
+    this.puntosAntes = new Map(this.sala.jugadores.map(jugador => [jugador.id, jugador.puntos]))
+    this.hastaCortinilla = this.ahora() + CORTINILLA_MS
+    this.cambiarFase(FASE.CORTINILLA)
+    this.eventoHost('sonido', { nombre: 'fanfarria' })
+  }
+
+  explicar() {
+    this.entendidos.clear()
+    this.cambiarFase(FASE.EXPLICACION)
+  }
+
+  entendido(jugadorId) {
+    if (this.fase !== FASE.EXPLICACION || this.entendidos.has(jugadorId) ||
+      !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
+    this.entendidos.add(jugadorId)
+    this.cambioJugadores()
+  }
+
+  cambioJugadores() {
+    // Una desconexión también puede desbloquear la explicación.
+    if (this.fase === FASE.EXPLICACION) {
+      const conectados = this.sala.jugadores.filter(jugador => jugador.conectado)
+      if (conectados.length && conectados.every(jugador => this.entendidos.has(jugador.id))) return this.jugar()
+    }
+    this.notificar()
+  }
+
+  jugar(prueba = false) {
+    const { meta, Clase } = this.actual
+    const ronda = { prueba }
+    const rondaFinal = this.final
+    // El ctx solo puede modificar la partida entre la construcción y el cierre.
+    const vigente = () => this.ronda === ronda && ronda.juego
+    const ctx = {
+      id: meta.id, meta, opciones: { prueba, rondaFinal, modo: 'normal' },
+      jugadores: () => this.jugadores(),
+      contenido: nombre => contenido(meta.id, nombre),
+      sumarPuntos: (jugadorId, puntos, _motivo) => {
+        if (!vigente() || prueba || !Number.isFinite(puntos)) return
+        const jugador = this.sala.jugadores.find(jugador => jugador.id === jugadorId)
+        if (jugador) jugador.puntos += puntos * (rondaFinal ? 2 : 1)
+      },
+      ahora: this.ahora,
+      aleatorio: this.aleatorio,
+      actualizar: () => { if (vigente()) this.notificar() },
+      eventoHost: (tipo, datos) => { if (vigente()) this.eventoHost(tipo, datos) },
+      eventoJugador: (id, tipo, datos) => { if (vigente()) this.eventoJugador(id, tipo, datos) },
+      terminar: () => { if (vigente()) this.terminarRonda() },
+    }
+    this.ronda = ronda
+    this.entendidos.clear()
+    this.sala.fase = FASE.JUGANDO
+    ronda.juego = this.llamarJuego('constructor', () => new Clase(ctx))
+    if (!vigente()) return
+    this.llamarJuego('init', () => ronda.juego.init())
+    if (vigente()) this.notificar()
+  }
+
+  llamarJuego(metodo, llamar) {
+    const ronda = this.ronda
+    try {
+      return llamar()
+    } catch (error) {
+      console.error(`Falló el minijuego ${this.actual.meta.id} en ${metodo}.`, error)
+      if (ronda && this.ronda === ronda) this.terminarRonda()
+    }
+  }
+
+  cerrarRonda() {
+    const ronda = this.ronda
+    // Invalida el ctx antes de end() para impedir un cierre recursivo.
+    this.ronda = null
+    if (!ronda?.juego) return true
+    return this.llamarJuego('end', () => {
+      ronda.juego.end()
+      return true
+    })
+  }
+
+  terminarRonda() {
+    const { prueba } = this.ronda
+    this.cerrarRonda()
+    this.salirRonda(prueba)
+  }
+
+  salirRonda(prueba) {
+    if (prueba) return this.explicar()
+    this.jugados.add(this.actual.meta.id)
+    this.cambiarFase(FASE.MARCADOR)
+  }
+
+  tick() {
+    const ahora = this.ahora()
+    if (this.fase === FASE.CORTINILLA && ahora >= this.hastaCortinilla) return this.explicar()
+    if (this.ronda) this.llamarJuego('tick', () => this.ronda.juego.tick(ahora))
+  }
+
+  input(jugadorId, input, t = this.ahora()) {
+    const ronda = this.ronda
+    if (!ronda || !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
+    const { juego } = ronda
+    // Valida la forma del input; las reglas de la ronda le corresponden al juego.
+    const limpio = { tipo: input?.tipo }
+    switch (limpio.tipo) {
+      case 'pulsar':
+        break
+      case 'color':
+        if (!Number.isInteger(input.valor) || input.valor < 0 || input.valor > 3) return
+        limpio.valor = input.valor
+        break
+      case 'texto': {
+        if (typeof input.valor !== 'string') return
+        const limite = this.llamarJuego('getPlayerState', () => juego.getPlayerState(jugadorId))?.mando?.maxLength
+        if (this.ronda !== ronda) return
+        const maxLength = Number.isSafeInteger(limite) && limite >= 0 ? limite : 60
+        limpio.valor = input.valor.slice(0, maxLength)
+        break
+      }
+      case 'voto':
+      case 'sabotaje':
+        if (input.valor === undefined) return
+        limpio.valor = input.valor
+        break
+      default:
+        return
+    }
+    this.llamarJuego('onPlayerInput', () => juego.onPlayerInput(jugadorId, limpio, t))
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Mando · ¡PULSA!</title>
+  <link rel="stylesheet" href="/play/play.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script type="module" src="/play/play.js"></script>
+</head>
+<body>
+  <main class="mando">
+    <h1>¡PULSA!</h1>
+    <p id="aviso" role="status">Conectando…</p>
+    <form id="unirse" class="formulario-unirse" hidden>
+      <label for="sala">Código de sala</label>
+      <input id="sala" name="sala" maxlength="4" pattern="[A-HJ-NP-Za-hj-np-z]{4}" autocapitalize="characters" autocomplete="off" required>
+      <label for="nombre">Tu nombre</label>
+      <input id="nombre" name="nombre" maxlength="24" autocomplete="nickname" required>
+      <label for="avatar">Tu avatar</label>
+      <select id="avatar" name="avatar">
+        <option value="🦊">🦊 Zorro</option>
+        <option value="🐱">🐱 Gato</option>
+        <option value="🐶">🐶 Perro</option>
+        <option value="🐼">🐼 Panda</option>
+        <option value="🐸">🐸 Rana</option>
+        <option value="🐙">🐙 Pulpo</option>
+        <option value="🐵">🐵 Mono</option>
+        <option value="🦉">🦉 Búho</option>
+        <option value="🐨">🐨 Koala</option>
+        <option value="🦄">🦄 Unicornio</option>
+        <option value="🐧">🐧 Pingüino</option>
+        <option value="🦁">🦁 León</option>
+        <option value="🦋">🦋 Mariposa</option>
+        <option value="🐢">🐢 Tortuga</option>
+        <option value="🐰">🐰 Conejo</option>
+        <option value="🐯">🐯 Tigre</option>
+      </select>
+      <label for="nivel">Nivel</label>
+      <select id="nivel" name="nivel"></select>
+      <button>Unirse</button>
+    </form>
+
+    <section id="partida" class="partida" aria-label="Tu partida" hidden>
+      <p id="ficha" class="ficha-jugador"></p>
+      <p id="ronda" class="ronda"></p>
+      <div id="controles" class="controles-mando"></div>
+      <section id="anfitrion" class="controles-anfitrion" aria-label="Controles del anfitrión" hidden></section>
+    </section>
+  </main>
+</body>
+</html>
