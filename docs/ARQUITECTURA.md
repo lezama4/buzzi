@@ -39,7 +39,7 @@ Nombres exactos en `shared/eventos.js` (`EV`). Todos los que tienen respuesta us
 
 | Evento | Dirección | Datos | Respuesta (ack) |
 |---|---|---|---|
-| `host:crear-sala` | tele → srv | `{}` | `{ ok, sala, urls: { host, play }, ips: [..], ipElegida }` |
+| `host:crear-sala` | tele → srv | `{ sala? }` (si la tele se recarga, recupera su sala; si no existe, crea otra) | `{ ok, sala, urls: { host, play }, ips: [..], ipElegida }` |
 | `host:elegir-ip` | tele → srv | `{ ip }` | `{ ok, urls }` |
 | `host:accion` | tele → srv | `{ accion, datos? }` | – |
 | `jugador:unirse` | mando → srv | `{ sala, jugadorId?, nombre, avatar, nivel }` | `{ ok, jugadorId }` o `{ ok:false, error }` |
@@ -146,6 +146,10 @@ ctx.eventoHost(tipo, datos)  // efecto puntual en la tele: 'sonido', 'presentado
 ctx.eventoJugador(jugadorId, tipo, datos)     // efecto puntual en un mando: 'vibrar', ...
 ctx.terminar()               // el minijuego ha acabado -> la partida pasa al marcador
 ```
+
+Tests: `crearCtxFalso({ jugadores, opciones, contenido, ahora, aleatorio })` de `test/ayudas/ctx-falso.js` devuelve `{ ctx, registro }`; `registro` guarda `puntos` (lista de `{ jugadorId, puntos, motivo }`), `eventosHost`, `eventosJugador`, `actualizaciones` y `terminado`. La hora se controla pasando `ahora`.
+
+Si un minijuego lanza una excepción en cualquier método, la partida lo registra y cierra la ronda (al marcador, o a la explicación si era de prueba): un juego roto nunca tumba el servidor.
 
 Se ampliará (lo añade SOL en su fase y lo documenta aquí): fase 3 `ctx.guardarDibujo()`, fase 4 equipos, fase 5 `ctx.eliminar(jugadorId)`.
 
