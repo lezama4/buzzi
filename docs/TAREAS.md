@@ -27,7 +27,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 | 1.6 | Simulador de bots (`npm run bots`) | TERRA | 1.1 (para probar: 1.2) | hecha | tarea/1-6-bots |
 | C.1 | Contenido: que-es-esto (20), quien-es-mas-probable (25), telefono (20), pictionary (60) | TERRA | 1.4 | hecha | tarea/c-1-contenido |
 | C.2 | Contenido: 20 preguntas de El mentiroso | TERRA | 1.4 | hecha | tarea/c-2-mentiroso |
-| 1.7 | Bots: pulsador con paciencia aleatoria (para que los juegos de reflejos puntúen) | TERRA→SOL | 1.6 | en curso (SOL): TERRA falló 2 veces | tarea/1-7-bots-reflejos |
+| 1.7 | Bots: pulsador con paciencia aleatoria (para que los juegos de reflejos puntúen) | TERRA→SOL | 1.6 | hecha (SOL, tras 2 fallos de TERRA) | tarea/1-7-bots-reflejos |
 
 Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final contra Semáforo cuando 1.2 entre).
 
@@ -36,7 +36,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | Id | Tarea | Quién | Depende de | Estado | Rama |
 |---|---|---|---|---|---|
 | I.1 | Contratos v2: ARQUITECTURA.md (v1 en ARQUITECTURA_v1.md), AGENTS.md, plan de fases | Orquestador | – | hecha | main |
-| R.1 | Refactor estructural sin funciones nuevas: server/shared/public → core/, games/data → apps/buzzi/, nombres "Juegos en Casa" y "BUZZI", quitar lo específico de iOS | SOL | 1.7 | pendiente | tarea/r-1-estructura |
+| R.1 | Refactor estructural sin funciones nuevas: server/shared/public → core/, games/data → apps/buzzi/, nombres "Juegos en Casa" y "BUZZI", quitar lo específico de iOS | SOL | 1.7 | en curso | tarea/r-1-estructura |
 
 ## Plan de fases (v2, pendiente de aprobación)
 
@@ -67,3 +67,4 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 - 2026-12-16 — 1.2 integrada a la primera (59 tests). Puntuación verificada con jugadores que pulsan en verde; los bots pulsaban siempre en rojo → 1.7 para TERRA.
 - 2026-12-16 — 1.7: TERRA 2 intentos, con 3 bots y semilla 3 nadie puntúa. Pasa a SOL tras 1.3 (regla de reparto). La puntuación de Semáforo está verificada aparte.
 - 2026-12-16 — 1.3 integrada a la primera. 1.7 enviada a SOL.
+- 2026-12-16 — 1.7 integrada (SOL). FASE 1 COMPLETA: etiqueta git `fase-1`. Contratos v2 escritos. R.1 enviada a SOL.
