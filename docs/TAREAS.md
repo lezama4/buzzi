@@ -5,7 +5,7 @@
 Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra) · **DISEÑO = `t2q`** (Claude Code, Sonnet).
 Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
 
-**F4 autorizada en desarrollo local** sobre `fase-3`. La [galería F3](../diseno/f3/galeria.html) sigue en revisión. Koldo aprueba únicamente la cabecera B de DISEÑO 2. El podio requiere una aprobación independiente.
+**F4 cerrada en desarrollo local** (`fase-4`). [Galería F4](../diseno/f4/galeria.html) · [Galería F3](../diseno/f3/galeria.html). Solo está aprobada la cabecera B de DISEÑO 2. El podio se mantiene fuera de `main` y requiere una aprobación independiente. F5 no iniciada.
 
 Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Plan v2 aprobado; perfiles y DNS decididos. D+ integrada en documentación (D0) y plan de infraestructura aprobado.
 
@@ -138,14 +138,14 @@ Trabajo en paralelo por módulos, sin tocar DISEÑO 2. Por entrega: revisar camb
 
 | Id | Objetivo | Responsable | Estado | Rama |
 |---|---|---|---|---|
-| D2.1 visual | Integrar solo la cabecera B sobre F3 | Astra | en curso | tarea/f4-integracion |
-| D2.2 visual | Podio con escalones y animación, antes/después sin integrar | DISEÑO | pendiente | tarea/f4-podio |
-| F4.1 | Lienzo y transporte validado de trazos, mando sencillo y bots | SOL | pendiente | tarea/f4-motor |
-| F4.2 | Dibuja y acierta, 300 palabras y galería de dibujos, sin equipos | TERRA | pendiente | tarea/f4-dibuja |
-| F4.3 | Teléfono escacharrado: cadenas, 60 frases y plantillas | SOL | pendiente | tarea/f4-telefono |
-| F4.4 | Zoom extremo | TERRA | pendiente | tarea/f4-zoom |
-| F4.5 | ¿Qué suena? con audio local | Astra | pendiente | tarea/f4-integracion |
-| F4.6 | Integración, pruebas y galería local para Koldo | Astra | pendiente | tarea/f4-integracion |
+| D2.1 visual | Integrar solo la cabecera B sobre F3 | Astra | hecha | tarea/f4-integracion (`2e7ca9a`) |
+| D2.2 visual | Podio con escalones y animación, antes/después sin integrar | DISEÑO | revisión de Koldo | tarea/f4-podio |
+| F4.1 | Lienzo y transporte validado de trazos, mando sencillo y bots | SOL | hecha | tarea/f4-motor (`fd8bf3a`) |
+| F4.2 | Dibuja y acierta, 300 palabras y galería de dibujos, sin equipos | TERRA | hecha | tarea/f4-dibuja (`c7ab618`) |
+| F4.3 | Teléfono escacharrado: cadenas, 60 frases y 81 combinaciones | SOL | hecha | tarea/f4-telefono (`e89993c`) |
+| F4.4 | Zoom extremo: 60 imágenes distintas de las de ¿Qué es esto? | TERRA | hecha | tarea/f4-zoom (`cc60d68`) |
+| F4.5 | ¿Qué suena? con audio local | Astra | hecha | tarea/f4-integracion (`63a1f12`) |
+| F4.6 | Integración, pruebas y galería local para Koldo | Astra | hecha | tarea/f4-integracion (`5cc41a8`, `4189f85`, `1e9ac59`, `b504d33`) |
 
 Verificación por módulo y al cierre: `npm test`, `npm run validar`, bots según aforo (1/3/5 y 1 + 2 CPU cuando proceda), tele 1920×1080 y mando 412×915 con perfiles de prueba sin fotos ni datos de conexión. Galería de desarrollo en `diseno/f4/galeria.html`. La revisión del podio no bloquea la fase.
 
@@ -215,3 +215,6 @@ Al cierre de F2: D0-D4 y D6 integradas. Quedan D5 (HTTPS, trasladado desde F3; p
 - 2026-12-16 — Koldo autoriza F3 local. Se priorizan Bingo y plataforma en paralelo. D5 y D7 no bloquean esta fase.
 - 2026-12-16 — Integración local de F3 (`e2735a2`). Bingo 30/60/90 y partida rápida completados con bots 1/3/5 y 1 + 2 CPU. Chromium: 33 pares de capturas con alias, incluidos canto falso, línea, bingo y podio. Pendientes: revisión visual de Koldo, bocadillo que se superpone temporalmente a las demos (cola de DISEÑO), voz local y pruebas en dispositivos reales. Sin publicación ni avance a F4.
 - 2026-12-16 — Cierre técnico F3 sobre `main`: 208 pruebas superadas, 0 fallos, 1 omitida (sin `pwsh`); 27 archivos validados sin errores ni avisos. Etiqueta local `fase-3`; no implica aprobación visual ni despliegue.
+- 2026-12-16 — Cabecera B integrada sobre F3 (`bef10cc`), preservando el resto del CSS. Podio detenido para revisión en `worktrees/f4-podio/diseno/podio-f4/galeria.html`: antes/después con tres jugadores y propuesta con uno y cinco. No se integra sin aprobación. El bocadillo sobre las demos sigue en cola.
+- 2026-12-16 — F4 cerrada en local. 236 pruebas superadas, ninguna fallida y una omitida (sin `pwsh`). Validación: 37 archivos, sin errores ni avisos. Partida rápida con bots 1/3/5 y 1 + 2 CPU hasta el menú; se repitieron los recorridos interrumpidos por señal 143. Dibuja y acierta: 2/3/5 humanos. Teléfono: 3/4/5 humanos. Zoom y sonido: 1/3/5 y 1 + 2 CPU. El juego por equipos y el modo cooperativo quedan para F5.
+- 2026-12-16 — Galería F4: 24 pares reales de Chromium con perfiles ficticios. Se corrigieron los recortes del lienzo, del selector manual y del botón «Otra opción». Verificados 30 motivos de audio y una demo con síntesis local. Queda valorar la experiencia en la tele y los móviles Android reales, sin dar por aprobadas las pantallas.
