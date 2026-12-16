@@ -17,6 +17,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 - 2026-12-16 — Avatares: **foto** tomada con el móvil o la tablet al empezar la partida; el juego la **deforma** (caricatura). Sin foto, emoji provisional.
 - 2026-12-16 — Portátil de producción: **Windows 11**, Dell Vostro 15 3530, i7-1355U, 16 GB. D4 se hace para Windows.
 - 2026-12-16 — **Nada al arrancar el portátil**: BUZZI se abre a mano con un acceso directo. El router se deja para probarlo en la casa; hasta entonces se juega por `http://IP:3000` (sin control por movimiento).
+- 2026-12-16 — **Validación visual**: diseño avanza en pasos pequeños; tras cada paso, capturas (tele y mando) en `diseno/galeria.html` y espera el OK de Koldo. Cada juego o minijuego nuevo que entre en `main` se captura entero para que Koldo lo valide.
 - 2026-12-16 — **Nombres**: la plataforma se llama **KabiGames** (antes "Juegos en Casa") y BUZZI pasa a **KabiBuzzi**. Solo cambian los nombres visibles; los ids internos (`buzzi`, `apps/buzzi`, `BUZZI_DATOS`, repo `lezama4/buzzi`) se mantienen.
 - 2026-12-16 — Minijuegos sin fase repartidos entre F3 y F7 por motor común; "Pasa la bomba" es minijuego de KabiBuzzi (F3).
 - 2026-12-16 — Plató de la tele: jugadores en **atriles** con su **foto caricaturizada**, y **movimiento** en la tele durante los juegos (atriles que se iluminan, rebotes, foco, transiciones; p. ej. un objeto que pasa de atril en atril). Estilo de concurso propio, sin copiar ningún juego comercial. Idea de minijuego: **"Pasa la bomba"** (patata caliente), a diseñar.
@@ -116,7 +117,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | D3 | Supervisor + actualizador: ls-remote 10 s, fetch, verificar, preparar, activar en punto seguro, salud, rollback, `fallidas.json`, limpieza; pantalla "¡BUZZI mejora!" e indicador discreto; pruebas con repo git local como "GitHub" | SOL | D1, D2 | pendiente | Actualizaciones 1-14 |
 | D4 | Instalador para Windows 11: acceso directo (supervisor + Chrome quiosco, sin autoarranque), sin suspensión mientras está abierto, cortafuegos LAN, directorios, deploy key de solo lectura, copia diaria al abrir, `/admin` | SOL + TERRA | D3 | pendiente | Arranque manual, independencia |
 | D5 | HTTPS local: lego + Cloudflare DNS-01, registro A, comprobación de resolución, vía HTTP automática en el QR, detección de capacidades en el mando | SOL (+TERRA página de estado) | D4 | router aplazado por Koldo (se prueba en la casa); falta autorizar lego | HTTPS, tablet sin giroscopio, sin vibración |
-| D6 | Medición de RTT/jitter por dispositivo + empate técnico en Semáforo | TERRA | D1 | pendiente | Rendimiento 1-4 |
+| D6 | Medición de RTT/jitter por dispositivo + empate técnico en Semáforo | TERRA | D1 | hecha | Rendimiento 1-4 |
 | D7 | Repo privado + primera release + instalación presencial + simulacro completo midiendo tiempos | Orquestador | D1-D5, repo `lezama4/buzzi` | pendiente (repo creado y deploy key probada) | Simulacro |
 
 Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tras D1+D2 · D4 tras D3 · D5 código tras D4, prueba de router en la casa · D7 al final. F3 pierde el HTTPS (pasa a D5).
@@ -161,3 +162,4 @@ Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tr
 - 2026-12-16 — D2 integrada (TERRA + arreglo del orquestador: restaurar `estable` tras un fallo o "Nada que publicar"). 81 tests.
 - 2026-12-16 — D1 integrada (SOL; 88 tests, bots 1/3/5; revisión sin bloqueantes). Deuda menor: tope de 10 conexiones cuenta sockets ociosos (exentar loopback), sin comprobar Origin en Socket.IO, `unirse` sin límite de frecuencia, aviso "perfil ocupado" confuso tras caducar el token. Los ejecutores Codex ya no hacen commit (`.git` en solo lectura en su sandbox): confirma el orquestador.
 - 2026-12-16 — Diseño fases A y B integradas (DISEÑO): atriles con avatar circular listo para foto, animaciones de tele, podio que se descubre, `.objeto-pasa`. Orquestador: `data-lider` en host.js. Pendiente de diseño: estados del mando (requiere play.js, tras D6), CSS propio de apps, podio con escalones de distinta altura.
+- 2026-12-16 — D6 integrada (TERRA; 95 tests, bots 1/3/5). Empate técnico anunciado por Semáforo. D3 en revisión: 5 arreglos (remoto por defecto, cierre limpio en Windows, servidor huérfano, rollback bloqueado, versión dañada) → D3.b a TERRA.

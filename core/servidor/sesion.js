@@ -229,7 +229,7 @@ export class Sesion {
           const jugador = jugadores.find(jugador => jugador.id === id)
           if (vigente() && jugador && Number.isFinite(puntos)) jugador.puntos += puntos
         },
-        ahora: this.ahora, aleatorio: this.aleatorio,
+        ahora: this.ahora, aleatorio: this.aleatorio, latencia: id => this.sala.latencia?.(id) ?? null,
         notificar: () => { if (vigente()) this.notificar() },
         actualizar: () => { if (vigente()) this.notificar() },
         eventoHost: (tipo, datos) => { if (vigente()) this.eventoHost(tipo, datos) },

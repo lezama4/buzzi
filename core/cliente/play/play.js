@@ -2,6 +2,7 @@ import { ACCION, EV, FASE, MANDO } from '/core/compartido/eventos.js'
 import { boton, crearPintorMando } from './mando.js'
 
 const socket = window.io({ autoConnect: false })
+socket.on(EV.PING, (_datos, ack) => ack())
 const porId = id => document.getElementById(id)
 const formulario = porId('unirse')
 const enviarFormulario = formulario.querySelector('button')

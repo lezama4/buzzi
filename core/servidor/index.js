@@ -11,6 +11,7 @@ import { EV, FASE } from '../compartido/eventos.js'
 import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint.js'
 import { directorioDatos } from './datos.js'
 import { Sesion } from './sesion.js'
+import { crearMedidor } from './latencia.js'
 import { ipsLan } from './red.js'
 import { cargarApps, cargarJuegos, ID_JUEGO } from './registro.js'
 import { Salas } from './salas.js'
@@ -45,6 +46,7 @@ export async function arrancar({
   puerto = Number(process.env.PORT ?? config.puerto),
   dirJuegos = join(buzzi, 'minijuegos'),
   dirDatos = directorioDatos(),
+  intervaloPing = 2000,
 } = {}) {
   const salirDuranteInicio = () => process.exit(0)
   if (typeof process.send === 'function') {
@@ -182,6 +184,27 @@ export async function arrancar({
 
   function preparar(sala) {
     sala.mandos = new Map()
+    const medidores = new Map()
+    const avisos = new Map()
+    sala.latencia = jugadorId => medidores.get(jugadorId)?.resumen() ?? null
+    sala.medirLatencia = (jugadorId, socket) => {
+      const inicio = performance.now()
+      socket.timeout(1500).emit(EV.PING, {}, error => {
+        if (error || sala.mandos.get(jugadorId) !== socket) return
+        const ahora = performance.now()
+        if (!medidores.has(jugadorId)) medidores.set(jugadorId, crearMedidor())
+        const medidor = medidores.get(jugadorId)
+        medidor.registrar(ahora - inicio)
+        if (medidor.resumen()?.p95 > 60 && ahora - (avisos.get(jugadorId) ?? -Infinity) >= 60000) {
+          console.warn(`Latencia elevada para ${jugadorId}: p95 ${medidor.resumen().p95.toFixed(1)} ms`)
+          avisos.set(jugadorId, ahora)
+        }
+      })
+    }
+    sala.reiniciarLatencia = jugadorId => {
+      medidores.delete(jugadorId)
+      avisos.delete(jugadorId)
+    }
     const publicar = () => {
       comprobarFase()
       const version = sala.sesion.version
@@ -196,6 +219,7 @@ export async function arrancar({
       if (!salas.liberar(sala, perfilId)) return false
       const mando = sala.mandos.get(perfilId)
       sala.mandos.delete(perfilId)
+      sala.reiniciarLatencia(perfilId)
       mando?.emit(EV.JUGADOR_EVENTO, { tipo: 'perfil-liberado' })
       guardar()
       return true
@@ -256,7 +280,10 @@ export async function arrancar({
       if (esMando()) {
         sala.mandos.delete(jugadorId)
         // Salas elige al siguiente anfitrión conectado antes de publicar el cambio.
-        if (liberar) salas.liberar(sala, jugadorId)
+        if (liberar) {
+          salas.liberar(sala, jugadorId)
+          sala.reiniciarLatencia(jugadorId)
+        }
         else salas.desconectar(sala, jugadorId)
         if (!cerrando) {
           guardar()
@@ -326,6 +353,7 @@ export async function arrancar({
       if (sala !== resultado.sala || jugadorId !== resultado.jugadorId) desvincular()
       sala = resultado.sala
       jugadorId = resultado.jugadorId
+      if (!datos.tokenDispositivo) sala.reiniciarLatencia(jugadorId)
       const anterior = sala.mandos.get(jugadorId)
       sala.mandos.set(jugadorId, socket)
       // Al cerrar la conexión vieja no se marca al jugador como desconectado.
@@ -365,6 +393,11 @@ export async function arrancar({
     salaActiva?.sesion.tick()
   }, 100)
 
+  const ping = setInterval(() => {
+    if (!salaActiva) return
+    for (const [jugadorId, socket] of salaActiva.mandos) salaActiva.medirLatencia(jugadorId, socket)
+  }, intervaloPing)
+
   for (const ip of salas.ips) {
     console.log(`Tele: http://localhost:${puerto}/host · Mandos: http://${ip}:${puerto}/play`)
   }
@@ -377,6 +410,7 @@ export async function arrancar({
   function cerrar() {
     if (!cerrando) {
       clearInterval(intervalo)
+      clearInterval(ping)
       process.off('message', recibirIPC)
       process.off('disconnect', salirIPC)
       cancelarActualizacion()
@@ -396,6 +430,7 @@ export async function arrancar({
     puerto,
     get estadoSupervisor() { return estadoSupervisor },
     solicitarEstadoSupervisor: () => enviarIPC({ tipo: 'estado-supervisor' }),
+    latencia: id => salaActiva?.latencia(id) ?? null,
     cerrar,
   }
 }
