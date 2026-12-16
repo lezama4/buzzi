@@ -66,6 +66,11 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
 
   return {
     ...adaptar(coleccion => coleccion, bancos.colecciones, true),
+    restanteMinijuego(id) {
+      const colecciones = [...bancos.colecciones.keys()].filter(clave => clave.startsWith(id + '/'))
+      // Si un banco necesario se agota, el minijuego no debe arrancar sin contenido.
+      return colecciones.length ? Math.min(...colecciones.map(clave => obtenerServicio().restante(clave))) : null
+    },
     paraMinijuego(id, prueba) {
       // Las rondas de prueba solo leen la demo y no alteran el historial de la partida.
       return prueba ? adaptar(() => id, bancos.demos, false)
@@ -175,9 +180,16 @@ export class Sesion {
     return humanos.length + this.cpus.length <= 5 ? [...humanos, ...this.cpus] : this.jugadoresElegidos
   }
 
+  planBuzzi(cantidad) {
+    if (this.app?.manifest.id !== 'buzzi' || typeof this.app.Clase.planificar !== 'function') return null
+    return this.app.Clase.planificar(this.registro, this.partidaRapida, cantidad, this.opciones,
+      this.cpus.length > 0, this.contenido)
+  }
+
   estadoHost() {
     const { codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId } = this.sala
     const partida = this.fase === FASE.JUGANDO && this.llamar('getHostState', juego => juego.getHostState())
+    const plan = this.fase === FASE.PREPARAR && this.planBuzzi(this.jugadoresElegidos.filter(({ conectado }) => conectado).length)
     return {
       sala: codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId,
       fase: this.fase, faseJuego: partida?.fase ?? null, juego: partida?.juego ?? null, ronda: this.ronda,
@@ -187,6 +199,7 @@ export class Sesion {
       app: this.app?.manifest ?? null, apps: [...this.apps.values()].map(({ manifest }) => manifest),
       yaJugado: this.appsJugadas.has(this.app?.manifest.id),
       seleccion: this.seleccion, participantes: [...this.participantes], opciones: this.opciones,
+      ...(plan ? { planBuzzi: { modo: plan.modo, avisos: plan.avisos } } : {}),
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
       admiteCpu: this.fase === FASE.PREPARAR && this.preparacion().admiteCpu,
       perfilesOcupados: this.perfilesOcupados(),
@@ -343,6 +356,8 @@ export class Sesion {
       return 'Elige cuántos jugadores van a jugar.'
     }
     if (this.cpus.length && !this.admiteCpu(cantidad)) return 'Esta selección no admite CPU.'
+    const plan = this.planBuzzi(cantidad)
+    if (plan) return plan.error ?? (plan.juegos.length ? null : 'No hay minijuegos compatibles con esta selección.')
     if (Clase.elegirMinijuegos && !Clase.elegirMinijuegos(this.registro, this.partidaRapida, cantidad, this.opciones,
       this.cpus.length > 0).length) {
       return 'No hay minijuegos compatibles con esta selección.'
