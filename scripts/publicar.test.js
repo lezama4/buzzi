@@ -84,6 +84,12 @@ test('publica un manifiesto íntegro y rechaza una segunda publicación idéntic
     assert.equal(manifiesto.version, release.version)
     assert.equal(git('tag', '--list'), release.version)
     assert.throws(() => publicar({ raiz, puertas: () => {} }), /Nada que publicar/)
+    // Tras "Nada que publicar" el árbol estable queda limpio y se puede publicar un cambio.
+    assert.equal(git('-C', destino, 'status', '--porcelain'), '')
+    writeFileSync(join(raiz, 'config.json'), '{"cambio":true}\n')
+    git('commit', '-qam', 'cambio')
+    const segunda = publicar({ raiz, puertas: () => {}, ahora: () => new Date(2026, 11, 16) })
+    assert.equal(segunda.version, 'v2026.12.16-2')
   })
 })
 

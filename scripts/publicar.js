@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { pathToFileURL } from 'node:url'
 
 // La fecha local forma parte del nombre visible de la versión.
 export function siguienteVersion(fecha, etiquetas) {
@@ -32,11 +34,6 @@ export function calcularArchivos(raiz) {
   return Object.fromEntries(archivos.map(ruta => [ruta, createHash('sha256')
     .update(readFileSync(join(raiz, ruta))).digest('hex')]))
 }
-
-import { cpSync, existsSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { execFileSync } from 'node:child_process'
-import { pathToFileURL } from 'node:url'
 
 // Ejecuta Git sin interpretar argumentos como órdenes de consola.
 function git(raiz, ...argumentos) {
@@ -121,6 +118,32 @@ export function publicar({ raiz = process.cwd(), puertas = ejecutarPuertas, push
       git(destino, 'switch', '--orphan', 'estable')
     }
   }
+  try {
+    return montarYConfirmar({ raiz, destino, cache, version, commit, fecha, dependencias, paquete, push })
+  } catch (error) {
+    restaurarEstable(destino)
+    throw error
+  }
+}
+
+// Deja el worktree estable como su último commit, para que el siguiente intento empiece limpio.
+function restaurarEstable(destino) {
+  let tieneCommit = true
+  try {
+    git(destino, 'rev-parse', '--verify', 'HEAD')
+  } catch {
+    tieneCommit = false
+  }
+  if (tieneCommit) {
+    git(destino, 'reset', '--hard', '-q')
+  } else {
+    git(destino, 'rm', '-r', '-q', '--cached', '--ignore-unmatch', '.')
+  }
+  git(destino, 'clean', '-fdxq')
+}
+
+// Monta el árbol de release, escribe release.json y crea commit y tag.
+function montarYConfirmar({ raiz, destino, cache, version, commit, fecha, dependencias, paquete, push }) {
   for (const entrada of readdirSync(destino)) {
     if (entrada !== '.git') rmSync(join(destino, entrada), { recursive: true, force: true })
   }
