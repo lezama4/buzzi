@@ -1,0 +1,22 @@
+.juego-cazador .cazador-estado { color: var(--oro); margin: .25em 0 .65em; }
+.juego-cazador .cazador-campo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35em;
+  text-align: center;
+}
+.juego-cazador .cazador-campo > div {
+  --luz: #73b9ff;
+  padding: .5em .35em;
+  border: .13em solid var(--luz);
+  border-radius: .65em;
+  background: #192450;
+}
+.juego-cazador .cazador-campo [data-color="1"] { --luz: #ffaf73; }
+.juego-cazador .cazador-campo [data-color="2"] { --luz: #adeb93; }
+.juego-cazador .cazador-campo [data-color="3"] { --luz: #ffe88c; }
+.juego-cazador .cazador-campo span { display: block; opacity: .25; }
+.juego-cazador .cazador-campo [data-activa="true"] { background: var(--luz); color: #141733; font-weight: 800; }
+.juego-cazador .cazador-campo [data-activa="true"] span { opacity: 1; }
+.juego-cazador .cazador-resumen { margin: .55em 0 0; }
+.demo-juego .juego-cazador .cazador-campo > div { padding: .18em .15em; }
