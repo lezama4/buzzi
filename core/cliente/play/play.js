@@ -465,12 +465,22 @@ function crearPreparacionAnfitrion() {
   const siguiente = boton('→', () => mover(1))
   siguiente.setAttribute('aria-label', 'Control siguiente')
   navegacion.append(anterior, boton('OK', activar), siguiente)
-  panel.append(titulo, lista, zonaCpu, navegacion, aviso, empezar)
+  panel.append(titulo, lista, zonaCpu)
+  const bolas = document.createElement('select')
+  if (estado.app.id === 'bingo') {
+    const formato = document.createElement('label')
+    bolas.append(new Option('30 · Rápido', 30), new Option('60 · Medio', 60), new Option('90 · Clásico', 90))
+    bolas.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { bolas: Number(bolas.value) }))
+    formato.append('Bolas', bolas)
+    panel.append(formato)
+  }
+  panel.append(navegacion, aviso, empezar)
   panel.addEventListener('focusin', evento => {
     if (controles().includes(evento.target)) ultimoControl = evento.target
   })
 
-  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion }) {
+  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas }) {
+    if (cantidadBolas) bolas.value = cantidadBolas
     const clave = JSON.stringify(perfiles.map(({ id, nombre, avatar }) => [id, nombre, avatar]))
     if (clave !== clavePerfiles) {
       clavePerfiles = clave
@@ -490,7 +500,7 @@ function crearPreparacionAnfitrion() {
       casilla.disabled = casilla.checked ? cantidad === 1 : cantidad + cpu.length >= 5
     }
     zonaCpu.hidden = !admiteCpu && !cpu.length
-    anadir.disabled = !admiteCpu || !cantidad || cpu.length >= 4 || cantidad + cpu.length >= 5
+    anadir.disabled = !admiteCpu || !cantidad || (cantidadBolas && cpu.length >= 3) || cantidad + cpu.length >= 5
     quitar.disabled = !cpu.length
     while (filas.children.length > cpu.length) filas.lastElementChild.remove()
     cpu.forEach(({ dificultad }, indice) => {
@@ -596,7 +606,9 @@ function crearControlBorradoFoto() {
 
 function pintarAnfitrion() {
   const fase = estado.esAnfitrion ? (estado.faseJuego ?? estado.fase) : null
-  const clave = [estado.fase, fase].join(':')
+  const bingo = fase === FASE.JUGANDO && estado.app?.id === 'bingo'
+  const ritmo = bingo ? estado.estado : {}
+  const clave = [estado.fase, fase, estado.app?.id, ritmo.pausa, ritmo.velocidad].join(':')
   if (clave === faseAnfitrion) {
     if (editorPreparacion && estado.preparacion) editorPreparacion.actualizar(estado.preparacion)
     return
@@ -619,7 +631,16 @@ function pintarAnfitrion() {
     return
   }
 
-  const acciones = [...accionesPorFase[fase] ?? []]
+  if (bingo) {
+    const velocidad = document.createElement('select')
+    velocidad.setAttribute('aria-label', 'Velocidad del bombo')
+    velocidad.append(new Option('Lenta', 'lenta'), new Option('Normal', 'normal'), new Option('Rápida', 'rapida'))
+    velocidad.value = ritmo.velocidad
+    velocidad.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { velocidad: velocidad.value }))
+    const pausa = boton(ritmo.pausa ? 'Reanudar' : 'Pausa', () => accionAnfitrion(ACCION.OPCIONES_APP, { pausa: !ritmo.pausa }))
+    anfitrion.append(pausa, velocidad)
+  }
+  const acciones = bingo ? [] : [...accionesPorFase[fase] ?? []]
   if (estado.faseJuego === FASE.EXPLICACION) {
     acciones.push([ACCION.RONDA_PRUEBA, 'Ronda de prueba'], [ACCION.REPETIR_EXPLICACION, 'Repetir explicación'])
   }
@@ -653,10 +674,10 @@ const pintarMando = crearPintorMando(controles, {
 
 const modulos = new Map()
 
-async function cargarMandoPersonalizado(actual, id) {
-  const base = '/apps/buzzi/minijuegos/' + encodeURIComponent(id) + '/'
-  if (!modulos.has(id)) modulos.set(id, import(base + 'player.js').catch(() => null))
-  const modulo = await modulos.get(id)
+async function cargarMandoPersonalizado(actual, id, esApp) {
+  const base = (esApp ? '/apps/' : '/apps/buzzi/minijuegos/') + encodeURIComponent(id) + '/'
+  if (!modulos.has(base)) modulos.set(base, import(base + 'player.js').catch(() => null))
+  const modulo = await modulos.get(base)
   if (vista !== actual || !modulo?.montar) return
 
   const estilos = document.createElement('link')
@@ -666,7 +687,7 @@ async function cargarMandoPersonalizado(actual, id) {
   actual.estilos = estilos
 
   const contenedor = document.createElement('div')
-  contenedor.className = 'juego-' + id
+  contenedor.className = (esApp ? 'app-' : 'juego-') + id
   controles.replaceChildren(contenedor)
   const enviarInput = input => { if (vista === actual) enviar(EV.JUGADOR_INPUT, input) }
   try {
@@ -704,7 +725,9 @@ function pintarControles() {
   const mando = espectador && [FASE.EXPLICACION, FASE.JUGANDO].includes(fase)
     ? { modo: MANDO.ESPERA, texto: 'Estás viendo la partida' }
     : estado.mando
-  const clave = [fase, faseJuego, juego?.id, juego?.numero, juego?.prueba, sencillo, espectador].join(':')
+  const esApp = fase === FASE.JUGANDO && estado.app?.id !== 'buzzi'
+  const id = esApp ? estado.app.id : juego?.id
+  const clave = [fase, faseJuego, id, juego?.numero, juego?.prueba, sencillo, espectador].join(':')
   if (vista?.clave === clave) {
     if (vista.modulo) actualizarVista(vista)
     else pintarMando(mando)
@@ -712,9 +735,11 @@ function pintarControles() {
   }
 
   desmontarVista()
-  vista = { clave, id: juego?.id }
+  vista = { clave, id }
   pintarMando(mando, true)
-  if (faseJuego === FASE.JUGANDO && juego && !sencillo && !espectador) cargarMandoPersonalizado(vista, juego.id)
+  if (!espectador && (esApp || (faseJuego === FASE.JUGANDO && juego && !sencillo))) {
+    cargarMandoPersonalizado(vista, id, esApp)
+  }
 }
 
 function necesitaPantalla() {

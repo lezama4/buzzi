@@ -1,0 +1,186 @@
+import JuegoBase from '../../core/compartido/JuegoBase.js'
+import { ACCION, EV, FASE, INPUT, MANDO, NIVEL } from '../../core/compartido/eventos.js'
+
+const INTERVALOS = { lenta: 7000, normal: 4500, rapida: 2500 }
+
+function mezclar(valores, azar, desplazamiento = 0) {
+  const lista = [...valores]
+  for (let i = lista.length - 1; i > 0; i--) {
+    const j = (Math.floor(azar() * (i + 1)) + desplazamiento) % (i + 1)
+    ;[lista[i], lista[j]] = [lista[j], lista[i]]
+  }
+  return lista
+}
+
+function crearCarton(bolas, azar, intento) {
+  const columnas = bolas / 10
+  const orden = mezclar(Array.from({ length: columnas }, (_, i) => i), azar, intento)
+  const filas = Array.from({ length: 3 }, () => Array(columnas).fill(null))
+  for (let columna = 0; columna < columnas; columna++) {
+    let filasColumna
+    if (bolas === 30) filasColumna = [0, 1, 2]
+    else if (bolas === 60) filasColumna = [0, 1, 2].filter(fila => Math.floor(orden.indexOf(columna) / 2) !== fila)
+    else filasColumna = [0, 1, 2].filter(fila => {
+      const posicion = orden.indexOf(columna)
+      return posicion >= fila * 2 && posicion < fila * 2 + 5
+    })
+    const minimo = bolas === 90 ? (columna === 0 ? 1 : columna * 10) : columna * 10 + 1
+    const maximo = bolas === 90 ? (columna === 8 ? 90 : columna * 10 + 9) : columna * 10 + 10
+    const numeros = mezclar(Array.from({ length: maximo - minimo + 1 }, (_, i) => minimo + i), azar, intento + columna)
+      .slice(0, filasColumna.length).sort((a, b) => a - b)
+    filasColumna.forEach((fila, i) => { filas[fila][columna] = numeros[i] })
+  }
+  return filas
+}
+
+function cartonUnico(bolas, azar, usados) {
+  for (let intento = 0; intento < 10000; intento++) {
+    const carton = crearCarton(bolas, azar, usados.size + intento)
+    const clave = JSON.stringify(carton)
+    if (!usados.has(clave)) {
+      usados.add(clave)
+      return carton
+    }
+  }
+  throw new Error('No se pudo generar un cartón único')
+}
+
+export default class Bingo extends JuegoBase {
+  init() {
+    this.bolas = [30, 60, 90].includes(this.ctx.opciones.bolas) ? this.ctx.opciones.bolas : 30
+    this.velocidad = 'normal'
+    this.pausa = false
+    this.salidos = []
+    this.bombo = mezclar(Array.from({ length: this.bolas }, (_, i) => i + 1), this.ctx.aleatorio)
+    const memoria = this.ctx.memoria ?? new Map()
+    if (!memoria.has('cartones')) memoria.set('cartones', new Set())
+    const usados = memoria.get('cartones')
+    this.jugadores = new Map(this.ctx.jugadores().map(jugador => [jugador.id, {
+      jugador, carton: cartonUnico(this.bolas, this.ctx.aleatorio, usados), marcados: new Set(),
+      automatico: jugador.nivel === NIVEL.NINO || jugador.control === 'sencillo' || jugador.cpu,
+      bloqueoHasta: 0, lineaCantada: false, aviso: '', cpuDesde: 0,
+    }]))
+    this.finalizada = false
+    this.terminarEn = null
+    this.proxima = this.ctx.ahora() + INTERVALOS[this.velocidad]
+  }
+
+  tick(ahora) {
+    if (this.finalizada) return
+    if (this.terminarEn !== null) {
+      if (ahora >= this.terminarEn) this.finalizar()
+      return
+    }
+    if (this.pausa) return
+    if (!this.bombo.length) {
+      if (ahora >= this.finSinCanto) this.finalizar()
+      return
+    }
+    if (ahora < this.proxima) return
+    const numero = this.bombo.pop()
+    this.salidos.push(numero)
+    for (const datos of this.jugadores.values()) {
+      if (datos.automatico && datos.carton.flat().includes(numero)) datos.marcados.add(numero)
+      datos.cpuDesde = ahora + 1000
+      const faltan = datos.carton.flat().filter(n => Number.isInteger(n) && !this.salidos.includes(n)).length
+      if (faltan === 1 && !datos.casiAvisado) {
+        datos.casiAvisado = true
+        datos.aviso = '¡Te falta una!'
+        this.ctx.eventoJugador(datos.jugador.id, EV.SUSURRO, { texto: datos.aviso })
+      }
+    }
+    this.proxima = ahora + INTERVALOS[this.velocidad]
+    if (!this.bombo.length) this.finSinCanto = ahora + 15000
+    this.ctx.presentador?.('numero', { datos: { numero } })
+    this.ctx.actualizar()
+  }
+
+  accion(accion, datos) {
+    if (accion === ACCION.TERMINAR) return this.finalizar()
+    if (accion !== ACCION.OPCIONES_APP || !datos || this.finalizada) return
+    if (typeof datos.pausa === 'boolean' && datos.pausa !== this.pausa) {
+      this.pausa = datos.pausa
+      if (this.pausa) this.pausadoDesde = this.ctx.ahora()
+      else {
+        const demora = this.ctx.ahora() - this.pausadoDesde
+        this.proxima += demora
+        if (this.finSinCanto !== undefined) this.finSinCanto += demora
+      }
+    }
+    if (Object.hasOwn(INTERVALOS, datos.velocidad)) {
+      this.velocidad = datos.velocidad
+      this.proxima = this.ctx.ahora() + INTERVALOS[this.velocidad]
+    }
+    this.ctx.actualizar()
+  }
+
+  onPlayerInput(id, input) {
+    const datos = this.jugadores.get(id)
+    if (!datos || this.pausa || this.finalizada || this.terminarEn !== null || input?.tipo !== INPUT.ELEGIR) return
+    const valor = input.valor
+    if (valor === 'auto') {
+      datos.automatico = !datos.automatico
+      if (datos.automatico) for (const n of datos.carton.flat()) if (this.salidos.includes(n)) datos.marcados.add(n)
+    } else if (Number.isInteger(valor)) {
+      if (!datos.carton.flat().includes(valor) || !this.salidos.includes(valor)) return
+      if (datos.marcados.has(valor)) datos.marcados.delete(valor)
+      else datos.marcados.add(valor)
+    } else if (valor === 'linea' || valor === 'bingo') {
+      if (this.salidos.length < datos.bloqueoHasta || (valor === 'linea' && datos.lineaCantada)) return
+      const completa = fila => fila.filter(Number.isInteger).every(numero => datos.marcados.has(numero) && this.salidos.includes(numero))
+      const valido = valor === 'linea' ? datos.carton.some(completa) : datos.carton.every(completa)
+      if (!valido) {
+        datos.bloqueoHasta = this.salidos.length + 1
+        this.ctx.presentador?.('fallo-tonto', { jugadorId: id })
+      } else if (valor === 'linea') {
+        datos.lineaCantada = true
+        datos.aviso = '¡Línea conseguida!'
+        this.ctx.sumarPuntos(id, 50, 'Línea')
+        this.ctx.presentador?.('linea', { jugadorId: id })
+      } else {
+        this.ctx.sumarPuntos(id, 100, 'Bingo')
+        this.ganador = id
+        this.terminarEn = this.ctx.ahora() + 4000
+        this.ctx.presentador?.('final', { jugadorId: id })
+      }
+    } else return
+    this.ctx.actualizar()
+  }
+
+  turnoCpu(id) {
+    const datos = this.jugadores.get(id)
+    if (!datos?.jugador.cpu || this.pausa || this.ctx.ahora() < datos.cpuDesde || this.finalizada || this.terminarEn !== null || this.salidos.length < datos.bloqueoHasta) return null
+    const completa = fila => fila.filter(Number.isInteger).every(n => datos.marcados.has(n))
+    if (datos.carton.every(completa)) return { tipo: INPUT.ELEGIR, valor: 'bingo' }
+    if (!datos.lineaCantada && datos.carton.some(completa)) return { tipo: INPUT.ELEGIR, valor: 'linea' }
+    return null
+  }
+
+  finalizar() {
+    if (this.finalizada) return
+    this.finalizada = true
+    this.ctx.terminar()
+  }
+
+  getHostState() {
+    const jugadores = [...this.jugadores.values()].map(({ jugador, carton, marcados }) => ({
+      id: jugador.id, nombre: jugador.nombre, avatar: jugador.avatar, color: jugador.color,
+      carton: carton.map(fila => fila.map(n => marcados.has(n) ? n : null)), marcados: marcados.size,
+    }))
+    return { fase: FASE.JUGANDO, juego: { id: 'bingo', meta: this.ctx.meta, estado: {
+      bolas: this.bolas, salidos: [...this.salidos], ultima: this.salidos.at(-1) ?? null,
+      jugadores, ganador: this.ganador ?? null, pausa: this.pausa, velocidad: this.velocidad,
+    } } }
+  }
+
+  getPlayerState(id) {
+    const datos = this.jugadores.get(id)
+    const estado = { pausa: this.pausa, velocidad: this.velocidad }
+    if (!datos) return { fase: FASE.JUGANDO, estado, mando: { modo: MANDO.ESPERA, texto: 'Mira la tele' } }
+    return { fase: FASE.JUGANDO, estado, mando: {
+      modo: MANDO.CARTON, carton: datos.carton.map(fila => [...fila]), marcados: [...datos.marcados],
+      salidos: [...this.salidos], automatico: datos.automatico, bloqueo: this.salidos.length < datos.bloqueoHasta,
+      lineaCantada: datos.lineaCantada, aviso: datos.aviso, pausa: this.pausa, velocidad: this.velocidad,
+    } }
+  }
+}

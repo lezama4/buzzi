@@ -99,6 +99,7 @@ export class Sesion {
     this.opciones = opcionesIniciales()
     this.entendidos = new Set()
     this.appsJugadas = new Set()
+    this.memoriaApps = new Map()
     this.marcador = []
     this.errorPreparacion = null
     this.version = 0
@@ -163,6 +164,7 @@ export class Sesion {
     return {
       perfiles: perfiles.map(perfil => ({ ...perfil })), participantes: [...this.participantes],
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
+      ...(this.app?.manifest.id === 'bingo' ? { bolas: this.opciones.bolas } : {}),
       admiteCpu: this.admiteCpu(Math.min(5, cantidad + Math.max(1, this.cpus.length))),
       errorPreparacion: this.errorPreparacion,
     }
@@ -199,7 +201,8 @@ export class Sesion {
     if (!yo) return null
     const espectador = this.espectador(jugadorId)
     const jugando = this.fase === FASE.JUGANDO
-    const partida = jugando && !espectador && this.llamar('getPlayerState', juego => juego.getPlayerState(jugadorId))
+    const dirigeBingo = this.app?.manifest.id === 'bingo' && this.sala.anfitrionId === jugadorId
+    const partida = jugando && (!espectador || dirigeBingo) && this.llamar('getPlayerState', juego => juego.getPlayerState(jugadorId))
     const { fase: faseJuego, juego, estado } = partida || {}
     let mando = partida?.mando ?? espera()
     if (espectador) mando = { modo: MANDO.ESPERA, texto: 'Estás de espectador. Mira la tele.' }
@@ -269,7 +272,7 @@ export class Sesion {
     if (!app?.Clase || app.manifest.estado !== 'disponible') return
     this.app = app
     this.cpus = []
-    this.opciones = opcionesIniciales()
+    this.opciones = app.manifest.id === 'bingo' ? { bolas: 30 } : opcionesIniciales()
     this.seleccionManual = false
     this.participantes = this.sala.jugadores.filter(jugador => jugador.conectado).map(({ id }) => id)
     this.cambiarFase(FASE.PREPARAR)
@@ -284,6 +287,9 @@ export class Sesion {
       return this.rechazarPreparacion('Elige al menos un perfil conectado y no lo repitas.')
     }
     const cpus = datos.cpu === undefined ? this.cpus : crearCpus(datos.cpu)
+    if (this.app.manifest.id === 'bingo' && cpus?.length > 3) {
+      return this.rechazarPreparacion('Puedes jugar contra un máximo de tres cartones CPU.')
+    }
     if (!cpus || perfiles.length + cpus.length > 5) {
       return this.rechazarPreparacion('Elige hasta cinco jugadores y una dificultad válida para cada CPU.')
     }
@@ -324,7 +330,10 @@ export class Sesion {
 
   elegirOpciones(datos) {
     let opciones
-    if (datos?.modo === 'rapida') opciones = opcionesIniciales()
+    if (this.app.manifest.id === 'bingo') {
+      if (![30, 60, 90].includes(datos?.bolas)) return
+      opciones = { bolas: datos.bolas }
+    } else if (datos?.modo === 'rapida') opciones = opcionesIniciales()
     else if (datos?.modo === 'manual' && Array.isArray(datos.juegos) && datos.juegos.length <= this.registro.size) {
       opciones = { modo: 'manual', juegos: [...new Set(datos.juegos.filter(id => this.registro.has(id)))] }
     } else return
@@ -384,6 +393,10 @@ export class Sesion {
 
   jugar() {
     const humanos = this.humanosElegidos.filter(jugador => jugador.conectado)
+    // Si alguien se desconecta durante la explicación, tampoco se juega en solitario.
+    if (this.app.manifest.id === 'bingo' && humanos.length === 1 && !this.cpus.length) {
+      this.cpus = crearCpus([{ dificultad: 'normal' }])
+    }
     this.errorPreparacion = this.validarPreparacion(humanos.length)
     if (this.errorPreparacion) return this.cambiarFase(FASE.PREPARAR)
     this.participantes = humanos.map(({ id }) => id)
@@ -394,7 +407,9 @@ export class Sesion {
     let instancia
     const vigente = () => instancia && this.juego === instancia
     try {
+      if (!this.memoriaApps.has(manifest.id)) this.memoriaApps.set(manifest.id, new Map())
       instancia = new Clase({
+        memoria: this.memoriaApps.get(manifest.id),
         id: manifest.id, meta: manifest, opciones: { ...this.opciones, numJugadores: jugadores.length },
         // La app conserva sus fases internas; los jugadores y sus puntos son los de la sesión.
         sala: { jugadores, fase: FASE.SALA }, registro: this.registro, partidaRapida: this.partidaRapida,

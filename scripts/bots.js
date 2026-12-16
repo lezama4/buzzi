@@ -16,7 +16,7 @@ export function leerArgumentos(argv) {
   const opciones = { ...OPCIONES_PREDETERMINADAS }
   const campos = {
     '--jugadores': 'jugadores', '--cpu': 'cpu', '--app': 'app', '--minijuego': 'minijuego', '--juego': 'minijuego',
-    '--url': 'url', '--semilla': 'semilla', '--juegos-dir': 'juegosDir',
+    '--url': 'url', '--semilla': 'semilla', '--juegos-dir': 'juegosDir', '--bolas': 'bolas',
   }
   for (let indice = 0; indice < argv.length; indice++) {
     const argumento = argv[indice]
@@ -27,13 +27,17 @@ export function leerArgumentos(argv) {
     const campo = campos[argumento]
     if (!campo || !argv[indice + 1] || argv[indice + 1].startsWith('--')) throw new Error(`Argumento inválido: ${argumento}`)
     const valor = argv[++indice]
-    opciones[campo] = ['jugadores', 'cpu', 'semilla'].includes(campo) ? Number(valor) : valor
+    opciones[campo] = ['jugadores', 'cpu', 'semilla', 'bolas'].includes(campo) ? Number(valor) : valor
   }
   validarOpciones(opciones)
   return opciones
 }
 
-function validarOpciones({ jugadores, cpu, app, minijuego, semilla }) {
+function validarOpciones({ jugadores, cpu, app, minijuego, semilla, bolas }) {
+  if (bolas !== undefined && (app !== 'bingo' || ![30, 60, 90].includes(bolas))) {
+    throw new Error('Bingo admite 30, 60 o 90 bolas')
+  }
+  if (app === 'bingo' && cpu > 3) throw new Error('Bingo admite hasta tres CPU')
   if (!Number.isInteger(jugadores) || jugadores < 1 || jugadores > 5) throw new Error('jugadores debe estar entre 1 y 5')
   if (!Number.isInteger(cpu) || cpu < 0 || cpu > 4) throw new Error('cpu debe estar entre 0 y 4')
   if (jugadores + cpu > 5) throw new Error('El total de jugadores y CPU no puede superar 5')
@@ -67,6 +71,16 @@ export function elegirInput(mando, azar) {
   if (!mando || mando.hecho) return null
   const elegir = lista => Array.isArray(lista) && lista.length ? lista[Math.floor(azar() * lista.length)] : undefined
   if (mando.modo === MANDO.PULSADOR) return { tipo: INPUT.PULSAR }
+  if (mando.modo === MANDO.CARTON) {
+    if (mando.pausa || mando.bloqueo || !mando.carton?.length) return null
+    const numeros = mando.carton.flat().filter(Number.isInteger)
+    const falta = numeros.find(n => mando.salidos.includes(n) && !mando.marcados.includes(n))
+    if (falta !== undefined) return { tipo: INPUT.ELEGIR, valor: falta }
+    const completa = fila => fila.filter(Number.isInteger).every(n => mando.marcados.includes(n))
+    if (mando.carton.every(completa)) return { tipo: INPUT.ELEGIR, valor: 'bingo' }
+    if (!mando.lineaCantada && mando.carton.some(completa)) return { tipo: INPUT.ELEGIR, valor: 'linea' }
+    return null
+  }
   if (mando.modo === MANDO.COLORES) {
     const colores = [0, 1, 2, 3].filter(color => !(mando.deshabilitados || []).includes(color))
     return colores.length ? { tipo: INPUT.COLOR, valor: elegir(colores) } : null
@@ -157,6 +171,7 @@ export async function jugarPartida(opciones = {}) {
     function preparar(estado, cambioFase) {
       if (estado.errorPreparacion) return rechazar(new Error(estado.errorPreparacion))
       const manual = config.minijuego !== 'rapida'
+      if (cambioFase && config.bolas) dirigir(ACCION.OPCIONES_APP, { bolas: config.bolas })
       if (cambioFase && manual) dirigir(ACCION.OPCIONES_APP, { modo: 'manual', juegos: [config.minijuego] })
       if (!config.cpu) {
         if (cambioFase) dirigir(ACCION.MENU_OK)
@@ -202,6 +217,10 @@ export async function jugarPartida(opciones = {}) {
       }
 
       if (estado.fase === FASE.PREPARAR) preparar(estado, cambioFase)
+      if (config.app === 'bingo' && cambioFase && estado.fase === FASE.JUGANDO) {
+        if (estado.juego?.estado?.bolas !== (config.bolas ?? 30)) return rechazar(new Error('Formato de Bingo incorrecto'))
+        dirigir(ACCION.OPCIONES_APP, { velocidad: 'rapida' })
+      }
 
       if (estado.faseJuego === FASE.EXPLICACION && config.prueba && !pruebaPedida) {
         pruebaPedida = true

@@ -168,7 +168,7 @@ function crearEditorCpu() {
 
   return (cpu, admiteCpu, cantidad) => {
     panel.hidden = !admiteCpu && !cpu.length
-    anadir.disabled = !admiteCpu || !cantidad || cpu.length >= 4 || cantidad + cpu.length >= 5
+    anadir.disabled = !admiteCpu || !cantidad || (estado.app.id === 'bingo' && cpu.length >= 3) || cantidad + cpu.length >= 5
     quitar.disabled = !cpu.length
     while (filas.children.length > cpu.length) filas.lastElementChild.remove()
     cpu.forEach(({ dificultad }, indice) => {
@@ -250,6 +250,8 @@ function pintarPreparacion() {
   }
   editorCpu(cpu, admiteCpu, cantidad)
   const esBuzzi = app.id === 'buzzi'
+  el('opciones-bingo').hidden = app.id !== 'bingo'
+  if (app.id === 'bingo') el('bolas-bingo').value = opciones.bolas
   el('opciones-app').hidden = !esBuzzi
   if (esBuzzi) {
     el('modo-app').value = opciones.modo
@@ -464,10 +466,11 @@ function celebrar() {
 
 function montarJuego(juego, esDemo) {
   const contenedor = document.createElement('div')
-  contenedor.className = 'juego-' + juego.id
+  const esApp = estado.app.id !== 'buzzi'
+  contenedor.className = (esApp ? 'app-' : 'juego-') + juego.id
   el(esDemo ? 'demo-juego' : 'minijuego').replaceChildren(contenedor)
 
-  const ruta = '/apps/buzzi/minijuegos/' + encodeURIComponent(juego.id)
+  const ruta = esApp ? '/apps/' + encodeURIComponent(estado.app.id) : '/apps/buzzi/minijuegos/' + encodeURIComponent(juego.id)
   const css = document.createElement('link')
   css.rel = 'stylesheet'
   css.href = ruta + '/host.css'
@@ -575,11 +578,12 @@ function cambiarVista(juego) {
         parrafo.textContent = frase
         return parrafo
       }))
-      el('demo-juego').hidden = !minijuego || minijuego.yaJugado
+      const demo = minijuego ?? (estado.app.id !== 'buzzi' ? estado.app : null)
+      el('demo-juego').hidden = !demo || yaJugado
       presentador('hablar')
       textoVoz = frases.join(' ')
       hablar()
-      if (minijuego && !minijuego.yaJugado) montarJuego(minijuego, true)
+      if (demo && !yaJugado) montarJuego(demo, true)
       break
     }
     case FASE.JUGANDO:
@@ -706,6 +710,9 @@ el('menu-anterior').addEventListener('click', () => enviarAccion(ACCION.MENU_MOV
 el('menu-elegir').addEventListener('click', () => enviarAccion(ACCION.MENU_OK))
 el('menu-siguiente').addEventListener('click', () => enviarAccion(ACCION.MENU_MOVER, { dx: 1, dy: 0 }))
 el('modo-app').addEventListener('change', cambiarMinijuegos)
+el('bolas-bingo').addEventListener('change', evento => {
+  enviarAccion(ACCION.OPCIONES_APP, { bolas: Number(evento.target.value) })
+})
 el('preparar-volver').addEventListener('click', confirmarVuelta)
 el('preparar-empezar').addEventListener('click', () => enviarAccion(ACCION.MENU_OK))
 el('podio-volver').addEventListener('click', () => enviarAccion(ACCION.SIGUIENTE))

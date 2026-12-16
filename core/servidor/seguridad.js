@@ -68,6 +68,11 @@ export function validaAccion(mensaje) {
       if (datos === undefined || Object.keys(datos).length === 0) return true
       return datos.modo === 'rapida' || (datos.modo === 'manual' && identificadores(datos.juegos, 100))
     case ACCION.OPCIONES_APP:
+      if (datos && Object.keys(datos).length === 1) {
+        if ('bolas' in datos) return [30, 60, 90].includes(datos.bolas)
+        if ('pausa' in datos) return typeof datos.pausa === 'boolean'
+        if ('velocidad' in datos) return ['lenta', 'normal', 'rapida'].includes(datos.velocidad)
+      }
       return datos?.modo === 'rapida' || (datos?.modo === 'manual' && identificadores(datos.juegos, 100))
     case ACCION.LIBERAR_PERFIL:
       return textoAcotado(datos?.perfilId, 64)

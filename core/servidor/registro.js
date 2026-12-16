@@ -60,7 +60,7 @@ export async function cargarApps(directorio) {
       console.warn(`No se pudo cargar la app ${id}: ${error.message}`)
     }
   }
-  const orden = ['bingo', 'quien-es-quien', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas']
+  const orden = ['buzzi', 'bingo', 'quien-es-quien', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas']
   const prioridad = id => {
     const indice = orden.indexOf(id)
     return indice < 0 ? orden.length : indice
@@ -68,10 +68,6 @@ export async function cargarApps(directorio) {
   return new Map([...apps].sort(([idA, a], [idB, b]) => {
     const disponibles = Number(b.manifest.estado === 'disponible') - Number(a.manifest.estado === 'disponible')
     if (disponibles) return disponibles
-    if (a.manifest.estado === 'proximamente') {
-      const diferencia = prioridad(idA) - prioridad(idB)
-      if (diferencia) return diferencia
-    }
-    return idA.localeCompare(idB)
+    return prioridad(idA) - prioridad(idB) || idA.localeCompare(idB)
   }))
 }

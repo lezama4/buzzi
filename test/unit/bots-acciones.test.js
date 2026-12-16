@@ -15,3 +15,17 @@ test('el bot descarta opciones inválidas y mandos ya completados', () => {
   assert.equal(elegirInput({ modo: MANDO.REJILLA, opciones: [{ valor: {} }] }, azar), null)
   assert.equal(elegirInput({ modo: MANDO.REJILLA, opciones: [{ valor: 1 }], hecho: true }, azar), null)
 })
+
+test('el bot de Bingo marca solo bolas cantadas y espera si el bombo está en pausa', () => {
+  const mando = { modo: MANDO.CARTON, carton: [[1, null, 2], [3, 4, null]], salidos: [1, 2], marcados: [1] }
+  assert.deepEqual(elegirInput(mando), { tipo: INPUT.ELEGIR, valor: 2 })
+  mando.marcados.push(2)
+  assert.equal(elegirInput(mando).valor, 'linea')
+  mando.lineaCantada = true
+  assert.equal(elegirInput(mando), null)
+  mando.salidos.push(3, 4)
+  mando.marcados.push(3, 4)
+  assert.equal(elegirInput(mando).valor, 'bingo')
+  assert.equal(elegirInput({ ...mando, pausa: true }), null)
+  assert.equal(elegirInput({ ...mando, bloqueo: true }), null)
+})
