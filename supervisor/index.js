@@ -5,6 +5,7 @@ import { createServer } from 'node:net'
 import { setTimeout as esperar } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { crearAlmacen } from './almacen.js'
+import { crearCopia } from './copias.js'
 import { evitarSuspension } from './energia.js'
 import { compararVersiones, crearReleases } from './releases.js'
 
@@ -433,6 +434,7 @@ export async function iniciarSupervisor({
       await esperar(Math.min(100, Math.max(1, limite - performance.now())))
     }
     await almacen.iniciar()
+    await crearCopia(almacen.datos).catch(() => registrar('No se pudo crear o verificar la copia de seguridad.'))
     await releases.iniciar()
     disco = await almacen.leerEstado()
     fallidas = await almacen.leerFallidas()

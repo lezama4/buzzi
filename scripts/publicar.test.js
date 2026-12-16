@@ -47,11 +47,13 @@ function repositorio(comprobar) {
     }))
     writeFileSync(join(raiz, 'config.json'), '{}')
     writeFileSync(join(raiz, '.gitignore'), 'worktrees/\n')
-    for (const carpeta of ['config', 'core', 'apps', 'docs', 'scripts']) mkdirSync(join(raiz, carpeta))
+    for (const carpeta of ['config', 'core', 'apps', 'supervisor', 'instalador', 'docs', 'scripts']) mkdirSync(join(raiz, carpeta))
     mkdirSync(join(raiz, 'core', 'test'))
     writeFileSync(join(raiz, 'core', 'servidor.js'), 'servidor')
     writeFileSync(join(raiz, 'core', 'servidor.test.js'), 'prueba')
     writeFileSync(join(raiz, 'core', 'test', 'datos'), 'prueba')
+    writeFileSync(join(raiz, 'supervisor', 'index.js'), 'supervisor')
+    writeFileSync(join(raiz, 'instalador', 'instalar.ps1'), 'instalador')
     writeFileSync(join(raiz, 'docs', 'documento'), 'documento')
     writeFileSync(join(raiz, 'scripts', 'herramienta'), 'herramienta')
     git('add', '.')
@@ -68,6 +70,8 @@ test('selecciona archivos sin pruebas ni herramientas', () => {
     mkdirSync(destino, { recursive: true })
     copiarFuentes(raiz, destino)
     assert.ok(existsSync(join(destino, 'core', 'servidor.js')))
+    assert.ok(existsSync(join(destino, 'supervisor', 'index.js')))
+    assert.ok(existsSync(join(destino, 'instalador', 'instalar.ps1')))
     for (const ruta of ['core/test', 'core/servidor.test.js', 'docs', 'scripts']) {
       assert.equal(existsSync(join(destino, ruta)), false, ruta)
     }

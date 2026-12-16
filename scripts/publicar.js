@@ -46,7 +46,7 @@ export function copiarFuentes(raiz, destino) {
   const archivosRaiz = new Set(['package.json', 'package-lock.json', 'config.json'])
   for (const ruta of archivos) {
     const partes = ruta.split('/')
-    const permitido = archivosRaiz.has(ruta) || ['config', 'core', 'apps'].includes(partes[0])
+    const permitido = archivosRaiz.has(ruta) || ['config', 'core', 'apps', 'supervisor', 'instalador'].includes(partes[0])
     if (!permitido || partes.includes('test') || ruta.endsWith('.test.js')) continue
     const origen = join(raiz, ruta)
     const salida = join(destino, ruta)
