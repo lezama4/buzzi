@@ -277,3 +277,60 @@ select {
   .modo-nuevo { animation: none; }
   .mando button { transition: none; }
 }
+
+.perfiles {
+  text-align: start;
+}
+
+.perfiles h2 { font-size: 1.65rem; }
+
+.tarjetas-perfil,
+#perfil-recordado:not(:empty) {
+  display: grid;
+  gap: 0.65rem;
+}
+
+#perfil-recordado:not(:empty) { margin-block-end: 1rem; }
+#perfil-recordado > p { margin: 0; font-size: 1.35rem; }
+#actualizar-perfiles { margin-block-start: 1rem; width: 100%; }
+
+.mando .tarjeta-perfil {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.75rem;
+  border-inline-start: 0.45rem solid var(--color-jugador);
+  text-align: start;
+  font-size: 1.3rem;
+}
+
+.tarjeta-perfil > span { font-size: 1.75rem; }
+.tarjeta-perfil > small { margin-inline-start: auto; font-size: 0.8rem; }
+
+.mando #cambiar-perfil {
+  align-self: end;
+  min-height: 2.75rem;
+  background: #272f42;
+  box-shadow: none;
+  font-size: 0.9rem;
+}
+
+.controles-anfitrion .cruceta {
+  display: grid;
+  grid-template-areas: ". arriba ." "izquierda ok derecha" ". abajo .";
+  grid-template-columns: repeat(3, minmax(3.2rem, 1fr));
+  gap: 0.4rem;
+  width: min(100%, 16rem);
+  margin-inline: auto;
+}
+
+.controles-anfitrion .cruceta button { font-size: 1.35rem; }
+
+.controles-mando .mando-sencillo button {
+  min-height: 5rem;
+  width: 100%;
+}
+
+.mando .mando-sencillo .elegir-color { color: #171922; }
+.mando .mando-sencillo .elegir-color:disabled { color: #d3d5df; }
+.posicion-opcion { margin: 0; color: #bac5de; }

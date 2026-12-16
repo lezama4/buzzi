@@ -58,6 +58,63 @@ function entradaTexto(contenedor, mando, enviar, borrador) {
   contenedor.append(formulario)
 }
 
+function opcionesSencillas(mando) {
+  switch (mando.modo) {
+    case MANDO.COLORES:
+      return COLORES.flatMap((color, valor) => mando.deshabilitados?.includes(valor) ? [] : [{
+        texto: mando.etiquetas?.[valor] || color,
+        nombre: mando.etiquetas?.[valor] ? mando.etiquetas[valor] + ', ' + color : color,
+        clase: 'color-' + color,
+        input: { tipo: 'color', valor },
+      }])
+    case MANDO.VOTAR:
+      return (mando.opciones ?? []).map(({ valor, etiqueta, avatar }) => ({
+        texto: [avatar, etiqueta].filter(Boolean).join(' '),
+        input: { tipo: 'voto', valor },
+      }))
+    case MANDO.ESCRIBIR:
+      return (mando.sugerencias ?? []).map(texto => ({
+        texto,
+        input: { tipo: 'texto', valor: texto.slice(0, mando.maxLength ?? 60) },
+      }))
+    default:
+      return []
+  }
+}
+
+function elegirSencillo(contenedor, mando, enviar, omitir) {
+  contenedor.className = 'mando-opciones mando-sencillo'
+  const opciones = opcionesSencillas(mando)
+  if (mando.modo === MANDO.ESCRIBIR && !opciones.length) {
+    contenedor.append(boton('Saltar', omitir))
+    return
+  }
+  if (!opciones.length) return
+
+  let indice = 0
+  const etiqueta = elemento('p')
+  etiqueta.className = 'posicion-opcion'
+  etiqueta.setAttribute('aria-live', 'polite')
+  const crearBoton = mando.modo === MANDO.COLORES ? botonRapido : boton
+  const elegir = crearBoton('Elegir', () => enviar(opciones[indice].input))
+  const siguiente = boton('Otra opción', () => {
+    indice = (indice + 1) % opciones.length
+    actualizar()
+  })
+
+  function actualizar() {
+    const { texto, nombre, clase } = opciones[indice]
+    etiqueta.textContent = 'Opción ' + (indice + 1) + ' de ' + opciones.length
+    elegir.textContent = texto
+    elegir.setAttribute('aria-label', 'Elegir ' + (nombre || texto))
+    if (clase) elegir.className = clase + ' elegir-color'
+  }
+
+  actualizar()
+  contenedor.append(etiqueta, elegir)
+  if (opciones.length > 1) contenedor.append(siguiente)
+}
+
 export function crearPintorMando(contenedor, { enviar, entendido }) {
   let anterior
   let modoAnterior
@@ -65,15 +122,19 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
   let mensaje
   let hecho
   let acciones
+  let omitido = false
 
-  return (mando, reiniciar = false) => {
-    const clave = JSON.stringify([mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias])
+  return (mando, reiniciar = false, sencillo = false) => {
+    const reducir = sencillo && [MANDO.COLORES, MANDO.VOTAR, MANDO.ESCRIBIR].includes(mando.modo)
+    const clave = JSON.stringify([mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias, reducir,
+      reducir && mando.deshabilitados, reducir && mando.maxLength])
     // Los cambios de texto conservan el input, su selección y el teclado abierto.
     if (reiniciar || anterior !== clave) {
       const borrador = !reiniciar && mando.modo === MANDO.ESCRIBIR
         ? acciones?.querySelector('input')?.value ?? ''
         : ''
       anterior = clave
+      omitido = false
       const vista = elemento('div')
       vista.className = 'mando-modo'
       vista.dataset.modo = mando.modo
@@ -89,7 +150,14 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
       vista.append(titulo, mensaje, hecho, acciones)
       contenedor.replaceChildren(vista)
 
-      switch (mando.modo) {
+      if (reducir) elegirSencillo(acciones, mando, enviar, () => {
+        // Sin una acción de omitir en el contrato, el juego conserva su propio plazo.
+        omitido = true
+        acciones.hidden = true
+        hecho.hidden = false
+        mensaje.hidden = true
+      })
+      else switch (mando.modo) {
         case MANDO.PULSADOR: {
           const pulsar = botonRapido('', () => enviar({ tipo: 'pulsar' }))
           pulsar.className = 'mando-pulsador'
@@ -125,7 +193,7 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
       }
     }
 
-    const ocupado = Boolean(mando.hecho)
+    const ocupado = Boolean(mando.hecho) || omitido
     titulo.textContent = mando.titulo ?? ''
     titulo.hidden = !mando.titulo
     hecho.hidden = !ocupado
@@ -138,11 +206,13 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
         texto = ''
         break
       case MANDO.COLORES:
+        if (reducir) break
         for (const [valor, opcion] of Array.from(acciones.children).entries()) {
           opcion.disabled = ocupado || (mando.deshabilitados?.includes(valor) ?? false)
         }
         break
       case MANDO.ESCRIBIR: {
+        if (reducir) break
         const entrada = acciones.querySelector('input')
         entrada.setAttribute('aria-label', texto || 'Tu respuesta')
         entrada.maxLength = mando.maxLength ?? 60
@@ -164,7 +234,7 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
       default:
         texto ||= '¡Espera!'
     }
-    if (mando.modo !== MANDO.COLORES) {
+    if (mando.modo !== MANDO.COLORES || reducir) {
       for (const boton of acciones.querySelectorAll('button')) boton.disabled = ocupado
     }
     mensaje.textContent = texto ?? ''
