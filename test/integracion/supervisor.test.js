@@ -346,3 +346,44 @@ test('Informa si el puerto sigue ocupado al arrancar', async t => {
   await assert.rejects(iniciarSupervisor({ raiz: e.raiz, remoto: e.remoto, puerto: ocupado.address().port,
     tiempos: { puerto: 100 } }), /puerto .* ocupado/)
 })
+
+
+test('Rollback manual espera punto seguro y vuelve a la versión anterior', { timeout: 20000 }, async t => {
+  const e = await entorno(t)
+  await e.publicar(v1)
+  await e.iniciar()
+  await e.esperarVersion(v1)
+  await e.publicar(v2)
+  await esperar(async () => (await e.prueba())?.disponible === v2, 'Falta candidata')
+  await e.prueba({ seguro: true })
+  await e.esperarVersion(v2)
+  await e.prueba({ seguro: false })
+  await e.prueba({ rollback: true })
+  await pausa(250)
+  assert.equal((await e.salud()).version, v2)
+  await e.prueba({ seguro: true })
+  await e.esperarVersion(v1)
+  await pausa(250)
+  assert.equal((await e.salud()).version, v1)
+  assert.ok((await json(join(e.datos, 'fallidas.json'))).versiones.includes(v2))
+})
+
+test('Rollback manual fallido recupera la versión actual sin bucle de reinicios', { timeout: 20000 }, async t => {
+  const e = await entorno(t)
+  await e.publicar(v1, { migrar: true })
+  await e.iniciar()
+  await e.esperarVersion(v1)
+  await e.publicar(v2)
+  await esperar(async () => (await e.prueba())?.disponible === v2, 'Falta candidata')
+  await e.prueba({ seguro: true })
+  await e.esperarVersion(v2)
+  await e.prueba({ seguro: true, rollback: true })
+  await esperar(async () => {
+    try { return (await json(join(e.datos, 'fallidas.json'))).versiones.includes(v1) } catch { return false }
+  }, 'La versión anterior no se descartó')
+  const recuperada = await e.esperarVersion(v2)
+  assert.equal(recuperada.checkpoint, true)
+  const pid = (await e.prueba()).pid
+  await pausa(400)
+  assert.equal((await e.prueba()).pid, pid)
+})

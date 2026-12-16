@@ -217,7 +217,7 @@ test('El supervisor recibe el punto seguro y confirma el checkpoint por IPC', { 
   })
   const inicio = once(hijo, 'message', { signal: limite() })
   await puerto
-  assert.deepEqual((await inicio)[0], { tipo: 'seguro', seguro: false })
+  assert.deepEqual((await inicio)[0], { tipo: 'seguro', seguro: true })
   const origen = `http://127.0.0.1:${salida.match(/:(\d+)\/host/)[1]}`
   const version = await leerJson('package.json')
   const release = await leerJson('release.json').catch(error => {
@@ -231,7 +231,9 @@ test('El supervisor recibe el punto seguro y confirma el checkpoint por IPC', { 
   const protocolo = once(tele, EV.PROTOCOLO, { signal: limite() })
   tele.connect()
   assert.deepEqual((await protocolo)[0], { protocolo: declarada.protocolo })
+  const salaInsegura = once(hijo, 'message', { signal: limite() })
   const { sala } = await ack(tele, EV.HOST_CREAR_SALA, {})
+  assert.deepEqual((await salaInsegura)[0], { tipo: 'seguro', seguro: false })
   const mando = await e.conectar(origen)
   await ack(mando, EV.JUGADOR_UNIRSE, { sala, perfilId: PERFIL })
   const llegadaMenu = once(hijo, 'message', { signal: limite() })
