@@ -40,14 +40,14 @@ export class Partida {
     // El getter puede cerrar la ronda; compón la instantánea después de llamarlo.
     const ronda = this.ronda
     const estado = ronda && this.llamarJuego('getHostState', () => ronda.juego.getHostState())
-    const { codigo, urls, ips, ipElegida, nombreJuego, anfitrionId } = this.sala
+    const { codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId } = this.sala
     const marcador = [FASE.MARCADOR, FASE.PODIO].includes(this.fase)
       ? this.sala.jugadores.map(({ id, puntos }) => ({
         jugadorId: id, puntos, puntosAntes: this.puntosAntes.get(id) ?? puntos,
       })).sort((a, b) => b.puntos - a.puntos)
       : []
     return {
-      sala: codigo, urls, ips, ipElegida, nombreJuego, fase: this.fase,
+      sala: codigo, urls, ips, ipElegida, nombreJuego, plataforma, fase: this.fase,
       jugadores: this.jugadores(), anfitrionId, marcador,
       juego: this.actual ? {
         id: this.actual.meta.id, meta: this.actual.meta, numero: this.indice + 1,

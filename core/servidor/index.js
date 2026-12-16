@@ -65,7 +65,7 @@ export async function arrancar({
   puerto = servidor.address().port
 
   const salas = new Salas({
-    maxJugadores: config.maxJugadores, nombreJuego: config.nombre,
+    maxJugadores: config.maxJugadores, plataforma: config.plataforma,
     ips: ipsLan(networkInterfaces()), puerto,
   })
 

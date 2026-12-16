@@ -87,7 +87,10 @@ for (const cantidad of [3, 8]) {
     const recuperada = esperar(tele, EV.HOST_ESTADO, (e) => e.sala === sala)
     const recuperacion = await tele.timeout(2000).emitWithAck(EV.HOST_CREAR_SALA, { sala })
     assert.equal(recuperacion.sala, sala)
-    assert.equal((await recuperada).jugadores.length, cantidad)
+    const estadoRecuperado = await recuperada
+    assert.equal(estadoRecuperado.jugadores.length, cantidad)
+    assert.equal(estadoRecuperado.nombreJuego, 'BUZZI')
+    assert.equal(estadoRecuperado.plataforma, 'Juegos en Casa')
 
     const seleccionar = { accion: ACCION.EMPEZAR, datos: { modo: 'manual', juegos: ['eco'] } }
     // El orden por socket permite comprobar el rechazo antes de empezar con el anfitrión.

@@ -12,9 +12,9 @@ const ficha = porId('ficha')
 const controles = porId('controles')
 const anfitrion = porId('anfitrion')
 const salaUrl = new URLSearchParams(location.search).get('sala')?.trim().toUpperCase()
-const claveSala = 'pulsa:sala'
-const claveId = 'pulsa:jugadorId'
-const canal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('pulsa:mandos') : null
+const claveSala = 'jec:sala'
+const claveId = 'jec:jugadorId'
+const canal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('jec:mandos') : null
 const errores = {
   'sala-no-existe': 'Esa sala no existe. Mira el código en la tele.',
   'nombre-repetido': 'Ese nombre ya está en uso. Elige otro.',

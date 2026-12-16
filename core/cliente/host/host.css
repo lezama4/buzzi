@@ -70,6 +70,7 @@ body {
 .cabecera, .ajustes, footer { display: flex; align-items: center; gap: .6em; }
 .cabecera, footer { justify-content: space-between; }
 .cabecera { grid-row: 1; }
+#nombre-plataforma { display: block; color: var(--suave); font-size: clamp(.85rem, 1.3vw, 1.5rem); }
 #conexion { grid-row: 2; margin: 0; }
 #conexion:empty { display: none; }
 h1, h2 {
