@@ -55,7 +55,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | F2.T1 | Servicio de contenido sin repeticiones (core/servidor/contenido) | TERRA | R.1 | hecha | tarea/f2-t1-contenido |
 | F2.2 | Foto de avatar + caricatura en la tele | – | F2.1 | pendiente | |
 | F2.3 | CPU + elegir jugadores (1-5) | – | F2.1 | pendiente | |
-| F2.4 | Motor del presentador + banco de frases | – | F2.1 | pendiente | |
+| F2.4 | Motor del presentador (SOL, tras F2.1) + banco local de frases (F2.T2, TERRA, en curso) | SOL/TERRA | F2.1 | en curso (banco) | tarea/f2-t2-frases |
 | F2.5 | Contrato de acciones (§8) + ctx.contenido conectado | – | F2.1, F2.T1 | pendiente | |
 | F2.6 | Manifests "próximamente", nueva-app/nuevo-minijuego, docs/CONTENIDO.md | – | F2.1 | pendiente | |
 
