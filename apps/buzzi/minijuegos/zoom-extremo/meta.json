@@ -1,0 +1,23 @@
+{
+  "id": "zoom-extremo",
+  "nombre": "Zoom extremo",
+  "tipo": "ver-oir",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "duracion_aprox": 70,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "usa_contenido": true,
+  "icono": "🔎",
+  "frase_mando": "Elige el color de la respuesta en cuanto lo sepas.",
+  "explicacion": [
+    "Una imagen aparece muy, muy de cerca.",
+    "Se aleja poco a poco: elige qué crees que es.",
+    "¡Cuanto antes aciertes, más puntos ganas!"
+  ],
+  "explicacion_corta": "La imagen se aleja. ¡Adivina qué es!",
+  "consejo_nino": "Si necesitas una pista, espera a que se aleje un poco más.",
+  "demo": { "segundos": 8 },
+  "acciones": { "color": { "normal": "boton", "sencillo": "boton", "movimiento": "boton" } }
+}
