@@ -52,7 +52,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | Id | Tarea | Quién | Depende de | Estado | Rama |
 |---|---|---|---|---|---|
 | F2.1 | Perfiles fijos + sesión + menú + registro de apps + BUZZI contenedora + control sencillo + bots --app | SOL | R.1 | en curso | tarea/f2-1-sesion |
-| F2.T1 | Servicio de contenido sin repeticiones (core/servidor/contenido) | TERRA | R.1 | en curso | tarea/f2-t1-contenido |
+| F2.T1 | Servicio de contenido sin repeticiones (core/servidor/contenido) | TERRA | R.1 | hecha | tarea/f2-t1-contenido |
 | F2.2 | Foto de avatar + caricatura en la tele | – | F2.1 | pendiente | |
 | F2.3 | CPU + elegir jugadores (1-5) | – | F2.1 | pendiente | |
 | F2.4 | Motor del presentador + banco de frases | – | F2.1 | pendiente | |
