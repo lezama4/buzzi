@@ -184,6 +184,10 @@ footer small { font-size: 1em; }
 }
 .plato[data-fase="jugando"] .presentador { width: 63%; }
 .plato[data-fase="jugando"] .presentador .bocadillo { width: min(33vw, 12em); }
+.plato:is([data-fase="marcador"], [data-fase="podio"]) .presentador .bocadillo {
+  width: 100%;
+  font-size: var(--tam-pequeno);
+}
 .micro[data-efecto="entrar"] { animation: entrada-micro 680ms ease-out both; }
 .micro[data-efecto="hablar"] { animation: habla-micro 650ms ease-in-out infinite; }
 .micro[data-efecto="celebrar"] { animation: celebra-micro 680ms ease-out both; }

@@ -279,15 +279,21 @@ function sonido(nombre) {
   })
 }
 
+function ocultarMensajePresentador() {
+  clearTimeout(temporizadorMensaje)
+  mensajePresentador.hidden = true
+  delete mensajePresentador.dataset.animacion
+  if (micro.dataset.efecto === 'hablar' && escenaActual() !== FASE.EXPLICACION) animar(micro)
+}
+
 function presentador(animacion, texto) {
   if (typeof texto === 'string') {
+    if (!texto) return ocultarMensajePresentador()
     clearTimeout(temporizadorMensaje)
-    mensajePresentador.hidden = !texto
     mensajePresentador.textContent = texto
-    if (texto) temporizadorMensaje = setTimeout(() => {
-      mensajePresentador.hidden = true
-      if (micro.dataset.efecto === 'hablar' && escenaActual() !== FASE.EXPLICACION) animar(micro)
-    }, 4000)
+    mensajePresentador.dataset.animacion = animacion ?? 'hablar'
+    mensajePresentador.hidden = false
+    temporizadorMensaje = setTimeout(ocultarMensajePresentador, 4000)
   }
   if (animacion === 'hablar' || (!animacion && texto)) animar(micro, 'hablar')
   else if (['entrar', 'celebrar', 'burlarse'].includes(animacion)) {
@@ -377,8 +383,6 @@ function limpiarVista() {
     anterior.css.remove()
     anterior.contenedor.remove()
   }
-  clearTimeout(temporizadorMensaje)
-  mensajePresentador.hidden = true
   animar(micro)
   clearTimeout(temporizadorConfeti)
   confeti.hidden = true
@@ -388,6 +392,8 @@ function limpiarVista() {
 function cambiarVista(juego) {
   limpiarVista()
   const escena = escenaActual()
+  if ([FASE.SALA, FASE.MENU, FASE.PREPARAR].includes(escena)) ocultarMensajePresentador()
+  else if (!mensajePresentador.hidden) animar(micro, 'hablar')
   for (const [fase, seccion] of Object.entries(vistas)) seccion.hidden = fase !== escena
   plato.dataset.fase = escena
   el('ayuda-teclado').textContent = escena === FASE.MENU
@@ -474,6 +480,7 @@ socket.on('disconnect', (motivo) => {
   mejorando = false
   pintarAvisoActualizacion()
   limpiarVista()
+  ocultarMensajePresentador()
   el('conexion').textContent = motivo === 'io server disconnect'
     ? 'La tele se abrió en otra pestaña'
     : 'Sin conexión. Reconectando…'
@@ -515,7 +522,7 @@ socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
     case 'sonido':
       sonido(datos?.nombre)
       break
-    case 'presentador':
+    case EV.PRESENTADOR:
       presentador(datos?.animacion, datos?.texto)
       break
     case 'confeti':
