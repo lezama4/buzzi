@@ -1,5 +1,5 @@
 // Contrato de eventos de Socket.IO entre servidor, tele (/host), mandos (/play) y bots.
-// Lo importan el servidor (Node) y el navegador (servido en /shared/eventos.js).
+// Lo importan el servidor (Node) y el navegador (servido en /core/compartido/eventos.js).
 // Si cambias un nombre aquí, cámbialo en docs/ARQUITECTURA.md.
 
 export const EV = {
@@ -9,7 +9,9 @@ export const EV = {
   HOST_ACCION: 'host:accion',             // datos: { accion, datos } (teclado de la tele, mismas acciones que el anfitrión)
 
   // ---- Mando -> servidor ----
-  JUGADOR_UNIRSE: 'jugador:unirse',       // datos: { sala, jugadorId?, nombre, avatar, nivel } -> ack { ok, jugadorId, error? }
+  JUGADOR_PERFILES: 'jugador:perfiles',   // datos: { sala } -> ack { ok, perfiles }
+  JUGADOR_UNIRSE: 'jugador:unirse',       // datos: { sala, perfilId, dispositivoId } -> ack { ok, error? }
+  JUGADOR_SALIR: 'jugador:salir',
   JUGADOR_ENTENDIDO: 'jugador:entendido', // datos: {}
   JUGADOR_INPUT: 'jugador:input',         // datos: Input (ver ARQUITECTURA.md §4)
   ANFITRION_ACCION: 'anfitrion:accion',   // datos: { accion, datos } (solo lo acepta del anfitrión)
@@ -26,6 +28,12 @@ export const EV = {
 
 // Acciones del anfitrión (móvil del primer jugador) y del teclado de la tele.
 export const ACCION = {
+  MENU_MOVER: 'menu-mover',
+  MENU_OK: 'menu-ok',
+  VOLVER_MENU: 'volver-menu',
+  ELEGIR_JUGADORES: 'elegir-jugadores',
+  OPCIONES_APP: 'opciones-app',
+  LIBERAR_PERFIL: 'liberar-perfil',
   EMPEZAR: 'empezar',                 // datos: { modo: 'rapida' } | { modo: 'manual', juegos: [id, ...] }
   SIGUIENTE: 'siguiente',             // avanza de fase (cortinilla, marcador...)
   SALTAR: 'saltar',                   // salta la explicación o el minijuego actual
@@ -34,9 +42,12 @@ export const ACCION = {
   TERMINAR: 'terminar',               // ir al podio
 }
 
-// Fases de la partida (máquina de estados de server/partida.js).
+// La sesión y la secuencia interna de BUZZI comparten las fases de explicación y juego.
 export const FASE = {
   SALA: 'sala',
+  MENU: 'menu',
+  PREPARAR: 'preparar',
+  RESULTADOS: 'resultados',
   CORTINILLA: 'cortinilla',
   EXPLICACION: 'explicacion',
   JUGANDO: 'jugando',

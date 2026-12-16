@@ -17,31 +17,14 @@
     <form id="unirse" class="formulario-unirse" hidden>
       <label for="sala">Código de sala</label>
       <input id="sala" name="sala" maxlength="4" pattern="[A-HJ-NP-Za-hj-np-z]{4}" autocapitalize="characters" autocomplete="off" required>
-      <label for="nombre">Tu nombre</label>
-      <input id="nombre" name="nombre" maxlength="24" autocomplete="nickname" required>
-      <label for="avatar">Tu avatar</label>
-      <select id="avatar" name="avatar">
-        <option value="🦊">🦊 Zorro</option>
-        <option value="🐱">🐱 Gato</option>
-        <option value="🐶">🐶 Perro</option>
-        <option value="🐼">🐼 Panda</option>
-        <option value="🐸">🐸 Rana</option>
-        <option value="🐙">🐙 Pulpo</option>
-        <option value="🐵">🐵 Mono</option>
-        <option value="🦉">🦉 Búho</option>
-        <option value="🐨">🐨 Koala</option>
-        <option value="🦄">🦄 Unicornio</option>
-        <option value="🐧">🐧 Pingüino</option>
-        <option value="🦁">🦁 León</option>
-        <option value="🦋">🦋 Mariposa</option>
-        <option value="🐢">🐢 Tortuga</option>
-        <option value="🐰">🐰 Conejo</option>
-        <option value="🐯">🐯 Tigre</option>
-      </select>
-      <label for="nivel">Nivel</label>
-      <select id="nivel" name="nivel"></select>
-      <button>Unirse</button>
+      <button>Ver perfiles</button>
     </form>
+    <section id="perfiles" class="perfiles" aria-labelledby="titulo-perfiles" hidden>
+      <h2 id="titulo-perfiles">Elige tu perfil</h2>
+      <div id="perfil-recordado"></div>
+      <div id="tarjetas-perfil" class="tarjetas-perfil"></div>
+      <button id="actualizar-perfiles" type="button">Actualizar perfiles</button>
+    </section>
 
     <section id="partida" class="partida" aria-label="Tu partida" hidden>
       <div id="ficha" class="ficha-jugador">
@@ -51,6 +34,7 @@
           <span id="puntos-jugador"></span>
         </div>
       </div>
+      <button id="cambiar-perfil" type="button">Cambiar de jugador</button>
       <p id="ronda" class="ronda"></p>
       <div id="controles" class="controles-mando"></div>
       <section id="anfitrion" class="controles-anfitrion" aria-label="Controles del anfitrión" hidden></section>

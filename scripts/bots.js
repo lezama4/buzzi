@@ -2,15 +2,20 @@
 import { io } from 'socket.io-client'
 import { EV, ACCION, FASE, MANDO } from '../core/compartido/eventos.js'
 import { arrancar } from '../core/servidor/index.js'
+import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+const OPCIONES_PREDETERMINADAS = { jugadores: 4, app: 'buzzi', minijuego: 'rapida', semilla: 42, prueba: false, lento: false }
 const ESPERAS_PULSADOR = [[1400, 3000], [3650, 4050], [6250, 6500]]
 
 // Lee y valida las opciones de la línea de comandos.
 export function leerArgumentos(argv) {
-  const opciones = { jugadores: 4, juego: 'rapida', url: undefined, ninos: 1, semilla: 42, juegosDir: undefined, prueba: false, lento: false }
-  const campos = { '--jugadores': 'jugadores', '--juego': 'juego', '--url': 'url', '--ninos': 'ninos', '--semilla': 'semilla', '--juegos-dir': 'juegosDir' }
+  const opciones = { ...OPCIONES_PREDETERMINADAS }
+  const campos = {
+    '--jugadores': 'jugadores', '--app': 'app', '--minijuego': 'minijuego', '--juego': 'minijuego',
+    '--url': 'url', '--semilla': 'semilla', '--juegos-dir': 'juegosDir',
+  }
   for (let indice = 0; indice < argv.length; indice++) {
     const argumento = argv[indice]
     if (argumento === '--prueba' || argumento === '--lento') {
@@ -20,12 +25,16 @@ export function leerArgumentos(argv) {
     const campo = campos[argumento]
     if (!campo || !argv[indice + 1] || argv[indice + 1].startsWith('--')) throw new Error(`Argumento inválido: ${argumento}`)
     const valor = argv[++indice]
-    opciones[campo] = ['jugadores', 'ninos', 'semilla'].includes(campo) ? Number(valor) : valor
+    opciones[campo] = ['jugadores', 'semilla'].includes(campo) ? Number(valor) : valor
   }
-  if (!Number.isInteger(opciones.jugadores) || opciones.jugadores < 1 || opciones.jugadores > 8) throw new Error('jugadores debe estar entre 1 y 8')
-  if (!Number.isInteger(opciones.ninos) || opciones.ninos < 0 || opciones.ninos > opciones.jugadores) throw new Error('ninos debe estar entre 0 y jugadores')
-  if (!Number.isInteger(opciones.semilla)) throw new Error('semilla debe ser un entero')
+  validarOpciones(opciones)
   return opciones
+}
+
+function validarOpciones({ jugadores, app, minijuego, semilla }) {
+  if (!Number.isInteger(jugadores) || jugadores < 1 || jugadores > 5) throw new Error('jugadores debe estar entre 1 y 5')
+  if (!Number.isInteger(semilla)) throw new Error('semilla debe ser un entero')
+  if (app !== 'buzzi' && minijuego !== 'rapida') throw new Error('Solo BUZZI admite elegir un minijuego')
 }
 
 // Genera una secuencia reproducible.
@@ -81,7 +90,7 @@ export function comprobarEstadoJugador(estado) {
 
 // Ejecuta la partida y cierra conexiones y servidor incluso si falla.
 export async function jugarPartida(opciones = {}) {
-  const config = { jugadores: 4, juego: 'rapida', ninos: 1, semilla: 42, prueba: false, lento: false, ...opciones }
+  const config = { ...OPCIONES_PREDETERMINADAS, ...opciones }
   const azar = crearAzar(config.semilla)
   const sockets = []
   const temporizadores = new Set()
@@ -100,7 +109,7 @@ export async function jugarPartida(opciones = {}) {
     return timer
   }
   try {
-    leerArgumentos(['--jugadores', String(config.jugadores), '--ninos', String(config.ninos), '--semilla', String(config.semilla)])
+    validarOpciones(config)
     if (!config.url) app = await arrancar({ puerto: 0, dirJuegos: config.juegosDir || 'apps/buzzi/minijuegos' })
     const origen = config.url || `http://127.0.0.1:${app.puerto}`
     const conectar = () => new Promise((ok, error) => {
@@ -116,44 +125,74 @@ export async function jugarPartida(opciones = {}) {
     const bots = []
     let iniciado = false
     let pruebaPedida = false
-    let marcadorPendiente = false
+    let estabaEnMarcador = false
+    let faseAnterior
+    let clasificacion
     let estadoTele
+    const dirigir = (accion, datos) => bots[0].socket.emit(EV.ANFITRION_ACCION, { accion, datos })
+
     // La última conexión puede confirmarse después de llegar el estado de sala.
     function empezar() {
       if (iniciado || bots.length !== config.jugadores || estadoTele?.jugadores?.length !== config.jugadores) return
       iniciado = true
-      const datos = config.juego === 'rapida' ? { modo: 'rapida' } : { modo: 'manual', juegos: [config.juego] }
-      bots[0].socket.emit(EV.ANFITRION_ACCION, { accion: ACCION.EMPEZAR, datos })
+      dirigir(ACCION.EMPEZAR)
     }
+
     tele.on(EV.HOST_ESTADO, estado => {
       estadoTele = estado
       const serializado = JSON.stringify(estado)
       if (serializado !== anterior) cambio = Date.now()
       anterior = serializado
-      fase = estado.fase
+      fase = estado.faseJuego ?? estado.fase
+      const cambioFase = faseAnterior !== estado.fase
+      faseAnterior = estado.fase
       empezar()
-      if (fase === FASE.EXPLICACION && config.prueba && !pruebaPedida && bots.length) {
-        pruebaPedida = true
-        bots[0].socket.emit(EV.ANFITRION_ACCION, { accion: ACCION.RONDA_PRUEBA })
+
+      if (estado.fase === FASE.MENU) {
+        if (clasificacion) return resolver({ ok: true, clasificacion, faseFinal: estado.fase, errores: [] })
+        const elegida = estado.apps?.find(app => app.id === config.app)
+        if (elegida?.estado !== 'disponible') return rechazar(new Error('App no disponible: ' + config.app))
+        if (estado.seleccion === config.app) dirigir(ACCION.MENU_OK)
+        else dirigir(ACCION.MENU_MOVER, { dx: 1, dy: 0 })
       }
-      if (fase === FASE.MARCADOR && !marcadorPendiente) {
-        marcadorPendiente = true
+
+      if (estado.fase === FASE.PREPARAR) {
+        if (estado.errorPreparacion) return rechazar(new Error(estado.errorPreparacion))
+        if (cambioFase) {
+          if (config.minijuego !== 'rapida') {
+            dirigir(ACCION.OPCIONES_APP, { modo: 'manual', juegos: [config.minijuego] })
+          }
+          dirigir(ACCION.MENU_OK)
+        }
+      }
+
+      if (estado.faseJuego === FASE.EXPLICACION && config.prueba && !pruebaPedida) {
+        pruebaPedida = true
+        dirigir(ACCION.RONDA_PRUEBA)
+      }
+
+      const enMarcador = estado.faseJuego === FASE.MARCADOR
+      if (enMarcador && !estabaEnMarcador) {
         programar(() => {
-          marcadorPendiente = false
-          if (fase === FASE.MARCADOR) bots[0].socket.emit(EV.ANFITRION_ACCION, { accion: ACCION.SIGUIENTE })
+          if (estadoTele.faseJuego === FASE.MARCADOR) dirigir(ACCION.SIGUIENTE)
         }, 500)
       }
-      if (fase === FASE.PODIO) {
-        const jugadores = estado.jugadores || []
-        const clasificacion = (estado.marcador || jugadores).map(entrada => ({
-          nombre: jugadores.find(jugador => jugador.id === entrada.jugadorId)?.nombre || entrada.nombre,
-          puntos: entrada.puntos,
+      estabaEnMarcador = enMarcador
+
+      if (estado.fase === FASE.RESULTADOS && !clasificacion) {
+        clasificacion = estado.marcador.map(({ jugadorId, puntos }) => ({
+          nombre: estado.jugadores.find(jugador => jugador.id === jugadorId)?.nombre ?? jugadorId,
+          puntos,
         })).sort((primero, segundo) => segundo.puntos - primero.puntos)
-        resolver({ ok: true, clasificacion, errores: [] })
+        // No cerrar los sockets hasta confirmar que la sesión vuelve al menú.
+        dirigir(ACCION.SIGUIENTE)
       }
     })
     for (let indice = 0; indice < config.jugadores; indice++) {
       const socket = await conectar()
+      const tarjetas = await socket.timeout(5000).emitWithAck(EV.JUGADOR_PERFILES, { sala: sala.sala })
+      const perfil = tarjetas.ok && tarjetas.perfiles.find(({ ocupado }) => !ocupado)
+      if (!perfil) throw new Error('No quedan perfiles libres en la sala')
       const bot = { socket, pendiente: null, estado: null }
       const reaccion = crearReaccion(config.semilla, indice)
       bots.push(bot)
@@ -164,7 +203,7 @@ export async function jugarPartida(opciones = {}) {
         const anterior = bot.estado
         bot.estado = estado
         // Una instantánea no cambia la espera si el pulsador sigue activo.
-        if (bot.pendiente && anterior.fase === estado.fase &&
+        if (bot.pendiente && anterior.fase === estado.fase && anterior.faseJuego === estado.faseJuego &&
             anterior.mando.modo === MANDO.PULSADOR && estado.mando.modo === MANDO.PULSADOR &&
             !estado.mando.hecho) return
         if (bot.pendiente) {
@@ -194,14 +233,13 @@ export async function jugarPartida(opciones = {}) {
       }
       socket.on(EV.JUGADOR_ESTADO, recibirEstado)
       const ack = await socket.timeout(5000).emitWithAck(EV.JUGADOR_UNIRSE, {
-        sala: sala.sala, nombre: `Bot${indice + 1}`, avatar: '🐙',
-        nivel: indice >= config.jugadores - config.ninos ? 'nino' : 'adulto',
+        sala: sala.sala, perfilId: perfil.id, dispositivoId: randomUUID(),
       })
-      if (!ack.ok) throw new Error(`No se pudo unir Bot${indice + 1}: ${ack.error}`)
+      if (!ack.ok) throw new Error(`No se pudo unir ${perfil.nombre}: ${ack.error}`)
       empezar()
     }
     const vigilancia = setInterval(() => {
-      if (Date.now() - cambio >= 30000) rechazar(new Error(`Atascado en fase ${fase} durante 30 s`))
+      if (Date.now() - cambio >= 30000) rechazar(new Error(`Atascado en fase ${fase} durante 30 s (vuelta al menú)`))
     }, 1000)
     temporizadores.add(vigilancia)
     programar(() => rechazar(new Error('La partida superó 10 minutos')), 600000)
@@ -225,7 +263,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     if (!resultado.ok) throw new Error(resultado.errores.join(', '))
     console.log('🏆 Clasificación')
     resultado.clasificacion.forEach((jugador, indice) => console.log(`${indice + 1}. ${jugador.nombre}  ${jugador.puntos}`))
-    console.log(`✔ Partida completa en ${((Date.now() - inicio) / 1000).toFixed(1)} s`)
+    console.log(`✔ Partida completa en ${((Date.now() - inicio) / 1000).toFixed(1)} s (vuelta al menú)`)
   } catch (error) {
     console.error(`✖ ${error.message}`)
     process.exitCode = 1

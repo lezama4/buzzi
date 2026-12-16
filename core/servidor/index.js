@@ -8,15 +8,17 @@ import express from 'express'
 import QRCode from 'qrcode'
 import { Server } from 'socket.io'
 import { EV } from '../compartido/eventos.js'
-import { Partida } from './partida.js'
+import { Sesion } from './sesion.js'
 import { ipsLan } from './red.js'
-import { cargarJuegos, ID_JUEGO } from './registro.js'
+import { cargarApps, cargarJuegos, ID_JUEGO } from './registro.js'
 import { Salas } from './salas.js'
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url))
 const cliente = join(raiz, 'core', 'cliente')
-const buzzi = join(raiz, 'apps', 'buzzi')
+const directorioApps = join(raiz, 'apps')
+const buzzi = join(directorioApps, 'buzzi')
 const config = JSON.parse(readFileSync(join(raiz, 'config.json'), 'utf8'))
+const archivosApp = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'manifest.json'])
 const archivosJuego = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'meta.json'])
 
 export async function arrancar({
@@ -25,6 +27,7 @@ export async function arrancar({
 } = {}) {
   const directorio = resolve(dirJuegos)
   const registro = await cargarJuegos(directorio)
+  const apps = await cargarApps(directorioApps)
   const app = express()
 
   for (const vista of ['host', 'play']) {
@@ -47,6 +50,15 @@ export async function arrancar({
     if (!ID_JUEGO.test(id) || !/^[\w-]+\.svg$/i.test(archivo)) return res.sendStatus(404)
     res.sendFile(`${id}/svg/${archivo}`, { root: join(buzzi, 'data') })
   })
+  app.get('/apps/:id/:archivo', (req, res, next) => {
+    const { id, archivo } = req.params
+    if (!apps.has(id) || !archivosApp.has(archivo)) return res.sendStatus(404)
+    res.sendFile(`${id}/${archivo}`, { root: directorioApps }, error => {
+      if (error?.status === 404) res.sendStatus(404)
+      else if (error) next(error)
+    })
+  })
+  app.get('/api/apps', (_req, res) => res.json([...apps.values()].map(({ manifest }) => manifest)))
   app.get('/api/minijuegos', (_req, res) => res.json([...registro.values()].map(({ meta }) => meta)))
   app.get('/qr.svg', async (req, res) => {
     const { texto } = req.query
@@ -64,24 +76,28 @@ export async function arrancar({
   await once(servidor, 'listening')
   puerto = servidor.address().port
 
-  const salas = new Salas({
-    maxJugadores: config.maxJugadores, plataforma: config.plataforma,
-    ips: ipsLan(networkInterfaces()), puerto,
-  })
+  const salas = new Salas({ plataforma: config.plataforma, ips: ipsLan(networkInterfaces()), puerto })
 
   function preparar(sala) {
     sala.mandos = new Map()
-    sala.partida = new Partida({
-      sala, registro, partidaRapida: config.partidaRapida,
-      notificar: () => {
-        const fase = sala.fase
-        const host = sala.host && sala.partida.estadoHost()
-        const mandos = [...sala.mandos].map(([id, mando]) => [mando, sala.partida.estadoJugador(id)])
-        // Si un getter cerró la ronda, el cambio de fase ya notificó a todos.
-        if (fase !== sala.fase) return
-        if (host) sala.host.emit(EV.HOST_ESTADO, host)
-        for (const [mando, estado] of mandos) mando.emit(EV.JUGADOR_ESTADO, estado)
-      },
+    const publicar = () => {
+      const version = sala.sesion.version
+      const host = sala.host && sala.sesion.estadoHost()
+      const mandos = [...sala.mandos].map(([id, mando]) => [mando, sala.sesion.estadoJugador(id)])
+      // Si un getter cerró la ronda, el cambio de fase ya notificó a todos.
+      if (version !== sala.sesion.version) return
+      if (host) sala.host.emit(EV.HOST_ESTADO, host)
+      for (const [mando, estado] of mandos) mando.emit(EV.JUGADOR_ESTADO, estado)
+    }
+    const liberar = perfilId => {
+      if (!salas.liberar(sala, perfilId)) return false
+      const mando = sala.mandos.get(perfilId)
+      sala.mandos.delete(perfilId)
+      mando?.emit(EV.JUGADOR_EVENTO, { tipo: 'perfil-liberado' })
+      return true
+    }
+    sala.sesion = new Sesion({
+      sala, apps, registro, partidaRapida: config.partidaRapida, publicar, liberar,
       eventoHost: (tipo, datos) => sala.host?.emit(EV.HOST_EVENTO, { tipo, datos }),
       eventoJugador: (id, tipo, datos) => sala.mandos.get(id)?.emit(EV.JUGADOR_EVENTO, { tipo, datos }),
     })
@@ -97,13 +113,14 @@ export async function arrancar({
     const esMando = () => sala?.mandos.get(jugadorId) === socket
     const responder = (ack, datos) => { if (typeof ack === 'function') ack(datos) }
 
-    function desvincular() {
+    function desvincular(liberar = false) {
       if (esTele()) sala.host = null
       if (esMando()) {
         sala.mandos.delete(jugadorId)
         // Salas elige al siguiente anfitrión conectado antes de publicar el cambio.
-        salas.desconectar(sala, jugadorId)
-        if (!cerrando) sala.partida.cambioJugadores()
+        if (liberar) salas.liberar(sala, jugadorId)
+        else salas.desconectar(sala, jugadorId)
+        if (!cerrando) sala.sesion.cambioJugadores()
       }
       sala = undefined
       jugadorId = undefined
@@ -121,17 +138,25 @@ export async function arrancar({
       if (anterior && anterior !== socket) anterior.disconnect(true)
       const { codigo, urls, ips, ipElegida } = sala
       responder(ack, { ok: true, sala: codigo, urls, ips, ipElegida })
-      sala.partida.notificar()
+      sala.sesion.notificar()
     })
 
     socket.on(EV.HOST_ELEGIR_IP, (datos, ack) => {
       if (!esTele() || !salas.elegirIp(sala, datos?.ip)) return responder(ack, { ok: false })
       responder(ack, { ok: true, urls: sala.urls })
-      sala.partida.notificar()
+      sala.sesion.notificar()
     })
+
+    socket.on(EV.JUGADOR_PERFILES, (datos, ack) => responder(ack, salas.tarjetas(datos?.sala)))
+    socket.on(EV.JUGADOR_SALIR, () => { if (esMando()) desvincular(true) })
 
     socket.on(EV.JUGADOR_UNIRSE, (datos, ack) => {
       if (esTele()) return responder(ack, { ok: false, error: 'sala-no-existe' })
+      const destino = salas.buscar(datos?.sala)
+      if (!destino) return responder(ack, { ok: false, error: 'sala-no-existe' })
+      if (esMando() && (destino !== sala || datos?.perfilId !== jugadorId)) {
+        return responder(ack, { ok: false, error: 'perfil-ocupado' })
+      }
       const resultado = salas.unirse(datos ?? {})
       if (!resultado.ok) return responder(ack, resultado)
       if (sala !== resultado.sala || jugadorId !== resultado.jugadorId) desvincular()
@@ -141,29 +166,29 @@ export async function arrancar({
       sala.mandos.set(jugadorId, socket)
       // Al cerrar la conexión vieja no se marca al jugador como desconectado.
       if (anterior && anterior !== socket) anterior.disconnect(true)
-      responder(ack, { ok: true, jugadorId })
-      sala.partida.cambioJugadores()
+      responder(ack, { ok: true })
+      sala.sesion.cambioJugadores()
     })
 
     socket.on(EV.HOST_ACCION, datos => {
-      if (esTele()) sala.partida.accion(datos?.accion, datos?.datos)
+      if (esTele()) sala.sesion.accion(datos?.accion, datos?.datos)
     })
     socket.on(EV.ANFITRION_ACCION, datos => {
-      if (esMando() && jugadorId === sala.anfitrionId) sala.partida.accion(datos?.accion, datos?.datos)
+      if (esMando() && jugadorId === sala.anfitrionId) sala.sesion.accion(datos?.accion, datos?.datos)
     })
     socket.on(EV.JUGADOR_ENTENDIDO, () => {
-      if (esMando()) sala.partida.entendido(jugadorId)
+      if (esMando()) sala.sesion.entendido(jugadorId)
     })
     socket.on(EV.JUGADOR_INPUT, input => {
       const t = Date.now()
-      if (esMando()) sala.partida.input(jugadorId, input, t)
+      if (esMando()) sala.sesion.input(jugadorId, input, t)
     })
-    socket.on('disconnect', desvincular)
+    socket.on('disconnect', () => desvincular())
   })
 
   // El mismo reloj del servidor hace avanzar las cortinillas y los minijuegos.
   const intervalo = setInterval(() => {
-    for (const sala of salas.salas.values()) sala.partida.tick()
+    for (const sala of salas.salas.values()) sala.sesion.tick()
   }, 100)
 
   for (const ip of salas.ips) {
@@ -179,7 +204,7 @@ export async function arrancar({
         clearInterval(intervalo)
         cerrando = Promise.resolve().then(async () => {
           try {
-            for (const sala of salas.salas.values()) sala.partida.cerrarRonda()
+            for (const sala of salas.salas.values()) sala.sesion.cerrar()
           } finally {
             await io.close()
           }

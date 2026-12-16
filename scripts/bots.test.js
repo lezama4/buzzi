@@ -4,9 +4,20 @@ import { MANDO, FASE } from '../core/compartido/eventos.js'
 import { leerArgumentos, crearAzar, crearReaccion, elegirInput, comprobarEstadoJugador, jugarPartida } from './bots.js'
 
 test('lee opciones y rechaza valores inválidos', () => {
-  assert.equal(leerArgumentos([]).jugadores, 4)
-  assert.equal(leerArgumentos(['--jugadores', '8', '--ninos', '2', '--prueba']).ninos, 2)
-  assert.throws(() => leerArgumentos(['--jugadores', '9']))
+  const defaults = leerArgumentos([])
+  assert.equal(defaults.jugadores, 4)
+  assert.equal(defaults.app, 'buzzi')
+  assert.equal(defaults.minijuego, 'rapida')
+  const manual = leerArgumentos(['--jugadores', '5', '--app', 'buzzi', '--minijuego', 'semaforo', '--prueba'])
+  assert.equal(manual.jugadores, 5)
+  assert.equal(manual.minijuego, 'semaforo')
+  assert.equal(manual.prueba, true)
+  assert.equal(leerArgumentos(['--juego', 'eco']).minijuego, 'eco')
+  assert.equal(leerArgumentos(['--juego', 'rapida']).minijuego, 'rapida')
+  assert.equal(leerArgumentos(['--jugadores', '1']).jugadores, 1)
+  assert.throws(() => leerArgumentos(['--jugadores', '6']))
+  assert.throws(() => leerArgumentos(['--jugadores', '0']))
+  assert.throws(() => leerArgumentos(['--ninos', '1']), /Argumento inválido/)
 })
 
 test('la semilla reproduce la secuencia', () => {
@@ -16,7 +27,7 @@ test('la semilla reproduce la secuencia', () => {
 })
 
 test('los ritmos sembrados cubren ventanas tempranas y tardías sin mirar señales', () => {
-  for (const jugadores of [3, 8]) {
+  for (const jugadores of [3, 5]) {
     for (let semilla = 1; semilla <= 5; semilla++) {
       const reacciones = Array.from({ length: jugadores }, (_, indice) => crearReaccion(semilla, indice))
       const repeticion = Array.from({ length: jugadores }, (_, indice) => crearReaccion(semilla, indice))
@@ -55,22 +66,30 @@ test('comprueba el contrato del jugador', () => {
   assert.equal(comprobarEstadoJugador({}).length, 3)
 })
 
-for (const jugadores of [3, 8]) {
+for (const jugadores of [3, 5]) {
   test(`simula eco con ${jugadores} jugadores`, { timeout: 15000 }, async () => {
-    const resultado = await jugarPartida({ jugadores, juego: 'eco', juegosDir: 'test/fixtures/minijuegos', semilla: 1 })
+    const resultado = await jugarPartida({ jugadores, minijuego: 'eco', juegosDir: 'test/fixtures/minijuegos', semilla: 1 })
     assert.equal(resultado.ok, true, resultado.errores.join(', '))
-    assert.equal(resultado.clasificacion.length, jugadores)
+    assert.equal(resultado.faseFinal, FASE.MENU)
+    const nombres = ['Atxitxe', 'Leire', 'Belén', 'Amets', 'Koldobika'].slice(0, jugadores)
+    assert.deepEqual(new Set(resultado.clasificacion.map(({ nombre }) => nombre)), new Set(nombres))
   })
 }
 
 test('completa una ronda de prueba antes de la partida real', { timeout: 15000 }, async () => {
-  const resultado = await jugarPartida({ jugadores: 3, juego: 'eco', juegosDir: 'test/fixtures/minijuegos', prueba: true })
+  const resultado = await jugarPartida({ jugadores: 3, minijuego: 'eco', juegosDir: 'test/fixtures/minijuegos', prueba: true })
   assert.equal(resultado.ok, true, resultado.errores.join(', '))
   assert.equal(resultado.clasificacion.length, 3)
 })
 
 test('los bots vuelven a intentar el pulsador hasta completar eco', { timeout: 20000 }, async () => {
-  const resultado = await jugarPartida({ jugadores: 3, ninos: 1, juego: 'eco', juegosDir: 'test/fixtures/minijuegos', semilla: 1 })
+  const resultado = await jugarPartida({ jugadores: 3, minijuego: 'eco', juegosDir: 'test/fixtures/minijuegos', semilla: 1 })
   assert.equal(resultado.ok, true, resultado.errores.join(', '))
   assert.ok(resultado.clasificacion.some(({ puntos }) => puntos > 20), 'un bot debió pulsar más de una vez')
+})
+
+test('rechaza una app no disponible en lugar de esperar', { timeout: 5000 }, async () => {
+  const resultado = await jugarPartida({ jugadores: 1, app: 'no-existe' })
+  assert.equal(resultado.ok, false)
+  assert.deepEqual(resultado.errores, ['App no disponible: no-existe'])
 })

@@ -1,13 +1,12 @@
-import { randomInt, randomUUID } from 'node:crypto'
-import { FASE, NIVEL } from '../compartido/eventos.js'
+import { randomInt } from 'node:crypto'
+import { cargarPerfiles } from './perfiles.js'
 
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-const COLORES = ['#1565c0', '#e65100', '#2e7d32', '#ad1457', '#6a1b9a', '#00695c', '#795548', '#616161']
 
 export class Salas {
-  constructor({ maxJugadores = 8, nombreJuego = 'BUZZI', plataforma, ips = [], puerto = 3000 } = {}) {
+  constructor({ perfiles = cargarPerfiles(), nombreJuego = 'BUZZI', plataforma, ips = [], puerto = 3000 } = {}) {
     this.salas = new Map()
-    this.maxJugadores = maxJugadores
+    this.perfiles = perfiles
     this.nombreJuego = nombreJuego
     this.plataforma = plataforma
     this.ips = ips.length ? ips : ['127.0.0.1']
@@ -24,7 +23,7 @@ export class Salas {
       codigo = Array.from({ length: 4 }, () => LETRAS[randomInt(LETRAS.length)]).join('')
     } while (this.salas.has(codigo))
     const sala = {
-      codigo, fase: FASE.SALA, jugadores: [], anfitrionId: null,
+      codigo, jugadores: [], dispositivos: new Map(), anfitrionId: null,
       nombreJuego: this.nombreJuego, plataforma: this.plataforma, ips: this.ips,
     }
     this.elegirIp(sala, this.ips[0])
@@ -40,34 +39,45 @@ export class Salas {
     return true
   }
 
-  unirse({ sala: codigo, jugadorId, nombre, avatar, nivel } = {}) {
+  tarjetas(codigo) {
     const sala = this.buscar(codigo)
     if (!sala) return { ok: false, error: 'sala-no-existe' }
-    const existente = sala.jugadores.find(jugador => jugador.id === jugadorId)
-    if (existente) {
-      existente.conectado = true
-      sala.anfitrionId ??= existente.id
-      return { ok: true, sala, jugadorId: existente.id }
-    }
-    if (sala.fase !== FASE.SALA) return { ok: false, error: 'partida-empezada' }
+    const perfiles = [...this.perfiles.values()].map(({ id, nombre, apodo, avatar, color }) => ({
+      id, nombre, apodo, avatar, color, ocupado: sala.dispositivos.has(id),
+    }))
+    return { ok: true, perfiles }
+  }
 
-    const nombreLimpio = typeof nombre === 'string' ? nombre.trim().slice(0, 24) : ''
-    const clave = texto => texto.normalize('NFKC').toLowerCase()
-    // El protocolo no tiene un código separado para nombres vacíos.
-    if (!nombreLimpio || sala.jugadores.some(jugador => clave(jugador.nombre) === clave(nombreLimpio))) {
-      return { ok: false, error: 'nombre-repetido' }
+  unirse({ sala: codigo, perfilId, dispositivoId } = {}) {
+    const sala = this.buscar(codigo)
+    if (!sala) return { ok: false, error: 'sala-no-existe' }
+    const perfil = this.perfiles.get(perfilId)
+    if (!perfil || typeof dispositivoId !== 'string' || !dispositivoId.trim() || dispositivoId.length > 128) {
+      return { ok: false, error: 'perfil-ocupado' }
     }
-    if (sala.jugadores.length >= this.maxJugadores) return { ok: false, error: 'sala-llena' }
+    const dueño = sala.dispositivos.get(perfilId)
+    if (dueño && dueño !== dispositivoId) return { ok: false, error: 'perfil-ocupado' }
 
-    const id = randomUUID()
-    sala.jugadores.push({
-      id, nombre: nombreLimpio, avatar: typeof avatar === 'string' ? avatar.trim().slice(0, 16) : '',
-      nivel: nivel === NIVEL.NINO ? NIVEL.NINO : NIVEL.ADULTO,
-      color: COLORES[sala.jugadores.length % COLORES.length],
-      puntos: 0, conectado: true, equipo: null, fantasma: false,
+    // Un mismo dispositivo no puede reservar dos tarjetas en la misma sala.
+    for (const [id, dueño] of sala.dispositivos) {
+      if (id !== perfilId && dueño === dispositivoId) return { ok: false, error: 'perfil-ocupado' }
+    }
+    if (!dueño && sala.dispositivos.size >= 5) return { ok: false, error: 'perfil-ocupado' }
+
+    sala.dispositivos.set(perfilId, dispositivoId)
+    const existente = sala.jugadores.find(jugador => jugador.id === perfilId)
+    if (existente) existente.conectado = true
+    else sala.jugadores.push({
+      ...perfil, puntos: 0, conectado: true, cpu: false, dificultad: null, equipo: null, fantasma: false,
     })
-    sala.anfitrionId ??= id
-    return { ok: true, sala, jugadorId: id }
+    sala.anfitrionId ??= perfilId
+    return { ok: true, sala, jugadorId: perfilId }
+  }
+
+  liberar(sala, perfilId) {
+    if (!sala.dispositivos.delete(perfilId)) return false
+    this.desconectar(sala, perfilId)
+    return true
   }
 
   desconectar(sala, jugadorId) {

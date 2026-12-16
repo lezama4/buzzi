@@ -1,4 +1,4 @@
-import { ACCION, EV, FASE, NIVEL } from '/core/compartido/eventos.js'
+import { ACCION, EV, FASE, MANDO } from '/core/compartido/eventos.js'
 import { boton, crearPintorMando } from './mando.js'
 
 const socket = window.io({ autoConnect: false })
@@ -6,6 +6,9 @@ const porId = id => document.getElementById(id)
 const formulario = porId('unirse')
 const enviarFormulario = formulario.querySelector('button')
 const codigo = porId('sala')
+const perfiles = porId('perfiles')
+const tarjetas = porId('tarjetas-perfil')
+const perfilRecordado = porId('perfil-recordado')
 const aviso = porId('aviso')
 const partida = porId('partida')
 const ficha = porId('ficha')
@@ -13,14 +16,17 @@ const controles = porId('controles')
 const anfitrion = porId('anfitrion')
 const salaUrl = new URLSearchParams(location.search).get('sala')?.trim().toUpperCase()
 const claveSala = 'jec:sala'
-const claveId = 'jec:jugadorId'
-const canal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('jec:mandos') : null
+const clavePerfil = 'jec:perfilId'
+const claveDispositivo = 'jec:dispositivoId'
 const errores = {
   'sala-no-existe': 'Esa sala no existe. Mira el código en la tele.',
-  'nombre-repetido': 'Ese nombre ya está en uso. Elige otro.',
-  'sala-llena': 'La sala está llena.',
-  'partida-empezada': 'La partida ya ha empezado.',
+  'perfil-ocupado': 'Ese perfil está ocupado. Elige otro.',
 }
+
+// getRandomValues también está disponible al abrir el mando por HTTP en la LAN.
+const dispositivoId = localStorage.getItem(claveDispositivo) ||
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), valor => valor.toString(16).padStart(2, '0')).join('')
+localStorage.setItem(claveDispositivo, dispositivoId)
 
 let identidad
 let estado
@@ -29,95 +35,160 @@ let faseAnfitrion
 let bloqueo
 let solicitandoBloqueo = false
 let paginaActiva = true
+let consulta = 0
 
-porId('nivel').append(new Option('Adulto', NIVEL.ADULTO), new Option('Niño', NIVEL.NINO))
 codigo.value = salaUrl || sessionStorage.getItem(claveSala) || localStorage.getItem(claveSala) || ''
 
-canal?.addEventListener('message', ({ data }) => {
-  if (data?.tipo === 'consulta' && data.jugadorId === identidad?.jugadorId) {
-    canal.postMessage({ tipo: 'ocupado', jugadorId: data.jugadorId })
-  }
-})
-
-async function recuperarIdentidad() {
-  for (const almacen of [sessionStorage, localStorage]) {
-    const sala = almacen.getItem(claveSala)
-    const jugadorId = almacen.getItem(claveId)
-    if (!sala || !jugadorId || (salaUrl && salaUrl !== sala)) continue
-    // Las pestañas comparten localStorage: no reemplaces un mando que sigue abierto.
-    if (!canal || !await new Promise(resolve => {
-      const consulta = ({ data }) => {
-        if (data?.tipo === 'ocupado' && data.jugadorId === jugadorId) terminar(true)
-      }
-      const espera = setTimeout(() => terminar(false), 120)
-      function terminar(ocupado) {
-        clearTimeout(espera)
-        canal.removeEventListener('message', consulta)
-        resolve(ocupado)
-      }
-      canal.addEventListener('message', consulta)
-      canal.postMessage({ tipo: 'consulta', jugadorId })
-    })) return { sala, jugadorId }
-    // Si una pestaña duplicada copió sessionStorage, tampoco debe heredar su identidad.
-    if (almacen === sessionStorage) {
-      sessionStorage.removeItem(claveSala)
-      sessionStorage.removeItem(claveId)
-    }
-    return null
-  }
-  return null
+function leerIdentidad(almacen) {
+  const sala = almacen.getItem(claveSala)
+  const perfilId = almacen.getItem(clavePerfil)
+  return sala && perfilId ? { sala, perfilId } : null
 }
 
-function guardarIdentidad(sala, jugadorId) {
-  identidad = { sala, jugadorId }
+function guardarIdentidad(datos) {
+  identidad = datos
   for (const almacen of [localStorage, sessionStorage]) {
-    almacen.setItem(claveSala, sala)
-    almacen.setItem(claveId, jugadorId)
+    almacen.setItem(claveSala, datos.sala)
+    almacen.setItem(clavePerfil, datos.perfilId)
   }
   const url = new URL(location.href)
-  url.searchParams.set('sala', sala)
+  url.searchParams.set('sala', datos.sala)
   history.replaceState(null, '', url)
 }
 
-function unirse(datos) {
+function olvidarIdentidad(datos) {
+  if (!datos) return
+  for (const almacen of [localStorage, sessionStorage]) {
+    const guardado = leerIdentidad(almacen)
+    if (guardado?.sala !== datos.sala || guardado.perfilId !== datos.perfilId) continue
+    almacen.removeItem(clavePerfil)
+  }
+}
+
+function salaActual() {
+  return codigo.value.trim().toUpperCase()
+}
+
+function pintarPerfiles(sala, lista) {
+  const guardado = leerIdentidad(localStorage)
+  const recordado = guardado?.sala === sala && lista.find(perfil => perfil.id === guardado.perfilId)
+  perfilRecordado.replaceChildren()
+  tarjetas.replaceChildren()
+  if (recordado) {
+    const titulo = document.createElement('p')
+    titulo.textContent = '¿Eres ' + recordado.nombre + '?'
+    const cambiar = boton('Cambiar de jugador', () => {
+      if (recordado.ocupado) unirse(guardado, true)
+      else {
+        olvidarIdentidad(guardado)
+        pintarPerfiles(sala, lista)
+      }
+    })
+    perfilRecordado.append(titulo, boton('Entrar', () => unirse(guardado)), cambiar)
+    return
+  }
+  for (const perfil of lista) {
+    const tarjeta = boton(perfil.apodo ? perfil.nombre + ' · ' + perfil.apodo : perfil.nombre,
+      () => unirse({ sala, perfilId: perfil.id }))
+    tarjeta.className = 'tarjeta-perfil'
+    tarjeta.style.setProperty('--color-jugador', perfil.color)
+    tarjeta.disabled = perfil.ocupado
+    const avatar = document.createElement('span')
+    avatar.textContent = perfil.avatar
+    avatar.setAttribute('aria-hidden', 'true')
+    tarjeta.prepend(avatar)
+    if (perfil.ocupado) {
+      const ocupado = document.createElement('small')
+      ocupado.textContent = 'Ocupado'
+      tarjeta.append(ocupado)
+    }
+    tarjetas.append(tarjeta)
+  }
+}
+
+function pedirPerfiles(sala, mensaje = '') {
+  const vigente = ++consulta
+  perfiles.hidden = true
+  formulario.hidden = false
+  if (!sala || !socket.connected) return
+  aviso.textContent = 'Buscando perfiles…'
   enviarFormulario.disabled = true
-  aviso.textContent = datos.jugadorId ? 'Recuperando tu mando…' : 'Uniéndote a la sala…'
-  socket.timeout(5000).emit(EV.JUGADOR_UNIRSE, datos, (error, respuesta) => {
+  socket.timeout(5000).emit(EV.JUGADOR_PERFILES, { sala }, (error, respuesta) => {
+    if (vigente !== consulta) return
+    enviarFormulario.disabled = false
+    if (!socket.connected) return
+    if (error || !respuesta?.ok) {
+      aviso.textContent = error ? 'La sala no responde. Vuelve a intentarlo.' : errores['sala-no-existe']
+      return
+    }
+    pintarPerfiles(sala, respuesta.perfiles)
+    aviso.textContent = mensaje
+    perfiles.hidden = false
+  })
+}
+
+function desactivarMando() {
+  estado = null
+  faseAnfitrion = undefined
+  partida.hidden = true
+  desmontarVista()
+  mantenerPantalla()
+}
+
+function soltarPerfil(mensaje = '') {
+  const anterior = identidad
+  identidad = null
+  olvidarIdentidad(anterior)
+  desactivarMando()
+  pedirPerfiles(anterior?.sala ?? salaActual(), mensaje)
+}
+
+function unirse(datos, cambiar = false) {
+  if (!socket.connected || perfiles.inert) return
+  ++consulta
+  perfiles.inert = true
+  enviarFormulario.disabled = true
+  aviso.textContent = 'Uniéndote a la sala…'
+  socket.timeout(5000).emit(EV.JUGADOR_UNIRSE, { ...datos, dispositivoId }, (error, respuesta) => {
+    perfiles.inert = false
     enviarFormulario.disabled = false
     if (!socket.connected) return
     if (respuesta?.ok) {
-      guardarIdentidad(datos.sala, respuesta.jugadorId)
+      if (cambiar) {
+        socket.emit(EV.JUGADOR_SALIR, {})
+        olvidarIdentidad(datos)
+        pedirPerfiles(datos.sala)
+        return
+      }
+      guardarIdentidad(datos)
       aviso.textContent = ''
       formulario.hidden = true
+      perfiles.hidden = true
       return
     }
-
-    if (!error && datos.jugadorId) {
-      for (const almacen of [localStorage, sessionStorage]) {
-        if (almacen.getItem(claveId) === datos.jugadorId) {
-          almacen.removeItem(claveId)
-          almacen.removeItem(claveSala)
-        }
-      }
-      identidad = null
-    }
-    aviso.textContent = error ? 'La sala no responde. Vuelve a intentarlo.' : errores[respuesta?.error] ?? 'No se pudo unir el mando.'
-    formulario.hidden = false
+    identidad = null
+    if (!error) olvidarIdentidad(datos)
+    const mensaje = error ? 'La sala no responde. Vuelve a intentarlo.' :
+      errores[respuesta?.error] ?? 'No se pudo unir el mando.'
+    pedirPerfiles(datos.sala, cambiar && !error ? '' : mensaje)
   })
 }
 
 formulario.addEventListener('submit', evento => {
   evento.preventDefault()
-  if (!socket.connected) return
-  const datos = Object.fromEntries(new FormData(formulario))
-  datos.sala = datos.sala.trim().toUpperCase()
-  datos.nombre = datos.nombre.trim()
-  if (!datos.nombre) {
-    aviso.textContent = 'Escribe tu nombre.'
-    porId('nombre').focus()
-    return
-  }
-  unirse(datos)
+  pedirPerfiles(salaActual())
+})
+
+codigo.addEventListener('input', () => {
+  ++consulta
+  perfiles.hidden = true
+  enviarFormulario.disabled = false
+})
+
+porId('actualizar-perfiles').addEventListener('click', () => pedirPerfiles(salaActual()))
+porId('cambiar-perfil').addEventListener('click', () => {
+  if (socket.connected) socket.emit(EV.JUGADOR_SALIR, {})
+  soltarPerfil()
 })
 
 function vibrar(ms = 35) {
@@ -131,94 +202,91 @@ function enviar(evento, datos) {
   if (evento === EV.JUGADOR_INPUT || evento === EV.JUGADOR_ENTENDIDO) vibrar()
 }
 
-function iniciar(datos) {
-  enviar(EV.ANFITRION_ACCION, { accion: ACCION.EMPEZAR, datos })
-}
-
-function selectorJuegos() {
-  const selector = document.createElement('details')
-  const titulo = document.createElement('summary')
-  titulo.textContent = 'Elegir juegos a mano'
-  const catalogo = document.createElement('fieldset')
-  const leyenda = document.createElement('legend')
-  leyenda.textContent = 'Juegos disponibles'
-  const mensaje = document.createElement('p')
-  const empezar = boton('Empezar selección', () => {
-    const juegos = [...catalogo.querySelectorAll('input:checked')].map(casilla => casilla.value)
-    if (juegos.length) iniciar({ modo: 'manual', juegos })
-  })
-  empezar.disabled = true
-  catalogo.append(leyenda, mensaje)
-  selector.append(titulo, catalogo, empezar)
-  catalogo.addEventListener('change', () => {
-    empezar.disabled = !catalogo.querySelector('input:checked')
-  })
-  let cargado = false
-  selector.addEventListener('toggle', async () => {
-    if (!selector.open || cargado) return
-    cargado = true
-    mensaje.textContent = 'Cargando juegos…'
-    try {
-      const respuesta = await fetch('/api/minijuegos')
-      if (!respuesta.ok) throw new Error('Catálogo no disponible')
-      const juegos = await respuesta.json()
-      mensaje.textContent = juegos.length ? '' : 'No hay juegos disponibles.'
-      for (const { id, nombre, jugadores_min, jugadores_max } of juegos) {
-        const etiqueta = document.createElement('label')
-        const casilla = document.createElement('input')
-        casilla.type = 'checkbox'
-        casilla.value = id
-        etiqueta.append(casilla, ' ' + nombre + ' (' + jugadores_min + '–' + jugadores_max + ' jugadores)')
-        catalogo.append(etiqueta, document.createElement('br'))
-      }
-    } catch {
-      mensaje.textContent = 'No se pudo cargar la lista. Cierra y vuelve a abrir para reintentar.'
-      cargado = false
-    }
-  })
-  return selector
+function accionAnfitrion(accion, datos) {
+  enviar(EV.ANFITRION_ACCION, { accion, datos })
 }
 
 const accionesPorFase = {
+  [FASE.SALA]: [[ACCION.EMPEZAR, 'Abrir menú']],
+  [FASE.PREPARAR]: [[ACCION.MENU_OK, 'Empezar']],
   [FASE.CORTINILLA]: [[ACCION.SIGUIENTE, 'Siguiente']],
-  [FASE.EXPLICACION]: [
-    [ACCION.SALTAR, 'Saltar explicación'],
-    [ACCION.RONDA_PRUEBA, 'Ronda de prueba'],
-    [ACCION.REPETIR_EXPLICACION, 'Repetir explicación'],
-  ],
+  [FASE.EXPLICACION]: [[ACCION.SALTAR, 'Saltar explicación']],
   [FASE.JUGANDO]: [[ACCION.SALTAR, 'Saltar ronda']],
   [FASE.MARCADOR]: [[ACCION.SIGUIENTE, 'Siguiente']],
+  [FASE.RESULTADOS]: [[ACCION.SIGUIENTE, 'Volver al menú']],
+}
+
+function crearCruceta() {
+  const cruceta = document.createElement('div')
+  cruceta.className = 'cruceta'
+  cruceta.setAttribute('role', 'group')
+  cruceta.setAttribute('aria-label', 'Navegar por el menú')
+  for (const [area, simbolo, dx, dy] of [
+    ['arriba', '↑', 0, -1], ['izquierda', '←', -1, 0],
+    ['derecha', '→', 1, 0], ['abajo', '↓', 0, 1],
+  ]) {
+    const flecha = boton(simbolo, () => accionAnfitrion(ACCION.MENU_MOVER, { dx, dy }))
+    flecha.style.gridArea = area
+    flecha.setAttribute('aria-label', 'Ir ' + area)
+    cruceta.append(flecha)
+  }
+  const ok = boton('OK', () => accionAnfitrion(ACCION.MENU_OK))
+  ok.style.gridArea = 'ok'
+  cruceta.append(ok)
+  return cruceta
+}
+
+function botonConfirmado(texto, accion) {
+  let limite = 0
+  let temporizador
+  const control = boton(texto, () => {
+    clearTimeout(temporizador)
+    if (performance.now() >= limite) {
+      limite = performance.now() + 3000
+      control.textContent = '¿Seguro?'
+      control.setAttribute('aria-label', 'Confirmar: ' + texto)
+      temporizador = setTimeout(restaurar, 3000)
+      return
+    }
+    restaurar()
+    accionAnfitrion(accion)
+  })
+
+  function restaurar() {
+    limite = 0
+    control.textContent = texto
+    control.removeAttribute('aria-label')
+  }
+
+  return control
 }
 
 function pintarAnfitrion() {
-  const fase = estado.esAnfitrion ? estado.fase : null
-  if (fase === faseAnfitrion) return
-  faseAnfitrion = fase
+  const fase = estado.esAnfitrion ? (estado.faseJuego ?? estado.fase) : null
+  const clave = [estado.fase, fase].join(':')
+  if (clave === faseAnfitrion) return
+  faseAnfitrion = clave
   anfitrion.replaceChildren()
-  anfitrion.hidden = !fase || fase === FASE.PODIO
-  if (anfitrion.hidden) return
-  if (fase === FASE.SALA) {
-    anfitrion.append(boton('Empezar rápida', () => iniciar({ modo: 'rapida' })), selectorJuegos())
+  anfitrion.hidden = !fase
+  if (!fase) return
+
+  if (fase === FASE.MENU) {
+    anfitrion.append(crearCruceta())
     return
   }
-  for (const [accion, texto] of [...accionesPorFase[fase] ?? [], [ACCION.TERMINAR, 'Terminar partida']]) {
-    let limite = 0
-    let temporizador
-    const control = boton(texto, () => {
-      if (accion === ACCION.TERMINAR) {
-        clearTimeout(temporizador)
-        if (performance.now() >= limite) {
-          limite = performance.now() + 3000
-          control.textContent = '¿Seguro?'
-          temporizador = setTimeout(() => { control.textContent = texto }, 3000)
-          return
-        }
-        limite = 0
-        control.textContent = texto
-      }
-      enviar(EV.ANFITRION_ACCION, { accion })
-    })
-    anfitrion.append(control)
+
+  const acciones = [...accionesPorFase[fase] ?? []]
+  if (estado.faseJuego === FASE.EXPLICACION) {
+    acciones.push([ACCION.RONDA_PRUEBA, 'Ronda de prueba'], [ACCION.REPETIR_EXPLICACION, 'Repetir explicación'])
+  }
+  for (const [accion, texto] of acciones) {
+    anfitrion.append(boton(texto, () => accionAnfitrion(accion)))
+  }
+  if (estado.fase === FASE.JUGANDO) {
+    anfitrion.append(botonConfirmado('Terminar partida', ACCION.TERMINAR))
+  }
+  if (![FASE.SALA, FASE.RESULTADOS].includes(fase)) {
+    anfitrion.append(botonConfirmado('Volver al menú', ACCION.VOLVER_MENU))
   }
 }
 
@@ -287,23 +355,26 @@ function actualizarVista(actual) {
 }
 
 function pintarControles() {
-  const { fase, juego, mando } = estado
-  const clave = [fase, juego?.id, juego?.numero, juego?.prueba].join(':')
+  const { fase, faseJuego, juego, espectador, yo } = estado
+  const sencillo = yo.control === 'sencillo'
+  const mando = espectador && [FASE.EXPLICACION, FASE.JUGANDO].includes(fase)
+    ? { modo: MANDO.ESPERA, texto: 'Estás viendo la partida' }
+    : estado.mando
+  const clave = [fase, faseJuego, juego?.id, juego?.numero, juego?.prueba, sencillo, espectador].join(':')
   if (vista?.clave === clave) {
     if (vista.modulo) actualizarVista(vista)
-    else pintarMando(mando)
+    else pintarMando(mando, false, sencillo)
     return
   }
 
   desmontarVista()
   vista = { clave, id: juego?.id }
-  pintarMando(mando, true)
-  if (fase === FASE.JUGANDO && juego) cargarMandoPersonalizado(vista, juego.id)
+  pintarMando(mando, true, sencillo)
+  if (faseJuego === FASE.JUGANDO && juego && !sencillo && !espectador) cargarMandoPersonalizado(vista, juego.id)
 }
 
 function necesitaPantalla() {
-  return paginaActiva && !document.hidden &&
-    (estado?.fase === FASE.JUGANDO || estado?.fase === FASE.EXPLICACION)
+  return paginaActiva && !document.hidden && estado?.fase === FASE.JUGANDO && !estado.espectador
 }
 
 async function mantenerPantalla() {
@@ -328,20 +399,21 @@ async function mantenerPantalla() {
 }
 
 socket.on('connect', () => {
-  if (identidad) unirse(identidad)
+  perfiles.inert = false
+  enviarFormulario.disabled = false
+  const guardado = identidad ?? leerIdentidad(sessionStorage)
+  if (guardado?.sala === salaActual()) unirse(guardado)
   else {
     aviso.textContent = ''
-    formulario.hidden = false
+    pedirPerfiles(salaActual())
   }
 })
 
 socket.on('disconnect', motivo => {
-  estado = null
-  faseAnfitrion = undefined
-  partida.hidden = true
+  ++consulta
+  desactivarMando()
   formulario.hidden = true
-  desmontarVista()
-  mantenerPantalla()
+  perfiles.hidden = true
   aviso.textContent = motivo === 'io server disconnect'
     ? 'El mando se abrió en otra pestaña. Recarga si quieres volver.'
     : 'Se perdió la conexión. Intentando volver…'
@@ -352,24 +424,28 @@ socket.on('connect_error', () => {
 })
 
 socket.on(EV.JUGADOR_ESTADO, nuevo => {
-  if (!nuevo || nuevo.yo.id !== identidad?.jugadorId) return
+  if (!nuevo || nuevo.yo.id !== identidad?.perfilId) return
   const pantallaAnterior = necesitaPantalla()
   estado = nuevo
   partida.hidden = false
   ficha.style.setProperty('--color-jugador', nuevo.yo.color)
   porId('avatar-jugador').textContent = nuevo.yo.avatar
-  porId('nombre-jugador').textContent = nuevo.yo.nombre
+  porId('nombre-jugador').textContent = nuevo.yo.apodo || nuevo.yo.nombre
   porId('puntos-jugador').textContent = nuevo.yo.puntos + ' puntos'
-  const { fase, juego } = nuevo
+  const { fase, faseJuego, juego } = nuevo
   const etiqueta = {
+    [FASE.MENU]: 'Menú',
+    [FASE.PREPARAR]: 'Preparar partida',
     [FASE.CORTINILLA]: 'A continuación',
     [FASE.EXPLICACION]: 'Cómo se juega',
     [FASE.MARCADOR]: 'Marcador',
     [FASE.PODIO]: 'Podio',
-  }[fase]
+    [FASE.RESULTADOS]: 'Resultados',
+  }[faseJuego ?? fase]
   const ronda = juego && juego.nombre + ' · ' + juego.numero + '/' + juego.total +
     (juego.prueba ? ' · Ronda de prueba' : '')
-  porId('ronda').textContent = [etiqueta, ronda].filter(Boolean).join(' · ') || 'Mira la tele para empezar.'
+  porId('ronda').textContent = [etiqueta, ronda || nuevo.app?.nombre].filter(Boolean).join(' · ') ||
+    'Mira la tele para empezar.'
   pintarAnfitrion()
   pintarControles()
   if (pantallaAnterior !== necesitaPantalla()) mantenerPantalla()
@@ -377,6 +453,7 @@ socket.on(EV.JUGADOR_ESTADO, nuevo => {
 
 socket.on(EV.JUGADOR_EVENTO, ({ tipo, datos }) => {
   if (tipo === 'vibrar') vibrar(datos?.ms)
+  if (tipo === 'perfil-liberado') soltarPerfil('El anfitrión liberó este perfil.')
 })
 
 document.addEventListener('visibilitychange', mantenerPantalla)
@@ -388,5 +465,4 @@ window.addEventListener('pageshow', () => {
   paginaActiva = true
   mantenerPantalla()
 })
-identidad = await recuperarIdentidad()
 socket.connect()

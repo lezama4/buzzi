@@ -21,7 +21,7 @@ function esperar(socket, evento, cumple) {
   })
 }
 
-for (const cantidad of [3, 8]) {
+for (const cantidad of [3, 5]) {
   test('Socket.IO: partida, recuperación y podio con ' + cantidad + ' mandos', { timeout: 12000 }, async (t) => {
     const app = await arrancar({ puerto: 0, dirJuegos: 'test/fixtures/minijuegos' })
     const origen = 'http://127.0.0.1:' + app.puerto
@@ -45,6 +45,10 @@ for (const cantidad of [3, 8]) {
     assert.match(sala, /^[A-HJ-NP-Z]{4}$/)
     assert.equal(new URL(urls.play).searchParams.get('sala'), sala)
     if (cantidad === 3) {
+      const apps = await (await fetch(origen + '/api/apps')).json()
+      assert.deepEqual(apps.map(({ id }) => id), ['buzzi'])
+      assert.equal((await fetch(origen + '/apps/buzzi/server.js')).status, 404)
+      assert.equal((await fetch(origen + '/apps/buzzi/manifest.json')).status, 200)
       const catalogo = await (await fetch(origen + '/api/minijuegos')).json()
       assert.deepEqual(catalogo.map(({ id }) => id), ['eco'])
       const eco = '/apps/buzzi/minijuegos/eco'
@@ -69,17 +73,20 @@ for (const cantidad of [3, 8]) {
       assert.match(await qr.text(), /<svg/)
     }
     const mandos = []
-    const ids = []
+    const tarjetas = await tele.timeout(2000).emitWithAck(EV.JUGADOR_PERFILES, { sala })
+    assert.equal(tarjetas.perfiles.length, 5)
+    const ids = tarjetas.perfiles.slice(0, cantidad).map(({ id }) => id)
     for (let i = 0; i < cantidad; i++) {
       const mando = await conectar()
       mandos.push(mando)
       const estado = esperar(mando, EV.JUGADOR_ESTADO, (e) => e.fase === FASE.SALA)
       const ack = await mando.timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
-        sala, nombre: 'Bot ' + i, avatar: '🐙', nivel: 'nino',
+        sala, perfilId: ids[i], dispositivoId: 'mando-' + i,
       })
       assert.equal(ack.ok, true)
-      ids.push(ack.jugadorId)
-      assert.equal((await estado).esAnfitrion, i === 0)
+      const unido = await estado
+      assert.equal(unido.yo.id, ids[i])
+      assert.equal(unido.esAnfitrion, i === 0)
     }
 
     tele.disconnect()
@@ -92,19 +99,30 @@ for (const cantidad of [3, 8]) {
     assert.equal(estadoRecuperado.nombreJuego, 'BUZZI')
     assert.equal(estadoRecuperado.plataforma, 'Juegos en Casa')
 
-    const seleccionar = { accion: ACCION.EMPEZAR, datos: { modo: 'manual', juegos: ['eco'] } }
+    const menu = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.MENU)
     // El orden por socket permite comprobar el rechazo antes de empezar con el anfitrión.
-    mandos[1].emit(EV.ANFITRION_ACCION, seleccionar)
+    mandos[1].emit(EV.ANFITRION_ACCION, { accion: ACCION.EMPEZAR })
     const ajeno = await mandos[1].timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, { sala: '????' })
     assert.equal(ajeno.error, 'sala-no-existe')
-    const cortinilla = esperar(tele, EV.HOST_ESTADO, (e) => e.fase === FASE.CORTINILLA)
-    const explicacion = esperar(tele, EV.HOST_ESTADO, (e) => e.fase === FASE.EXPLICACION)
-    mandos[0].emit(EV.ANFITRION_ACCION, seleccionar)
+    mandos[0].emit(EV.ANFITRION_ACCION, { accion: ACCION.EMPEZAR })
+    await menu
+
+    const preparar = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.PREPARAR)
+    mandos[0].emit(EV.ANFITRION_ACCION, { accion: ACCION.MENU_OK })
+    await preparar
+    mandos[0].emit(EV.ANFITRION_ACCION, { accion: ACCION.OPCIONES_APP, datos: { modo: 'manual', juegos: ['eco'] } })
+    const explicarApp = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.EXPLICACION)
+    mandos[0].emit(EV.ANFITRION_ACCION, { accion: ACCION.MENU_OK })
+    await explicarApp
+    const cortinilla = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.JUGANDO && e.faseJuego === FASE.CORTINILLA)
+    for (const mando of mandos) mando.emit(EV.JUGADOR_ENTENDIDO, {})
     assert.equal((await cortinilla).juego.rondaFinal, true)
-    if (cantidad === 8) tele.emit(EV.HOST_ACCION, { accion: ACCION.SIGUIENTE })
+
+    const explicacion = esperar(tele, EV.HOST_ESTADO, e => e.faseJuego === FASE.EXPLICACION)
+    if (cantidad === 5) tele.emit(EV.HOST_ACCION, { accion: ACCION.SIGUIENTE })
     await explicacion
 
-    const jugando = esperar(mandos[0], EV.JUGADOR_ESTADO, (e) => e.fase === FASE.JUGANDO)
+    const jugando = esperar(mandos[0], EV.JUGADOR_ESTADO, e => e.faseJuego === FASE.JUGANDO)
     for (const mando of mandos) mando.emit(EV.JUGADOR_ENTENDIDO, {})
     assert.equal((await jugando).mando.modo, MANDO.PULSADOR)
     const puntuado = esperar(mandos[0], EV.JUGADOR_ESTADO, (e) => e.yo.puntos === 20)
@@ -119,19 +137,43 @@ for (const cantidad of [3, 8]) {
     await sucesor
     mandos[0] = await conectar()
     const vuelve = esperar(mandos[0], EV.JUGADOR_ESTADO, (e) => e.fase === FASE.JUGANDO)
-    const ack = await mandos[0].timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, { sala, jugadorId: ids[0] })
-    assert.equal(ack.jugadorId, ids[0])
+    const ocupado = await mandos[0].timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
+      sala, perfilId: ids[0], dispositivoId: 'intruso',
+    })
+    assert.deepEqual(ocupado, { ok: false, error: 'perfil-ocupado' })
+    const ack = await mandos[0].timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
+      sala, perfilId: ids[0], dispositivoId: 'mando-0',
+    })
+    assert.equal(ack.ok, true)
     const jugador = await vuelve
     assert.equal(jugador.yo.puntos, 20)
-    assert.equal(jugador.yo.nombre, 'Bot 0')
+    assert.equal(jugador.yo.nombre, tarjetas.perfiles[0].nombre)
     assert.equal(jugador.esAnfitrion, false)
 
-    const marcador = esperar(tele, EV.HOST_ESTADO, (e) => e.fase === FASE.MARCADOR)
+    const marcador = esperar(tele, EV.HOST_ESTADO, (e) => e.faseJuego === FASE.MARCADOR)
     mandos[0].emit(EV.JUGADOR_INPUT, { tipo: 'pulsar' })
     mandos[0].emit(EV.JUGADOR_INPUT, { tipo: 'pulsar' })
     assert.equal((await marcador).marcador[0].puntos, 60)
-    const podio = esperar(tele, EV.HOST_ESTADO, (e) => e.fase === FASE.PODIO)
+    const podio = esperar(tele, EV.HOST_ESTADO, (e) => e.fase === FASE.RESULTADOS)
     mandos[1].emit(EV.ANFITRION_ACCION, { accion: ACCION.SIGUIENTE })
     assert.equal((await podio).marcador[0].jugadorId, ids[0])
+    const volver = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.MENU)
+    mandos[1].emit(EV.ANFITRION_ACCION, { accion: ACCION.SIGUIENTE })
+    await volver
+
+    const intruso = await conectar()
+    mandos[2].emit(EV.ANFITRION_ACCION, { accion: ACCION.LIBERAR_PERFIL, datos: { perfilId: ids[0] } })
+    const sinCambios = await mandos[2].timeout(2000).emitWithAck(EV.JUGADOR_PERFILES, { sala })
+    assert.equal(sinCambios.perfiles.find(({ id }) => id === ids[0]).ocupado, true)
+    const intento = await intruso.timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
+      sala, perfilId: ids[0], dispositivoId: 'nuevo',
+    })
+    assert.equal(intento.error, 'perfil-ocupado')
+    const liberado = esperar(mandos[0], EV.JUGADOR_EVENTO, e => e.tipo === 'perfil-liberado')
+    mandos[1].emit(EV.ANFITRION_ACCION, { accion: ACCION.LIBERAR_PERFIL, datos: { perfilId: ids[0] } })
+    await liberado
+    assert.deepEqual(await intruso.timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
+      sala, perfilId: ids[0], dispositivoId: 'nuevo',
+    }), { ok: true })
   })
 }

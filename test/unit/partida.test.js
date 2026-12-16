@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { ACCION, FASE, MANDO } from '../../core/compartido/eventos.js'
-import { Partida } from '../../core/servidor/partida.js'
+import Partida from '../../apps/buzzi/server.js'
 import { Salas } from '../../core/servidor/salas.js'
 import { cargarJuegos } from '../../core/servidor/registro.js'
 
@@ -11,8 +11,10 @@ const crear = async (cantidad = 2) => {
   const registro = await cargarJuegos(juegosEco)
   const salas = new Salas()
   const sala = salas.crear()
-  const jugadores = Array.from({ length: cantidad }, (_, i) =>
-    salas.unirse({ sala: sala.codigo, nombre: 'Jugador ' + i, avatar: '🦊', nivel: 'adulto' }).jugadorId)
+  sala.fase = FASE.SALA
+  const perfiles = [...salas.perfiles.keys()].slice(0, cantidad)
+  const jugadores = perfiles.map((perfilId, i) =>
+    salas.unirse({ sala: sala.codigo, perfilId, dispositivoId: 'mando-' + i }).jugadorId)
   let hora = 100
   const eventos = []
   const partida = new Partida({
@@ -20,18 +22,18 @@ const crear = async (cantidad = 2) => {
     eventoHost: (tipo, datos) => eventos.push({ tipo, datos }),
   })
   const avanzar = (ms) => { hora += ms; partida.tick() }
-  const pulsar = (id, t = hora) => partida.input(id, { tipo: 'pulsar' }, t)
+  const pulsar = (id, t = hora) => partida.onPlayerInput(id, { tipo: 'pulsar' }, t)
   return { partida, jugadores, avanzar, pulsar, eventos }
 }
 
 test('partida rápida: filtra juegos inexistentes y los incompatibles por aforo', async () => {
   const { partida } = await crear(1)
   partida.accion(ACCION.EMPEZAR, { modo: 'rapida' })
-  assert.equal(partida.estadoHost().fase, FASE.SALA)
+  assert.equal(partida.getHostState().fase, FASE.SALA)
   const { partida: compatible } = await crear()
   compatible.accion(ACCION.EMPEZAR, { modo: 'rapida' })
-  assert.equal(compatible.estadoHost().juego.id, 'eco')
-  assert.equal(compatible.estadoHost().juego.total, 1)
+  assert.equal(compatible.getHostState().juego.id, 'eco')
+  assert.equal(compatible.getHostState().juego.total, 1)
 })
 
 test('partida: lee el contenido desde los datos de BUZZI', async () => {
@@ -49,13 +51,13 @@ test('partida: lee el contenido desde los datos de BUZZI', async () => {
   partida.accion(ACCION.EMPEZAR, { modo: 'manual', juegos: ['que-es-esto'] })
   partida.accion(ACCION.SIGUIENTE)
   partida.accion(ACCION.SALTAR)
-  assert.deepEqual(partida.estadoHost().juego.estado, { conContenido: true })
+  assert.deepEqual(partida.getHostState().juego.estado, { conContenido: true })
 })
 
 test('partida: fases, entendidos, prueba sin puntos, explicación corta y ronda final x2', async () => {
   const { partida, jugadores: [uno, dos], avanzar, pulsar } = await crear()
-  const host = () => partida.estadoHost()
-  const yo = () => partida.estadoJugador(uno)
+  const host = () => partida.getHostState()
+  const yo = () => partida.getPlayerState(uno)
   assert.equal(host().fase, FASE.SALA)
   partida.accion(ACCION.EMPEZAR, { modo: 'manual', juegos: ['eco', 'eco'] })
   assert.equal(host().fase, FASE.CORTINILLA)
@@ -134,16 +136,16 @@ for (const [metodo, prueba, faseFinal] of [
     partida.accion(prueba ? ACCION.RONDA_PRUEBA : ACCION.SALTAR)
     assert.equal(partida.fase, FASE.JUGANDO)
     if (prueba) {
-      assert.equal(partida.estadoJugador(uno).mando.modo, MANDO.ENTENDIDO)
+      assert.equal(partida.getPlayerState(uno).mando.modo, MANDO.ENTENDIDO)
     } else {
       avanzar(100)
-      assert.equal(partida.estadoJugador(uno).mando.modo, MANDO.ESPERA)
+      assert.equal(partida.getPlayerState(uno).mando.modo, MANDO.ESPERA)
     }
 
     avanzar(100)
     pulsar(uno)
-    assert.equal(partida.estadoHost().fase, faseFinal)
-    assert.equal(partida.estadoJugador(uno).fase, faseFinal)
+    assert.equal(partida.getHostState().fase, faseFinal)
+    assert.equal(partida.getPlayerState(uno).fase, faseFinal)
     assert.equal(cierres, 1)
     assert.equal(registroError.mock.callCount(), 1)
     const [mensaje, causa] = registroError.mock.calls[0].arguments
