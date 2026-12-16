@@ -376,3 +376,58 @@ footer small { font-size: 1em; }
   .confeti { display: none; }
   .avance-cuenta { transition: none; }
 }
+
+.boton-escena {
+  padding: .35em .8em;
+  border: 2px solid var(--borde);
+  border-radius: .55em;
+  color: var(--tinta);
+  background: #2c2057;
+  cursor: pointer;
+}
+.boton-escena:disabled { opacity: .58; cursor: default; }
+.acciones-escena { display: flex; flex-wrap: wrap; gap: .45em; margin-top: .55em; }
+#lista-apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  gap: .45em;
+  padding: 0;
+  margin: .55em 0;
+  list-style: none;
+}
+.tarjeta-app {
+  display: grid;
+  gap: .1em;
+  padding: .5em .7em;
+  border: 2px solid var(--borde);
+  border-radius: .7em;
+  background: linear-gradient(150deg, #432784, #201548);
+}
+.tarjeta-app[aria-current="true"] { border-color: #ffe478; box-shadow: inset 0 0 .65em #ffe47855; }
+.tarjeta-app[aria-disabled="true"] { opacity: .65; }
+.icono-app { font-size: 1.8em; }
+.tarjeta-app small, #aviso-minijuegos { color: var(--suave); }
+.preparacion {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
+  gap: .45em;
+  margin-top: .55em;
+}
+.preparacion fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: .3em .55em .45em;
+  border: 2px solid var(--borde);
+  border-radius: .6em;
+  background: #201548;
+}
+.preparacion legend { color: #ffe478; }
+.preparacion label { display: block; min-height: 1.35em; }
+.preparacion input[type="checkbox"] { width: .7em; height: .7em; accent-color: #ffe478; }
+#error-preparacion { color: #fff0a5; }
+#error-preparacion:empty, #aviso-minijuegos:empty { display: none; }
+#podio-volver { margin-top: .6em; }
+.atril[data-espectador="true"] .puntos { visibility: hidden; }
+.atril[data-espectador="true"]::after { content: "Espectador"; position: absolute; bottom: .28em; color: var(--suave); font-size: .75em; }
+#gestionar-perfiles { margin-top: .5em; font-size: .75em; }
+#gestionar-perfiles summary { cursor: pointer; }

@@ -4,6 +4,8 @@ import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 const el = (id) => document.getElementById(id)
 const vistas = {
   [FASE.SALA]: el('vista-sala'),
+  [FASE.MENU]: el('vista-menu'),
+  [FASE.PREPARAR]: el('vista-preparar'),
   [FASE.CORTINILLA]: el('vista-cortinilla'),
   [FASE.EXPLICACION]: el('vista-explicacion'),
   [FASE.JUGANDO]: el('vista-partida'),
@@ -29,6 +31,8 @@ const ipSala = el('ip-sala')
 let estado
 let claveVista
 let vistaJuego
+let minijuegos
+let cargandoMinijuegos = false
 let audio
 const avisoAudio = el('aviso-audio')
 const sintesis = window.speechSynthesis
@@ -39,7 +43,14 @@ function enviarAccion(accion, datos) {
   if (socket.connected && estado) socket.emit(EV.HOST_ACCION, { accion, datos })
 }
 
-function pintarSala({ sala, urls, ips, ipElegida }) {
+// BUZZI conserva sus propias escenas dentro de la fase jugando de la sesión.
+function escenaActual() {
+  if (estado?.fase === FASE.JUGANDO) return estado.faseJuego ?? FASE.JUGANDO
+  if (estado?.fase === FASE.RESULTADOS) return FASE.PODIO
+  return estado?.fase
+}
+
+function pintarSala({ sala, urls, ips, ipElegida, jugadores }) {
   el('codigo-sala').textContent = sala
   el('url-sala').textContent = urls.play
   el('url-sala').href = urls.play
@@ -51,6 +62,115 @@ function pintarSala({ sala, urls, ips, ipElegida }) {
   }
   ipSala.value = ipElegida
   el('campo-ip').hidden = ips.length < 2
+  el('abrir-menu').disabled = !jugadores.some(({ conectado }) => conectado)
+}
+
+function pintarMenu() {
+  const { apps, seleccion } = estado
+  el('lista-apps').replaceChildren(...apps.map(app => {
+    const tarjeta = nodo('li', 'tarjeta-app')
+    tarjeta.setAttribute('aria-current', seleccion === app.id ? 'true' : 'false')
+    tarjeta.setAttribute('aria-disabled', app.estado !== 'disponible')
+    tarjeta.append(nodo('span', 'icono-app', app.icono), nodo('strong', '', app.nombre))
+    if (app.estado !== 'disponible') tarjeta.append(nodo('small', '', 'Próximamente'))
+    return tarjeta
+  }))
+  const hayNavegacion = apps.length > 1
+  el('menu-anterior').disabled = !hayNavegacion
+  el('menu-siguiente').disabled = !hayNavegacion
+  el('menu-elegir').disabled = !apps.some(app => app.id === seleccion && app.estado === 'disponible')
+}
+
+function pintarCasillas(lista, filas, seleccionados, cambiar) {
+  // Conserva el foco cuando otro mando cambia la misma selección.
+  const clave = JSON.stringify(filas.map(({ id, nombre }) => [id, nombre]))
+  if (lista.dataset.clave !== clave) {
+    lista.dataset.clave = clave
+    lista.replaceChildren(...filas.map(({ id, nombre, avatar }) => {
+      const etiqueta = nodo('label')
+      const entrada = nodo('input')
+      entrada.type = 'checkbox'
+      entrada.value = id
+      entrada.addEventListener('change', cambiar)
+      etiqueta.append(entrada, ' ', [avatar, nombre].filter(Boolean).join(' '))
+      return etiqueta
+    }))
+  }
+  for (const entrada of lista.querySelectorAll('input')) entrada.checked = seleccionados.includes(entrada.value)
+}
+
+function seleccionadas(lista) {
+  return [...lista.querySelectorAll('input:checked')].map(entrada => entrada.value)
+}
+
+function cambiarParticipantes() {
+  enviarAccion(ACCION.ELEGIR_JUGADORES, { perfiles: seleccionadas(el('participantes')) })
+}
+
+function cambiarMinijuegos() {
+  const modo = el('modo-app').value
+  const juegos = seleccionadas(el('lista-minijuegos'))
+  if (modo === 'manual' && !juegos.length && estado.opciones.modo !== 'manual' && minijuegos?.length) {
+    juegos.push(minijuegos[0].id)
+  }
+  enviarAccion(ACCION.OPCIONES_APP, { modo, juegos })
+}
+
+function pintarPerfilesOcupados(jugadores, ocupados) {
+  const gestion = el('gestionar-perfiles')
+  const lista = el('perfiles-ocupados')
+  const perfiles = jugadores.filter(({ id }) => ocupados.includes(id))
+  gestion.hidden = !perfiles.length
+  const clave = JSON.stringify(perfiles.map(({ id, nombre }) => [id, nombre]))
+  if (lista.dataset.clave === clave) return
+  lista.dataset.clave = clave
+  lista.replaceChildren(...perfiles.map(({ id, nombre }) => {
+    const boton = nodo('button', 'boton-escena', 'Liberar a ' + nombre)
+    boton.type = 'button'
+    boton.addEventListener('click', () => {
+      if (window.confirm('¿Liberar el perfil de ' + nombre + '?')) {
+        enviarAccion(ACCION.LIBERAR_PERFIL, { perfilId: id })
+      }
+    })
+    return boton
+  }))
+}
+
+function pintarPreparacion() {
+  const { app, opciones, jugadores, participantes, errorPreparacion, perfilesOcupados = [] } = estado
+  el('titulo-preparar').textContent = 'Prepara ' + app.nombre
+  const conectados = jugadores.filter(({ conectado }) => conectado)
+  pintarCasillas(el('participantes'), conectados, participantes, cambiarParticipantes)
+  const esBuzzi = app.id === 'buzzi'
+  el('opciones-app').hidden = !esBuzzi
+  if (esBuzzi) {
+    el('modo-app').value = opciones.modo
+    el('modo-app').querySelector('[value="manual"]').disabled = !minijuegos?.length
+    el('seleccion-minijuegos').hidden = opciones.modo !== 'manual'
+    pintarCasillas(el('lista-minijuegos'), minijuegos ?? [], opciones.juegos ?? [], cambiarMinijuegos)
+  }
+  pintarPerfilesOcupados(jugadores, perfilesOcupados)
+  el('error-preparacion').textContent = errorPreparacion ?? ''
+  el('preparar-empezar').disabled = !conectados.some(({ id }) => participantes.includes(id)) ||
+    (esBuzzi && opciones.modo === 'manual' && !opciones.juegos.length)
+}
+
+async function cargarMinijuegos() {
+  if (minijuegos || cargandoMinijuegos) return
+  cargandoMinijuegos = true
+  const aviso = el('aviso-minijuegos')
+  aviso.textContent = 'Cargando minijuegos…'
+  try {
+    const respuesta = await fetch('/api/minijuegos')
+    if (!respuesta.ok) throw new Error('Catálogo no disponible')
+    minijuegos = await respuesta.json()
+    aviso.textContent = ''
+  } catch {
+    aviso.textContent = 'No se pudieron cargar los minijuegos. Puedes probar la partida rápida.'
+  } finally {
+    cargandoMinijuegos = false
+    if (estado?.fase === FASE.PREPARAR) pintarPreparacion()
+  }
 }
 
 function pintarAtriles() {
@@ -60,9 +180,10 @@ function pintarAtriles() {
     atril.remove()
     atriles.delete(id)
   }
-  const enExplicacion = estado.fase === FASE.EXPLICACION
-  const listos = enExplicacion ? estado.juego.entendidos : []
-  for (const { id, avatar, nombre, puntos, color, conectado } of estado.jugadores) {
+  const escena = escenaActual()
+  const enExplicacion = escena === FASE.EXPLICACION
+  const listos = enExplicacion ? estado.juego?.entendidos ?? estado.entendidos ?? [] : []
+  for (const { id, avatar, nombre, puntos, color, conectado, espectador } of estado.jugadores) {
     let atril = atriles.get(id)
     if (!atril) {
       atril = nodo('li', 'atril')
@@ -83,12 +204,15 @@ function pintarAtriles() {
       nodo('span', 'separador-atril', anfitrion + fuera),
     )
     atril.dataset.conectado = conectado
-    atril.dataset.listo = conectado && listos.includes(id)
-    atril.setAttribute('aria-label', texto + (atril.dataset.listo === 'true' ? ' · Entendido' : ''))
+    atril.dataset.listo = conectado && !espectador && listos.includes(id)
+    atril.dataset.espectador = Boolean(espectador)
+    const estadoAtril = espectador ? ' · Espectador' : atril.dataset.listo === 'true' ? ' · Entendido' : ''
+    atril.setAttribute('aria-label', texto + estadoAtril)
   }
-  el('zona-atriles').hidden = ![FASE.SALA, FASE.EXPLICACION, FASE.JUGANDO].includes(estado.fase)
+  el('zona-atriles').hidden = ![FASE.SALA, FASE.MENU, FASE.EXPLICACION, FASE.JUGANDO].includes(escena)
   if (enExplicacion) {
-    const conectados = estado.jugadores.filter(({ conectado }) => conectado)
+    const conectados = estado.jugadores.filter(({ id, conectado, espectador }) =>
+      conectado && !espectador && estado.participantes.includes(id))
     el('entendidos').textContent = `${conectados.filter(({ id }) => listos.includes(id)).length} de ${conectados.length} listos`
   }
 }
@@ -143,13 +267,13 @@ function presentador(animacion, texto) {
     mensajePresentador.textContent = texto
     if (texto) temporizadorMensaje = setTimeout(() => {
       mensajePresentador.hidden = true
-      if (micro.dataset.efecto === 'hablar' && estado?.fase !== FASE.EXPLICACION) animar(micro)
+      if (micro.dataset.efecto === 'hablar' && escenaActual() !== FASE.EXPLICACION) animar(micro)
     }, 4000)
   }
   if (animacion === 'hablar' || (!animacion && texto)) animar(micro, 'hablar')
   else if (['entrar', 'celebrar', 'burlarse'].includes(animacion)) {
     animar(micro, animacion, 680, () => {
-      if (!mensajePresentador.hidden || estado?.fase === FASE.EXPLICACION) animar(micro, 'hablar')
+      if (!mensajePresentador.hidden || escenaActual() === FASE.EXPLICACION) animar(micro, 'hablar')
     })
   }
 }
@@ -244,12 +368,23 @@ function limpiarVista() {
 
 function cambiarVista(juego) {
   limpiarVista()
-  for (const [fase, seccion] of Object.entries(vistas)) seccion.hidden = fase !== estado.fase
-  plato.dataset.fase = estado.fase
+  const escena = escenaActual()
+  for (const [fase, seccion] of Object.entries(vistas)) seccion.hidden = fase !== escena
+  plato.dataset.fase = escena
+  el('ayuda-teclado').textContent = escena === FASE.MENU
+    ? 'Usa las flechas y pulsa Intro para elegir.'
+    : 'Pulsa la barra espaciadora para avanzar.'
   const titulo = juego?.meta.nombre
-  switch (estado.fase) {
+  switch (escena) {
     case FASE.SALA:
       presentador('entrar')
+      break
+    case FASE.MENU:
+      presentador('entrar')
+      break
+    case FASE.PREPARAR:
+      presentador('entrar')
+      if (estado.app?.id === 'buzzi') cargarMinijuegos()
       break
     case FASE.CORTINILLA:
       presentador('entrar')
@@ -258,30 +393,35 @@ function cambiarVista(juego) {
       el('numero-ronda').textContent = `Ronda ${juego.numero} de ${juego.total}${juego.rondaFinal ? ' · Final: puntos dobles' : ''}`
       break
     case FASE.EXPLICACION: {
-      el('titulo-explicacion').textContent = titulo
-      const { explicacion, explicacion_corta } = juego.meta
-      const frases = juego.yaJugado ? [explicacion_corta ?? explicacion?.[0]].filter(Boolean) : explicacion ?? []
+      const minijuego = estado.fase === FASE.JUGANDO ? juego : null
+      const meta = minijuego?.meta ?? estado.app
+      if (!meta) break
+      el('titulo-explicacion').textContent = meta.nombre
+      const { explicacion, explicacion_corta } = meta
+      const yaJugado = minijuego ? minijuego.yaJugado : estado.yaJugado
+      const frases = yaJugado ? [explicacion_corta ?? explicacion?.[0]].filter(Boolean) : explicacion ?? []
       el('bocadillo').replaceChildren(...frases.map((frase) => {
         const parrafo = document.createElement('p')
         parrafo.textContent = frase
         return parrafo
       }))
-      el('demo-juego').hidden = juego.yaJugado
+      el('demo-juego').hidden = !minijuego || minijuego.yaJugado
       presentador('hablar')
       textoVoz = frases.join(' ')
       hablar()
-      if (!juego.yaJugado) montarJuego(juego, true)
+      if (minijuego && !minijuego.yaJugado) montarJuego(minijuego, true)
       break
     }
     case FASE.JUGANDO:
-      el('titulo-partida').textContent = titulo + (juego.prueba ? ' · Ronda de prueba' : '')
-      montarJuego(juego, false)
+      el('titulo-partida').textContent = (titulo ?? estado.app?.nombre ?? '') + (juego?.prueba ? ' · Ronda de prueba' : '')
+      if (juego) montarJuego(juego, false)
       break
     case FASE.MARCADOR:
       presentador('entrar')
       pintarMarcador(el('clasificacion'), estado.marcador, estado.jugadores, false)
       break
     case FASE.PODIO:
+      el('podio-volver').hidden = estado.fase !== FASE.RESULTADOS
       pintarMarcador(el('clasificacion-final'), estado.marcador, estado.jugadores, true)
       presentador('celebrar')
       celebrar()
@@ -318,13 +458,15 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   document.title = `${estado.nombreJuego} — ${estado.plataforma}`
   const { fase, juego } = estado
   pintarAtriles()
-  const clave = JSON.stringify([estado.sala, fase, juego?.id, juego?.numero, juego?.prueba, juego?.yaJugado])
+  const clave = JSON.stringify([estado.sala, fase, estado.faseJuego, estado.app?.id, juego?.id, juego?.numero, juego?.prueba, juego?.yaJugado])
   if (clave !== claveVista) {
     claveVista = clave
     cambiarVista(juego)
   }
   if (fase === FASE.SALA) pintarSala(estado)
-  if (fase === FASE.JUGANDO) vistaJuego?.modulo?.actualizar?.(juego.estado)
+  if (fase === FASE.MENU) pintarMenu()
+  if (fase === FASE.PREPARAR && estado.app) pintarPreparacion()
+  if (escenaActual() === FASE.JUGANDO && juego) vistaJuego?.modulo?.actualizar?.(juego.estado)
 })
 
 socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
@@ -344,10 +486,10 @@ socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
       break
     }
     case ACCION.REPETIR_EXPLICACION:
-      if (estado?.fase === FASE.EXPLICACION) cambiarVista(estado.juego)
+      if (escenaActual() === FASE.EXPLICACION) cambiarVista(estado.juego)
       break
     default:
-      if (estado?.fase !== FASE.JUGANDO || !vistaJuego) break
+      if (escenaActual() !== FASE.JUGANDO || !vistaJuego) break
       if (vistaJuego.eventos) vistaJuego.eventos.push([tipo, datos])
       else vistaJuego.modulo?.evento?.(tipo, datos)
   }
@@ -359,6 +501,19 @@ ipSala.addEventListener('change', () => {
     if (!ok && estado?.fase === FASE.SALA) pintarSala(estado)
   })
 })
+
+function confirmarVuelta() {
+  if (estado && window.confirm('¿Volver al menú?')) enviarAccion(ACCION.VOLVER_MENU)
+}
+
+el('abrir-menu').addEventListener('click', () => enviarAccion(ACCION.EMPEZAR))
+el('menu-anterior').addEventListener('click', () => enviarAccion(ACCION.MENU_MOVER, { dx: -1, dy: 0 }))
+el('menu-elegir').addEventListener('click', () => enviarAccion(ACCION.MENU_OK))
+el('menu-siguiente').addEventListener('click', () => enviarAccion(ACCION.MENU_MOVER, { dx: 1, dy: 0 }))
+el('modo-app').addEventListener('change', cambiarMinijuegos)
+el('preparar-volver').addEventListener('click', confirmarVuelta)
+el('preparar-empezar').addEventListener('click', () => enviarAccion(ACCION.MENU_OK))
+el('podio-volver').addEventListener('click', () => enviarAccion(ACCION.SIGUIENTE))
 
 const pantallaCompleta = el('pantalla-completa')
 pantallaCompleta.hidden = !document.fullscreenEnabled
@@ -410,9 +565,38 @@ document.addEventListener('pointerdown', activarAudio)
 document.addEventListener('keydown', (evento) => {
   if (evento.repeat) return
   activarAudio()
-  if (evento.code !== 'Space' || evento.target.closest?.('button, input, select, textarea, a, [contenteditable]')) return
-  evento.preventDefault()
-  enviarAccion(ACCION.SIGUIENTE)
+  if (!estado || evento.target.closest?.('input, select, textarea, [contenteditable]')) return
+  const { fase } = estado
+  if (evento.code === 'Escape' && [FASE.PREPARAR, FASE.EXPLICACION, FASE.JUGANDO, FASE.RESULTADOS].includes(fase)) {
+    evento.preventDefault()
+    confirmarVuelta()
+    return
+  }
+
+  if (fase === FASE.MENU) {
+    const direccion = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    }[evento.code]
+    if (direccion) {
+      evento.preventDefault()
+      const [dx, dy] = direccion
+      enviarAccion(ACCION.MENU_MOVER, { dx, dy })
+      return
+    }
+  }
+
+  // Los botones y enlaces conservan su activación nativa.
+  if (evento.target.closest?.('button, a')) return
+  if (evento.code === 'Enter' && [FASE.MENU, FASE.PREPARAR].includes(fase)) {
+    evento.preventDefault()
+    enviarAccion(ACCION.MENU_OK)
+  } else if (evento.code === 'Space') {
+    evento.preventDefault()
+    enviarAccion(fase === FASE.EXPLICACION ? ACCION.SALTAR : ACCION.SIGUIENTE)
+  }
 })
 
 // El catálogo inicial puede estar vacío y completarse durante la explicación.
