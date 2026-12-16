@@ -1,7 +1,7 @@
 // Simulador de jugadores para probar sin móviles.
 import { io } from 'socket.io-client'
-import { EV, ACCION, FASE, MANDO } from '../shared/eventos.js'
-import { arrancar } from '../server/index.js'
+import { EV, ACCION, FASE, MANDO } from '../core/compartido/eventos.js'
+import { arrancar } from '../core/servidor/index.js'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -101,7 +101,7 @@ export async function jugarPartida(opciones = {}) {
   }
   try {
     leerArgumentos(['--jugadores', String(config.jugadores), '--ninos', String(config.ninos), '--semilla', String(config.semilla)])
-    if (!config.url) app = await arrancar({ puerto: 0, dirJuegos: config.juegosDir || 'games' })
+    if (!config.url) app = await arrancar({ puerto: 0, dirJuegos: config.juegosDir || 'apps/buzzi/minijuegos' })
     const origen = config.url || `http://127.0.0.1:${app.puerto}`
     const conectar = () => new Promise((ok, error) => {
       const socket = io(origen, { reconnection: false, transports: ['websocket'], timeout: 5000 })

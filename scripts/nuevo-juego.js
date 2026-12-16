@@ -9,7 +9,8 @@ export function crearJuego(id, { nombre, raiz = process.cwd() } = {}) {
   }
   const nombreJuego = nombre ?? id.replaceAll('-', ' ').replace(/^./, letra => letra.toUpperCase())
   const plantilla = join(raiz, 'scripts', 'plantilla')
-  const destino = join(raiz, 'games', id)
+  const rutaMinijuego = `apps/buzzi/minijuegos/${id}`
+  const destino = join(raiz, rutaMinijuego)
   const creados = []
   mkdirSync(destino, { recursive: true })
   for (const archivo of readdirSync(plantilla)) {
@@ -22,13 +23,13 @@ export function crearJuego(id, { nombre, raiz = process.cwd() } = {}) {
       // La escritura exclusiva evita sobrescribir incluso si aparece el archivo durante la copia.
       writeFileSync(ruta, contenido, { flag: 'wx' })
       creados.push(nombreArchivo)
-      console.log(`Creado: games/${id}/${nombreArchivo}`)
+      console.log(`Creado: ${rutaMinijuego}/${nombreArchivo}`)
     } catch (error) {
       if (error.code !== 'EEXIST') throw error
-      console.log(`games/${id}/${nombreArchivo}: ya existe, no lo toco`)
+      console.log(`${rutaMinijuego}/${nombreArchivo}: ya existe, no lo toco`)
     }
   }
-  console.log(`\nSiguientes pasos:\n1. Edita games/${id}/meta.json (explicación, frase_mando...)`)
+  console.log(`\nSiguientes pasos:\n1. Edita ${rutaMinijuego}/meta.json (explicación, frase_mando...)`)
   console.log(`2. npm run validar\n3. npm test\n4. npm run bots -- --jugadores 4 --juego ${id}`)
   return creados
 }

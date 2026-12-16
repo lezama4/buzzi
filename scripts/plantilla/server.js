@@ -1,5 +1,5 @@
-import JuegoBase from '../../server/JuegoBase.js'
-import { MANDO } from '../../shared/eventos.js'
+import JuegoBase from '../../../../core/compartido/JuegoBase.js'
+import { MANDO } from '../../../../core/compartido/eventos.js'
 
 // El primer jugador que pulsa tres veces gana cien puntos.
 export default class Juego extends JuegoBase {

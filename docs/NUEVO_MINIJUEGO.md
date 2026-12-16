@@ -1,6 +1,6 @@
 # Crear un minijuego
 
-Un minijuego vive en `games/<id>/`. Para generar uno jugable sin sobrescribir archivos existentes:
+Un minijuego de BUZZI vive en `apps/buzzi/minijuegos/<id>/` y su contenido, en `apps/buzzi/data/<id>/`. Para generar uno jugable sin sobrescribir archivos existentes:
 
 ```sh
 npm run nuevo-juego mi-juego -- --nombre "Mi juego"
@@ -15,7 +15,7 @@ npm run nuevo-juego mi-juego -- --nombre "Mi juego"
 | `player.js`, `player.css` | Vista opcional y estilos del mando. |
 
 El servidor devuelve `mando` desde `getPlayerState`. Los modos estándar los pintan el shell y los
-entienden los bots; consulta [Mando en ARQUITECTURA.md §3](ARQUITECTURA.md#3-eventos-de-socketio).
+entienden los bots; consulta [Mando en ARQUITECTURA.md §8](ARQUITECTURA.md#8-entrada-acciones-abstractas-y-mando).
 Si solo usas esos modos puedes borrar `player.js`.
 
 ## Ejemplo: Pulsa el último
@@ -23,8 +23,8 @@ Si solo usas esos modos puedes borrar `player.js`.
 Este servidor espera diez segundos y premia la última pulsación recibida antes del límite:
 
 ```js
-import JuegoBase from '../../server/JuegoBase.js'
-import { MANDO } from '../../shared/eventos.js'
+import JuegoBase from '../../../../core/compartido/JuegoBase.js'
+import { MANDO } from '../../../../core/compartido/eventos.js'
 
 export default class Juego extends JuegoBase {
   init() {

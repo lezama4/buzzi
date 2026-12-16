@@ -7,7 +7,7 @@ import { crearJuego } from './nuevo-juego.js'
 
 // Aísla cada prueba y conserva la plantilla real del proyecto.
 function conRaiz(comprobar) {
-  const raiz = mkdtempSync(join(tmpdir(), 'pulsa-juego-'))
+  const raiz = mkdtempSync(join(tmpdir(), 'jec-minijuego-'))
   try {
     mkdirSync(join(raiz, 'scripts'), { recursive: true })
     cpSync('scripts/plantilla', join(raiz, 'scripts', 'plantilla'), { recursive: true })
@@ -20,7 +20,7 @@ function conRaiz(comprobar) {
 test('crea siete archivos con los marcadores sustituidos', () => {
   conRaiz(raiz => {
     crearJuego('mi-juego', { raiz, nombre: 'Mi "juego"' })
-    const carpeta = join(raiz, 'games', 'mi-juego')
+    const carpeta = join(raiz, 'apps/buzzi/minijuegos/mi-juego')
     assert.deepEqual(readdirSync(carpeta).sort(), [
       'host.css', 'host.js', 'meta.json', 'player.css', 'player.js', 'server.js', 'server.test.js',
     ])
@@ -35,7 +35,7 @@ test('crea siete archivos con los marcadores sustituidos', () => {
 
 test('conserva una ficha existente', () => {
   conRaiz(raiz => {
-    const carpeta = join(raiz, 'games', 'mi-juego')
+    const carpeta = join(raiz, 'apps/buzzi/minijuegos/mi-juego')
     mkdirSync(carpeta, { recursive: true })
     writeFileSync(join(carpeta, 'meta.json'), 'contenido existente')
     crearJuego('mi-juego', { raiz })
