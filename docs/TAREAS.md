@@ -59,7 +59,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | F2.T1 | Servicio de contenido sin repeticiones (core/servidor/contenido) | TERRA | R.1 | hecha | tarea/f2-t1-contenido |
 | F2.2 | Foto de avatar + caricatura en la tele | – | F2.1 | pendiente | |
 | F2.3 | CPU + elegir jugadores (1-5) | – | F2.1 | pendiente | |
-| F2.4 | Motor del presentador (SOL, tras F2.1) + banco local de frases (F2.T2: TERRA paró a medias 2 veces → SOL) | SOL | F2.1 | en curso (banco) | tarea/f2-t2-frases |
+| F2.4 | Motor del presentador (SOL, tras F2.1) + banco local de frases (F2.T2 hecha por SOL tras 2 paradas de TERRA; motor pendiente) | SOL | F2.1 | banco hecho; motor pendiente | tarea/f2-t2-frases |
 | F2.5 | Contrato de acciones (§8) + ctx.contenido conectado | – | F2.1, F2.T1 | pendiente | |
 | F2.6 | Manifests "próximamente", nueva-app/nuevo-minijuego, docs/CONTENIDO.md | – | F2.1 | pendiente | |
 
@@ -113,3 +113,4 @@ Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tr
 - 2026-12-16 — F2.1 integrada (SOL; 75 tests, bots 1/3/5 vuelven al menú; revisión sin bloqueantes: robo de tele por código y `Date.now` en `JUGADOR_INPUT` van a D1). Autor reescrito a lezama4 y primer push de `main` y `fase-1` a `lezama4/buzzi`. F2.T2 pasa a SOL.
 - 2026-12-16 — Plan D+ aprobado. D2 enviada a TERRA. F2.T2 en SOL; D1 a SOL después.
 - 2026-12-16 — Diseño visual de tele y mando en paralelo: DISEÑO (t2q, Sonnet), rama tarea/diseno-visual. Fase A: propuesta (docs/DISENO.md + maquetas + capturas); fase B tras aprobación.
+- 2026-12-16 — F2.T2 integrada (SOL): 400 frases locales, 76 tests. Codex pasa a lanzarse con `codex-buzzi` (sin confirmaciones, escritura solo en el repo, red permitida). D1 a SOL.
