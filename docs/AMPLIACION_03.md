@@ -103,15 +103,17 @@ Lo ejecuta el **supervisor**, un proceso pequeño y estable que lanza el servido
 
 Si el supervisor no puede publicar nada en el portátil, lo indica en `/admin`. El orquestador dice en Herdr "se aplicará en el próximo punto seguro". Los avisos no salen del portátil hacia ningún canal nuevo.
 
-## B5. Arranque automático (portátil: **Windows 11**, Dell Vostro 15 3530, i7-1355U, 16 GB)
+## B5. Arranque manual (portátil: **Windows 11**, Dell Vostro 15 3530, i7-1355U, 16 GB)
 
-- Tarea programada de Windows "al iniciar sesión" que lanza el supervisor y lo relanza si falla.
-- Chrome con `--kiosk` en el inicio, a pantalla completa en la salida HDMI.
-- Plan de energía sin suspensión ni apagado de pantalla; cerrar la tapa no hace nada.
+- **Decisión de Koldo: el portátil no lanza nada al arrancar.** Nada de tareas programadas, servicios ni autoarranque.
+- Un acceso directo "BUZZI" en el escritorio arranca el supervisor y abre Chrome con `--kiosk`. El supervisor relanza el servidor si se cae, pero solo mientras BUZZI está abierto.
+- Al abrirse, si hay Internet, el supervisor aplica la versión ya preparada o una nueva antes de mostrar el menú (pocos segundos). Sin Internet, arranca la versión actual.
+- Las actualizaciones solo llegan mientras BUZZI está abierto (en punto seguro, como siempre).
+- Mientras BUZZI está abierto, el supervisor impide la suspensión y el apagado de pantalla (petición de energía de Windows); al cerrarlo, el portátil vuelve a su configuración normal.
 - Regla del Firewall de Windows: puertos 3000/443 solo en el perfil "Privada" y solo desde la subred local.
-- El instalador deja Node.js LTS y Git for Windows (para `git ls-remote`/`fetch` de solo lectura); son las únicas piezas externas además de Chrome.
+- El instalador deja Node.js LTS, Git for Windows (para `git ls-remote`/`fetch` de solo lectura) y el acceso directo; son las únicas piezas externas además de Chrome.
 - La tele abre `http://localhost:3000/host`. Para Chrome, `localhost` es contexto seguro y no depende ni del DNS ni del certificado.
-- La **primera instalación** exige una única visita presencial al portátil: un comando del instalador. Después no hace falta tocarlo.
+- La **primera instalación** exige una única visita presencial al portátil: un comando del instalador. Después, solo hace falta abrir el acceso directo para jugar.
 
 ## B6. Persistencia y continuidad
 
@@ -129,7 +131,7 @@ Si el supervisor no puede publicar nada en el portátil, lo indica en `/admin`. 
   - la tele y los mandos reintentan solos con Socket.IO;
   - el mando guarda su `tokenDispositivo` y entra directo en su perfil, sin QR ni elegir de nuevo;
   - si cambia `protocolo`, recargan la página.
-- **Copia de seguridad:** cada noche se guarda un zip de `datos/` en `datos/copias/` (14 días). Se comprueba restaurándolo en un directorio temporal.
+- **Copia de seguridad:** cada vez que se abre BUZZI (como mucho una al día) se guarda un zip de `datos/` en `datos/copias/` (14 días). Se comprueba restaurándolo en un directorio temporal.
 
 ## B7. HTTPS local (se verifica en la casa, con dispositivos reales, antes de darlo por bueno)
 

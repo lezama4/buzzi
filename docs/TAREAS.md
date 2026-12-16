@@ -16,6 +16,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 - 2026-12-16 — HTTPS (F3): dominio `kbika.com` en **Cloudflare**; subdominio **`juegos.kbika.com`**. Token de API de Cloudflare con permiso mínimo (Zone.DNS:Edit solo de esa zona) en `.env` (ignorado por git).
 - 2026-12-16 — Avatares: **foto** tomada con el móvil o la tablet al empezar la partida; el juego la **deforma** (caricatura). Sin foto, emoji provisional.
 - 2026-12-16 — Portátil de producción: **Windows 11**, Dell Vostro 15 3530, i7-1355U, 16 GB. D4 se hace para Windows.
+- 2026-12-16 — **Nada al arrancar el portátil**: BUZZI se abre a mano con un acceso directo. El router se deja para probarlo en la casa; hasta entonces se juega por `http://IP:3000` (sin control por movimiento).
 
 ## Fase 0 — Preparación (orquestador)
 
@@ -68,12 +69,12 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | D1 | Seguridad y continuidad en el servidor: tele solo localhost/tokenTele, tokenDispositivo, validación y límites, checkpoint `sesion.json` + restaurar, BUZZI_DATOS, `/salud` `/version`, punto seguro por IPC, reloj monotónico | SOL | F2.1 | pendiente | Seguridad 1-3, conservación de sala/perfiles/puntos |
 | D2 | `npm run publicar`: puertas (test, validar, bots 1/3/5), árbol de release con node_modules de producción, `release.json` con checksums, commit+tag en `estable` (sin push hasta tener repo) | TERRA | – | pendiente | Releases identificadas |
 | D3 | Supervisor + actualizador: ls-remote 10 s, fetch, verificar, preparar, activar en punto seguro, salud, rollback, `fallidas.json`, limpieza; pantalla "¡BUZZI mejora!" e indicador discreto; pruebas con repo git local como "GitHub" | SOL | D1, D2 | pendiente | Actualizaciones 1-14 |
-| D4 | Instalador del portátil (según SO): servicio, quiosco, sin suspensión, cortafuegos LAN, directorios, deploy key de solo lectura, copias nocturnas, `/admin` | SOL + TERRA | D3, SO del portátil | bloqueada (datos del portátil) | Inicio automático, independencia |
-| D5 | HTTPS local: lego + Cloudflare DNS-01, registro A, comprobación de resolución, vía HTTP automática en el QR, detección de capacidades en el mando | SOL (+TERRA página de estado) | D4, router | bloqueada (router, autorizar lego) | HTTPS, tablet sin giroscopio, sin vibración |
+| D4 | Instalador para Windows 11: acceso directo (supervisor + Chrome quiosco, sin autoarranque), sin suspensión mientras está abierto, cortafuegos LAN, directorios, deploy key de solo lectura, copia diaria al abrir, `/admin` | SOL + TERRA | D3 | pendiente | Arranque manual, independencia |
+| D5 | HTTPS local: lego + Cloudflare DNS-01, registro A, comprobación de resolución, vía HTTP automática en el QR, detección de capacidades en el mando | SOL (+TERRA página de estado) | D4 | router aplazado por Koldo (se prueba en la casa); falta autorizar lego | HTTPS, tablet sin giroscopio, sin vibración |
 | D6 | Medición de RTT/jitter por dispositivo + empate técnico en Semáforo | TERRA | D1 | pendiente | Rendimiento 1-4 |
 | D7 | Repo privado + primera release + instalación presencial + simulacro completo midiendo tiempos | Orquestador | D1-D5, cuenta GitHub | bloqueada (cuenta GitHub) | Simulacro |
 
-Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tras D1+D2 · D4/D5 cuando lleguen los datos del portátil y del router · D7 al final. F3 pierde el HTTPS (pasa a D5).
+Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tras D1+D2 · D4 tras D3 · D5 código tras D4, prueba de router en la casa · D7 al final. F3 pierde el HTTPS (pasa a D5).
 
 ## Plan de fases (v2, pendiente de aprobación)
 
