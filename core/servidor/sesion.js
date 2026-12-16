@@ -73,7 +73,10 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
       const colecciones = [...bancos.colecciones.keys()].filter(clave => clave.startsWith(bancoDe(id) + '/'))
       // Si un banco necesario se agota, el minijuego no debe arrancar sin contenido.
       if (!colecciones.length) return null
-      const disponibles = Math.min(...colecciones.map(clave => obtenerServicio().restante(clave)))
+      const cantidades = colecciones.map(clave => obtenerServicio().restante(clave))
+      // En Teléfono las frases y las plantillas son alternativas para iniciar la cadena.
+      if (id === 'telefono-escacharrado') return cantidades.reduce((total, n) => total + n, 0)
+      const disponibles = Math.min(...cantidades)
       // Hacen falta tres alternativas además de la palabra que se va a dibujar.
       return id === 'dibuja-y-acierta' ? Math.max(0, disponibles - 3) : disponibles
     },

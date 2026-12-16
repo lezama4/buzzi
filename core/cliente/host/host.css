@@ -461,6 +461,21 @@ footer small { font-size: 1em; }
 }
 .preparacion legend { color: var(--oro); padding-inline: .3em; }
 .preparacion label { display: block; min-height: 1.35em; }
+/* Con once minijuegos, una sola columna dejaba el botón Continuar fuera de la tele. */
+.preparar:has(#seleccion-minijuegos:not([hidden])) {
+  font-size: clamp(1.25rem, 2.45vh, 1.75rem);
+}
+.preparar:has(#seleccion-minijuegos:not([hidden])) h2 { font-size: 5.5vh; }
+.preparar:has(#seleccion-minijuegos:not([hidden])) .boton-escena { font-size: 1.15em; }
+.preparacion:has(#seleccion-minijuegos:not([hidden])) { grid-template-columns: 1fr 2fr; }
+#lista-minijuegos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .16em .5em;
+  max-height: 26vh;
+  overflow: auto;
+  padding: .25em;
+}
 /* Casilla grande: a 3 m la nativa (14 px) no se ve */
 .preparacion input[type="checkbox"] { font-size: inherit; width: 1em; height: 1em; margin-inline-end: .3em; vertical-align: -.12em; accent-color: var(--oro); }
 .preparacion input[type="checkbox"]:focus-visible { outline: 4px solid var(--oro); outline-offset: 3px; }

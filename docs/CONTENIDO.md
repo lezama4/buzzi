@@ -62,3 +62,10 @@ lo omite y la selección manual pide cambiarlo. Las rondas de prueba usan
 
 Antes de entregar, ejecuta `npm run validar` y corrige los errores; revisa también
 los avisos y el contenido manualmente.
+
+## Bancos de F4
+
+- **Dibuja y acierta:** el banco `pictionary-equipos/palabras.json` contiene 150 palabras fáciles y 150 normales. Las dos modalidades comparten historial, no demos. Cada turno elige cuatro candidatas y marca solo la palabra que ve el dibujante. Los perfiles infantiles y de control sencillo reciben palabras fáciles mientras haya cuatro disponibles. La variante por equipos no se activa en F4.
+- **Zoom extremo:** 60 imágenes (30 por nivel), distintas de las de ¿Qué es esto? y de las demos. Tres por partida, hasta 20 partidas sin repetir.
+- **Teléfono escacharrado:** 60 frases manuales y 81 combinaciones de sujeto, acción, lugar y giro. Cada jugador recibe una sugerencia de cada banco disponible. Con cinco jugadores hay 12 partidas completas con las dos fuentes. Las sugerencias consumen historial al mostrarse, no al elegirlas. Para regenerar las combinaciones, ejecutar `node apps/buzzi/minijuegos/telefono-escacharrado/plantillas.js > apps/buzzi/data/telefono-escacharrado/plantillas.json` y validar el resultado.
+- **¿Qué suena?:** 30 motivos de síntesis local en `que-suena/sonidos.json` más una demo independiente. Tres por partida, diez partidas sin repetir. Cada identificador corresponde a un motivo en la vista de tele. La pista se muestra desde la segunda escucha o desde el principio si la tele no tiene audio activo.

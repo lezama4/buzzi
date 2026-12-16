@@ -177,6 +177,7 @@ export const VALIDADORES = {
   'zoom-extremo/elementos.json': validarQueEsEsto,
   'zoom-extremo/demo.json': validarQueEsEsto,
   'telefono-escacharrado/demo.json': validarTelefono,
+  'telefono-escacharrado/plantillas.json': validarTelefono,
   'que-es-esto/elementos.json': validarQueEsEsto,
   'que-es-esto/demo.json': validarQueEsEsto,
   'quien-es-mas-probable/demo.json': validarQuienEsMasProbable,
