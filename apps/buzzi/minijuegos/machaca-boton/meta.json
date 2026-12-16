@@ -1,0 +1,21 @@
+{
+  "id": "machaca-boton",
+  "nombre": "Machaca botón",
+  "tipo": "reflejos",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "duracion_aprox": 12,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "👆",
+  "frase_mando": "Cuando diga ¡Ya!, toca el botón todas las veces que puedas.",
+  "explicacion": [
+    "Espera a que la tele diga ¡Ya!",
+    "Después tienes ocho segundos para tocar el botón.",
+    "Cada toque a tiempo suma un punto."
+  ],
+  "explicacion_corta": "Espera a ¡Ya! y toca muchas veces. Cada toque suma.",
+  "consejo_nino": "Toques cortitos con el dedo: no hace falta apretar fuerte.",
+  "demo": { "segundos": 6 }
+}

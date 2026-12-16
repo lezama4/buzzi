@@ -1,0 +1,30 @@
+.juego-pasa-la-bomba .pasa-aviso { color: var(--oro); margin: .25em 0 .65em; }
+.juego-pasa-la-bomba .pasa-campo {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35em;
+}
+.juego-pasa-la-bomba .pasa-campo > div {
+  --casilla: #73b9ff;
+  min-height: 2.8em;
+  padding: .2em .4em;
+  border: .13em solid var(--casilla);
+  border-radius: .65em;
+  background: #192450;
+  text-align: left;
+}
+.juego-pasa-la-bomba .pasa-campo [data-color="1"] { --casilla: #ffaf73; }
+.juego-pasa-la-bomba .pasa-campo [data-color="2"] { --casilla: #adeb93; }
+.juego-pasa-la-bomba .pasa-campo [data-color="3"] { --casilla: #ffe88c; }
+.juego-pasa-la-bomba .pasa-campo [data-estrella="true"] { color: var(--oro); font-weight: 800; }
+.juego-pasa-la-bomba .objeto-pasa {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: translate(-50%, -40%);
+  font-size: clamp(2rem, 3vw, 3.4rem);
+  pointer-events: none;
+}
+.juego-pasa-la-bomba .pasa-ultimo { margin: .5em 0 0; }
+.demo-juego .juego-pasa-la-bomba .pasa-campo > div { min-height: 2em; }
+.demo-juego .juego-pasa-la-bomba .objeto-pasa { font-size: 1em; }
