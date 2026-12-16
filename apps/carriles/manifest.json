@@ -1,0 +1,30 @@
+{
+  "id": "carriles",
+  "nombre": "Huida por carriles",
+  "icono": "🛤️",
+  "descripcion_corta": "Esquiva lo que venga cambiando de carril.",
+  "estado": "proximamente",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "admite_cpu": true,
+  "modos_por_numero_de_jugadores": {
+    "1": "con CPU",
+    "2-5": "normal"
+  },
+  "duracion_aprox": 90,
+  "admite_equipos": false,
+  "usa_contenido": false,
+  "acciones": {
+    "accion": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  },
+  "explicacion": [
+    "Mira la tele para descubrir cómo jugar.",
+    "Usa tu mando para participar."
+  ],
+  "explicacion_corta": "Mira la tele y prepara tu mando.",
+  "frase_mando": "Mira la tele y pulsa «Entendido» para empezar."
+}
