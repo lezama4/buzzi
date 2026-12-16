@@ -97,9 +97,26 @@ export default class Semaforo extends JuegoBase {
       .sort((a, b) => a.ms - b.ms || a.t - b.t || a.jugadorId.localeCompare(b.jugadorId))
     const fallos = pulsaciones.filter(({ enRojo }) => enRojo)
     this.orden = aciertos.map(({ jugadorId }) => jugadorId)
+    const puestos = []
+    const empatados = new Set()
+    for (let indice = 0; indice < aciertos.length; indice++) {
+      const acierto = aciertos[indice]
+      const anterior = aciertos[indice - 1]
+      const jitterA = this.ctx.latencia?.(acierto.jugadorId)?.jitter
+      const jitterB = anterior && this.ctx.latencia?.(anterior.jugadorId)?.jitter
+      const empate = Number.isFinite(jitterA) && Number.isFinite(jitterB) &&
+        Math.abs(acierto.t - anterior.t) < jitterA + jitterB
+      puestos.push(empate ? puestos[indice - 1] : indice)
+      if (empate) {
+        empatados.add(indice - 1)
+        empatados.add(indice)
+      }
+    }
     this.resultados = aciertos.map(({ jugadorId, ms }, indice) => ({
-      jugadorId, ms, puntos: this.puntuar(jugadorId, PUNTOS_PUESTO[indice] ?? PUNTOS_RESTO, 'Pulsó en verde'), enRojo: false,
+      jugadorId, ms, puntos: this.puntuar(jugadorId, PUNTOS_PUESTO[puestos[indice]] ?? PUNTOS_RESTO, 'Pulsó en verde'),
+      enRojo: false, ...(empatados.has(indice) ? { empate: true } : {}),
     }))
+    if (empatados.size) this.ctx.presentador?.('empate', {})
     for (const { jugadorId, puntos } of fallos) this.resultados.push({ jugadorId, ms: null, puntos, enRojo: true })
 
     this.luz = 'resultados'

@@ -262,3 +262,27 @@ for (const cantidad of [3, 5]) {
     assert.notEqual(alta.tokenDispositivo, tokens[0])
   })
 }
+
+test('registra el RTT de un mando que responde al ping', { timeout: 5000 }, async t => {
+  const dirDatos = await mkdtemp(join(tmpdir(), 'buzzi-ping-'))
+  const app = await arrancar({ puerto: 0, dirDatos, intervaloPing: 20 })
+  const origen = 'http://127.0.0.1:' + app.puerto
+  const tele = io(origen, { reconnection: false })
+  const mando = io(origen, { reconnection: false })
+  t.after(async () => {
+    tele.disconnect()
+    mando.disconnect()
+    await app.cerrar()
+    await rm(dirDatos, { recursive: true, force: true })
+  })
+  await Promise.all([once(tele, 'connect'), once(mando, 'connect')])
+  const { sala } = await tele.timeout(2000).emitWithAck(EV.HOST_CREAR_SALA, {})
+  mando.on(EV.PING, (_datos, ack) => ack())
+  const { ok } = await mando.timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, { sala, perfilId: 'leire' })
+  assert.equal(ok, true)
+  const limite = performance.now() + 2000
+  while (!app.latencia('leire') && performance.now() < limite) {
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+  assert.ok(app.latencia('leire')?.muestras >= 1)
+})

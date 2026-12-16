@@ -38,8 +38,8 @@ function crearVista(contenedor, nombre) {
       semaforo.hidden = mostrarResultados
       semaforo.dataset.luz = luz
       lista.hidden = !mostrarResultados
-      lista.replaceChildren(...(mostrarResultados ? resultados.map(({ jugadorId, ms, puntos, enRojo }) => {
-        const tiempo = enRojo ? 'Pulsó en rojo' : ms + ' ms'
+      lista.replaceChildren(...(mostrarResultados ? resultados.map(({ jugadorId, ms, puntos, enRojo, empate }) => {
+        const tiempo = enRojo ? 'Pulsó en rojo' : empate ? '¡Empate técnico! · ' + ms + ' ms' : ms + ' ms'
         const fila = elemento('li')
         fila.append(
           elemento('span', nombre(jugadorId)),
