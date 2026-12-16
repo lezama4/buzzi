@@ -104,7 +104,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | F2.2 | Foto de avatar + caricatura en la tele | SOL | F2.1 | hecha | tarea/f2-2-foto |
 | F2.3 | CPU + elegir jugadores (1-5) | SOL | F2.1 | hecha | tarea/f2-3-cpu |
 | F2.4 | Motor del presentador + banco local de frases | SOL | F2.1 | hecha | tarea/f2-t2-frases |
-| F2.5 | Contrato de acciones (§8) + ctx.contenido conectado | – | F2.1, F2.T1 | pendiente | |
+| F2.5 | Contrato de acciones (§8) + ctx.contenido conectado | SOL | F2.1, F2.T1 | hecha | tarea/f2-5-acciones |
 | F2.6 | Manifests "próximamente", nueva-app/nuevo-minijuego, docs/CONTENIDO.md | TERRA | F2.1 | hecha | tarea/f2-6-apps |
 
 ## Infraestructura D+ (docs/AMPLIACION_03.md) — plan pendiente de aprobación
@@ -115,7 +115,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | D1 | Seguridad y continuidad en el servidor: tele solo localhost/tokenTele, tokenDispositivo, validación y límites, checkpoint `sesion.json` + restaurar, BUZZI_DATOS, `/salud` `/version`, punto seguro por IPC, reloj monotónico | SOL | F2.1 | hecha | Seguridad 1-3, conservación de sala/perfiles/puntos |
 | D2 | `npm run publicar`: puertas (test, validar, bots 1/3/5), árbol de release con node_modules de producción, `release.json` con checksums, commit+tag en `estable` (sin push hasta tener repo) | TERRA | – | hecha | Releases identificadas |
 | D3 | Supervisor + actualizador: ls-remote 10 s, fetch, verificar, preparar, activar en punto seguro, salud, rollback, `fallidas.json`, limpieza; pantalla "¡BUZZI mejora!" e indicador discreto; pruebas con repo git local como "GitHub" | SOL | D1, D2 | hecha | Actualizaciones 1-14 |
-| D4 | Instalador para Windows 11: acceso directo (supervisor + Chrome quiosco, sin autoarranque), sin suspensión mientras está abierto, cortafuegos LAN, directorios, deploy key de solo lectura, copia diaria al abrir, `/admin` | SOL + TERRA | D3 | pendiente | Arranque manual, independencia |
+| D4 | Instalador para Windows 11: acceso directo (supervisor + Chrome quiosco, sin autoarranque), sin suspensión mientras está abierto, cortafuegos LAN, directorios, deploy key de solo lectura, copia diaria al abrir, `/admin` | SOL + TERRA | D3 | hecha (sin /admin → D4.b en curso, TERRA; sin probar en Windows) | Arranque manual, independencia |
 | D5 | HTTPS local: lego + Cloudflare DNS-01, registro A, comprobación de resolución, vía HTTP automática en el QR, detección de capacidades en el mando | SOL (+TERRA página de estado) | D4 | router aplazado por Koldo (se prueba en la casa); falta autorizar lego | HTTPS, tablet sin giroscopio, sin vibración |
 | D6 | Medición de RTT/jitter por dispositivo + empate técnico en Semáforo | TERRA | D1 | hecha | Rendimiento 1-4 |
 | D7 | Repo privado + primera release + instalación presencial + simulacro completo midiendo tiempos | Orquestador | D1-D5, repo `lezama4/buzzi` | pendiente (repo creado y deploy key probada) | Simulacro |
@@ -166,3 +166,4 @@ Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tr
 - 2026-12-16 — F2.4 (presentador) y D3 (supervisor + D3.b) integradas; 121 tests, bots 1/3/5. En curso: F2.2 foto (SOL), F2.6 apps próximamente (TERRA), diseño paso 1 esperando OK de Koldo.
 - 2026-12-16 — F2.2 (foto) y F2.6 (catálogo) integradas; 130 tests, bots 1/3/5. F2.3 CPU a SOL, D4 instalador Windows a TERRA. Falta probar la cámara en un Android real.
 - 2026-12-16 — F2.3 integrada (137 tests; bots 1/3/5 y 1+2 CPU). Conflicto foto/CPU en play.js resuelto conservando ambos; falta mirar en navegador el panel del anfitrión con los dos bloques.
+- 2026-12-16 — F2.5 (acciones + ctx.contenido; CPU pasan por el mismo validador) y D4 (instalador, lanzador, copias diarias; supervisor/ e instalador/ van en la release) integradas; 162 tests, bots 1/3/5 y 1+2 CPU. D4.b /admin a TERRA; verificación en navegador del cierre de F2 a SOL.
