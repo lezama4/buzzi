@@ -103,7 +103,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | F2.T1 | Servicio de contenido sin repeticiones (core/servidor/contenido) | TERRA | R.1 | hecha | tarea/f2-t1-contenido |
 | F2.2 | Foto de avatar + caricatura en la tele | – | F2.1 | pendiente | |
 | F2.3 | CPU + elegir jugadores (1-5) | – | F2.1 | pendiente | |
-| F2.4 | Motor del presentador (SOL, tras F2.1) + banco local de frases (F2.T2 hecha por SOL tras 2 paradas de TERRA; motor pendiente) | SOL | F2.1 | banco hecho; motor pendiente | tarea/f2-t2-frases |
+| F2.4 | Motor del presentador + banco local de frases | SOL | F2.1 | hecha | tarea/f2-t2-frases |
 | F2.5 | Contrato de acciones (§8) + ctx.contenido conectado | – | F2.1, F2.T1 | pendiente | |
 | F2.6 | Manifests "próximamente", nueva-app/nuevo-minijuego, docs/CONTENIDO.md | – | F2.1 | pendiente | |
 
@@ -114,7 +114,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | D0 | Documentación D+: AMPLIACION_03, AMPLIACION_02 sin mandos físicos, ARQUITECTURA, AGENTS, CLAUDE, maxJugadores 5 | Orquestador | – | hecha | – |
 | D1 | Seguridad y continuidad en el servidor: tele solo localhost/tokenTele, tokenDispositivo, validación y límites, checkpoint `sesion.json` + restaurar, BUZZI_DATOS, `/salud` `/version`, punto seguro por IPC, reloj monotónico | SOL | F2.1 | hecha | Seguridad 1-3, conservación de sala/perfiles/puntos |
 | D2 | `npm run publicar`: puertas (test, validar, bots 1/3/5), árbol de release con node_modules de producción, `release.json` con checksums, commit+tag en `estable` (sin push hasta tener repo) | TERRA | – | hecha | Releases identificadas |
-| D3 | Supervisor + actualizador: ls-remote 10 s, fetch, verificar, preparar, activar en punto seguro, salud, rollback, `fallidas.json`, limpieza; pantalla "¡BUZZI mejora!" e indicador discreto; pruebas con repo git local como "GitHub" | SOL | D1, D2 | pendiente | Actualizaciones 1-14 |
+| D3 | Supervisor + actualizador: ls-remote 10 s, fetch, verificar, preparar, activar en punto seguro, salud, rollback, `fallidas.json`, limpieza; pantalla "¡BUZZI mejora!" e indicador discreto; pruebas con repo git local como "GitHub" | SOL | D1, D2 | hecha | Actualizaciones 1-14 |
 | D4 | Instalador para Windows 11: acceso directo (supervisor + Chrome quiosco, sin autoarranque), sin suspensión mientras está abierto, cortafuegos LAN, directorios, deploy key de solo lectura, copia diaria al abrir, `/admin` | SOL + TERRA | D3 | pendiente | Arranque manual, independencia |
 | D5 | HTTPS local: lego + Cloudflare DNS-01, registro A, comprobación de resolución, vía HTTP automática en el QR, detección de capacidades en el mando | SOL (+TERRA página de estado) | D4 | router aplazado por Koldo (se prueba en la casa); falta autorizar lego | HTTPS, tablet sin giroscopio, sin vibración |
 | D6 | Medición de RTT/jitter por dispositivo + empate técnico en Semáforo | TERRA | D1 | hecha | Rendimiento 1-4 |
@@ -163,3 +163,4 @@ Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tr
 - 2026-12-16 — D1 integrada (SOL; 88 tests, bots 1/3/5; revisión sin bloqueantes). Deuda menor: tope de 10 conexiones cuenta sockets ociosos (exentar loopback), sin comprobar Origin en Socket.IO, `unirse` sin límite de frecuencia, aviso "perfil ocupado" confuso tras caducar el token. Los ejecutores Codex ya no hacen commit (`.git` en solo lectura en su sandbox): confirma el orquestador.
 - 2026-12-16 — Diseño fases A y B integradas (DISEÑO): atriles con avatar circular listo para foto, animaciones de tele, podio que se descubre, `.objeto-pasa`. Orquestador: `data-lider` en host.js. Pendiente de diseño: estados del mando (requiere play.js, tras D6), CSS propio de apps, podio con escalones de distinta altura.
 - 2026-12-16 — D6 integrada (TERRA; 95 tests, bots 1/3/5). Empate técnico anunciado por Semáforo. D3 en revisión: 5 arreglos (remoto por defecto, cierre limpio en Windows, servidor huérfano, rollback bloqueado, versión dañada) → D3.b a TERRA.
+- 2026-12-16 — F2.4 (presentador) y D3 (supervisor + D3.b) integradas; 121 tests, bots 1/3/5. En curso: F2.2 foto (SOL), F2.6 apps próximamente (TERRA), diseño paso 1 esperando OK de Koldo.
