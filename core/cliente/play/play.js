@@ -15,6 +15,11 @@ const partida = porId('partida')
 const ficha = porId('ficha')
 const controles = porId('controles')
 const anfitrion = porId('anfitrion')
+const opcionesFoto = porId('opciones-foto')
+const archivoFoto = porId('archivo-foto')
+const hacerFoto = porId('hacer-foto')
+const saltarFoto = porId('saltar-foto')
+const estadoFoto = porId('estado-foto')
 const salaUrl = new URLSearchParams(location.search).get('sala')?.trim().toUpperCase()
 const claveSala = 'jec:sala'
 const clavePerfil = 'jec:perfilId'
@@ -22,6 +27,13 @@ const claveToken = 'jec:tokenDispositivo'
 const errores = {
   'sala-no-existe': 'Esa sala no existe. Mira el código en la tele.',
   'perfil-ocupado': 'Ese perfil está ocupado. Elige otro.',
+}
+const erroresFoto = {
+  'no-autorizado': 'Vuelve a entrar con tu perfil para usar la foto.',
+  'foto-invalida': 'Esa imagen no sirve. Prueba con otra foto.',
+  'foto-demasiado-grande': 'La foto pesa demasiado. Prueba con otra.',
+  'foto-frecuencia': 'Espera unos segundos antes de repetir la foto.',
+  'foto-no-guardada': 'No se pudo guardar la foto. Puedes seguir jugando.',
 }
 
 let identidad
@@ -35,6 +47,9 @@ let bloqueo
 let solicitandoBloqueo = false
 let paginaActiva = true
 let consulta = 0
+let fotoOmitida = false
+let seleccionFoto
+let envioFoto
 
 codigo.value = salaUrl || sessionStorage.getItem(claveSala) || localStorage.getItem(claveSala) || ''
 
@@ -51,6 +66,7 @@ function identidadEnSala(sala) {
 }
 
 function guardarIdentidad(datos) {
+  if (identidad?.tokenDispositivo !== datos.tokenDispositivo) fotoOmitida = false
   identidad = datos
   for (const almacen of [localStorage, sessionStorage]) {
     almacen.setItem(claveSala, datos.sala)
@@ -140,6 +156,11 @@ function desactivarMando() {
   estado = null
   faseAnfitrion = undefined
   editorPreparacion = undefined
+  seleccionFoto = undefined
+  envioFoto = undefined
+  archivoFoto.value = ''
+  estadoFoto.textContent = ''
+  pintarFoto()
   partida.hidden = true
   desmontarVista()
   mantenerPantalla()
@@ -202,6 +223,99 @@ porId('actualizar-perfiles').addEventListener('click', () => pedirPerfiles(salaA
 porId('cambiar-perfil').addEventListener('click', () => {
   if (socket.connected) socket.emit(EV.JUGADOR_SALIR, {})
   soltarPerfil()
+})
+
+function permiteFoto() {
+  return [FASE.SALA, FASE.MENU, FASE.PREPARAR].includes(estado?.fase)
+}
+
+function pintarFoto() {
+  opcionesFoto.hidden = !permiteFoto() || fotoOmitida
+  if (opcionesFoto.hidden) return
+  opcionesFoto.dataset.control = estado.yo.control
+  hacerFoto.textContent = estado.yo.foto ? 'Repetir foto' : '📸 Hazte una foto'
+  hacerFoto.disabled = !!envioFoto
+  saltarFoto.disabled = !!envioFoto
+}
+
+function operacionFoto() {
+  return { identidad, conexion: socket.id }
+}
+
+function fotoVigente(operacion) {
+  return operacion && identidad && operacion.identidad === identidad && operacion.conexion === socket.id &&
+    socket.connected && estado?.yo.id === identidad.perfilId
+}
+
+async function prepararFoto(archivo) {
+  const imagen = await createImageBitmap(archivo)
+  const lienzo = document.createElement('canvas')
+  lienzo.width = 256
+  lienzo.height = 256
+  try {
+    const lado = Math.min(imagen.width, imagen.height)
+    lienzo.getContext('2d').drawImage(imagen, (imagen.width - lado) / 2, (imagen.height - lado) / 2,
+      lado, lado, 0, 0, lienzo.width, lienzo.height)
+  } finally {
+    imagen.close()
+  }
+  // El transporte de sondeo añade base64; este margen mantiene el paquete por debajo de 64 KiB.
+  for (const calidad of [0.8, 0.65, 0.5, 0.35, 0.2]) {
+    const jpeg = await new Promise(resolve => lienzo.toBlob(resolve, 'image/jpeg', calidad))
+    if (jpeg?.type === 'image/jpeg' && jpeg.size <= 47 * 1024) return jpeg.arrayBuffer()
+  }
+  return null
+}
+
+hacerFoto.addEventListener('click', () => {
+  if (!identidad || !socket.connected || !permiteFoto() || envioFoto) return
+  seleccionFoto = operacionFoto()
+  archivoFoto.click()
+})
+
+archivoFoto.addEventListener('cancel', () => {
+  seleccionFoto = undefined
+})
+
+saltarFoto.addEventListener('click', () => {
+  fotoOmitida = true
+  seleccionFoto = undefined
+  pintarFoto()
+})
+
+archivoFoto.addEventListener('change', async () => {
+  const archivo = archivoFoto.files[0]
+  const operacion = seleccionFoto
+  seleccionFoto = undefined
+  archivoFoto.value = ''
+  if (!archivo || !fotoVigente(operacion) || !permiteFoto() || envioFoto) return
+  envioFoto = operacion
+  estadoFoto.textContent = 'Preparando foto…'
+  pintarFoto()
+  let mensajeError = 'No se pudo leer la imagen. Prueba con otra foto.'
+  try {
+    const datos = await prepararFoto(archivo)
+    if (!fotoVigente(operacion)) return
+    if (!permiteFoto()) {
+      estadoFoto.textContent = ''
+      return
+    }
+    if (!datos) {
+      estadoFoto.textContent = erroresFoto['foto-demasiado-grande']
+      return
+    }
+    mensajeError = 'No se pudo enviar la foto. Inténtalo otra vez.'
+    const respuesta = await socket.timeout(5000).emitWithAck(EV.JUGADOR_FOTO, { datos })
+    if (!fotoVigente(operacion)) return
+    estadoFoto.textContent = respuesta?.ok ? '¡Foto lista!' : erroresFoto[respuesta?.error] ?? mensajeError
+  } catch {
+    if (fotoVigente(operacion)) estadoFoto.textContent = mensajeError
+  } finally {
+    if (envioFoto === operacion) {
+      envioFoto = undefined
+      pintarFoto()
+    }
+  }
 })
 
 function vibrar(ms = 35) {
@@ -408,6 +522,73 @@ document.addEventListener('keydown', evento => {
   }
 })
 
+function crearControlBorradoFoto() {
+  const bloque = document.createElement('div')
+  const resultado = document.createElement('p')
+  resultado.setAttribute('role', 'status')
+  const abrir = boton('Borrar foto de un perfil', abrirSelector)
+  bloque.append(abrir, resultado)
+
+  function vigente(operacion) {
+    return bloque.isConnected && fotoVigente(operacion) && estado.esAnfitrion && estado.fase === FASE.MENU
+  }
+
+  async function abrirSelector() {
+    const operacion = operacionFoto()
+    if (!vigente(operacion)) return
+    abrir.disabled = true
+    resultado.textContent = 'Buscando perfiles…'
+    try {
+      const lista = await socket.timeout(5000).emitWithAck(EV.JUGADOR_PERFILES, { sala: identidad.sala })
+      if (!vigente(operacion)) return
+      if (!lista?.ok) throw new Error('No hay perfiles disponibles')
+      mostrarSelector(lista.perfiles, operacion)
+    } catch {
+      if (!vigente(operacion)) return
+      resultado.textContent = 'No se pudieron cargar los perfiles.'
+      abrir.disabled = false
+    }
+  }
+
+  function mostrarSelector(lista, operacion) {
+    resultado.textContent = ''
+    const panel = document.createElement('fieldset')
+    const selector = document.createElement('select')
+    selector.setAttribute('aria-label', 'Perfil para borrar la foto')
+    selector.append(new Option('Elige un perfil', ''), ...lista.map(perfil => new Option(perfil.nombre, perfil.id)))
+    const borrar = boton('Borrar foto', borrarSeleccionada)
+    const cancelar = boton('Cancelar borrado', () => {
+      panel.remove()
+      resultado.textContent = ''
+      abrir.disabled = false
+      abrir.focus()
+    })
+    borrar.disabled = true
+    selector.addEventListener('change', () => { borrar.disabled = !selector.value })
+    panel.append(selector, borrar, cancelar)
+    bloque.insertBefore(panel, resultado)
+    selector.focus()
+
+    async function borrarSeleccionada() {
+      const perfilId = selector.value
+      if (!vigente(operacion) || !perfilId || !window.confirm(`¿Borrar la foto de ${selector.selectedOptions[0].text}?`)) return
+      selector.disabled = borrar.disabled = cancelar.disabled = true
+      try {
+        const respuesta = await socket.timeout(5000).emitWithAck(EV.ANFITRION_BORRAR_FOTO, { perfilId })
+        if (!vigente(operacion)) return
+        resultado.textContent = respuesta?.ok ? 'El perfil ya no tiene foto.' : 'No se pudo borrar la foto.'
+        if (respuesta?.ok && perfilId === identidad.perfilId) estadoFoto.textContent = ''
+      } catch {
+        if (vigente(operacion)) resultado.textContent = 'No se pudo borrar la foto.'
+      } finally {
+        selector.disabled = borrar.disabled = cancelar.disabled = false
+      }
+    }
+  }
+
+  return bloque
+}
+
 function pintarAnfitrion() {
   const fase = estado.esAnfitrion ? (estado.faseJuego ?? estado.fase) : null
   const clave = [estado.fase, fase].join(':')
@@ -422,7 +603,7 @@ function pintarAnfitrion() {
   if (!fase) return
 
   if (fase === FASE.MENU) {
-    anfitrion.append(crearCruceta())
+    anfitrion.append(crearCruceta(), crearControlBorradoFoto())
     return
   }
 
@@ -590,6 +771,7 @@ socket.on('connect_error', () => {
 socket.on(EV.JUGADOR_ESTADO, nuevo => {
   if (!nuevo || nuevo.yo.id !== identidad?.perfilId) return
   const pantallaAnterior = necesitaPantalla()
+  if (estado?.yo.foto && !nuevo.yo.foto && !envioFoto) estadoFoto.textContent = ''
   estado = nuevo
   partida.hidden = false
   ficha.style.setProperty('--color-jugador', nuevo.yo.color)
@@ -610,6 +792,7 @@ socket.on(EV.JUGADOR_ESTADO, nuevo => {
     (juego.prueba ? ' · Ronda de prueba' : '')
   porId('ronda').textContent = [etiqueta, ronda || nuevo.app?.nombre].filter(Boolean).join(' · ') ||
     'Mira la tele para empezar.'
+  pintarFoto()
   pintarAnfitrion()
   pintarControles()
   if (pantallaAnterior !== necesitaPantalla()) mantenerPantalla()

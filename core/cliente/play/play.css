@@ -335,6 +335,11 @@ select {
   font-size: 1rem;
 }
 
+#opciones-foto:not([hidden]) { display: grid; gap: 0.5rem; }
+#hacer-foto { min-height: 4.5rem; font-size: 1.4rem; }
+#opciones-foto[data-control="sencillo"] #hacer-foto { min-height: 8rem; font-size: 1.8rem; }
+#estado-foto:empty { display: none; }
+
 .controles-anfitrion .cruceta {
   display: grid;
   grid-template-areas: ". arriba ." "izquierda ok derecha" ". abajo .";

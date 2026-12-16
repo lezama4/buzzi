@@ -14,7 +14,9 @@
     "bots": "node scripts/bots.js",
     "validar": "node scripts/validar.js",
     "nuevo-juego": "node scripts/nuevo-juego.js",
-    "publicar": "node scripts/publicar.js"
+    "publicar": "node scripts/publicar.js",
+    "nueva-app": "node scripts/nueva-app.js",
+    "nuevo-minijuego": "node scripts/nuevo-minijuego.js"
   },
   "dependencies": {
     "express": "^5.3.0",
