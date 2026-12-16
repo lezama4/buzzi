@@ -17,6 +17,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 - 2026-12-16 — Avatares: **foto** tomada con el móvil o la tablet al empezar la partida; el juego la **deforma** (caricatura). Sin foto, emoji provisional.
 - 2026-12-16 — Portátil de producción: **Windows 11**, Dell Vostro 15 3530, i7-1355U, 16 GB. D4 se hace para Windows.
 - 2026-12-16 — **Nada al arrancar el portátil**: BUZZI se abre a mano con un acceso directo. El router se deja para probarlo en la casa; hasta entonces se juega por `http://IP:3000` (sin control por movimiento).
+- 2026-12-16 — Plató de la tele: jugadores en **atriles** con su **foto caricaturizada**, y **movimiento** en la tele durante los juegos (atriles que se iluminan, rebotes, foco, transiciones; p. ej. un objeto que pasa de atril en atril). Estilo de concurso propio, sin copiar ningún juego comercial. Idea de minijuego: **"Pasa la bomba"** (patata caliente), a diseñar.
 - 2026-12-16 — Diseño visual: aprobada la dirección **"Plató de noche"** (docs/DISENO.md en tarea/diseno-visual). Franja de color y emoji por defecto, a revisar más adelante.
 - 2026-12-16 — **Plan de infraestructura D+ aprobado.**
 - 2026-12-16 — GitHub: cuenta personal **lezama4**, repo privado `lezama4/buzzi`. Este PC publica con una deploy key de escritura solo de ese repo (`~/.ssh/buzzi_github`, host `github-buzzi`); identidad local del repo `lezama4 <lezama4@users.noreply.github.com>`. Koldo pidió cambiar el autor: todo el historial (ramas y tags) reescrito a `lezama4` antes del primer push.
