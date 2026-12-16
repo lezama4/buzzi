@@ -1,5 +1,5 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
-import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { INPUT, MANDO, NIVEL } from '../../../../core/compartido/eventos.js'
 import { acumularTrazos } from '../../../../core/entrada/dibujo.js'
 
 const TIEMPO_TURNO = 25000
@@ -28,13 +28,16 @@ export default class DibujaYAcierta extends JuegoBase {
   siguiente(ahora) {
     this.turno++
     if (this.turno >= this.orden.length || (this.ctx.opciones.prueba && this.turno >= 1)) return this.mostrarGaleria(ahora)
-    const candidatas = this.ctx.contenido?.elegir('palabras', 4) ?? []
+    const dibujante = this.ctx.jugadores().find(j => j.id === this.orden[this.turno])
+    const facil = dibujante?.nivel === NIVEL.NINO || dibujante?.control === 'sencillo'
+    let candidatas = this.ctx.contenido.elegir('palabras', 4, { nivel: facil ? 'facil' : 'normal' })
+    if (candidatas.length < 4) candidatas = this.ctx.contenido.elegir('palabras', 4)
     if (candidatas.length < 4) return this.mostrarGaleria(ahora)
     this.ronda++
     this.dibujante = this.orden[this.turno]
-    const respuestas = mezclar(candidatas, this.ctx.aleatorio)
-    this.objetivo = respuestas[0]
-    this.opciones = mezclar(respuestas, this.ctx.aleatorio).map(elemento => elemento.palabra)
+    // El servicio ya elige al azar; el orden del mando no debe delatar el objetivo.
+    this.objetivo = candidatas[0]
+    this.opciones = mezclar(candidatas, this.ctx.aleatorio).map(elemento => elemento.palabra)
     this.dibujo = []
     this.respuestas = new Map()
     this.fase = 'dibujando'

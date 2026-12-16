@@ -105,6 +105,20 @@ test('ronda de prueba termina tras un único turno', () => {
 })
 
 
+test('niños y perfiles sencillos reciben opciones fáciles sin indicar la solución al rival', t => {
+  const dirSaves = mkdtempSync(join(tmpdir(), 'dibuja-facil-'))
+  t.after(() => rmSync(dirSaves, { recursive: true, force: true }))
+  const contenido = crearContenidoDeSesion({ dirSaves })
+  for (const perfil of [{ nivel: 'nino' }, { control: 'sencillo' }]) {
+    const { ctx } = crearCtxFalso({ jugadores: [{ ...humanos[0], ...perfil }, humanos[1]] })
+    ctx.contenido = contenido.paraMinijuego('dibuja-y-acierta', false)
+    const juego = new Dibuja(ctx)
+    juego.init()
+    assert.equal(juego.objetivo.nivel, 'facil')
+    assert.equal(juego.getPlayerState('dos').mando.modo, MANDO.ESPERA)
+  }
+})
+
 test('la demo no consume el banco compartido de palabras', t => {
   const dirSaves = mkdtempSync(join(tmpdir(), 'dibuja-demo-'))
   t.after(() => rmSync(dirSaves, { recursive: true, force: true }))

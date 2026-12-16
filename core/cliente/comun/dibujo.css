@@ -9,6 +9,19 @@
   background-color: #fffdf6;
 }
 .dibujo-superficie[data-editor] canvas { touch-action: none; }
+/* Al interpretar hay que ver el dibujo y poder cambiar de opción sin desplazarse. */
+.controles-mando .dibujo-superficie:not([data-editor]) canvas {
+  width: min(100%, 26svh);
+  margin-bottom: .4rem;
+}
+.controles-mando .mando-modo:has(.dibujo-superficie) .mando-sencillo button {
+  min-height: clamp(5rem, 14svh, 9rem);
+  font-size: clamp(1.35rem, 6vw, 2rem);
+}
+.controles-mando .mando-modo:has(.dibujo-superficie) form button {
+  font-size: 1.05rem;
+  min-height: 3rem;
+}
 .dibujo-superficie[data-sencillo] canvas {
   width: min(100%, 32rem, 55svh);
   background-image:

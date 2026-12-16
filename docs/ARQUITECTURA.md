@@ -71,7 +71,7 @@ Nombres exactos en `core/compartido/eventos.js` (`EV`). Con respuesta = *ack*.
 | `jugador:reaccion` | mando → srv | `{ emoji }` (sale en la tele; limitado a 1 cada 2 s) [F2] | – |
 | `jugador:bateria` | mando → srv | `{ nivel, cargando }` (Battery API, si existe) [F9] | – |
 | `anfitrion:accion` | mando → srv | `{ accion, datos? }` (solo el anfitrión) | – |
-| `dibujo:trazos` | mando → srv → tele | `{ trazos }` [F4] | – |
+| `dibujo:trazos` | mando → srv | `{ ronda, seq, trazos: [{ id, puntos: [{ x, y }] }] }` [F4] | – |
 | `host:estado` / `host:evento` | srv → tele | `EstadoHost` / `{ tipo, datos }` | – |
 | `jugador:estado` / `jugador:evento` | srv → mando | `EstadoJugador` / `{ tipo, datos }` | – |
 
@@ -184,6 +184,14 @@ Los juegos reciben **acciones**, nunca eventos crudos. Hoy (`jugador:input`):
 Se amplían [F2 contrato / F9 implementación] con: `confirmar`, `accion`, `secundaria`, `mover {x:-1..1, y:-1..1}`, `girar {valor:-1..1}`, `saltar`, `apuntar {x:0..1, y:0..1}`, `lanzar {intensidad:0..1}`, `cargar {fase:'inicio'|'fin'}`, `elegir {valor}` (rejilla, ficha, número del cartón). La capa `core/entrada` traduce cada tipo de control (normal, sencillo, movimiento, y teclado de pruebas) a estas acciones; el juego no sabe cuál usó el jugador. `ctx.opciones.asistido[id]` le permite aplicar ayudas discretas.
 
 **Mando** (lo que pinta el móvil, siempre en `EstadoJugador.mando`): `espera`, `pulsador`, `colores {etiquetas?, deshabilitados?}`, `escribir {maxLength, sugerencias?}`, `votar {opciones}`, `dibujar`, `bloqueado`, `fantasma {sabotajes?}`, `entendido {texto, icono}`, y nuevos [F2+]: `cruceta`, `rejilla {opciones}`, `apuntar`, `potencia`, `dado`, `carton {…}`, `tablero {…}`, `reacciones`. Campos comunes: `titulo`, `texto`, `hecho`. El modo `sencillo` reduce cualquier mando a 1-2 botones enormes sin gestos.
+
+### 8.1 Dibujo [F4]
+
+El mando `dibujar` usa el lienzo común de `core/cliente/comun/dibujo.js`. Para que el trazo siga al dedo, lo pinta localmente y agrupa los puntos unos 55 ms. Al servidor llegan coordenadas normalizadas entre 0 y 1, con un identificador por gesto. Los lotes posteriores con el mismo identificador continúan el trazo.
+
+El servidor limita cada lote a 8 trazos y 48 puntos, y cada dibujo a 16 trazos y 256 puntos. Comprueba identidad, ronda, secuencia y mando activo antes de llamar a `trazos(jugadorId, trazos, t)`. Cada juego aplica sus reglas de turno y guarda el resultado de `acumularTrazos`. Al cambiar de dibujante o paso incrementa `this.ronda`.
+
+El trazo no se difunde por defecto. El autor recupera su estado en `mando.dibujo` al reconectar. Dibuja y acierta publica el dibujo pero no la solución. Teléfono escacharrado solo envía el dibujo previo al siguiente participante en `mando.dibujoPrevio` y muestra las cadenas al final. No se guardan dibujos en disco.
 
 ## 9. Contenido sin repeticiones [F2]
 
