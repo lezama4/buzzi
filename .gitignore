@@ -5,3 +5,6 @@ worktrees/
 .codegraph/
 saves/
 .env
+datos/
+releases/
+dist/

@@ -4,6 +4,8 @@ Contrato entre módulos (v2: integra AMPLIACION_01 v3 y AMPLIACION_02). Si una t
 
 ## 0. Qué es
 
+**Infraestructura (D+):** el servidor corre en el portátil de la casa donde se juega (tele por HDMI), se desarrolla en el PC de Desarrollo y las versiones estables llegan por GitHub privado. Contrato completo en **docs/AMPLIACION_03.md**; aquí solo lo que toca al código.
+
 Plataforma de juegos para la tele con los móviles Android (Chrome) como mandos. Los jugadores eligen su **perfil fijo** una vez y juegan varios juegos seguidos desde un **menú**. BUZZI (el concurso de minijuegos) es una app más del menú, junto a BINGO, QUIÉN ES QUIÉN, PENALTIS, PARCHÍS y las carreras y Barracas de AMPLIACION_02. Detalle funcional: docs/AMPLIACION_01.md y docs/AMPLIACION_02.md.
 
 ## 1. Piezas
@@ -24,12 +26,14 @@ core/cliente/comun/         estilo.css, fuentes, presentador.svg, utilidades
 apps/<id>/                  una app del menú (§7)
 apps/buzzi/minijuegos/<id>/ minijuegos de BUZZI (§7.3)
 apps/buzzi/data/<id>/       contenido de cada minijuego
-saves/                      historial-<perfilHistorial>.json, partidas/ (ignorado por git; se copia entre equipos) [F2]
+saves/                      datos persistentes en desarrollo (ignorado). En el portátil: datos/ fuera del código (env BUZZI_DATOS) [D1]
+supervisor/                 supervisor + actualizador del portátil (AMPLIACION_03 §B4) [D3]
+release.json                solo en la rama estable: versión, commit, protocolo, formatoDatos, checksums [D2]
 scripts/                    bots.js, validar.js, nueva-app.js, nuevo-minijuego.js, generar-contenido.js [F7], aprobar-contenido.js [F7]
 test/                       node:test (ayudas/ctx-falso.js)
 ```
 
-Rutas HTTP: `/host`, `/play?sala=XXXX`, `/core/compartido/*`, `/core/cliente/*`, `/apps/<id>/{host.js,host.css,player.js,player.css,manifest.json}`, `/apps/buzzi/minijuegos/<id>/{host.js,host.css,player.js,player.css,meta.json}`, `GET /api/apps`, `GET /qr.svg?texto=`. HTTPS con dominio propio en la fase de mandos (§11). Módulos ES, sin bundler. Dependencias nuevas solo justificadas (Three.js en F10).
+Rutas HTTP: `/host`, `/play?sala=XXXX`, `/core/compartido/*`, `/core/cliente/*`, `/apps/<id>/{host.js,host.css,player.js,player.css,manifest.json}`, `/apps/buzzi/minijuegos/<id>/{host.js,host.css,player.js,player.css,meta.json}`, `GET /api/apps`, `GET /qr.svg?texto=`, `GET /salud` (`{ ok }`), `GET /version` (`{ version, protocolo }`), `/admin` (solo localhost o PIN) [D1]. HTTPS con dominio propio (§11). Módulos ES, sin bundler. Dependencias nuevas solo justificadas (Three.js en F10).
 
 ## 2. Reglas de oro
 
@@ -43,6 +47,10 @@ Rutas HTTP: `/host`, `/play?sala=XXXX`, `/core/compartido/*`, `/core/cliente/*`,
 - **Batería**: mando ligero (sin 3D ni animaciones continuas), sensores solo durante juegos que los usan, movimiento ≤ 30 Hz y solo con cambios, Wake Lock solo jugando, vibración en pulsos cortos.
 - **Se juega sentado**: gestos pequeños de muñeca, nunca amplios.
 - Nadie pasa más de 30 s sin poder hacer nada (los que esperan miran y lanzan reacciones).
+- **Sin Internet se juega igual**: nada en tiempo de juego depende de Internet, GitHub, Cloudflare ni NaN. Todo recurso va en el repo.
+- **Nunca se reinicia ni actualiza durante una partida**: el servidor informa al supervisor de si está en punto seguro (menú, resultados, descanso) y guarda el checkpoint de sesión (AMPLIACION_03 §B6) en esos puntos.
+- **Tiempos con reloj monotónico** (`performance.now()`), no `Date.now()`, para `t` y temporizadores (§B9).
+- **Seguridad LAN** (§B8): tele solo desde localhost (o `tokenTele`), mandos con `tokenDispositivo` emitido por el servidor, validación y límites de cada mensaje.
 - Un juego que lanza una excepción nunca tumba el servidor: la sesión lo registra y vuelve a resultados/menú.
 
 ## 3. Eventos de Socket.IO
@@ -188,9 +196,9 @@ Se amplían [F2 contrato / F9 implementación] con: `confirmar`, `accion`, `secu
 
 `ctx.presentador(tipo, { jugadorId, datos, prioridad })`. Tipos comunes: `inicio`, `va-ganando`, `va-perdiendo`, `remontada`, `racha-buena`, `racha-mala`, `casi`, `fallo-tonto`, `acierto-espectacular`, `empate`, `tension`, `aburrimiento`, `final`, `podio`, `bateria-baja`; cada app añade los suyos en `apps/<id>/presentador/`. El motor decide si habla (cola con prioridad, nivel de charla, nunca encima de lo importante, reparto justo, sin repetir frases en la noche) y emite `host:evento` `presentador {animacion, texto, voz, jugadorId}` y, si toca, `jugador:evento` `susurro {texto}`. Frases en `core/presentador/frases/<tipo>.json`: `[{ "texto": "{nombre}, …", "tono": "burla|animo|chiste|rima|dato" }]`. Humor blanco, nunca sobre físico, edad ni temas delicados.
 
-## 11. Red, HTTPS y mandos [F3 HTTPS con dominio · F9 movimiento y batería]
+## 11. Red, HTTPS y mandos [D5 HTTPS · F9 movimiento y batería]
 
-Dominio: **`juegos.kbika.com`** (zona `kbika.com` en Cloudflare; token con solo Zone.DNS:Edit en `.env`). Dominio propio + Let's Encrypt DNS-01 + registro A a la IP LAN (actualizado al arrancar); respaldo mkcert + `/instalar-certificado`; HTTP solo redirige. Indicador "🔒 Movimiento disponible". Detalle en AMPLIACION_02 §D-E; se concretará al empezar esa fase.
+Dominio **`juegos.kbika.com`** (Cloudflare). Diseño en AMPLIACION_03 §B7: certificado Let's Encrypt DNS-01 en el portátil, entrada DNS local en el router + registro A público, vía HTTP por IP como recuperación automática (el QR usa la vía que funcione). La tele usa `http://localhost:3000/host`. El mando detecta capacidades (contexto seguro, sensores, vibración, Wake Lock) y degrada a táctil; la sala muestra "🔒 Movimiento disponible" / "⚠ Movimiento no disponible". Sin mkcert ni certificados manuales en los móviles.
 
 ## 12. Bots
 

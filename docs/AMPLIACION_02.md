@@ -1,3 +1,8 @@
+> **Actualizada el 16/12/2026 por la decisión D+ (docs/AMPLIACION_03.md, que prevalece):**
+> - Arquitectura LAN: el servidor corre en el portátil de la casa donde se juega; nada del juego depende de Internet, de un VPS ni de servidores externos.
+> - **Sin mandos físicos**: solo móviles y tablets Android con Chrome. Controles: normal, sencillo y movimiento, más el ajuste asistido.
+> - HTTPS local, dominio `juegos.kbika.com` (Cloudflare), resolución DNS sin Internet, detección de capacidades, latencia y simulación a 30 Hz: ver AMPLIACION_03 §B7 y §B9. La sección D de abajo queda sustituida por B7.
+
 AMPLIACIÓN 02: LÉELA AHORA, NO DETENGAS TU TRABAJO
 Si has recibido antes cualquier documento llamado AMPLIACION_02, 03, 04, 05, 06 o 07, quedan ANULADOS: bórralos de docs/ y quédate solo con este. AMPLIACION_01 v3 sigue vigente.
 
@@ -9,7 +14,7 @@ Instrucciones de cómo aplicarla:
 
 ══════════════════════════════════════
 A. DATOS FIJOS DEL ENTORNO Y PRINCIPIOS DE LOS MANDOS
-- TODOS los móviles y tablets son ANDROID con Chrome. No hay iPhone. Elimina del proyecto todo lo específico de iOS/Safari; el criterio de calidad pasa a ser "probado en Android con Chrome". Se pueden usar APIs que Chrome Android soporta (por ejemplo, la vibración).
+- TODOS los móviles y tablets son ANDROID con Chrome. No hay iPhone. Elimina del proyecto todo lo específico de iOS/Safari; el criterio de calidad pasa a ser "probado en Android con Chrome". Se pueden usar APIs que Chrome Android soporta (por ejemplo, la vibración), detectando siempre si el dispositivo las tiene (no todos tienen giroscopio o vibración) y degradando a controles táctiles.
 - Tengo DOMINIO PROPIO (sección D).
 - SE JUEGA SENTADO, SIN MOVERSE DEL SITIO: ningún juego obliga a levantarse ni a desplazarse. Los gestos con el móvil son pequeños (muñeca y antebrazo): inclinar, girar o un golpe corto. Nada de movimientos amplios de brazo ni de golpes cerca de otras personas.
 - AHORRO DE BATERÍA (obligatorio en todo el proyecto):
@@ -22,7 +27,7 @@ A. DATOS FIJOS DEL ENTORNO Y PRINCIPIOS DE LOS MANDOS
 
 ══════════════════════════════════════
 B. CAPA DE ENTRADA COMÚN (/core/entrada)
-- Los juegos NO leen el táctil, los sensores ni el mando directamente. Reciben ACCIONES abstractas (mover, girar: -1..1, saltar, acción, confirmar, apuntar X/Y, lanzar con intensidad…) desde la capa de entrada.
+- Los juegos NO leen el táctil ni los sensores directamente. Reciben ACCIONES abstractas (mover, girar: -1..1, saltar, acción, confirmar, apuntar X/Y, lanzar con intensidad…) desde la capa de entrada.
 - Cada app declara en su manifest qué acciones necesita y cómo se resuelven en cada tipo de control (sección C).
 - Teclado como respaldo para pruebas.
 
@@ -32,12 +37,12 @@ Ajuste "Tipo de control" en config/jugadores.json, editable desde "Mi perfil" o 
 1. NORMAL: controles táctiles completos (joystick virtual, botones y deslizamientos).
 2. SENCILLO: para personas que no se manejan con pantallas táctiles. Mando reducido a 1 o 2 botones enormes que ocupan toda la pantalla, sin gestos (ni arrastrar, ni mantener, ni deslizar), texto grande y confirmación con vibración.
 3. MOVIMIENTO: inclinar, girar y gestos pequeños con el móvil (sección E).
-4. MANDO FÍSICO: mando de consola (Xbox, PlayStation, genéricos o 8BitDo) conectado por USB o Bluetooth al equipo de la tele, con la Gamepad API en /host. Asignación en la sala ("Pulsa un botón del mando… ¿Quién eres?"). Mapeo: stick o cruceta = mover, A = acción principal (pulsador rojo), B = secundaria, X/Y y A/B = los 4 colores de Buzzi, Start = pausa del anfitrión. Un jugador con mando físico no necesita móvil.
+(Eliminado por decisión del propietario: NO hay mandos físicos.)
 Además, ajuste "ASISTIDO" por perfil y por juego, independiente del nivel niño/adulto: ayudas discretas definidas por cada juego (más margen, esquivas automáticas, recuperación). En la tele no se marca a nadie como asistido.
-TODO juego debe poder jugarse con los cuatro tipos de control.
+TODO juego debe poder jugarse con los tres tipos de control.
 
 ══════════════════════════════════════
-D. HTTPS EN LA RED LOCAL (necesario para los sensores de movimiento)
+D. HTTPS EN LA RED LOCAL — SUSTITUIDA por AMPLIACION_03 §B7 (texto original conservado como referencia; descartados: CA local mkcert, DNS privado fijado a dns.google)
 Chrome solo da acceso a los sensores de orientación y movimiento en HTTPS.
 MODO PRINCIPAL – DOMINIO PROPIO + CERTIFICADO REAL
 - Subdominio (por ejemplo juegos.<midominio>) con un registro A que apunta a la IP LAN del equipo servidor.
@@ -84,13 +89,13 @@ REGLAS COMUNES DE LAS CARRERAS (Huida, Karts y Carrera de obstáculos)
 1. HUIDA POR CARRILES (inspirado en los juegos de correr esquivando por carriles, con diseño y nombre propios)
 - Todos corren por la misma pista con 3 carriles, con trenes, vallas, barreras, túneles y monedas.
 - Controles: cambiar de carril (inclinar o tocar el lado izquierdo o derecho) + saltar (toque o pequeño giro de muñeca hacia arriba).
-- Sencillo: dos mitades de pantalla para los carriles y salto automático. Mando físico: cruceta + A.
+- Sencillo: dos mitades de pantalla para los carriles y salto automático.
 - Al chocar te frenas y pierdes monedas. Gana quien llega antes a la meta o quien tiene más monedas al final del tiempo (modo elegible).
 
 2. KARTS SENCILLOS (diseño y nombre propios)
 - El kart acelera solo y el jugador solo gira, inclinando el móvil como un volante o con los botones izquierda y derecha.
 - Circuitos con rampas, charcos, curvas y cajas de objetos (plátano, turbo, escudo, bola de nieve…); el objeto se usa con un toque.
-- Sencillo: el kart sigue la trazada de forma aproximada y el jugador solo usa el objeto con el botón grande. Mando físico: stick + A.
+- Sencillo: el kart sigue la trazada de forma aproximada y el jugador solo usa el objeto con el botón grande.
 - 3 vueltas, con posiciones en directo en la tele.
 
 3. CARRERA DE OBSTÁCULOS ELIMINATORIA (inspirado en los juegos de carreras locas con muñecos, con nombre, personajes, circuitos y música propios)
@@ -106,20 +111,20 @@ REGLAS COMUNES DE LAS CARRERAS (Huida, Karts y Carrera de obstáculos)
 - Cada atracción es un módulo en /apps/barracas/atracciones/<id>/ con registro automático. Se ganan tickets en cada atracción y al final se canjean en la tómbola por premios de broma.
 - Disposiciones (globos, dianas, premios) generadas, sin repetirse.
 - Atracciones iniciales:
-  · DARDOS: variantes "Globos" (reventar globos premiados) y "Diana" (sectores, dobles, triples y centro). Movimiento: apuntar con el móvil como puntero y lanzar con un golpe corto de muñeca hacia delante (la intensidad, con tope, decide si el dardo llega recto o cae). Normal: arrastrar para apuntar y deslizar hacia arriba para lanzar. Sencillo: el punto de mira hace un barrido horizontal y luego vertical, y se fija con dos toques del botón. Mando físico: stick + gatillo. 3 dardos por turno, o todos a la vez en dianas paralelas.
-  · CARRERA DE CAMELLOS: cada jugador tiene su calle con una rampa y agujeros de distintos valores (por ejemplo +1, +2 y +3, configurable). Todos lanzan a la vez y sin turnos, con bolas ilimitadas, y el panel de camellos de la tele avanza según los agujeros. Gana el primer camello en llegar. Movimiento: pequeño balanceo de muñeca desde abajo (la dirección con la inclinación lateral y la fuerza con tope). Normal: deslizar el dedo hacia arriba. Sencillo: mantener pulsado mientras la barra de fuerza sube y baja, y soltar en el color deseado. Mando físico: stick + gatillo mantenido. El presentador narra como un locutor hípico. Habilidad y azar equilibrados para que nadie gane siempre.
+  · DARDOS: variantes "Globos" (reventar globos premiados) y "Diana" (sectores, dobles, triples y centro). Movimiento: apuntar con el móvil como puntero y lanzar con un golpe corto de muñeca hacia delante (la intensidad, con tope, decide si el dardo llega recto o cae). Normal: arrastrar para apuntar y deslizar hacia arriba para lanzar. Sencillo: el punto de mira hace un barrido horizontal y luego vertical, y se fija con dos toques del botón. 3 dardos por turno, o todos a la vez en dianas paralelas.
+  · CARRERA DE CAMELLOS: cada jugador tiene su calle con una rampa y agujeros de distintos valores (por ejemplo +1, +2 y +3, configurable). Todos lanzan a la vez y sin turnos, con bolas ilimitadas, y el panel de camellos de la tele avanza según los agujeros. Gana el primer camello en llegar. Movimiento: pequeño balanceo de muñeca desde abajo (la dirección con la inclinación lateral y la fuerza con tope). Normal: deslizar el dedo hacia arriba. Sencillo: mantener pulsado mientras la barra de fuerza sube y baja, y soltar en el color deseado. El presentador narra como un locutor hípico. Habilidad y azar equilibrados para que nadie gane siempre.
 - Backlog de atracciones de Barracas (NO implementar ahora): coches de choque (volante), toro mecánico (equilibrio con el móvil), escopeta de corcho (puntero), pesca de patitos, derribar latas, máquina de gancho, martillo de fuerza (por timing, no por fuerza) y tómbola completa.
 
 ══════════════════════════════════════
 G. ORDEN Y REPARTO SUGERIDOS
-- Núcleo de mandos: capa de entrada + tipos de control + mando físico + HTTPS con dominio + movimiento + ahorro de batería. Mi sugerencia es hacerlo antes de Penaltis, para que Penaltis nazca ya con los cuatro tipos de control.
+- Núcleo de mandos: capa de entrada + tipos de control + HTTPS con dominio + movimiento + ahorro de batería. Mi sugerencia es hacerlo antes de Penaltis, para que Penaltis nazca ya con los tres tipos de control.
 - Después de Penaltis:
   1) motor común de carreras + HUIDA POR CARRILES (la más sencilla, valida el motor),
   2) KARTS SENCILLOS,
   3) CARRERA DE OBSTÁCULOS,
   4) BARRACAS con Dardos y Camellos.
-- SOL: capa de entrada, mando físico, HTTPS con dominio (DNS-01, actualización del registro A, detección de DNS rebinding, modo de respaldo), capa de movimiento (filtros, gestos, puntero, calibración), motor común de carreras, físicas de los cuatro juegos y resolución en servidor.
-- TERRA: páginas /instalar-certificado y /test-movimiento, simulador de movimiento para bots, ajustes de perfil (tipo de control, sensibilidad, asistido), pantalla de asignación de mandos, piezas de circuito y generadores de recorridos sobre los contratos de SOL, ambientación de Barracas (música, bombillas, frases del feriante), frases del presentador para las carreras, y README de mandos y movimiento.
+- SOL: capa de entrada, HTTPS con dominio (DNS-01, actualización del registro A, detección de DNS rebinding, modo de respaldo), capa de movimiento (filtros, gestos, puntero, calibración), motor común de carreras, físicas de los cuatro juegos y resolución en servidor.
+- TERRA: páginas /instalar-certificado y /test-movimiento, simulador de movimiento para bots, ajustes de perfil (tipo de control, sensibilidad, asistido), piezas de circuito y generadores de recorridos sobre los contratos de SOL, ambientación de Barracas (música, bombillas, frases del feriante), frases del presentador para las carreras, y README de mandos y movimiento.
 Ajusta este orden si ves algo mejor, pero explícame por qué.
 
 Confirma en una línea que lo has guardado y sigue con lo que estabas haciendo.

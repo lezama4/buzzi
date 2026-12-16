@@ -3,7 +3,7 @@
 Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra).
 Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
 
-**Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Plan v2 aprobado; perfiles y DNS decididos. Pendiente: decisión D+ (despliegue) anunciada por Koldo.**
+**Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Plan v2 aprobado; perfiles y DNS decididos. D+ integrada en documentación (D0); plan de infraestructura pendiente de aprobación.**
 
 Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 
@@ -59,12 +59,27 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | F2.5 | Contrato de acciones (§8) + ctx.contenido conectado | – | F2.1, F2.T1 | pendiente | |
 | F2.6 | Manifests "próximamente", nueva-app/nuevo-minijuego, docs/CONTENIDO.md | – | F2.1 | pendiente | |
 
+## Infraestructura D+ (docs/AMPLIACION_03.md) — plan pendiente de aprobación
+
+| Id | Bloque | Quién | Depende de | Estado | Acepta (punto 17) |
+|---|---|---|---|---|---|
+| D0 | Documentación D+: AMPLIACION_03, AMPLIACION_02 sin mandos físicos, ARQUITECTURA, AGENTS, CLAUDE, maxJugadores 5 | Orquestador | – | hecha | – |
+| D1 | Seguridad y continuidad en el servidor: tele solo localhost/tokenTele, tokenDispositivo, validación y límites, checkpoint `sesion.json` + restaurar, BUZZI_DATOS, `/salud` `/version`, punto seguro por IPC, reloj monotónico | SOL | F2.1 | pendiente | Seguridad 1-3, conservación de sala/perfiles/puntos |
+| D2 | `npm run publicar`: puertas (test, validar, bots 1/3/5), árbol de release con node_modules de producción, `release.json` con checksums, commit+tag en `estable` (sin push hasta tener repo) | TERRA | – | pendiente | Releases identificadas |
+| D3 | Supervisor + actualizador: ls-remote 10 s, fetch, verificar, preparar, activar en punto seguro, salud, rollback, `fallidas.json`, limpieza; pantalla "¡BUZZI mejora!" e indicador discreto; pruebas con repo git local como "GitHub" | SOL | D1, D2 | pendiente | Actualizaciones 1-14 |
+| D4 | Instalador del portátil (según SO): servicio, quiosco, sin suspensión, cortafuegos LAN, directorios, deploy key de solo lectura, copias nocturnas, `/admin` | SOL + TERRA | D3, SO del portátil | bloqueada (datos del portátil) | Inicio automático, independencia |
+| D5 | HTTPS local: lego + Cloudflare DNS-01, registro A, comprobación de resolución, vía HTTP automática en el QR, detección de capacidades en el mando | SOL (+TERRA página de estado) | D4, router | bloqueada (router, autorizar lego) | HTTPS, tablet sin giroscopio, sin vibración |
+| D6 | Medición de RTT/jitter por dispositivo + empate técnico en Semáforo | TERRA | D1 | pendiente | Rendimiento 1-4 |
+| D7 | Repo privado + primera release + instalación presencial + simulacro completo midiendo tiempos | Orquestador | D1-D5, cuenta GitHub | bloqueada (cuenta GitHub) | Simulacro |
+
+Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tras D1+D2 · D4/D5 cuando lleguen los datos del portátil y del router · D7 al final. F3 pierde el HTTPS (pasa a D5).
+
 ## Plan de fases (v2, pendiente de aprobación)
 
 | Fase | SOL | TERRA |
 |---|---|---|
 | F2 Plataforma | Sesión + menú + registro de apps + BUZZI como app contenedora; perfiles fijos + tarjetas + reconexión por perfil; elegir jugadores + interfaz CPU; servicio de contenido + historial; motor del presentador; contrato de acciones (§8) | config/jugadores.json, manifests "próximamente", nueva-app/nuevo-minijuego + NUEVA_APP.md, banco inicial de frases del presentador, bots con --app y 1-5, docs/CONTENIDO.md |
-| F3 Buzzi 2 + Bingo + HTTPS | Marcador animado + partida rápida por nº de jugadores (reto/duelo/normal) + aviso de contenido bajo; HTTPS con dominio (DNS-01, registro A, rebinding, respaldo mkcert) | "¿Qué es esto?" y "¿Quién es más probable…?" (bancos a mínimos); BINGO completo + cantes 1-90 + rimas; /instalar-certificado |
+| F3 Buzzi 2 + Bingo | Marcador animado + partida rápida por nº de jugadores (reto/duelo/normal) + aviso de contenido bajo (el HTTPS pasa a D5) | "¿Qué es esto?" y "¿Quién es más probable…?" (bancos a mínimos); BINGO completo + cantes 1-90 + rimas |
 | F4 Dibujo | Motor de dibujo + Teléfono escacharrado + generador por plantillas | Pictionary a 300 palabras, galería |
 | F5 Equipos | Modo equipos + Pictionary por equipos + cooperativo de 2 | Ruleta de equipos, pruebas 1-5 con CPU |
 | F6 Eliminación | Modo fantasmas + Isla que se hunde | Sonidos, podio, Copa de la noche, premios de broma |
@@ -90,3 +105,4 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 - 2026-12-16 — 1.3 integrada a la primera. 1.7 enviada a SOL.
 - 2026-12-16 — 1.7 integrada (SOL). FASE 1 COMPLETA: etiqueta git `fase-1`. Contratos v2 escritos. R.1 enviada a SOL.
 - 2026-12-16 — R.1 integrada (62 tests). Fase 1 cerrada; esperando aprobación del plan v2.
+- 2026-12-16 — F2.T1 integrada (69 tests). D+ recibida: D0 hecha. `.env.example` no creado: una regla de permisos del entorno bloquea escribir archivos .env*.

@@ -1,6 +1,6 @@
 # AGENTS.md — convenciones de "Juegos en Casa"
 
-Plataforma de juegos para la tele (/host) con móviles Android como mandos (/play). BUZZI (concurso de minijuegos) es una de sus apps. Lee **docs/ARQUITECTURA.md** antes de tocar nada: es el contrato entre módulos. Lo funcional está en docs/AMPLIACION_01.md y docs/AMPLIACION_02.md.
+Plataforma de juegos para la tele (/host) con móviles y tablets Android como mandos (/play). BUZZI (concurso de minijuegos) es una de sus apps. Se ejecuta en un portátil de casa, sin Internet; las versiones estables llegan por GitHub privado (docs/AMPLIACION_03.md). Lee **docs/ARQUITECTURA.md** antes de tocar nada: es el contrato entre módulos. Lo funcional está en docs/AMPLIACION_01.md y docs/AMPLIACION_02.md.
 
 > Hasta que se integre el refactor R.1, el código sigue la estructura v1 (server/, shared/, public/, games/, data/: docs/ARQUITECTURA_v1.md).
 
@@ -29,7 +29,11 @@ apps/<id>/   apps/buzzi/minijuegos/<id>/   apps/buzzi/data/<id>/   saves/   scri
 - **Android + Chrome** únicamente. No añadas arreglos de iOS/Safari.
 - **Batería**: mando ligero (sin 3D, sin animaciones continuas, fondo oscuro), sensores solo durante el juego que los usa, movimiento ≤ 30 Hz y solo con cambios, Wake Lock solo jugando, vibración ≤ 40 ms y solo en momentos importantes.
 - **Se juega sentado**: gestos pequeños de muñeca; nunca movimientos amplios.
-- El servidor manda: tiempos, orden (`t` de llegada), física y puntos se calculan en el servidor.
+- El servidor manda: tiempos, orden (`t` de llegada), física y puntos se calculan en el servidor. Tiempos con `performance.now()`, no `Date.now()`.
+- **Sin Internet se juega igual**: nada de CDN ni llamadas externas en tiempo de juego; las llamadas a IA (NaN) solo desde el backend, asíncronas, con timeout y respaldo local.
+- **Nunca se interrumpe una partida**: nada de recargas ni reinicios dentro de una partida; el estado que deba sobrevivir se guarda en los puntos seguros (checkpoint de sesión).
+- **Datos persistentes** solo en el directorio de datos (env `BUZZI_DATOS`, en desarrollo `saves/`), con escritura atómica y campo `formato`.
+- **Seguridad**: no confíes en el cliente; valida tamaño y forma de cada mensaje. Ningún secreto en el repo, en logs, en el navegador ni en Socket.IO (van en `.env`). Las fotos de la familia nunca salen del portátil.
 - Nadie pasa más de 30 s sin poder hacer nada.
 
 ## Estilo de código
@@ -56,11 +60,11 @@ Pruebas en navegador: tele a 1920x1080 y móvil Android a 412x915 (Chromium).
 - Solo los archivos que tu tarea lista como permitidos. Si necesitas otro, para y dilo.
 - `docs/ARQUITECTURA.md`, `core/compartido/eventos.js`, `core/compartido/JuegoBase.js`, `AGENTS.md`, `CLAUDE.md`, `docs/TAREAS.md`, `docs/AMPLIACION_*.md`: los cambia el orquestador salvo permiso expreso de la tarea.
 - `package.json` / `package-lock.json`: no añadir dependencias.
-- No hagas merge, rebase de `main` ni push. No toques otras ramas ni worktrees. No crees documentos de seguimiento propios (el tablero es docs/TAREAS.md y lo lleva el orquestador).
+- No hagas merge, rebase de `main`, push ni publicaciones (`npm run publicar` es del orquestador). Nunca toques el portátil de producción. No toques otras ramas ni worktrees. No crees documentos de seguimiento propios (el tablero es docs/TAREAS.md y lo lleva el orquestador).
 
 ## Cómo trabajar una tarea
 
 1. Trabaja en el worktree `worktrees/<tarea>` (rama `tarea/<tarea>`) que te da el orquestador. `cd` ahí y `npm install` la primera vez.
 2. Cumple los criterios de aceptación. Si algo del contrato no encaja, no lo inventes: dilo.
-3. Antes de cerrar: `npm test`, `npm run validar` y los bots que pida la tarea en verde.
+3. Antes de cerrar: `npm test`, `npm run validar` y los bots que pida la tarea (por defecto 1, 3 y 5 jugadores) en verde.
 4. Cierra con **commits en tu rama** (Conventional Commits en español) y responde con **Resumen**, **Cómo probarlo** y **Pendiente / dudas**.

@@ -1,6 +1,6 @@
 {
   "plataforma": "Juegos en Casa",
   "puerto": 3000,
-  "maxJugadores": 8,
+  "maxJugadores": 5,
   "partidaRapida": ["semaforo", "quien-es-mas-probable", "que-es-esto", "el-mentiroso", "telefono-escacharrado", "isla-que-se-hunde"]
 }
