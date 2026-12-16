@@ -22,6 +22,8 @@ export const EV = {
   // ---- Servidor -> tele ----
   HOST_ESTADO: 'host:estado',             // instantánea completa (ver ARQUITECTURA.md §3)
   HOST_EVENTO: 'host:evento',             // efecto puntual: { tipo, datos } (sonido, presentador, confeti...)
+  HOST_ACTUALIZACION_LISTA: 'host:actualizacion-lista', // { version }
+  HOST_MEJORANDO: 'host:mejorando',       // { activo }
 
   // ---- Servidor -> mando ----
   JUGADOR_ESTADO: 'jugador:estado',       // instantánea completa para ESE jugador

@@ -40,6 +40,20 @@ const avisoAudio = el('aviso-audio')
 const sintesis = window.speechSynthesis
 let textoVoz
 let temporizadorVoz
+const avisoActualizacion = nodo('p', 'rotulo aviso-actualizacion')
+avisoActualizacion.setAttribute('role', 'status')
+avisoActualizacion.hidden = true
+el('pantalla-completa').before(avisoActualizacion)
+let actualizacionLista = false
+let mejorando = false
+
+function pintarAvisoActualizacion() {
+  const texto = mejorando ? '¡BUZZI mejora! Vuestros puntos están a salvo.' :
+    actualizacionLista ? 'Actualización lista' : ''
+  avisoActualizacion.hidden = !texto
+  avisoActualizacion.classList.toggle('aviso-mejorando', mejorando)
+  if (avisoActualizacion.textContent !== texto) avisoActualizacion.textContent = texto
+}
 
 function enviarAccion(accion, datos) {
   if (socket.connected && estado) socket.emit(EV.HOST_ACCION, { accion, datos })
@@ -453,6 +467,9 @@ socket.on(EV.PROTOCOLO, ({ protocolo: nuevo }) => {
 socket.on('disconnect', (motivo) => {
   estado = null
   claveVista = null
+  actualizacionLista = false
+  mejorando = false
+  pintarAvisoActualizacion()
   limpiarVista()
   el('conexion').textContent = motivo === 'io server disconnect'
     ? 'La tele se abrió en otra pestaña'
@@ -460,6 +477,15 @@ socket.on('disconnect', (motivo) => {
 })
 socket.on('connect_error', () => {
   el('conexion').textContent = 'No se pudo conectar. Volviendo a intentar…'
+})
+
+socket.on(EV.HOST_ACTUALIZACION_LISTA, () => {
+  actualizacionLista = true
+  pintarAvisoActualizacion()
+})
+socket.on(EV.HOST_MEJORANDO, ({ activo }) => {
+  mejorando = activo
+  pintarAvisoActualizacion()
 })
 
 socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
