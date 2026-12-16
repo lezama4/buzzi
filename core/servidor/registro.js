@@ -25,7 +25,7 @@ export async function cargarJuegos(directorio) {
       if (meta.id !== id || !(Clase?.prototype instanceof JuegoBase)) {
         throw new Error('El id debe coincidir y la clase debe extender JuegoBase.')
       }
-      juegos.set(id, { meta, Clase })
+      juegos.set(id, { meta, Clase, mandoPropio: archivos.includes('player.js') })
     } catch (error) {
       console.warn(`No se pudo cargar el minijuego ${id}: ${error.message}`)
     }
@@ -55,12 +55,20 @@ export async function cargarApps(directorio) {
       }
       const { default: Clase } = await import(pathToFileURL(join(carpeta, 'server.js')).href)
       if (!(Clase?.prototype instanceof JuegoBase)) throw new Error('La clase debe extender JuegoBase.')
-      apps.set(id, { manifest, Clase })
+      const app = { manifest, Clase }
+      if (id === 'bingo') {
+        app.cantes = JSON.parse(await readFile(join(carpeta, 'presentador', 'cantes.json'), 'utf8'))
+        if (!Array.isArray(app.cantes) || app.cantes.length !== 90 ||
+            app.cantes.some(texto => typeof texto !== 'string' || !texto.trim())) {
+          throw new Error('Bingo necesita un cante por cada bola.')
+        }
+      }
+      apps.set(id, app)
     } catch (error) {
       console.warn(`No se pudo cargar la app ${id}: ${error.message}`)
     }
   }
-  const orden = ['bingo', 'quien-es-quien', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas']
+  const orden = ['buzzi', 'bingo', 'quien-es-quien', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas']
   const prioridad = id => {
     const indice = orden.indexOf(id)
     return indice < 0 ? orden.length : indice
@@ -68,10 +76,6 @@ export async function cargarApps(directorio) {
   return new Map([...apps].sort(([idA, a], [idB, b]) => {
     const disponibles = Number(b.manifest.estado === 'disponible') - Number(a.manifest.estado === 'disponible')
     if (disponibles) return disponibles
-    if (a.manifest.estado === 'proximamente') {
-      const diferencia = prioridad(idA) - prioridad(idB)
-      if (diferencia) return diferencia
-    }
-    return idA.localeCompare(idB)
+    return prioridad(idA) - prioridad(idB) || idA.localeCompare(idB)
   }))
 }

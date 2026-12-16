@@ -1,0 +1,31 @@
+.juego-machaca-boton .machaca-aviso {
+  margin: .15em 0;
+  color: var(--oro);
+  font-size: clamp(2.4rem, 4vw, 4.5rem);
+}
+.juego-machaca-boton .machaca-aviso[data-fase="pulsa"] { color: #b6f49b; }
+.juego-machaca-boton .machaca-tiempo {
+  margin: 0 0 .45em;
+  font-variant-numeric: tabular-nums;
+}
+.juego-machaca-boton .machaca-toques {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.juego-machaca-boton .machaca-toques li {
+  padding: .35em .65em;
+  border: 2px solid #5363ad;
+  border-radius: .6em;
+  background: #192450;
+}
+.juego-machaca-boton .machaca-toques strong {
+  display: block;
+  color: var(--oro);
+  font-variant-numeric: tabular-nums;
+}
+.demo-juego .juego-machaca-boton .machaca-aviso { font-size: 1.2em; }

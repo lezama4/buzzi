@@ -44,8 +44,21 @@ con `ctx.contenido.elegir(coleccion, cantidad, opciones)` y llama a
 `ctx.contenido.mostrado(coleccion, id)` **cuando los muestra**, no al elegirlos.
 El historial se guarda por perfil, entre sesiones. No elijas directamente del JSON
 con `Math.random`. La demo y la ronda de prueba usan contenido de demostración.
-La conexión de este servicio al contexto de los minijuegos de KabiBuzzi aún está
-pendiente: actualmente `ctx.contenido(nombre)` carga el banco legado.
+
+## Bancos de F3
+
+- **¿Qué es esto?**: 120 imágenes (60 fáciles y 60 normales). Cinco por partida,
+  alternando niveles y usando el otro si se agota uno. Hay 24 partidas completas.
+- **¿Quién es más probable que…?**: 120 frases, cinco por partida, para 24 partidas
+  con un mínimo de tres participantes humanos.
+- **Bingo**: un remate por bola del 1 al 90 en `apps/bingo/presentador/cantes.json`.
+  Si ya se usó el remate, se anuncia solo el número. La voz depende de que haya
+  una voz española local; el texto de la bola no necesita conexión.
+
+Cada minijuego con banco declara `elementosPorPartida`. La preparación avisa
+cuando quedan menos de dos partidas completas. Si se agota, la partida rápida
+lo omite y la selección manual pide cambiarlo. Las rondas de prueba usan
+`demo.json` sin consumir el banco real.
 
 Antes de entregar, ejecuta `npm run validar` y corrige los errores; revisa también
 los avisos y el contenido manualmente.

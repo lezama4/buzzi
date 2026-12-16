@@ -109,6 +109,7 @@ Ids fijos: `atxitxe`, `leire`, `belen`, `amets`, `koldobika`. Perfiles iniciales
 
 ```js
 ctx.id, ctx.meta                 // id y manifest/meta
+ctx.memoria                      // Map privado por app y sesión, en memoria; p. ej., cartones de Bingo ya repartidos
 ctx.opciones                     // { prueba, rondaFinal, modo, numJugadores, ...opciones elegidas por el anfitrión }
 ctx.jugadores()                  // [Jugador] que juegan (copia), incluidas CPU
 ctx.sumarPuntos(id, puntos, motivo?)   // x2 en ronda final, 0 en prueba
@@ -172,6 +173,8 @@ Igual que hasta ahora (`meta.json`, `server.js`, `host.*`, `player.*`), con esto
 
 ## 8. Entrada: acciones abstractas y mando
 
+En Bingo, el anfitrión elige mediante `opciones-app` el formato (`bolas`: 30, 60 o 90) y la serie (`partidas`: 1 o 3). Durante el juego puede enviar `{ pausa }` o `{ velocidad }` (lenta, normal, rapida). El mando `carton` envía `elegir` con un número o con `auto`, `linea` o `bingo`. Cada nuevo sorteo cambia la ronda y conserva los puntos de la serie. La tele recibe solo los números marcados de cada cartón. El evento del presentador de tipo `numero` lleva el cante en `voz` para la síntesis local y la vista de la bola.
+
 Los juegos reciben **acciones**, nunca eventos crudos. Hoy (`jugador:input`):
 
 ```js
@@ -202,7 +205,7 @@ Dominio **`juegos.kbika.com`** (Cloudflare). Diseño en AMPLIACION_03 §B7: cert
 
 ## 12. Bots
 
-`npm run bots -- --app <id> [--minijuego <id>] --jugadores 1..5 [--cpu N] [--semilla N] [--prueba] [--lento] [--url]`. Hacen de tele y de mandos; eligen perfil, juegan según `mando.modo` (y en F9, con simulador de movimiento) y terminan en `resultados`. Hoy (hasta el refactor) siguen con `--juego`.
+`npm run bots -- --app <id> [--minijuego <id>] --jugadores 1..5 [--cpu N] [--semilla N] [--prueba] [--lento] [--url <url>]`. Hacen de tele y de mandos, juegan según `mando.modo` y verifican el regreso al menú desde resultados. Para Bingo, `--bolas 30`, `--bolas 60` o `--bolas 90`.
 
 ## 13. Previsto para el backlog
 

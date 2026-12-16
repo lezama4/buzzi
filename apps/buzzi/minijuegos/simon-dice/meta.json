@@ -1,0 +1,21 @@
+{
+  "id": "simon-dice",
+  "nombre": "Simón dice",
+  "tipo": "reflejos",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "duracion_aprox": 40,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🧠",
+  "frase_mando": "Mira los colores; luego repítelos en ese orden.",
+  "explicacion": [
+    "Mira los colores que se iluminan en la tele, en orden.",
+    "Cuando aparezca «Te toca», repite la secuencia en el mando.",
+    "Cada color correcto suma y completar la secuencia da un extra."
+  ],
+  "explicacion_corta": "Mira los colores, espera tu turno y repite el orden.",
+  "consejo_nino": "Decírtelos en voz baja puede ayudarte a recordar el orden.",
+  "demo": { "segundos": 6 }
+}

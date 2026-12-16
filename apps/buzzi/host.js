@@ -30,7 +30,8 @@ export function textoPlanBuzzi(plan, rapida) {
   const etiquetas = { reto: 'Reto', duelo: 'Duelo', normal: 'Normal' }
   const mensajes = ['Modo ' + etiquetas[plan.modo] + '.']
   for (const { nombre, restante } of plan.avisos) {
-    if (restante > 0) mensajes.push(nombre + ': queda un solo elemento nuevo.')
+    if (restante > 1) mensajes.push(nombre + ': quedan ' + restante + ' elementos nuevos, menos de dos partidas completas.')
+    else if (restante === 1) mensajes.push(nombre + ': queda un solo elemento nuevo.')
     else mensajes.push(nombre + ': Sin contenido nuevo.' + (rapida ? ' Se omite en partida rápida.' : ' Elige otro minijuego.'))
   }
   return mensajes.join(' ')

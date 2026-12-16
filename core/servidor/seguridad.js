@@ -68,6 +68,13 @@ export function validaAccion(mensaje) {
       if (datos === undefined || Object.keys(datos).length === 0) return true
       return datos.modo === 'rapida' || (datos.modo === 'manual' && identificadores(datos.juegos, 100))
     case ACCION.OPCIONES_APP:
+      if (!datos) return false
+      if ('bolas' in datos || 'partidas' in datos) {
+        return Object.keys(datos).every(campo => campo === 'bolas' || campo === 'partidas') &&
+          opcional(datos.bolas, n => [30, 60, 90].includes(n)) && opcional(datos.partidas, n => n === 1 || n === 3)
+      }
+      if ('pausa' in datos) return Object.keys(datos).length === 1 && typeof datos.pausa === 'boolean'
+      if ('velocidad' in datos) return Object.keys(datos).length === 1 && ['lenta', 'normal', 'rapida'].includes(datos.velocidad)
       return datos?.modo === 'rapida' || (datos?.modo === 'manual' && identificadores(datos.juegos, 100))
     case ACCION.LIBERAR_PERFIL:
       return textoAcotado(datos?.perfilId, 64)
