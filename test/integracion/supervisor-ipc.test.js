@@ -105,3 +105,38 @@ test('El servidor reserva el punto seguro y no admite partidas hasta confirmar l
   tele.emit(EV.HOST_ACCION, { accion: ACCION.MENU_OK })
   assert.deepEqual(await inseguro, { tipo: 'seguro', seguro: false })
 })
+
+test('El servidor sale limpiamente por IPC y al perder el supervisor', { timeout: 12000 }, async t => {
+  for (const modo of ['salir', 'disconnect']) {
+    const datos = await mkdtemp(join(tmpdir(), 'buzzi-d3-salida-'))
+    const hijo = fork('core/servidor/index.js', [], {
+      env: { ...process.env, PORT: '0', BUZZI_DATOS: datos }, execArgv: [], silent: true,
+    })
+    try {
+      await esperarPuerto(hijo)
+      const salida = once(hijo, 'exit', limite())
+      if (modo === 'salir') hijo.send({ tipo: 'salir' })
+      else hijo.disconnect()
+      assert.deepEqual(await salida, [0, null])
+    } finally {
+      if (hijo.exitCode === null && hijo.signalCode === null) hijo.kill()
+      await rm(datos, { recursive: true, force: true })
+    }
+  }
+})
+
+
+test('El servidor no queda huérfano si pierde IPC antes de arrancar', { timeout: 8000 }, async () => {
+  const datos = await mkdtemp(join(tmpdir(), 'buzzi-d3-inicio-'))
+  const hijo = fork('core/servidor/index.js', [], {
+    env: { ...process.env, PORT: '0', BUZZI_DATOS: datos }, execArgv: [], silent: true,
+  })
+  try {
+    const salida = once(hijo, 'exit', limite())
+    hijo.disconnect()
+    assert.deepEqual(await salida, [0, null])
+  } finally {
+    if (hijo.exitCode === null && hijo.signalCode === null) hijo.kill()
+    await rm(datos, { recursive: true, force: true })
+  }
+})

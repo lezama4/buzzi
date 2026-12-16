@@ -46,6 +46,11 @@ export async function arrancar({
   dirJuegos = join(buzzi, 'minijuegos'),
   dirDatos = directorioDatos(),
 } = {}) {
+  const salirDuranteInicio = () => process.exit(0)
+  if (typeof process.send === 'function') {
+    if (!process.connected) salirDuranteInicio()
+    process.once('disconnect', salirDuranteInicio)
+  }
   const directorio = resolve(dirJuegos)
   const registro = await cargarJuegos(directorio)
   const apps = await cargarApps(directorioApps)
@@ -143,6 +148,9 @@ export async function arrancar({
     const intento = mensaje?.intento
     const correlacion = Number.isSafeInteger(intento) && intento >= 0 ? { intento } : {}
     switch (mensaje?.tipo) {
+      case 'salir':
+        void salirIPC()
+        break
       case 'checkpoint':
         if (guardar()) enviarIPC({ tipo: 'checkpoint-ok', ...correlacion })
         break
@@ -208,8 +216,9 @@ export async function arrancar({
     faseAnterior = salaActiva.sesion.fase
   }
   if (typeof process.send === 'function') {
+    process.off('disconnect', salirDuranteInicio)
     process.on('message', recibirIPC)
-    process.on('disconnect', cancelarActualizacion)
+    process.on('disconnect', salirIPC)
   }
   comprobarFase()
 
@@ -360,28 +369,34 @@ export async function arrancar({
     console.log(`Tele: http://localhost:${puerto}/host · Mandos: http://${ip}:${puerto}/play`)
   }
 
+  function salirIPC() {
+    guardar()
+    return cerrar().then(() => process.exit(0), () => process.exit(1))
+  }
+
+  function cerrar() {
+    if (!cerrando) {
+      clearInterval(intervalo)
+      process.off('message', recibirIPC)
+      process.off('disconnect', salirIPC)
+      cancelarActualizacion()
+      cerrando = Promise.resolve().then(async () => {
+        try {
+          salaActiva?.sesion.cerrar()
+        } finally {
+          await io.close()
+        }
+      })
+    }
+    return cerrando
+  }
+
   return {
     servidor,
     puerto,
     get estadoSupervisor() { return estadoSupervisor },
     solicitarEstadoSupervisor: () => enviarIPC({ tipo: 'estado-supervisor' }),
-    cerrar() {
-      if (!cerrando) {
-        // Detén los ticks antes de limpiar los juegos y cerrar las conexiones.
-        clearInterval(intervalo)
-        process.off('message', recibirIPC)
-        process.off('disconnect', cancelarActualizacion)
-        cancelarActualizacion()
-        cerrando = Promise.resolve().then(async () => {
-          try {
-            salaActiva?.sesion.cerrar()
-          } finally {
-            await io.close()
-          }
-        })
-      }
-      return cerrando
-    },
+    cerrar,
   }
 }
 

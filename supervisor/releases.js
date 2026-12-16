@@ -109,8 +109,7 @@ export function crearReleases({ raiz, remoto, timeoutGit = 30_000 }) {
   raiz = resolve(raiz)
   const bare = join(raiz, 'repo')
   const releases = join(raiz, 'releases')
-  const fuente = remoto === undefined ? 'origin' :
-    isAbsolute(remoto) || /^[^/\\:]+:/.test(remoto) ? remoto : resolve(remoto)
+  let fuente
 
   async function git(operacion, argumentos, envExtra) {
     try {
@@ -129,20 +128,31 @@ export function crearReleases({ raiz, remoto, timeoutGit = 30_000 }) {
   }
 
   async function iniciar() {
+    let valor = remoto
+    if (valor === undefined) {
+      try {
+        valor = (await readFile(join(raiz, 'config', 'remoto.txt'), 'utf8')).trim()
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error
+      }
+    }
+    if (typeof valor !== 'string' || !valor.trim() || /[\r\n]/.test(valor.trim())) {
+      throw new Error('Falta el remoto: usa --remoto o config/remoto.txt')
+    }
+    valor = valor.trim()
+    fuente = isAbsolute(valor) || /^[^/\\:]+:/.test(valor) ? valor : resolve(valor)
     await mkdir(releases, { recursive: true })
     for (const nombre of await readdir(releases)) {
       if (nombre.endsWith('.tmp')) await rm(join(releases, nombre), { recursive: true, force: true })
     }
-    if (remoto !== undefined) {
-      let contenido
-      try {
-        contenido = await readdir(bare)
-      } catch (error) {
-        if (error.code !== 'ENOENT') throw error
-        contenido = []
-      }
-      if (!contenido.length) await git('inicializar el repositorio local', ['init', '--bare', '--quiet'])
+    let contenido
+    try {
+      contenido = await readdir(bare)
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+      contenido = []
     }
+    if (!contenido.length) await git('inicializar el repositorio local', ['init', '--bare', '--quiet'])
   }
 
   async function detectar() {
@@ -194,6 +204,7 @@ export function crearReleases({ raiz, remoto, timeoutGit = 30_000 }) {
       await git('leer el árbol', ['read-tree', sha], entorno)
       await git('extraer la release', ['checkout-index', '--all', `--prefix=${temporal}${sep}`], entorno)
       await verificar(temporal, datos.version)
+      await rm(destino, { recursive: true, force: true })
       await rename(temporal, destino)
       return datos
     } finally {

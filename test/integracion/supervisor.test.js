@@ -232,7 +232,7 @@ test('Activa una release ya preparada al abrir, aunque el remoto no esté dispon
   await rename(e.remoto, `${e.remoto}.offline`)
 
   await e.iniciar()
-  assert.deepEqual(await e.esperarVersion(v2), { ok: true, version: v2, protocolo: 1, checkpoint: false })
+  assert.deepEqual(await e.esperarVersion(v2), { ok: true, version: v2, protocolo: 1, checkpoint: true })
   assert.deepEqual(await json(join(e.releases, 'estado.json')), { actual: v2, anterior: v1 })
 })
 
@@ -274,4 +274,75 @@ test('El supervisor espera tras cinco relanzamientos en la misma ventana', { tim
   await esperar(async () => !(await e.salud()), 'El sexto proceso no salió')
   await pausa(150)
   assert.equal(await e.salud(), null)
+})
+
+test('Lee remoto.txt y exige remoto si falta', async t => {
+  const e = await entorno(t)
+  const releases = crearReleases({ raiz: e.raiz })
+  await assert.rejects(releases.iniciar(), /Falta el remoto/)
+  await mkdir(join(e.raiz, 'config'), { recursive: true })
+  await writeFile(join(e.raiz, 'config', 'remoto.txt'), `${e.remoto}\n`)
+  const sha = await e.publicar(v1)
+  await releases.iniciar()
+  assert.equal(await releases.detectar(), sha)
+})
+
+test('Repara una release extraída y dañada', async t => {
+  const e = await entorno(t)
+  const releases = crearReleases({ raiz: e.raiz, remoto: e.remoto })
+  await releases.iniciar()
+  const sha = await e.publicar(v1)
+  await releases.preparar(sha)
+  await writeFile(join(e.releases, v1, 'ajustes.json'), 'dañado')
+  assert.equal((await releases.preparar(sha)).version, v1)
+  assert.ok(await releases.leer(v1))
+})
+
+test('No descarga de nuevo la misma release inválida y aplica backoff', { timeout: 20000 }, async t => {
+  const e = await entorno(t)
+  await e.publicar(v1)
+  const supervisor = await e.iniciar({ consulta: 100, reintentoMaximo: 400 })
+  await e.esperarVersion(v1)
+  await e.publicar(v2, { corrupto: true })
+  await esperar(() => supervisor.estado().proximaConsultaMs === 200, 'No aplicó backoff a la release inválida')
+  await pausa(600)
+  const log = await readFile(join(e.datos, 'supervisor.log'), 'utf8')
+  assert.equal((log.match(/preparación que no pudo verificarse/g) ?? []).length, 1)
+  const siguiente = 'v2026.12.16-3'
+  await e.publicar(siguiente)
+  await esperar(() => supervisor.estado().preparada === siguiente, 'No preparó el nuevo SHA')
+})
+
+test('Reintenta rollback bloqueado y recupera el servidor anterior', { timeout: 20000 }, async t => {
+  const e = await entorno(t)
+  await e.publicar(v1)
+  const supervisor = await e.iniciar({ reintentoRollback: 300 })
+  await e.esperarVersion(v1)
+  await e.publicar(v2, { formatoDatos: 2, migrar: true })
+  await esperar(() => supervisor.estado().preparada === v2, 'No preparó v2')
+  const bloqueo = join(e.datos, `.restaurar-${v2}.tmp`)
+  await mkdir(bloqueo)
+  await e.prueba({ seguro: true })
+  await esperar(async () => (await readFile(join(e.datos, 'supervisor.log'), 'utf8')).includes('No se pudo completar'), 'No falló rollback')
+  await rm(bloqueo, { recursive: true })
+  await e.esperarVersion(v1)
+  assert.equal(supervisor.estado().actual, v1)
+})
+
+test('El cierre solicita checkpoint antes de cerrar el servidor', { timeout: 15000 }, async t => {
+  const e = await entorno(t)
+  await e.publicar(v1)
+  await e.iniciar()
+  await e.esperarVersion(v1)
+  await e.cerrar()
+  assert.equal((await json(join(e.datos, 'sesion.json'))).formato, 1)
+})
+
+test('Informa si el puerto sigue ocupado al arrancar', async t => {
+  const e = await entorno(t)
+  const ocupado = createServer().listen(0)
+  await once(ocupado, 'listening')
+  t.after(() => new Promise(resolve => ocupado.close(resolve)))
+  await assert.rejects(iniciarSupervisor({ raiz: e.raiz, remoto: e.remoto, puerto: ocupado.address().port,
+    tiempos: { puerto: 100 } }), /puerto .* ocupado/)
 })

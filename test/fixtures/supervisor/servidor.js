@@ -28,6 +28,9 @@ function puntoSeguro(valor) {
 
 process.on('message', mensaje => {
   switch (mensaje.tipo) {
+    case 'salir':
+      servidor.close(() => process.exit(0))
+      break
     case 'actualizacion-lista':
       estado.disponible = mensaje.version
       break

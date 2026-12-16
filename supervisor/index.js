@@ -1,6 +1,7 @@
 import { fork } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { createServer } from 'node:net'
 import { setTimeout as esperar } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { crearAlmacen } from './almacen.js'
@@ -52,14 +53,19 @@ function solicitar(hijo, tipo, respuesta, intento, limite, signal) {
   })
 }
 
-async function pararHijo(hijo) {
+async function pararHijo(hijo, limite = 5_000) {
   if (!hijo || hijo.terminado) return
   if (hijo.parando) return hijo.parando
   hijo.intencional = true
   hijo.intento?.abort()
-  hijo.proceso.kill('SIGTERM')
-  const forzar = setTimeout(() => hijo.proceso.kill('SIGKILL'), 3_000)
-  hijo.parando = hijo.salida.finally(() => clearTimeout(forzar))
+  hijo.parando = (async () => {
+    const control = new AbortController()
+    await solicitar(hijo, 'checkpoint', 'checkpoint-ok', undefined, limite, control.signal)
+    if (hijo.terminado) return
+    enviar(hijo, { tipo: 'salir' })
+    const forzar = setTimeout(() => hijo.proceso.kill('SIGKILL'), limite)
+    try { await hijo.salida } finally { clearTimeout(forzar) }
+  })()
   return hijo.parando
 }
 
@@ -100,6 +106,9 @@ export async function iniciarSupervisor({
   let timerAccion
   let timerConsulta
   let ultimaActivacion
+  let rollbackPendiente
+  let proximoRollback = 0
+  let shaFallido
   let shaAnterior
   let cerrando
   let listo = false
@@ -202,24 +211,32 @@ export async function iniciarSupervisor({
   async function revertir(activacion) {
     // Conserva suficiente información para repetir el rollback si se corta la luz.
     bloqueado = true
-    await pararHijo(servidor)
-    const anterior = activacion.previo.actual ? await releases.leer(activacion.previo.actual) : null
-    if (activacion.previo.actual && !anterior) throw new Error('No se pudo verificar la versión anterior')
-    await almacen.guardarActivacion(activacion)
-    await almacen.marcarFallida(activacion.version)
-    fallidas.add(activacion.version)
-    if (activacion.respaldo) await almacen.restaurar(activacion.version)
-    await almacen.guardarEstado(activacion.previo)
-    disco = activacion.previo
-    actual = anterior
-    await almacen.limpiarActivacion()
-    ultimaActivacion = undefined
-    if (!elegible(preparada)) preparada = undefined
-    reinicios.length = 0
-    relanzarEn = 0
-    bloqueado = false
-    await registrar(`Versión ${activacion.version} descartada; se restauró la instalación anterior.`)
-    if (actual && !cancelado()) arrancarHijo(actual)
+    rollbackPendiente = activacion
+    try {
+      await pararHijo(servidor, tiempos.cierre ?? 5_000)
+      const anterior = activacion.previo.actual ? await releases.leer(activacion.previo.actual) : null
+      if (activacion.previo.actual && !anterior) throw new Error('No se pudo verificar la versión anterior')
+      await almacen.guardarActivacion(activacion)
+      await almacen.marcarFallida(activacion.version)
+      fallidas.add(activacion.version)
+      if (activacion.respaldo) await almacen.restaurar(activacion.version)
+      await almacen.guardarEstado(activacion.previo)
+      disco = activacion.previo
+      actual = anterior
+      await almacen.limpiarActivacion()
+      ultimaActivacion = undefined
+      if (!elegible(preparada)) preparada = undefined
+      reinicios.length = 0
+      relanzarEn = 0
+      rollbackPendiente = undefined
+      await registrar(`Versión ${activacion.version} descartada; se restauró la instalación anterior.`)
+      if (actual && !cancelado()) arrancarHijo(actual)
+    } catch (error) {
+      proximoRollback = performance.now() + (tiempos.reintentoRollback ?? 30_000)
+      throw error
+    } finally {
+      bloqueado = false
+    }
   }
 
   async function validarActivacion(release, activacion) {
@@ -289,7 +306,7 @@ export async function iniciarSupervisor({
       }
       await esperar(reloj.aviso, undefined, { signal: intento.signal }).catch(() => {})
       if (!vigente() || performance.now() >= limite) return
-      await pararHijo(hijo)
+      await pararHijo(hijo, tiempos.cierre ?? 5_000)
       await activar(candidata, true)
     } finally {
       if (!hijo.intencional && !hijo.terminado) enviar(hijo, { tipo: 'cancelar-actualizacion' })
@@ -325,7 +342,13 @@ export async function iniciarSupervisor({
 
   function programarAccion() {
     clearTimeout(timerAccion)
-    if (!listo || cancelado() || operacion || bloqueado || !actual) return
+    if (!listo || cancelado() || operacion || bloqueado) return
+    if (rollbackPendiente) {
+      timerAccion = setTimeout(() => ejecutar(() => revertir(rollbackPendiente)),
+        Math.max(0, proximoRollback - performance.now()))
+      return
+    }
+    if (!actual) return
     if (!servidor) {
       timerAccion = setTimeout(() => ejecutar(relanzar), Math.max(0, relanzarEn - performance.now()))
     } else if (servidor.seguro && preparada) {
@@ -343,23 +366,30 @@ export async function iniciarSupervisor({
     let sha
     try {
       sha = await releases.detectar()
-      proximaConsultaMs = reloj.consulta
+      if (!sha || sha === shaAnterior) proximaConsultaMs = reloj.consulta
     } catch {
       proximaConsultaMs = Math.min(proximaConsultaMs * 2, reloj.reintentoMaximo)
       await registrar('No se pudo consultar la rama estable.')
       return
     }
     if (cancelado()) return
-    if (sha && sha !== shaAnterior) {
+    if (sha && sha !== shaAnterior && sha !== shaFallido) {
       try {
         const release = await releases.preparar(sha)
         shaAnterior = sha
+        shaFallido = undefined
+        proximaConsultaMs = reloj.consulta
         if (elegible(release) && (!preparada || compararVersiones(release.version, preparada.version) > 0)) {
           preparada = release
           reintentarEn = 0
           anunciar()
         }
-      } catch {
+      } catch (error) {
+        if ((!error.message.startsWith('Git:') || error.message === 'Git: no se pudo leer el manifiesto') &&
+            error.message !== 'Estable cambió durante la descarga') {
+          shaFallido = sha
+        }
+        proximaConsultaMs = Math.min(proximaConsultaMs * 2, reloj.reintentoMaximo)
         await registrar('Se descartó una preparación que no pudo verificarse.')
       }
     }
@@ -383,7 +413,7 @@ export async function iniciarSupervisor({
       signal?.removeEventListener('abort', cerrar)
       detenerEnergia()
       cerrando = (async () => {
-        await pararHijo(servidor)
+        await pararHijo(servidor, tiempos.cierre ?? 5_000)
         await Promise.allSettled([operacion, consultando])
       })()
     }
@@ -391,6 +421,17 @@ export async function iniciarSupervisor({
   }
 
   async function arrancar() {
+    const limite = performance.now() + (tiempos.puerto ?? 10_000)
+    while (!cancelado()) {
+      const libre = await new Promise((ok, error) => {
+        const prueba = createServer()
+        prueba.once('error', fallo => fallo.code === 'EADDRINUSE' ? ok(false) : error(fallo))
+        prueba.listen(puerto, () => prueba.close(() => ok(true)))
+      })
+      if (libre) break
+      if (performance.now() >= limite) throw new Error(`El puerto ${puerto} está ocupado`)
+      await esperar(Math.min(100, Math.max(1, limite - performance.now())))
+    }
     await almacen.iniciar()
     await releases.iniciar()
     disco = await almacen.leerEstado()
@@ -400,8 +441,13 @@ export async function iniciarSupervisor({
     if (pendiente && disco.actual === pendiente.version) {
       actual = await releases.leer(pendiente.version)
       if (cancelado()) return
-      if (actual && !fallidas.has(pendiente.version)) await validarActivacion(actual, pendiente)
-      else await revertir(pendiente)
+      try {
+        if (actual && !fallidas.has(pendiente.version)) await validarActivacion(actual, pendiente)
+        else await revertir(pendiente)
+      } catch (error) {
+        if (!rollbackPendiente) throw error
+        return
+      }
       if (!actual) throw new Error('No hay una versión instalada que pueda arrancar')
       return
     }
@@ -419,6 +465,8 @@ export async function iniciarSupervisor({
       if (sha && !cancelado()) {
         const release = await releases.preparar(sha)
         shaAnterior = sha
+        shaFallido = undefined
+        proximaConsultaMs = reloj.consulta
         if (elegible(release)) candidata = release
       }
     }
@@ -431,7 +479,7 @@ export async function iniciarSupervisor({
           await registrar('No se pudo activar la versión preparada; se mantiene la anterior.')
           preparada = candidata
           arrancarHijo(actual)
-        } else throw error
+        } else if (!rollbackPendiente) throw error
       }
     } else if (actual) arrancarHijo(actual)
     if (!actual && !cancelado()) throw new Error('No hay una versión instalada que pueda arrancar')
@@ -474,9 +522,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   process.once('SIGTERM', terminar)
   try {
     await iniciarSupervisor({ ...leerArgumentos(process.argv.slice(2)), signal: control.signal })
-  } catch {
+  } catch (error) {
     if (!control.signal.aborted) {
-      console.error('No se pudo iniciar el supervisor. Revisa la instalación y las opciones --raiz y --remoto.')
+      console.error(error.message.startsWith('Falta el remoto:') || error.message.includes('está ocupado') ?
+        error.message : 'No se pudo iniciar el supervisor. Revisa la instalación y las opciones --raiz y --remoto.')
       process.exitCode = 1
     }
   }
