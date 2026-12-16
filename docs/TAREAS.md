@@ -5,7 +5,7 @@
 Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra) · **DISEÑO = `t2q`** (Claude Code, Sonnet).
 Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
 
-**F2 cerrada** (`fase-2`, `4c4735e`). **F3 en curso, solo en desarrollo local.** DISEÑO 2 sigue en pausa: la cabecera (`tarea/diseno-2`) espera aprobación de Koldo.
+**F3 cerrada en desarrollo local** (`fase-3`, integración `e2735a2`). [Galería para revisión de Koldo](../diseno/f3/galeria.html). F4 no iniciada. DISEÑO 2 sigue en pausa: la cabecera (`tarea/diseno-2`) espera aprobación de Koldo.
 
 Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Plan v2 aprobado; perfiles y DNS decididos. D+ integrada en documentación (D0) y plan de infraestructura aprobado.
 
@@ -122,12 +122,12 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 
 | Id | Objetivo | Responsable | Estado | Rama |
 |---|---|---|---|---|
-| F3.1 | Primera partida de Bingo 30/60/90: cartones, bombo, marcado y cantos | TERRA | en curso | tarea/f3-bingo |
-| F3.2 | Partida rápida (reto, duelo, normal), marcador animado y aviso de contenido bajo | SOL | en curso | tarea/f3-plataforma |
-| F3.3 | Integración y verificación visual de Bingo, CPU, ritmo, partidas encadenadas y presentador | Orquestador + TERRA | pendiente | — |
-| F3.4 | ¿Qué es esto? y ¿Quién es más probable que…? con bancos ampliados | Por asignar | pendiente | — |
-| F3.5 | Machaca botón, Simón dice, Cazador y Pasa la bomba | Por asignar | pendiente | — |
-| F3.6 | Verificación conjunta y galería de cierre para Koldo | Orquestador | pendiente | — |
+| F3.1 | Primera partida de Bingo 30/60/90: cartones, bombo, marcado y cantos | TERRA + orquestador | hecha | tarea/f3-bingo → tarea/f3-integracion (`3cc12bc`) |
+| F3.2 | Partida rápida (reto, duelo, normal), marcador animado y aviso de contenido bajo | SOL | hecha | tarea/f3-plataforma (`3e41410`) |
+| F3.3 | Integración y verificación visual de Bingo, CPU, ritmo, partidas encadenadas y presentador | Orquestador + TERRA | hecha | tarea/f3-cantes, tarea/f3-series y tarea/f3-integracion (`bdcdbd7`, `4c7651b`, `bf21c2d`) |
+| F3.4 | ¿Qué es esto? y ¿Quién es más probable que…? con bancos de 120 elementos cada uno | TERRA | hecha | tarea/f3-contenido (`5e5990d`) |
+| F3.5 | Machaca botón, Simón dice, Cazador y Pasa la bomba por casillas, sin cronómetro de explosión | SOL | hecha | tarea/f3-reflejos (`139b93f`, `f0a9bef`) |
+| F3.6 | Verificación conjunta y galería de cierre para Koldo | Orquestador | hecha | tarea/f3-integracion (`21fb7f6`) |
 
 Trabajo en paralelo por módulos, sin tocar DISEÑO 2. Por entrega: revisar cambios, `npm test`, `npm run validar`, bots 1/3/5 y 1 + 2 CPU cuando corresponda. En cada hito visual, capturas reales anónimas de tele 1920×1080 y mando 412×915 en `diseno/f3/`, con cambios y decisión pendiente. Sin publicación ni avance a F4.
 
@@ -195,3 +195,5 @@ Al cierre de F2: D0-D4 y D6 integradas. Quedan D5 (HTTPS, trasladado desde F3; p
 - 2026-12-16 — F2.F (catálogo, CPU, "Seguir" foto) y D1.b (conexiones, Origin, límite unirse) integradas; 172 tests, bots 1/3/5 y 1+2 CPU; Origin comprobado con curl (mismo host 200, ajeno 403). Fase 2 lista para cierre.
 - 2026-12-16 — Fase 2 cerrada (`fase-2`, `4c4735e`). Por decisión de Koldo, GPT-6.3 Astra (`t2r`) asume la orquestación en exclusiva y Claude Opus (`t2m`) queda como consultor en espera.
 - 2026-12-16 — Koldo autoriza F3 local. Se priorizan Bingo y plataforma en paralelo. D5 y D7 no bloquean esta fase.
+- 2026-12-16 — Integración local de F3 (`e2735a2`). Bingo 30/60/90 y partida rápida completados con bots 1/3/5 y 1 + 2 CPU. Chromium: 33 pares de capturas con alias, incluidos canto falso, línea, bingo y podio. Pendientes: revisión visual de Koldo, bocadillo que se superpone temporalmente a las demos (cola de DISEÑO), voz local y pruebas en dispositivos reales. Sin publicación ni avance a F4.
+- 2026-12-16 — Cierre técnico F3 sobre `main`: 208 pruebas superadas, 0 fallos, 1 omitida (sin `pwsh`); 27 archivos validados sin errores ni avisos. Etiqueta local `fase-3`; no implica aprobación visual ni despliegue.
