@@ -32,7 +32,9 @@ export function montar(contenedor) {
   return {
     actualizar(datos) {
       if (!datos) return
-      estado.textContent = datos.ganador ? '¡BINGO!' : datos.pausa ? 'EN PAUSA' : 'EN DIRECTO · ' + ({ lenta: 'LENTA', normal: 'NORMAL', rapida: 'RÁPIDA' }[datos.velocidad] || 'NORMAL')
+      titulo.textContent = datos.totalPartidas > 1 ? `PARTIDA ${datos.partida} / ${datos.totalPartidas}` : 'EL BOMBO ESTÁ EN MARCHA'
+      const ganador = datos.jugadores.find(jugador => jugador.id === datos.ganador)
+      estado.textContent = datos.ganador ? `¡BINGO! ${ganador?.nombre || ''}` : datos.pausa ? 'EN PAUSA' : 'EN DIRECTO · ' + ({ lenta: 'LENTA', normal: 'NORMAL', rapida: 'RÁPIDA' }[datos.velocidad] || 'NORMAL')
       if (datos.ultima !== null && datos.ultima !== undefined && datos.ultima !== ultimaBola && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
         bola.animate?.([{ transform: 'rotate(-18deg) scale(.85)' }, { transform: 'rotate(8deg) scale(1.07)' }, { transform: 'rotate(0) scale(1)' }], { duration: 600, easing: 'ease-out' })
       }

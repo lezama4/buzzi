@@ -48,32 +48,48 @@ function cartonUnico(bolas, azar, usados) {
 export default class Bingo extends JuegoBase {
   init() {
     this.bolas = [30, 60, 90].includes(this.ctx.opciones.bolas) ? this.ctx.opciones.bolas : 30
+    this.totalPartidas = this.ctx.opciones.partidas === 3 ? 3 : 1
     this.velocidad = 'normal'
     this.pausa = false
-    this.salidos = []
-    this.bombo = mezclar(Array.from({ length: this.bolas }, (_, i) => i + 1), this.ctx.aleatorio)
+    this.finalizada = false
+    this.ronda = 0
     const memoria = this.ctx.memoria ?? new Map()
     if (!memoria.has('cartones')) memoria.set('cartones', new Set())
-    const usados = memoria.get('cartones')
+    this.cartonesUsados = memoria.get('cartones')
+    this.nuevaPartida(this.ctx.ahora())
+  }
+
+  nuevaPartida(ahora) {
+    this.ronda++
+    this.salidos = []
+    this.bombo = mezclar(Array.from({ length: this.bolas }, (_, i) => i + 1), this.ctx.aleatorio)
+    const anteriores = this.jugadores
     this.jugadores = new Map(this.ctx.jugadores().map(jugador => [jugador.id, {
-      jugador, carton: cartonUnico(this.bolas, this.ctx.aleatorio, usados), marcados: new Set(),
-      automatico: jugador.nivel === NIVEL.NINO || jugador.control === 'sencillo' || jugador.cpu,
+      jugador, carton: cartonUnico(this.bolas, this.ctx.aleatorio, this.cartonesUsados), marcados: new Set(),
+      automatico: anteriores?.get(jugador.id)?.automatico ?? (jugador.nivel === NIVEL.NINO || jugador.control === 'sencillo' || jugador.cpu),
       bloqueoHasta: 0, lineaCantada: false, aviso: '', cpuDesde: 0,
     }]))
-    this.finalizada = false
+    this.ganador = null
     this.terminarEn = null
-    this.proxima = this.ctx.ahora() + INTERVALOS[this.velocidad]
+    this.finSinCanto = undefined
+    this.proxima = ahora + INTERVALOS[this.velocidad]
+    this.ctx.actualizar()
+  }
+
+  cerrarPartida(ahora) {
+    if (this.ronda >= this.totalPartidas) this.finalizar()
+    else this.nuevaPartida(ahora)
   }
 
   tick(ahora) {
     if (this.finalizada) return
+    if (this.pausa) return
     if (this.terminarEn !== null) {
-      if (ahora >= this.terminarEn) this.finalizar()
+      if (ahora >= this.terminarEn) this.cerrarPartida(ahora)
       return
     }
-    if (this.pausa) return
     if (!this.bombo.length) {
-      if (ahora >= this.finSinCanto) this.finalizar()
+      if (ahora >= this.finSinCanto) this.cerrarPartida(ahora)
       return
     }
     if (ahora < this.proxima) return
@@ -105,11 +121,12 @@ export default class Bingo extends JuegoBase {
         const demora = this.ctx.ahora() - this.pausadoDesde
         this.proxima += demora
         if (this.finSinCanto !== undefined) this.finSinCanto += demora
+        if (this.terminarEn !== null) this.terminarEn += demora
       }
     }
     if (Object.hasOwn(INTERVALOS, datos.velocidad)) {
       this.velocidad = datos.velocidad
-      this.proxima = this.ctx.ahora() + INTERVALOS[this.velocidad]
+      this.proxima = (this.pausa ? this.pausadoDesde : this.ctx.ahora()) + INTERVALOS[this.velocidad]
     }
     this.ctx.actualizar()
   }
@@ -136,11 +153,15 @@ export default class Bingo extends JuegoBase {
         datos.lineaCantada = true
         datos.aviso = '¡Línea conseguida!'
         this.ctx.sumarPuntos(id, 50, 'Línea')
+        this.ctx.eventoHost('sonido', { nombre: 'fanfarria' })
+        this.ctx.eventoHost('confeti', {})
         this.ctx.presentador?.('linea', { jugadorId: id })
       } else {
         this.ctx.sumarPuntos(id, 100, 'Bingo')
         this.ganador = id
         this.terminarEn = this.ctx.ahora() + 4000
+        this.ctx.eventoHost('sonido', { nombre: 'fanfarria' })
+        this.ctx.eventoHost('confeti', {})
         this.ctx.presentador?.('final', { jugadorId: id })
       }
     } else return
@@ -168,19 +189,20 @@ export default class Bingo extends JuegoBase {
       carton: carton.map(fila => fila.map(n => marcados.has(n) ? n : null)), marcados: marcados.size,
     }))
     return { fase: FASE.JUGANDO, juego: { id: 'bingo', meta: this.ctx.meta, estado: {
-      bolas: this.bolas, salidos: [...this.salidos], ultima: this.salidos.at(-1) ?? null,
+      partida: this.ronda, totalPartidas: this.totalPartidas, bolas: this.bolas, salidos: [...this.salidos], ultima: this.salidos.at(-1) ?? null,
       jugadores, ganador: this.ganador ?? null, pausa: this.pausa, velocidad: this.velocidad,
     } } }
   }
 
   getPlayerState(id) {
     const datos = this.jugadores.get(id)
-    const estado = { pausa: this.pausa, velocidad: this.velocidad }
+    const estado = { partida: this.ronda, totalPartidas: this.totalPartidas, pausa: this.pausa, velocidad: this.velocidad }
     if (!datos) return { fase: FASE.JUGANDO, estado, mando: { modo: MANDO.ESPERA, texto: 'Mira la tele' } }
     return { fase: FASE.JUGANDO, estado, mando: {
       modo: MANDO.CARTON, carton: datos.carton.map(fila => [...fila]), marcados: [...datos.marcados],
       salidos: [...this.salidos], automatico: datos.automatico, bloqueo: this.salidos.length < datos.bloqueoHasta,
-      lineaCantada: datos.lineaCantada, aviso: datos.aviso, pausa: this.pausa, velocidad: this.velocidad,
+      lineaCantada: datos.lineaCantada, aviso: datos.aviso, partida: this.ronda, totalPartidas: this.totalPartidas,
+      ganador: this.ganador, pausa: this.pausa, velocidad: this.velocidad,
     } }
   }
 }

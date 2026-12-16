@@ -23,21 +23,23 @@ export function montar(contenedor, api) {
     return elemento
   }
   return {
-    actualizar({ mando }) {
+    actualizar({ mando, yo }) {
+      const idPropio = yo?.id
       if (!mando?.carton) return
-      aviso.textContent = mando.bloqueo ? 'Cante falso: espera a la siguiente bola' : mando.pausa ? 'Partida en pausa' : mando.aviso || 'Marca los números que salgan'
+      titulo.textContent = mando.totalPartidas > 1 ? `TU CARTÓN · PARTIDA ${mando.partida}/${mando.totalPartidas}` : 'TU CARTÓN'
+      aviso.textContent = mando.ganador ? (mando.ganador === idPropio ? '¡Has cantado bingo!' : '¡Han cantado bingo!') : mando.bloqueo ? 'Cante falso: espera a la siguiente bola' : mando.pausa ? 'Partida en pausa' : mando.aviso || 'Marca los números que salgan'
       carton.style.setProperty('--columnas', mando.carton[0].length)
       carton.replaceChildren(...mando.carton.flat().map(numero => {
         if (numero === null) return document.createElement('span')
         const marcado = mando.marcados.includes(numero)
-        const elemento = boton(String(numero), numero, marcado ? 'bingo-casilla marcada' : 'bingo-casilla', !mando.salidos.includes(numero))
+        const elemento = boton(String(numero), numero, marcado ? 'bingo-casilla marcada' : 'bingo-casilla', Boolean(mando.ganador) || !mando.salidos.includes(numero))
         elemento.setAttribute('aria-pressed', String(marcado))
         return elemento
       }))
       controles.replaceChildren(
-        boton('¡LÍNEA!', 'linea', 'bingo-linea', mando.bloqueo || mando.lineaCantada),
-        boton('¡BINGO!', 'bingo', 'bingo-cantar', mando.bloqueo),
-        boton(`Marcado automático: ${mando.automatico ? 'sí' : 'no'}`, 'auto', 'bingo-auto'),
+        boton('¡LÍNEA!', 'linea', 'bingo-linea', Boolean(mando.ganador) || mando.bloqueo || mando.lineaCantada),
+        boton('¡BINGO!', 'bingo', 'bingo-cantar', Boolean(mando.ganador) || mando.bloqueo),
+        boton(`Marcado automático: ${mando.automatico ? 'sí' : 'no'}`, 'auto', 'bingo-auto', Boolean(mando.ganador)),
       )
     },
     desmontar() { contenedor.replaceChildren() },
