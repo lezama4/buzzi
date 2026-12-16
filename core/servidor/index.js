@@ -12,6 +12,7 @@ import { normalizarAccion } from '../entrada/acciones.js'
 import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint.js'
 import { directorioDatos } from './datos.js'
 import { crearFotos } from './fotos.js'
+import { montarAdmin } from './admin.js'
 import { Sesion } from './sesion.js'
 import { crearMedidor } from './latencia.js'
 import { ipsLan } from './red.js'
@@ -63,6 +64,7 @@ export async function arrancar({
   const checkpoint = cargarCheckpoint(dirDatos)
   const app = express()
 
+  montarAdmin(app, { dirDatos, version, obtenerEstado: () => estadoSupervisor, obtenerSala: () => salaActiva, supervisor: () => enviarIPC({ tipo: 'estado-supervisor' }), enviar: { disponible: () => typeof process.send === 'function' && process.connected, rollback: () => enviarIPC({ tipo: 'rollback' }) } })
   for (const vista of ['host', 'play']) {
     app.get(`/${vista}`, (_req, res) => res.sendFile(join(cliente, vista, 'index.html')))
   }
@@ -140,7 +142,7 @@ export async function arrancar({
   const guardar = () => salaActiva && guardarCheckpoint(dirDatos, salaActiva)
 
   function estadoSeguro(fase) {
-    return fase === FASE.MENU || fase === FASE.RESULTADOS
+    return !salaActiva || fase === FASE.MENU || fase === FASE.RESULTADOS
   }
 
   function comprobarFase() {
@@ -167,7 +169,7 @@ export async function arrancar({
         void salirIPC()
         break
       case 'checkpoint':
-        if (guardar()) enviarIPC({ tipo: 'checkpoint-ok', ...correlacion })
+        if (!salaActiva || guardar()) enviarIPC({ tipo: 'checkpoint-ok', ...correlacion })
         break
       case 'actualizacion-lista':
         if (!textoAcotado(mensaje.version, 80)) return
@@ -178,7 +180,7 @@ export async function arrancar({
         if (!estadoSeguro(salaActiva?.sesion.fase) || bloqueoActualizacion) return
         // Confirma el punto seguro solo tras reservarlo para que no empiece otra partida.
         bloqueoActualizacion = setTimeout(cancelarActualizacion, 15_000).unref()
-        salaActiva.host?.emit(EV.HOST_MEJORANDO, { activo: true })
+        salaActiva?.host?.emit(EV.HOST_MEJORANDO, { activo: true })
         enviarIPC({ tipo: 'mejorando-ok', ...correlacion })
         break
       case 'cancelar-actualizacion':

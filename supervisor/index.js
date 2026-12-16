@@ -108,6 +108,7 @@ export async function iniciarSupervisor({
   let timerConsulta
   let ultimaActivacion
   let rollbackPendiente
+  let rollbackManual = false
   let proximoRollback = 0
   let shaFallido
   let shaAnterior
@@ -138,6 +139,9 @@ export async function iniciarSupervisor({
       hijo.seguro = mensaje.seguro
       // Una salida del punto seguro invalida el intento incluso si el juego vuelve al menú.
       if (!hijo.seguro) hijo.intento?.abort()
+      programarAccion()
+    } else if (mensaje?.tipo === 'rollback' && servidor === hijo && disco.anterior) {
+      rollbackManual = true
       programarAccion()
     } else if (mensaje?.tipo === 'estado-supervisor') {
       enviar(hijo, { tipo: 'estado-supervisor', ...estado() })
@@ -288,7 +292,7 @@ export async function iniciarSupervisor({
     if (!cancelado()) await validarActivacion(release, activacion)
   }
 
-  async function actualizar(hijo, candidata) {
+  async function actualizar(hijo, candidata, exigeCheckpoint = true) {
     const intento = new AbortController()
     hijo.intento = intento
     const id = ++numeroIntento
@@ -308,7 +312,7 @@ export async function iniciarSupervisor({
       await esperar(reloj.aviso, undefined, { signal: intento.signal }).catch(() => {})
       if (!vigente() || performance.now() >= limite) return
       await pararHijo(hijo, tiempos.cierre ?? 5_000)
-      await activar(candidata, true)
+      await activar(candidata, exigeCheckpoint)
     } finally {
       if (!hijo.intencional && !hijo.terminado) enviar(hijo, { tipo: 'cancelar-actualizacion' })
       hijo.intento = undefined
@@ -352,6 +356,26 @@ export async function iniciarSupervisor({
     if (!actual) return
     if (!servidor) {
       timerAccion = setTimeout(() => ejecutar(relanzar), Math.max(0, relanzarEn - performance.now()))
+    } else if (servidor.seguro && rollbackManual) {
+      timerAccion = setTimeout(() => ejecutar(async () => {
+        const hijo = servidor
+        const anterior = disco.anterior && await releases.leer(disco.anterior)
+        if (!anterior) {
+          rollbackManual = false
+          await registrar('No se pudo verificar la versión anterior solicitada.')
+          return
+        }
+        const versionRevertida = disco.actual
+        await actualizar(hijo, anterior, await checkpointVigente(almacen.datos))
+        if (disco.actual === anterior.version) {
+          rollbackManual = false
+          await almacen.marcarFallida(versionRevertida)
+          fallidas.add(versionRevertida)
+          await registrar(`Versión ${versionRevertida} descartada; se restauró la instalación anterior.`)
+        } else if (fallidas.has(anterior.version)) {
+          rollbackManual = false
+        }
+      }), Math.max(0, reintentarEn - performance.now()))
     } else if (servidor.seguro && preparada) {
       timerAccion = setTimeout(() => {
         if (servidor?.seguro && preparada && !operacion) {

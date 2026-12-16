@@ -80,6 +80,7 @@ const servidor = createServer(async (req, res) => {
     if (typeof cambios.seguro === 'boolean' && !bloqueado) puntoSeguro(cambios.seguro)
     if (cambios.ignorarCheckpoint) ignorarCheckpoint = true
     if (cambios.perderPuntoAlConfirmar) perderPuntoAlConfirmar = true
+    if (cambios.rollback) enviar({ tipo: 'rollback' })
     if (cambios.caer) res.once('finish', () => process.exit(1))
   }
   res.end(JSON.stringify({ ...estado, seguro, bloqueado, pid: process.pid }))

@@ -45,7 +45,7 @@ test('El servidor reserva el punto seguro y no admite partidas hasta confirmar l
   })
 
   const [puerto, estadoInicial] = await Promise.all([esperarPuerto(hijo), mensaje(hijo)])
-  assert.deepEqual(estadoInicial, { tipo: 'seguro', seguro: false })
+  assert.deepEqual(estadoInicial, { tipo: 'seguro', seguro: true })
   async function conectar() {
     const socket = io(`http://127.0.0.1:${puerto}`, {
       autoConnect: false, reconnection: false, transports: ['websocket'],
@@ -58,8 +58,10 @@ test('El servidor reserva el punto seguro y no admite partidas hasta confirmar l
   }
 
   const tele = await conectar()
+  const salaInsegura = mensaje(hijo)
   const { ok, sala } = await ack(tele, EV.HOST_CREAR_SALA, {})
   assert.equal(ok, true)
+  assert.deepEqual(await salaInsegura, { tipo: 'seguro', seguro: false })
   // El ACK del checkpoint confirma que ya se procesó la petición anterior sin reservar.
   const checkpoint = mensaje(hijo)
   hijo.send({ tipo: 'mejorando', intento: 1 })
