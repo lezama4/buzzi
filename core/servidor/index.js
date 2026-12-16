@@ -8,8 +8,10 @@ import express from 'express'
 import QRCode from 'qrcode'
 import { Server } from 'socket.io'
 import { EV, FASE } from '../compartido/eventos.js'
+import { normalizarAccion } from '../entrada/acciones.js'
 import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint.js'
 import { directorioDatos } from './datos.js'
+import { crearFotos } from './fotos.js'
 import { Sesion } from './sesion.js'
 import { crearMedidor } from './latencia.js'
 import { ipsLan } from './red.js'
@@ -17,7 +19,7 @@ import { cargarApps, cargarJuegos, ID_JUEGO } from './registro.js'
 import { Salas } from './salas.js'
 import {
   admiteOrden, esRegistro, limitarAcciones, MAX_CONEXIONES, MAX_MENSAJE,
-  puedeSerTele, textoAcotado, validaAccion, validaInput,
+  puedeSerTele, textoAcotado, validaAccion,
 } from './seguridad.js'
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url))
@@ -27,6 +29,7 @@ const buzzi = join(directorioApps, 'buzzi')
 const config = JSON.parse(readFileSync(join(raiz, 'config.json'), 'utf8'))
 const archivosApp = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'manifest.json'])
 const archivosJuego = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'meta.json'])
+const HOST_LOCAL = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
 
 function cargarVersion() {
   try {
@@ -113,6 +116,16 @@ export async function arrancar({
   puerto = servidor.address().port
 
   const salas = new Salas({ plataforma: config.plataforma, ips: ipsLan(networkInterfaces()), puerto })
+  const fotos = crearFotos({ dirDatos, perfiles: salas.perfiles })
+  app.get('/fotos/:perfilId.jpg', (req, res) => {
+    res.set({ 'Cache-Control': 'no-store', 'Cross-Origin-Resource-Policy': 'same-origin',
+      'X-Content-Type-Options': 'nosniff' })
+    // Los mandos suben fotos por Socket.IO, pero solo la tele del portátil puede leerlas.
+    if (!puedeSerTele(req.socket.remoteAddress) || !HOST_LOCAL.test(req.headers.host)) return res.sendStatus(404)
+    const foto = fotos.leerFoto(req.params.perfilId)
+    if (!foto) return res.sendStatus(404)
+    res.type('jpeg').send(foto)
+  })
   let salaActiva
   let seguroAnterior
   let faseAnterior
@@ -183,6 +196,7 @@ export async function arrancar({
   }
 
   function preparar(sala) {
+    for (const jugador of sala.jugadores) jugador.foto = fotos.fotoPerfil(jugador.id)
     sala.mandos = new Map()
     const medidores = new Map()
     const avisos = new Map()
@@ -353,6 +367,7 @@ export async function arrancar({
       if (sala !== resultado.sala || jugadorId !== resultado.jugadorId) desvincular()
       sala = resultado.sala
       jugadorId = resultado.jugadorId
+      sala.jugadores.find(({ id }) => id === jugadorId).foto = fotos.fotoPerfil(jugadorId)
       if (!datos.tokenDispositivo) sala.reiniciarLatencia(jugadorId)
       const anterior = sala.mandos.get(jugadorId)
       sala.mandos.set(jugadorId, socket)
@@ -361,6 +376,34 @@ export async function arrancar({
       if (anterior !== socket) guardar()
       responder(ack, { ok: true, tokenDispositivo: resultado.tokenDispositivo })
       sala.sesion.cambioJugadores()
+    })
+
+    socket.on(EV.JUGADOR_FOTO, (datos, ack) => {
+      if (!esMando()) return responder(ack, { ok: false, error: 'no-autorizado' })
+      if (!esRegistro(datos)) return responder(ack, { ok: false, error: 'foto-invalida' })
+      if (!permiteAccion(performance.now())) return responder(ack, { ok: false, error: 'foto-frecuencia' })
+      const resultado = fotos.guardarFoto(jugadorId, datos.datos)
+      if (!resultado.ok) return responder(ack, resultado)
+      sala.jugadores.find(({ id }) => id === jugadorId).foto = resultado.foto
+      salas.registrarUso(sala, jugadorId)
+      responder(ack, resultado)
+      sala.sesion.notificar()
+    })
+
+    socket.on(EV.ANFITRION_BORRAR_FOTO, (datos, ack) => {
+      if (!esTele() && !(esMando() && jugadorId === sala.anfitrionId)) {
+        return responder(ack, { ok: false, error: 'no-autorizado' })
+      }
+      if (!esRegistro(datos)) return responder(ack, { ok: false, error: 'foto-invalida' })
+      if (!permiteAccion(performance.now())) return responder(ack, { ok: false, error: 'foto-frecuencia' })
+      const resultado = fotos.borrarFoto(datos.perfilId)
+      responder(ack, resultado)
+      if (!resultado.ok) return
+      const jugador = sala.jugadores.find(({ id }) => id === datos.perfilId)
+      if (jugador?.foto) {
+        jugador.foto = null
+        sala.sesion.notificar()
+      }
     })
 
     socket.on(EV.HOST_ACCION, datos => {
@@ -381,9 +424,13 @@ export async function arrancar({
         sala.sesion.entendido(jugadorId)
       }
     })
-    socket.on(EV.JUGADOR_INPUT, input => {
+    socket.on(EV.JUGADOR_INPUT, datos => {
       const t = performance.now()
-      if (esMando() && validaInput(input) && aceptarAccion(input, t)) sala.sesion.input(jugadorId, input, t)
+      if (!esMando()) return
+      const accion = normalizarAccion(datos)
+      if (accion && admiteOrden(datos) && aceptarAccion(datos, t)) {
+        sala.sesion.input(jugadorId, accion, t)
+      }
     })
     socket.on('disconnect', () => desvincular())
   })

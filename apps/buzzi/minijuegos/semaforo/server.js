@@ -10,6 +10,7 @@ const VENTAJA_NINO_MS = 150 // Descuento en la reacción para que niños y adult
 const PUNTOS_PUESTO = [100, 70, 50]
 const PUNTOS_RESTO = 30
 const CASTIGO_ROJO = 50
+const REACCION_CPU = { facil: [550, 800], normal: [350, 550], dificil: [220, 380] }
 
 export default class Semaforo extends JuegoBase {
   init() {
@@ -26,6 +27,7 @@ export default class Semaforo extends JuegoBase {
     this.inicioRonda = ahora
     this.hasta = ahora + ROJO_MIN_MS + Math.floor(this.ctx.aleatorio() * (ROJO_MAX_MS - ROJO_MIN_MS + 1))
     this.pulsaciones = new Map()
+    this.turnosCpu = new Map()
     this.resultados = []
     this.orden = []
   }
@@ -52,6 +54,26 @@ export default class Semaforo extends JuegoBase {
       return
     }
     this.ctx.actualizar()
+  }
+
+  turnoCpu(jugadorId, dificultad) {
+    if (this.finalizada || this.luz === 'resultados' || this.pulsaciones.has(jugadorId)) return null
+    let turno = this.turnosCpu.get(jugadorId)
+    if (!turno) {
+      if (!Object.hasOwn(REACCION_CPU, dificultad) ||
+          !this.ctx.jugadores().some(({ id, cpu, conectado }) => id === jugadorId && cpu && conectado)) return null
+      const [minimo, maximo] = REACCION_CPU[dificultad]
+      const demora = minimo + Math.floor(this.ctx.aleatorio() * (maximo - minimo + 1))
+      const sePrecipita = this.luz === 'rojo' && dificultad === 'facil' && this.ctx.aleatorio() < 0.1
+      turno = { demora, rojo: sePrecipita ? this.hasta - 400 : Infinity, enviado: false }
+      this.turnosCpu.set(jugadorId, turno)
+    }
+    // El reloj del verde real también rige para la CPU si se pierde el turno en rojo.
+    const objetivo = this.luz === 'rojo' ? turno.rojo : this.verdeDesde + turno.demora
+    const ahora = this.ctx.ahora()
+    if (turno.enviado || ahora < objetivo || ahora >= this.hasta) return null
+    turno.enviado = true
+    return { tipo: 'pulsar' }
   }
 
   onPlayerInput(jugadorId, input, t) {

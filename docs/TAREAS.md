@@ -101,11 +101,11 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 |---|---|---|---|---|---|
 | F2.1 | Perfiles fijos + sesión + menú + registro de apps + BUZZI contenedora + control sencillo + bots --app | SOL | R.1 | hecha | tarea/f2-1-sesion |
 | F2.T1 | Servicio de contenido sin repeticiones (core/servidor/contenido) | TERRA | R.1 | hecha | tarea/f2-t1-contenido |
-| F2.2 | Foto de avatar + caricatura en la tele | – | F2.1 | pendiente | |
-| F2.3 | CPU + elegir jugadores (1-5) | – | F2.1 | pendiente | |
+| F2.2 | Foto de avatar + caricatura en la tele | SOL | F2.1 | hecha | tarea/f2-2-foto |
+| F2.3 | CPU + elegir jugadores (1-5) | SOL | F2.1 | hecha | tarea/f2-3-cpu |
 | F2.4 | Motor del presentador + banco local de frases | SOL | F2.1 | hecha | tarea/f2-t2-frases |
 | F2.5 | Contrato de acciones (§8) + ctx.contenido conectado | – | F2.1, F2.T1 | pendiente | |
-| F2.6 | Manifests "próximamente", nueva-app/nuevo-minijuego, docs/CONTENIDO.md | – | F2.1 | pendiente | |
+| F2.6 | Manifests "próximamente", nueva-app/nuevo-minijuego, docs/CONTENIDO.md | TERRA | F2.1 | hecha | tarea/f2-6-apps |
 
 ## Infraestructura D+ (docs/AMPLIACION_03.md) — plan pendiente de aprobación
 
@@ -164,3 +164,5 @@ Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tr
 - 2026-12-16 — Diseño fases A y B integradas (DISEÑO): atriles con avatar circular listo para foto, animaciones de tele, podio que se descubre, `.objeto-pasa`. Orquestador: `data-lider` en host.js. Pendiente de diseño: estados del mando (requiere play.js, tras D6), CSS propio de apps, podio con escalones de distinta altura.
 - 2026-12-16 — D6 integrada (TERRA; 95 tests, bots 1/3/5). Empate técnico anunciado por Semáforo. D3 en revisión: 5 arreglos (remoto por defecto, cierre limpio en Windows, servidor huérfano, rollback bloqueado, versión dañada) → D3.b a TERRA.
 - 2026-12-16 — F2.4 (presentador) y D3 (supervisor + D3.b) integradas; 121 tests, bots 1/3/5. En curso: F2.2 foto (SOL), F2.6 apps próximamente (TERRA), diseño paso 1 esperando OK de Koldo.
+- 2026-12-16 — F2.2 (foto) y F2.6 (catálogo) integradas; 130 tests, bots 1/3/5. F2.3 CPU a SOL, D4 instalador Windows a TERRA. Falta probar la cámara en un Android real.
+- 2026-12-16 — F2.3 integrada (137 tests; bots 1/3/5 y 1+2 CPU). Conflicto foto/CPU en play.js resuelto conservando ambos; falta mirar en navegador el panel del anfitrión con los dos bloques.

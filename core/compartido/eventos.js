@@ -11,10 +11,12 @@ export const EV = {
   // ---- Mando -> servidor ----
   JUGADOR_PERFILES: 'jugador:perfiles',   // datos: { sala } -> ack { ok, perfiles }
   JUGADOR_UNIRSE: 'jugador:unirse',       // datos: { sala, perfilId, dispositivoId } -> ack { ok, error? }
+  JUGADOR_FOTO: 'jugador:foto',           // datos: { datos } -> ack { ok, foto?, error? }
   JUGADOR_SALIR: 'jugador:salir',
   JUGADOR_ENTENDIDO: 'jugador:entendido', // datos: {}
   JUGADOR_INPUT: 'jugador:input',         // datos: Input (ver ARQUITECTURA.md §4)
   ANFITRION_ACCION: 'anfitrion:accion',   // datos: { accion, datos } (solo lo acepta del anfitrión)
+  ANFITRION_BORRAR_FOTO: 'anfitrion:borrar-foto', // datos: { perfilId } -> ack { ok, error? }
   DIBUJO_TRAZOS: 'dibujo:trazos',         // datos: { trazos: [...] } (fase 3, cada ~50 ms)
 
   PING: 'ping',
@@ -49,6 +51,27 @@ export const ACCION = {
   TERMINAR: 'terminar',               // ir al podio
 }
 
+// Acciones abstractas del jugador, independientes del tipo de mando.
+export const INPUT = {
+  PULSAR: 'pulsar',
+  COLOR: 'color',
+  TEXTO: 'texto',
+  VOTO: 'voto',
+  SABOTAJE: 'sabotaje',
+  CONFIRMAR: 'confirmar',
+  ACCION: 'accion',
+  SECUNDARIA: 'secundaria',
+  MOVER: 'mover',
+  GIRAR: 'girar',
+  SALTAR: 'saltar',
+  APUNTAR: 'apuntar',
+  LANZAR: 'lanzar',
+  CARGAR: 'cargar',
+  ELEGIR: 'elegir',
+}
+
+export const FASE_CARGA = { INICIO: 'inicio', FIN: 'fin' }
+
 // La sesión y la secuencia interna de BUZZI comparten las fases de explicación y juego.
 export const FASE = {
   SALA: 'sala',
@@ -73,6 +96,14 @@ export const MANDO = {
   BLOQUEADO: 'bloqueado',   // "Bloqueado"
   FANTASMA: 'fantasma',     // "Eliminado: modo fantasma 👻" (fase 5)
   ENTENDIDO: 'entendido',   // frase_mando + icono + botón "¡Entendido!"
+  CRUCETA: 'cruceta',
+  REJILLA: 'rejilla',
+  APUNTAR: 'apuntar',
+  POTENCIA: 'potencia',
+  DADO: 'dado',
+  CARTON: 'carton',
+  TABLERO: 'tablero',
+  REACCIONES: 'reacciones',
 }
 
 export const NIVEL = { NINO: 'nino', ADULTO: 'adulto' }

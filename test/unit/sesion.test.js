@@ -6,10 +6,10 @@ import { cargarApps, cargarJuegos } from '../../core/servidor/registro.js'
 import { Salas } from '../../core/servidor/salas.js'
 import { Sesion } from '../../core/servidor/sesion.js'
 
-async function crear({ juegos = '../fixtures/minijuegos', minijuego = 'eco' } = {}) {
+async function crear({ juegos = '../fixtures/minijuegos', minijuego = 'eco', perfiles = ['atxitxe', 'leire', 'amets'] } = {}) {
   const salas = new Salas()
   const sala = salas.crear()
-  for (const id of ['atxitxe', 'leire', 'amets']) {
+  for (const id of perfiles) {
     salas.unirse({ sala: sala.codigo, perfilId: id })
   }
   const registro = await cargarJuegos(fileURLToPath(new URL(juegos, import.meta.url)))
@@ -62,6 +62,7 @@ test('BUZZI juega dentro de la sesión, excluye a espectadores y vuelve al menú
   sesion.entendido('atxitxe')
   sesion.entendido('leire')
   assert.equal(sesion.fase, FASE.JUGANDO)
+  assert.equal(sesion.juego.ctx.contenido, sesion.contenido)
   assert.equal(sesion.estadoHost().faseJuego, FASE.CORTINILLA)
   avanzar(2500)
   assert.equal(sesion.estadoHost().faseJuego, FASE.EXPLICACION)
@@ -117,4 +118,93 @@ test('la latencia de la sala llega a Semáforo a través de BUZZI', async () => 
   assert.equal(resultados.length, 2)
   assert.equal(resultados[0].puntos, resultados[1].puntos)
   assert.ok(resultados.every(resultado => resultado.empate))
+})
+
+test('preparación: rechaza selecciones inválidas sin cambiar a los participantes', async () => {
+  const { sesion } = await crear({ juegos: '../../apps/buzzi/minijuegos', minijuego: 'semaforo' })
+  sesion.accion(ACCION.EMPEZAR)
+  sesion.accion(ACCION.MENU_OK)
+  assert.equal(sesion.estadoHost().admiteCpu, true)
+  const cpu = [{ dificultad: 'facil' }, { dificultad: 'dificil' }]
+  sesion.accion(ACCION.ELEGIR_JUGADORES, { perfiles: ['atxitxe'], cpu })
+  const seleccion = sesion.estadoJugador('atxitxe').preparacion
+  assert.deepEqual(seleccion.participantes, ['atxitxe'])
+  assert.deepEqual(seleccion.cpu, cpu)
+  assert.equal(sesion.estadoJugador('leire').preparacion, undefined)
+
+  for (const datos of [
+    { perfiles: ['belen'], cpu },
+    { perfiles: ['atxitxe', 'leire', 'amets'], cpu: [...cpu, { dificultad: 'normal' }] },
+    { perfiles: ['atxitxe'], cpu: [{ dificultad: 'imposible' }] },
+    { perfiles: ['atxitxe', 'atxitxe'], cpu },
+    { perfiles: [], cpu },
+  ]) {
+    sesion.accion(ACCION.ELEGIR_JUGADORES, datos)
+    const estado = sesion.estadoHost()
+    assert.ok(estado.errorPreparacion)
+    assert.deepEqual(estado.participantes, seleccion.participantes)
+    assert.deepEqual(estado.cpu, seleccion.cpu)
+  }
+})
+
+test('preparación: una meta que no admite CPU no permite añadirlas', async () => {
+  const { sesion } = await crear()
+  sesion.accion(ACCION.EMPEZAR)
+  sesion.accion(ACCION.MENU_OK)
+  assert.equal(sesion.estadoHost().admiteCpu, false)
+  sesion.accion(ACCION.ELEGIR_JUGADORES, { perfiles: ['atxitxe', 'leire'], cpu: [{ dificultad: 'normal' }] })
+  assert.deepEqual(sesion.estadoHost().cpu, [])
+  assert.match(sesion.estadoHost().errorPreparacion, /no admite CPU/)
+})
+
+test('cinco atriles como máximo sin expulsar a los mandos espectadores', async () => {
+  const { sesion } = await crear({ juegos: '../../apps/buzzi/minijuegos', minijuego: 'semaforo',
+    perfiles: ['atxitxe', 'leire', 'amets', 'belen', 'koldobika'] })
+  sesion.accion(ACCION.EMPEZAR)
+  sesion.accion(ACCION.MENU_OK)
+  sesion.accion(ACCION.ELEGIR_JUGADORES, {
+    perfiles: ['atxitxe'], cpu: Array.from({ length: 4 }, () => ({ dificultad: 'normal' })),
+  })
+  assert.equal(sesion.estadoHost().jugadores.length, 5)
+  assert.equal(sesion.estadoJugador('atxitxe').preparacion.perfiles.length, 5)
+  sesion.accion(ACCION.MENU_OK)
+  assert.deepEqual(sesion.estadoHost().jugadores.map(({ id }) => id), ['atxitxe', 'cpu-1', 'cpu-2', 'cpu-3', 'cpu-4'])
+  assert.equal(sesion.estadoJugador('leire').espectador, true)
+  assert.equal(sesion.sala.jugadores.length, 5)
+})
+
+test('Semáforo: un humano y dos CPU completan la partida y solo el humano tiene mando', async () => {
+  const { sesion, avanzar } = await crear({ juegos: '../../apps/buzzi/minijuegos', minijuego: 'semaforo' })
+  sesion.aleatorio = () => 0.5
+  sesion.accion(ACCION.EMPEZAR)
+  sesion.accion(ACCION.MENU_OK)
+  sesion.accion(ACCION.ELEGIR_JUGADORES, {
+    perfiles: ['atxitxe'], cpu: [{ dificultad: 'normal' }, { dificultad: 'dificil' }],
+  })
+  sesion.accion(ACCION.MENU_OK)
+  assert.equal(sesion.fase, FASE.EXPLICACION)
+  sesion.entendido('cpu-1')
+  assert.deepEqual(sesion.estadoHost().entendidos, [])
+  sesion.entendido('atxitxe')
+  avanzar(2500)
+  sesion.entendido('atxitxe')
+  assert.equal(sesion.estadoHost().faseJuego, FASE.JUGANDO)
+  assert.equal(sesion.estadoJugador('cpu-1'), null)
+  assert.equal(sesion.sala.jugadores.some(({ cpu }) => cpu), false)
+  assert.equal(sesion.juego.ronda.juego.ctx.opciones.numJugadores, 3)
+
+  for (let i = 0; i < 650 && sesion.juego.fase === FASE.JUGANDO; i++) avanzar(100)
+  assert.equal(sesion.estadoHost().faseJuego, FASE.MARCADOR)
+  sesion.accion(ACCION.SIGUIENTE)
+  assert.equal(sesion.fase, FASE.RESULTADOS)
+  const { marcador, jugadores, puntosNoche } = sesion.estadoHost()
+  assert.equal(marcador.length, 3)
+  assert.equal(jugadores.filter(({ cpu }) => cpu).length, 2)
+  const puntuaciones = marcador.filter(({ jugadorId }) => jugadorId.startsWith('cpu-'))
+  assert.equal(puntuaciones.length, 2)
+  assert.ok(puntuaciones.every(({ puntos }) => puntos > 0))
+  assert.deepEqual(Object.keys(puntosNoche), ['atxitxe'])
+  sesion.accion(ACCION.SIGUIENTE)
+  assert.equal(sesion.fase, FASE.MENU)
+  assert.deepEqual(sesion.estadoHost().cpu, [])
 })

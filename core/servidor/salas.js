@@ -7,7 +7,8 @@ const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 export class Salas {
   constructor({ perfiles = cargarPerfiles(), nombreJuego = 'KabiBuzzi', plataforma, ips = [], puerto = 3000, fecha = Date.now } = {}) {
     this.salas = new Map()
-    this.perfiles = perfiles
+    // Los ids cpu-N se reservan para jugadores sin mando ni perfil recuperable.
+    this.perfiles = new Map([...perfiles].filter(([id]) => !/^cpu-\d+$/.test(id)))
     this.nombreJuego = nombreJuego
     this.plataforma = plataforma
     this.ips = ips.length ? ips : ['127.0.0.1']

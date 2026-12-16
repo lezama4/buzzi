@@ -1,4 +1,5 @@
 import { ACCION, EV, FASE } from '/core/compartido/eventos.js'
+import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 
 const el = (id) => document.getElementById(id)
@@ -28,6 +29,8 @@ let ganancia
 let temporizadorMensaje
 let temporizadorConfeti
 const atriles = new Map()
+const retratos = new Map()
+const avatares = new WeakMap()
 const ipSala = el('ip-sala')
 let estado
 let protocolo
@@ -119,8 +122,81 @@ function seleccionadas(lista) {
   return [...lista.querySelectorAll('input:checked')].map(entrada => entrada.value)
 }
 
-function cambiarParticipantes() {
-  enviarAccion(ACCION.ELEGIR_JUGADORES, { perfiles: seleccionadas(el('participantes')) })
+const dificultadesCpu = [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']]
+const editorCpu = crearEditorCpu()
+
+function cambiarParticipantes(cpu = estado.cpu ?? []) {
+  const perfiles = seleccionadas(el('participantes'))
+  if (!perfiles.length || perfiles.length + cpu.length > 5) return pintarPreparacion()
+  enviarAccion(ACCION.ELEGIR_JUGADORES, { perfiles, cpu })
+}
+
+function crearEditorCpu() {
+  const panel = nodo('div')
+  panel.id = 'cpu-preparacion'
+  panel.hidden = true
+  const filas = nodo('div', 'dificultades-cpu')
+  const acciones = nodo('div', 'acciones-escena')
+  function botonCpu(id, texto, etiqueta, accion) {
+    const boton = nodo('button', 'boton-escena', texto)
+    boton.id = id
+    boton.type = 'button'
+    boton.setAttribute('aria-label', etiqueta)
+    boton.addEventListener('click', accion)
+    acciones.append(boton)
+    return boton
+  }
+  const anadir = botonCpu('anadir-cpu', '+ CPU', 'Añadir CPU', () => {
+    cambiarParticipantes([...estado.cpu, { dificultad: 'normal' }])
+  })
+  const quitar = botonCpu('quitar-cpu', '− CPU', 'Quitar CPU', () => {
+    cambiarParticipantes(estado.cpu.slice(0, -1))
+  })
+  panel.append(filas, acciones)
+  el('participantes').after(panel)
+
+  return (cpu, admiteCpu, cantidad) => {
+    panel.hidden = !admiteCpu && !cpu.length
+    anadir.disabled = !admiteCpu || !cantidad || cpu.length >= 4 || cantidad + cpu.length >= 5
+    quitar.disabled = !cpu.length
+    while (filas.children.length > cpu.length) filas.lastElementChild.remove()
+    cpu.forEach(({ dificultad }, indice) => {
+      let selector = filas.children[indice]?.querySelector('select')
+      if (!selector) {
+        selector = nodo('select')
+        selector.setAttribute('aria-label', 'Dificultad de CPU ' + (indice + 1))
+        selector.append(...dificultadesCpu.map(([valor, texto]) => new Option(texto, valor)))
+        selector.addEventListener('change', () => cambiarParticipantes(estado.cpu.map((rival, i) =>
+          i === indice ? { dificultad: selector.value } : rival)))
+        const fila = nodo('label', '', '🤖 ' + (indice + 1) + ' ')
+        fila.append(selector)
+        filas.append(fila)
+      }
+      selector.disabled = !admiteCpu
+      selector.value = dificultad
+    })
+  }
+}
+
+function navegarPreparacion(evento) {
+  const activo = document.activeElement
+  const flecha = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[evento.key]
+  if (flecha && !(activo.matches('select') && ['ArrowDown', 'ArrowUp'].includes(evento.key))) {
+    const controles = [...vistas[FASE.PREPARAR].querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), summary')]
+      .filter(control => control.getClientRects().length)
+    if (!controles.length) return false
+    const indice = controles.indexOf(activo)
+    const siguiente = indice < 0 ? (flecha > 0 ? 0 : controles.length - 1) : (indice + flecha + controles.length) % controles.length
+    evento.preventDefault()
+    controles[siguiente].focus()
+    return true
+  }
+  if (evento.key === 'Enter' && activo.matches('input[type="checkbox"]') && vistas[FASE.PREPARAR].contains(activo)) {
+    evento.preventDefault()
+    activo.click()
+    return true
+  }
+  return false
 }
 
 function cambiarMinijuegos() {
@@ -153,10 +229,16 @@ function pintarPerfilesOcupados(jugadores, ocupados) {
 }
 
 function pintarPreparacion() {
-  const { app, opciones, jugadores, participantes, errorPreparacion, perfilesOcupados = [] } = estado
+  const { app, opciones, jugadores, participantes, cpu = [], admiteCpu, errorPreparacion, perfilesOcupados = [] } = estado
   el('titulo-preparar').textContent = 'Prepara ' + app.nombre
-  const conectados = jugadores.filter(({ conectado }) => conectado)
-  pintarCasillas(el('participantes'), conectados, participantes, cambiarParticipantes)
+  const conectados = jugadores.filter(({ conectado, cpu }) => conectado && !cpu)
+  const lista = el('participantes')
+  pintarCasillas(lista, conectados, participantes, () => cambiarParticipantes())
+  const cantidad = seleccionadas(lista).length
+  for (const casilla of lista.querySelectorAll('input')) {
+    casilla.disabled = casilla.checked ? cantidad === 1 : cantidad + cpu.length >= 5
+  }
+  editorCpu(cpu, admiteCpu, cantidad)
   const esBuzzi = app.id === 'buzzi'
   el('opciones-app').hidden = !esBuzzi
   if (esBuzzi) {
@@ -167,7 +249,7 @@ function pintarPreparacion() {
   }
   pintarPerfilesOcupados(jugadores, perfilesOcupados)
   el('error-preparacion').textContent = errorPreparacion ?? ''
-  el('preparar-empezar').disabled = !conectados.some(({ id }) => participantes.includes(id)) ||
+  el('preparar-empezar').disabled = !cantidad ||
     (esBuzzi && opciones.modo === 'manual' && !opciones.juegos.length)
 }
 
@@ -189,7 +271,58 @@ async function cargarMinijuegos() {
   }
 }
 
+function pintarAvatar(avatar, jugador, emoji) {
+  const coincide = typeof jugador?.foto === 'string' &&
+    jugador.foto.match(/^\/fotos\/([a-z0-9][a-z0-9_-]{0,63})\.jpg\?v=\d+$/)
+  const foto = coincide && coincide[1] === jugador.id ? jugador.foto : null
+  const anterior = avatares.get(avatar)
+  const color = jugador?.color
+  if (anterior?.foto === foto && anterior.color === color && avatar.textContent === emoji) return
+  if (!foto && !anterior && avatar.textContent === emoji) return
+
+  const vigente = { foto, color }
+  avatares.set(avatar, vigente)
+  avatar.textContent = emoji
+  if (!foto) return
+
+  let retrato = retratos.get(jugador.id)
+  if (retrato?.foto !== foto || retrato.color !== color) {
+    retrato = { foto, color, imagen: crearCaricatura(foto, color).catch(() => null) }
+    retratos.set(jugador.id, retrato)
+  }
+  retrato.imagen.then(src => {
+    if (!src || !avatar.isConnected || avatares.get(avatar) !== vigente) return
+    const imagen = nodo('img', 'avatar-foto')
+    imagen.alt = ''
+    imagen.src = src
+    // Semáforo reutiliza textContent del atril para nombrar al jugador.
+    const texto = nodo('span', '', emoji)
+    texto.hidden = true
+    avatar.replaceChildren(texto, imagen)
+  })
+}
+
+function pintarFotosMarcadores() {
+  for (const avatar of document.querySelectorAll('#clasificacion .avatar, #clasificacion-final .avatar')) {
+    const jugador = estado.jugadores.find(({ id }) => id === avatar.dataset.jugadorId)
+    pintarAvatar(avatar, jugador, jugador?.avatar ?? avatar.textContent)
+  }
+}
+
+function pintarClasificacion(lista, final) {
+  pintarMarcador(lista, estado.marcador, estado.jugadores, final)
+  const avataresMarcador = lista.querySelectorAll('.avatar')
+  estado.marcador.forEach(({ jugadorId }, indice) => {
+    avataresMarcador[indice].dataset.jugadorId = jugadorId
+  })
+}
+
 function pintarAtriles() {
+  // Solo se conservan las versiones actuales de los perfiles de la sala.
+  for (const [id, retrato] of retratos) {
+    if (!estado.jugadores.some(jugador => jugador.id === id && jugador.foto === retrato.foto &&
+        jugador.color === retrato.color)) retratos.delete(id)
+  }
   for (const [id, atril] of atriles) {
     if (estado.jugadores.some((jugador) => jugador.id === id)) continue
     animar(atril)
@@ -201,7 +334,8 @@ function pintarAtriles() {
   const listos = enExplicacion ? estado.juego?.entendidos ?? estado.entendidos ?? [] : []
   // El foco y la corona van al que más puntos tiene (a todos si empatan); con 0 nadie lidera.
   const maximo = Math.max(0, ...estado.jugadores.map((jugador) => jugador.puntos))
-  for (const { id, avatar, nombre, puntos, color, conectado, espectador } of estado.jugadores) {
+  for (const jugador of estado.jugadores) {
+    const { id, avatar, nombre, puntos, color, conectado, espectador } = jugador
     let atril = atriles.get(id)
     if (!atril) {
       atril = nodo('li', 'atril')
@@ -213,14 +347,15 @@ function pintarAtriles() {
     const anfitrion = id === estado.anfitrionId ? ' · Anfitrión' : ''
     const fuera = conectado ? '' : ' · Sin conexión'
     const texto = `${avatar} ${nombre} · ${puntos} pts${anfitrion}${fuera}`
-    // Semáforo reutiliza el texto del atril para nombrar a cada jugador.
+    const marco = atril.querySelector('.avatar') ?? nodo('span', 'avatar')
     if (atril.textContent !== texto) atril.replaceChildren(
-      nodo('span', 'avatar', avatar + ' '),
+      marco,
       nodo('strong', 'nombre', nombre),
       nodo('span', 'separador-atril', ' · '),
       nodo('strong', 'puntos', puntos + ' pts'),
       nodo('span', 'separador-atril', anfitrion + fuera),
     )
+    pintarAvatar(marco, jugador, avatar + ' ')
     atril.dataset.conectado = conectado
     atril.dataset.lider = puntos > 0 && puntos === maximo
     atril.dataset.listo = conectado && !espectador && listos.includes(id)
@@ -396,7 +531,7 @@ function cambiarVista(juego) {
   else if (!mensajePresentador.hidden) animar(micro, 'hablar')
   for (const [fase, seccion] of Object.entries(vistas)) seccion.hidden = fase !== escena
   plato.dataset.fase = escena
-  el('ayuda-teclado').textContent = escena === FASE.MENU
+  el('ayuda-teclado').textContent = [FASE.MENU, FASE.PREPARAR].includes(escena)
     ? 'Usa las flechas y pulsa Intro para elegir.'
     : 'Pulsa la barra espaciadora para avanzar.'
   const titulo = juego?.meta.nombre
@@ -443,11 +578,11 @@ function cambiarVista(juego) {
       break
     case FASE.MARCADOR:
       presentador('entrar')
-      pintarMarcador(el('clasificacion'), estado.marcador, estado.jugadores, false)
+      pintarClasificacion(el('clasificacion'), false)
       break
     case FASE.PODIO:
       el('podio-volver').hidden = estado.fase !== FASE.RESULTADOS
-      pintarMarcador(el('clasificacion-final'), estado.marcador, estado.jugadores, true)
+      pintarClasificacion(el('clasificacion-final'), true)
       presentador('celebrar')
       celebrar()
       sonido('fanfarria')
@@ -511,6 +646,7 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
     claveVista = clave
     cambiarVista(juego)
   }
+  pintarFotosMarcadores()
   if (fase === FASE.SALA) pintarSala(estado)
   if (fase === FASE.MENU) pintarMenu()
   if (fase === FASE.PREPARAR && estado.app) pintarPreparacion()
@@ -613,8 +749,10 @@ document.addEventListener('pointerdown', activarAudio)
 document.addEventListener('keydown', (evento) => {
   if (evento.repeat) return
   activarAudio()
-  if (!estado || evento.target.closest?.('input, select, textarea, [contenteditable]')) return
+  if (!estado) return
   const { fase } = estado
+  if (fase === FASE.PREPARAR && navegarPreparacion(evento)) return
+  if (evento.target.closest?.('input, select, textarea, [contenteditable]')) return
   if (evento.code === 'Escape' && [FASE.PREPARAR, FASE.EXPLICACION, FASE.JUGANDO, FASE.RESULTADOS].includes(fase)) {
     evento.preventDefault()
     confirmarVuelta()
@@ -638,7 +776,7 @@ document.addEventListener('keydown', (evento) => {
 
   // Los botones y enlaces conservan su activación nativa.
   if (evento.target.closest?.('button, a')) return
-  if (evento.code === 'Enter' && [FASE.MENU, FASE.PREPARAR].includes(fase)) {
+  if (evento.code === 'Enter' && fase === FASE.MENU) {
     evento.preventDefault()
     enviarAccion(ACCION.MENU_OK)
   } else if (evento.code === 'Space') {

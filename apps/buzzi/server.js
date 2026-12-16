@@ -1,24 +1,14 @@
-import { readFileSync } from 'node:fs'
-import { ACCION, FASE, MANDO } from '../../core/compartido/eventos.js'
+import { ACCION, FASE, INPUT, MANDO } from '../../core/compartido/eventos.js'
 import JuegoBase from '../../core/compartido/JuegoBase.js'
+import { normalizarAccion } from '../../core/entrada/acciones.js'
 
-const contenidoCache = new Map()
 const CORTINILLA_MS = 2500
-
-function contenido(id, nombre) {
-  if (!/^[\w-]+$/.test(nombre)) throw new Error('Nombre de contenido no válido.')
-  const ruta = new URL(`./data/${id}/${nombre}.json`, import.meta.url)
-  if (!contenidoCache.has(ruta.href)) {
-    contenidoCache.set(ruta.href, JSON.parse(readFileSync(ruta, 'utf8')))
-  }
-  return contenidoCache.get(ruta.href)
-}
 
 export default class Partida extends JuegoBase {
   constructor(ctx) {
     super(ctx)
     const {
-      sala, registro, partidaRapida = [], ahora = () => performance.now(), aleatorio = Math.random,
+      sala, registro, partidaRapida = [], ahora = () => performance.now(), aleatorio,
       notificar = () => {}, eventoHost = () => {}, eventoJugador = () => {},
     } = ctx
     Object.assign(this, { sala, registro, partidaRapida, ahora, aleatorio, notificar, eventoHost, eventoJugador })
@@ -125,11 +115,15 @@ export default class Partida extends JuegoBase {
     }
   }
 
-  static elegirMinijuegos(registro, partidaRapida, cantidad, datos) {
+  static admiteCpu(registro, partidaRapida, cantidad, datos) {
+    return this.elegirMinijuegos(registro, partidaRapida, cantidad, datos, true).length > 0
+  }
+
+  static elegirMinijuegos(registro, partidaRapida, cantidad, datos, conCpu = false) {
     const ids = datos?.modo === 'rapida' ? partidaRapida
       : datos?.modo === 'manual' && Array.isArray(datos.juegos) ? datos.juegos : []
     return ids.map(id => registro.get(id)).filter(disponible => {
-      if (!disponible || !cantidad) return false
+      if (!disponible || !cantidad || (conCpu && disponible.meta.admite_cpu !== true)) return false
       const { id, jugadores_min, jugadores_max } = disponible.meta
       // Semáforo ya funciona en modo reto sin CPU ni cambios en el minijuego.
       const minimo = id === 'semaforo' ? 1 : jugadores_min
@@ -138,8 +132,9 @@ export default class Partida extends JuegoBase {
   }
 
   empezar(datos) {
-    const cantidad = this.sala.jugadores.filter(jugador => jugador.conectado).length
-    const secuencia = Partida.elegirMinijuegos(this.registro, this.partidaRapida, cantidad, datos)
+    const conectados = this.sala.jugadores.filter(({ conectado }) => conectado)
+    const conCpu = conectados.some(({ cpu }) => cpu)
+    const secuencia = Partida.elegirMinijuegos(this.registro, this.partidaRapida, conectados.length, datos, conCpu)
     if (!secuencia.length) return
     this.secuencia = secuencia
     this.cortinilla()
@@ -169,7 +164,7 @@ export default class Partida extends JuegoBase {
 
   entendido(jugadorId) {
     if (this.fase !== FASE.EXPLICACION || this.entendidos.has(jugadorId) ||
-      !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
+      !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado && !jugador.cpu)) return
     this.entendidos.add(jugadorId)
     this.cambioJugadores()
   }
@@ -177,7 +172,7 @@ export default class Partida extends JuegoBase {
   cambioJugadores() {
     // Una desconexión también puede desbloquear la explicación.
     if (this.fase === FASE.EXPLICACION) {
-      const conectados = this.sala.jugadores.filter(jugador => jugador.conectado)
+      const conectados = this.sala.jugadores.filter(({ conectado, cpu }) => conectado && !cpu)
       if (conectados.length && conectados.every(jugador => this.entendidos.has(jugador.id))) return this.jugar()
     }
     this.notificar()
@@ -187,12 +182,14 @@ export default class Partida extends JuegoBase {
     const { meta, Clase } = this.actual
     const ronda = { prueba }
     const rondaFinal = this.final
+    const numJugadores = this.sala.jugadores.length
+    const modo = numJugadores === 1 ? 'reto' : numJugadores === 2 ? 'duelo' : 'normal'
     // El ctx solo puede modificar la partida entre la construcción y el cierre.
     const vigente = () => this.ronda === ronda && ronda.juego
     const ctx = {
-      id: meta.id, meta, opciones: { prueba, rondaFinal, modo: 'normal', numJugadores: this.sala.jugadores.length },
+      id: meta.id, meta, opciones: { prueba, rondaFinal, modo, numJugadores },
       jugadores: () => this.jugadores(),
-      contenido: nombre => contenido(meta.id, nombre),
+      contenido: this.ctx.contenido?.paraMinijuego(meta.id, prueba),
       sumarPuntos: (jugadorId, puntos, _motivo) => {
         if (!vigente() || prueba || !Number.isFinite(puntos)) return
         const jugador = this.sala.jugadores.find(jugador => jugador.id === jugadorId)
@@ -254,34 +251,23 @@ export default class Partida extends JuegoBase {
     if (this.ronda) this.llamarJuego('tick', () => this.ronda.juego.tick(ahora))
   }
 
+  turnoCpu(jugadorId, dificultad) {
+    const ronda = this.ronda
+    if (this.fase !== FASE.JUGANDO || !ronda?.juego || this.actual.meta.admite_cpu !== true) return null
+    return this.llamarJuego('turnoCpu', () => ronda.juego.turnoCpu?.(jugadorId, dificultad))
+  }
+
   onPlayerInput(jugadorId, input, t = this.ahora()) {
     const ronda = this.ronda
     if (!ronda || !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
     const { juego } = ronda
-    // Valida la forma del input; las reglas de la ronda le corresponden al juego.
-    const limpio = { tipo: input?.tipo }
-    switch (limpio.tipo) {
-      case 'pulsar':
-        break
-      case 'color':
-        if (!Number.isInteger(input.valor) || input.valor < 0 || input.valor > 3) return
-        limpio.valor = input.valor
-        break
-      case 'texto': {
-        if (typeof input.valor !== 'string') return
-        const limite = this.llamarJuego('getPlayerState', () => juego.getPlayerState(jugadorId))?.mando?.maxLength
-        if (this.ronda !== ronda) return
-        const maxLength = Number.isSafeInteger(limite) && limite >= 0 ? limite : 60
-        limpio.valor = input.valor.slice(0, maxLength)
-        break
-      }
-      case 'voto':
-      case 'sabotaje':
-        if (input.valor === undefined) return
-        limpio.valor = input.valor
-        break
-      default:
-        return
+    const limpio = normalizarAccion(input)
+    if (!limpio) return
+    if (limpio.tipo === INPUT.TEXTO) {
+      const limite = this.llamarJuego('getPlayerState', () => juego.getPlayerState(jugadorId))?.mando?.maxLength
+      if (this.ronda !== ronda) return
+      const maxLength = Number.isSafeInteger(limite) && limite >= 0 ? limite : 60
+      limpio.valor = limpio.valor.slice(0, maxLength)
     }
     this.llamarJuego('onPlayerInput', () => juego.onPlayerInput(jugadorId, limpio, t))
   }
