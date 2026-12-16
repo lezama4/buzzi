@@ -1,4 +1,5 @@
 import { ACCION, EV, FASE } from '/core/compartido/eventos.js'
+import { animarPuntosMarcador, textoPlanBuzzi } from '/apps/buzzi/host.js'
 import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 
@@ -38,6 +39,10 @@ let claveVista
 let vistaJuego
 let minijuegos
 let cargandoMinijuegos = false
+const avisoPlanBuzzi = nodo('p')
+avisoPlanBuzzi.hidden = true
+avisoPlanBuzzi.setAttribute('role', 'status')
+el('aviso-minijuegos').after(avisoPlanBuzzi)
 let audio
 const avisoAudio = el('aviso-audio')
 const sintesis = window.speechSynthesis
@@ -323,6 +328,7 @@ function pintarFotosMarcadores() {
 
 function pintarClasificacion(lista, final) {
   pintarMarcador(lista, estado.marcador, estado.jugadores, final)
+  if (!final && estado.app?.id === 'buzzi') animarPuntosMarcador(lista, estado.marcador)
   const avataresMarcador = lista.querySelectorAll('.avatar')
   estado.marcador.forEach(({ jugadorId }, indice) => {
     avataresMarcador[indice].dataset.jugadorId = jugadorId
@@ -664,7 +670,12 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   pintarFotosMarcadores()
   if (fase === FASE.SALA) pintarSala(estado)
   if (fase === FASE.MENU) pintarMenu(desplazarMenu)
-  if (fase === FASE.PREPARAR && estado.app) pintarPreparacion()
+  if (fase === FASE.PREPARAR && estado.app) {
+    pintarPreparacion()
+    const textoPlan = textoPlanBuzzi(estado.planBuzzi, estado.opciones.modo === 'rapida')
+    avisoPlanBuzzi.hidden = !textoPlan
+    if (avisoPlanBuzzi.textContent !== textoPlan) avisoPlanBuzzi.textContent = textoPlan
+  }
   if (escenaActual() === FASE.JUGANDO && juego) vistaJuego?.modulo?.actualizar?.(juego.estado)
 })
 

@@ -3,6 +3,7 @@ import JuegoBase from '../../core/compartido/JuegoBase.js'
 import { normalizarAccion } from '../../core/entrada/acciones.js'
 
 const CORTINILLA_MS = 2500
+const modoDeJuego = cantidad => cantidad === 1 ? 'reto' : cantidad === 2 ? 'duelo' : 'normal'
 
 export default class Partida extends JuegoBase {
   constructor(ctx) {
@@ -120,10 +121,11 @@ export default class Partida extends JuegoBase {
   }
 
   static elegirMinijuegos(registro, partidaRapida, cantidad, datos, conCpu = false) {
+    if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 5) return []
     const ids = datos?.modo === 'rapida' ? partidaRapida
       : datos?.modo === 'manual' && Array.isArray(datos.juegos) ? datos.juegos : []
     return ids.map(id => registro.get(id)).filter(disponible => {
-      if (!disponible || !cantidad || (conCpu && disponible.meta.admite_cpu !== true)) return false
+      if (!disponible || (conCpu && disponible.meta.admite_cpu !== true)) return false
       const { id, jugadores_min, jugadores_max } = disponible.meta
       // Semáforo ya funciona en modo reto sin CPU ni cambios en el minijuego.
       const minimo = id === 'semaforo' ? 1 : jugadores_min
@@ -131,12 +133,32 @@ export default class Partida extends JuegoBase {
     })
   }
 
+  static planificar(registro, partidaRapida, cantidad, datos, conCpu, contenido) {
+    const compatibles = this.elegirMinijuegos(registro, partidaRapida, cantidad, datos, conCpu)
+    const avisos = []
+    const juegos = compatibles.filter(({ meta }) => {
+      if (meta.usa_contenido === false) return true
+      const restante = contenido?.restanteMinijuego?.(meta.id) ?? (meta.usa_contenido ? 0 : null)
+      if (restante === null || restante >= 2) return true
+      avisos.push({ id: meta.id, nombre: meta.nombre, restante })
+      return restante > 0
+    })
+    const agotados = avisos.filter(({ restante }) => restante === 0)
+    // La rápida puede omitir agotados; una selección explícita no se cambia a escondidas.
+    const error = agotados.length && (datos?.modo === 'manual' || !juegos.length)
+      ? 'Sin contenido nuevo: ' + agotados.map(({ nombre }) => nombre).join(', ') + '. Elige otro minijuego.'
+      : null
+    return { modo: modoDeJuego(cantidad), juegos: error ? [] : juegos, avisos, error }
+  }
+
   empezar(datos) {
     const conectados = this.sala.jugadores.filter(({ conectado }) => conectado)
     const conCpu = conectados.some(({ cpu }) => cpu)
-    const secuencia = Partida.elegirMinijuegos(this.registro, this.partidaRapida, conectados.length, datos, conCpu)
-    if (!secuencia.length) return
-    this.secuencia = secuencia
+    const plan = Partida.planificar(this.registro, this.partidaRapida, conectados.length, datos, conCpu, this.ctx.contenido)
+    if (!plan.juegos.length) return
+    this.secuencia = plan.juegos
+    this.modo = plan.modo
+    this.numJugadores = conectados.length
     this.cortinilla()
   }
 
@@ -182,12 +204,10 @@ export default class Partida extends JuegoBase {
     const { meta, Clase } = this.actual
     const ronda = { prueba }
     const rondaFinal = this.final
-    const numJugadores = this.sala.jugadores.length
-    const modo = numJugadores === 1 ? 'reto' : numJugadores === 2 ? 'duelo' : 'normal'
     // El ctx solo puede modificar la partida entre la construcción y el cierre.
     const vigente = () => this.ronda === ronda && ronda.juego
     const ctx = {
-      id: meta.id, meta, opciones: { prueba, rondaFinal, modo, numJugadores },
+      id: meta.id, meta, opciones: { prueba, rondaFinal, modo: this.modo, numJugadores: this.numJugadores },
       jugadores: () => this.jugadores(),
       contenido: this.ctx.contenido?.paraMinijuego(meta.id, prueba),
       sumarPuntos: (jugadorId, puntos, _motivo) => {
