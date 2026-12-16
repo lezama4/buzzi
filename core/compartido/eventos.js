@@ -11,10 +11,12 @@ export const EV = {
   // ---- Mando -> servidor ----
   JUGADOR_PERFILES: 'jugador:perfiles',   // datos: { sala } -> ack { ok, perfiles }
   JUGADOR_UNIRSE: 'jugador:unirse',       // datos: { sala, perfilId, dispositivoId } -> ack { ok, error? }
+  JUGADOR_FOTO: 'jugador:foto',           // datos: { datos } -> ack { ok, foto?, error? }
   JUGADOR_SALIR: 'jugador:salir',
   JUGADOR_ENTENDIDO: 'jugador:entendido', // datos: {}
   JUGADOR_INPUT: 'jugador:input',         // datos: Input (ver ARQUITECTURA.md §4)
   ANFITRION_ACCION: 'anfitrion:accion',   // datos: { accion, datos } (solo lo acepta del anfitrión)
+  ANFITRION_BORRAR_FOTO: 'anfitrion:borrar-foto', // datos: { perfilId } -> ack { ok, error? }
   DIBUJO_TRAZOS: 'dibujo:trazos',         // datos: { trazos: [...] } (fase 3, cada ~50 ms)
 
   PING: 'ping',

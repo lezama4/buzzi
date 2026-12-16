@@ -1,4 +1,5 @@
 import { ACCION, EV, FASE } from '/core/compartido/eventos.js'
+import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 
 const el = (id) => document.getElementById(id)
@@ -28,6 +29,8 @@ let ganancia
 let temporizadorMensaje
 let temporizadorConfeti
 const atriles = new Map()
+const retratos = new Map()
+const avatares = new WeakMap()
 const ipSala = el('ip-sala')
 let estado
 let protocolo
@@ -189,7 +192,58 @@ async function cargarMinijuegos() {
   }
 }
 
+function pintarAvatar(avatar, jugador, emoji) {
+  const coincide = typeof jugador?.foto === 'string' &&
+    jugador.foto.match(/^\/fotos\/([a-z0-9][a-z0-9_-]{0,63})\.jpg\?v=\d+$/)
+  const foto = coincide && coincide[1] === jugador.id ? jugador.foto : null
+  const anterior = avatares.get(avatar)
+  const color = jugador?.color
+  if (anterior?.foto === foto && anterior.color === color && avatar.textContent === emoji) return
+  if (!foto && !anterior && avatar.textContent === emoji) return
+
+  const vigente = { foto, color }
+  avatares.set(avatar, vigente)
+  avatar.textContent = emoji
+  if (!foto) return
+
+  let retrato = retratos.get(jugador.id)
+  if (retrato?.foto !== foto || retrato.color !== color) {
+    retrato = { foto, color, imagen: crearCaricatura(foto, color).catch(() => null) }
+    retratos.set(jugador.id, retrato)
+  }
+  retrato.imagen.then(src => {
+    if (!src || !avatar.isConnected || avatares.get(avatar) !== vigente) return
+    const imagen = nodo('img', 'avatar-foto')
+    imagen.alt = ''
+    imagen.src = src
+    // Semáforo reutiliza textContent del atril para nombrar al jugador.
+    const texto = nodo('span', '', emoji)
+    texto.hidden = true
+    avatar.replaceChildren(texto, imagen)
+  })
+}
+
+function pintarFotosMarcadores() {
+  for (const avatar of document.querySelectorAll('#clasificacion .avatar, #clasificacion-final .avatar')) {
+    const jugador = estado.jugadores.find(({ id }) => id === avatar.dataset.jugadorId)
+    pintarAvatar(avatar, jugador, jugador?.avatar ?? avatar.textContent)
+  }
+}
+
+function pintarClasificacion(lista, final) {
+  pintarMarcador(lista, estado.marcador, estado.jugadores, final)
+  const avataresMarcador = lista.querySelectorAll('.avatar')
+  estado.marcador.forEach(({ jugadorId }, indice) => {
+    avataresMarcador[indice].dataset.jugadorId = jugadorId
+  })
+}
+
 function pintarAtriles() {
+  // Solo se conservan las versiones actuales de los perfiles de la sala.
+  for (const [id, retrato] of retratos) {
+    if (!estado.jugadores.some(jugador => jugador.id === id && jugador.foto === retrato.foto &&
+        jugador.color === retrato.color)) retratos.delete(id)
+  }
   for (const [id, atril] of atriles) {
     if (estado.jugadores.some((jugador) => jugador.id === id)) continue
     animar(atril)
@@ -201,7 +255,8 @@ function pintarAtriles() {
   const listos = enExplicacion ? estado.juego?.entendidos ?? estado.entendidos ?? [] : []
   // El foco y la corona van al que más puntos tiene (a todos si empatan); con 0 nadie lidera.
   const maximo = Math.max(0, ...estado.jugadores.map((jugador) => jugador.puntos))
-  for (const { id, avatar, nombre, puntos, color, conectado, espectador } of estado.jugadores) {
+  for (const jugador of estado.jugadores) {
+    const { id, avatar, nombre, puntos, color, conectado, espectador } = jugador
     let atril = atriles.get(id)
     if (!atril) {
       atril = nodo('li', 'atril')
@@ -213,14 +268,15 @@ function pintarAtriles() {
     const anfitrion = id === estado.anfitrionId ? ' · Anfitrión' : ''
     const fuera = conectado ? '' : ' · Sin conexión'
     const texto = `${avatar} ${nombre} · ${puntos} pts${anfitrion}${fuera}`
-    // Semáforo reutiliza el texto del atril para nombrar a cada jugador.
+    const marco = atril.querySelector('.avatar') ?? nodo('span', 'avatar')
     if (atril.textContent !== texto) atril.replaceChildren(
-      nodo('span', 'avatar', avatar + ' '),
+      marco,
       nodo('strong', 'nombre', nombre),
       nodo('span', 'separador-atril', ' · '),
       nodo('strong', 'puntos', puntos + ' pts'),
       nodo('span', 'separador-atril', anfitrion + fuera),
     )
+    pintarAvatar(marco, jugador, avatar + ' ')
     atril.dataset.conectado = conectado
     atril.dataset.lider = puntos > 0 && puntos === maximo
     atril.dataset.listo = conectado && !espectador && listos.includes(id)
@@ -443,11 +499,11 @@ function cambiarVista(juego) {
       break
     case FASE.MARCADOR:
       presentador('entrar')
-      pintarMarcador(el('clasificacion'), estado.marcador, estado.jugadores, false)
+      pintarClasificacion(el('clasificacion'), false)
       break
     case FASE.PODIO:
       el('podio-volver').hidden = estado.fase !== FASE.RESULTADOS
-      pintarMarcador(el('clasificacion-final'), estado.marcador, estado.jugadores, true)
+      pintarClasificacion(el('clasificacion-final'), true)
       presentador('celebrar')
       celebrar()
       sonido('fanfarria')
@@ -511,6 +567,7 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
     claveVista = clave
     cambiarVista(juego)
   }
+  pintarFotosMarcadores()
   if (fase === FASE.SALA) pintarSala(estado)
   if (fase === FASE.MENU) pintarMenu()
   if (fase === FASE.PREPARAR && estado.app) pintarPreparacion()
