@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { ACCION, FASE, MANDO } from '../../core/compartido/eventos.js'
 import Partida from '../../apps/buzzi/server.js'
 import { Salas } from '../../core/servidor/salas.js'
 import { cargarJuegos } from '../../core/servidor/registro.js'
+import { crearContenidoDeSesion } from '../../core/servidor/sesion.js'
 
 const juegosEco = fileURLToPath(new URL('../fixtures/minijuegos', import.meta.url))
-const crear = async (cantidad = 2, presentador) => {
+const crear = async (cantidad = 2, presentador, contenido) => {
   const registro = await cargarJuegos(juegosEco)
   const salas = new Salas()
   const sala = salas.crear()
@@ -19,7 +23,8 @@ const crear = async (cantidad = 2, presentador) => {
   const eventos = []
   const partida = new Partida({
     sala, registro, partidaRapida: ['ausente', 'eco'], ahora: () => hora,
-    eventoHost: (tipo, datos) => eventos.push({ tipo, datos }), presentador,
+    eventoHost: (tipo, datos) => eventos.push({ tipo, datos }), presentador, contenido,
+    aleatorio: () => 0.5,
   })
   const avanzar = (ms) => { hora += ms; partida.tick() }
   const pulsar = (id, t = hora) => partida.onPlayerInput(id, { tipo: 'pulsar' }, t)
@@ -36,22 +41,57 @@ test('partida rápida: filtra juegos inexistentes y los incompatibles por aforo'
   assert.equal(compatible.getHostState().juego.total, 1)
 })
 
-test('partida: lee el contenido desde los datos de BUZZI', async () => {
-  const { partida } = await crear()
+test('partida: selecciona contenido sembrado sin repetir hasta agotar y aísla la prueba', async (t) => {
+  const dirSaves = mkdtempSync(join(tmpdir(), 'buzzi-contenido-'))
+  t.after(() => rmSync(dirSaves, { recursive: true, force: true }))
+  let semilla = 753
+  function aleatorio() {
+    semilla = (Math.imul(1664525, semilla) + 1013904223) >>> 0
+    return semilla / 2 ** 32
+  }
+  const contenido = crearContenidoDeSesion({ aleatorio, dirSaves })
+  const { partida } = await crear(2, undefined, contenido)
   const { meta, Clase } = partida.registro.get('eco')
   partida.registro.set('que-es-esto', {
     meta: { ...meta, id: 'que-es-esto' },
-    Clase: class extends Clase {
-      getHostState() {
-        return { conContenido: this.ctx.contenido('elementos').length > 0 }
-      }
-    },
+    Clase,
   })
 
+  const clave = 'que-es-esto/elementos'
+  const cantidad = contenido.restante(clave)
+  assert.ok(cantidad > 1)
+  const claveFrases = 'quien-es-mas-probable/frases'
+  const claveTelefono = 'telefono-escacharrado/frases'
+  const disponiblesTelefono = contenido.restante(claveTelefono)
+  const [frase] = contenido.elegir(claveFrases)
+  assert.ok(frase && disponiblesTelefono > 0)
+  contenido.mostrado(claveFrases, frase.id)
+  assert.equal(contenido.restante(claveTelefono), disponiblesTelefono)
   partida.accion(ACCION.EMPEZAR, { modo: 'manual', juegos: ['que-es-esto'] })
   partida.accion(ACCION.SIGUIENTE)
+  partida.accion(ACCION.RONDA_PRUEBA)
+  const prueba = partida.ronda.juego.ctx.contenido
+  assert.deepEqual(prueba.elegir('elementos', { n: 1 }), [])
+  prueba.mostrado('elementos', 'perro')
+  assert.equal(contenido.restante(clave), cantidad)
+  partida.terminarRonda()
   partida.accion(ACCION.SALTAR)
-  assert.deepEqual(partida.getHostState().juego.estado, { conContenido: true })
+
+  const banco = partida.ronda.juego.ctx.contenido
+  const ids = new Set()
+  for (let i = 0; i < cantidad; i++) {
+    const [elemento] = banco.elegir('elementos', { n: 1 })
+    assert.ok(elemento)
+    assert.equal(banco.restante('elementos'), cantidad - i)
+    assert.ok(!ids.has(elemento.id))
+    ids.add(elemento.id)
+    banco.mostrado('elementos', elemento.id)
+  }
+  assert.equal(contenido.restante(clave), 0)
+  assert.deepEqual(banco.elegir('elementos', 1), [])
+  assert.deepEqual(banco.elegir('demo', { n: 1 }), [])
+  assert.ok(contenido.elegir('el-mentiroso/preguntas', { n: 100 }).every(pregunta =>
+    pregunta.verificado === true && pregunta.fuente))
 })
 
 test('partida: reenvía al presentador solo las llamadas de la ronda vigente', async () => {

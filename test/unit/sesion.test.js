@@ -62,6 +62,7 @@ test('BUZZI juega dentro de la sesión, excluye a espectadores y vuelve al menú
   sesion.entendido('atxitxe')
   sesion.entendido('leire')
   assert.equal(sesion.fase, FASE.JUGANDO)
+  assert.equal(sesion.juego.ctx.contenido, sesion.contenido)
   assert.equal(sesion.estadoHost().faseJuego, FASE.CORTINILLA)
   avanzar(2500)
   assert.equal(sesion.estadoHost().faseJuego, FASE.EXPLICACION)

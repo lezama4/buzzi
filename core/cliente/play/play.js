@@ -702,13 +702,13 @@ function pintarControles() {
   const clave = [fase, faseJuego, juego?.id, juego?.numero, juego?.prueba, sencillo, espectador].join(':')
   if (vista?.clave === clave) {
     if (vista.modulo) actualizarVista(vista)
-    else pintarMando(mando, false, sencillo)
+    else pintarMando(mando)
     return
   }
 
   desmontarVista()
   vista = { clave, id: juego?.id }
-  pintarMando(mando, true, sencillo)
+  pintarMando(mando, true)
   if (faseJuego === FASE.JUGANDO && juego && !sencillo && !espectador) cargarMandoPersonalizado(vista, juego.id)
 }
 

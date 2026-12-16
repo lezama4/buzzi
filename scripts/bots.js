@@ -1,6 +1,7 @@
 // Simulador de jugadores para probar sin móviles.
 import { io } from 'socket.io-client'
-import { EV, ACCION, FASE, MANDO } from '../core/compartido/eventos.js'
+import { EV, ACCION, FASE, INPUT, MANDO } from '../core/compartido/eventos.js'
+import { normalizarAccion } from '../core/entrada/acciones.js'
 import { arrancar } from '../core/servidor/index.js'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -64,20 +65,26 @@ export function crearReaccion(semilla, indice) {
 // Elige una respuesta compatible con el mando.
 export function elegirInput(mando, azar) {
   if (!mando || mando.hecho) return null
-  const elegir = lista => lista[Math.floor(azar() * lista.length)]
-  if (mando.modo === MANDO.PULSADOR) return { tipo: 'pulsar' }
+  const elegir = lista => Array.isArray(lista) && lista.length ? lista[Math.floor(azar() * lista.length)] : undefined
+  if (mando.modo === MANDO.PULSADOR) return { tipo: INPUT.PULSAR }
   if (mando.modo === MANDO.COLORES) {
     const colores = [0, 1, 2, 3].filter(color => !(mando.deshabilitados || []).includes(color))
-    return colores.length ? { tipo: 'color', valor: elegir(colores) } : null
+    return colores.length ? { tipo: INPUT.COLOR, valor: elegir(colores) } : null
   }
   if (mando.modo === MANDO.ESCRIBIR) {
     const sugerencias = mando.sugerencias || []
     const frases = ['Un pato con gafas', 'Trescientos', 'Una nube de queso']
     const valor = sugerencias.length && azar() < 0.5 ? elegir(sugerencias) : elegir(frases)
-    return { tipo: 'texto', valor: valor.slice(0, mando.maxLength ?? valor.length) }
+    if (typeof valor !== 'string') return null
+    return normalizarAccion({ tipo: INPUT.TEXTO, valor: valor.slice(0, mando.maxLength ?? valor.length) })
   }
-  if (mando.modo === MANDO.VOTAR && mando.opciones?.length) return { tipo: 'voto', valor: elegir(mando.opciones).valor }
-  if (mando.modo === MANDO.FANTASMA && mando.sabotajes?.length) return { tipo: 'sabotaje', valor: elegir(mando.sabotajes).valor }
+  if (mando.modo === MANDO.VOTAR || mando.modo === MANDO.REJILLA) {
+    const tipo = mando.modo === MANDO.VOTAR ? INPUT.VOTO : INPUT.ELEGIR
+    return normalizarAccion({ tipo, valor: elegir(mando.opciones)?.valor })
+  }
+  if (mando.modo === MANDO.FANTASMA) {
+    return normalizarAccion({ tipo: INPUT.SABOTAJE, valor: elegir(mando.sabotajes)?.valor })
+  }
   // El dibujo necesita trazos, no implementados todavía.
   return null
 }

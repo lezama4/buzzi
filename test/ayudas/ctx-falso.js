@@ -10,10 +10,24 @@ export function crearCtxFalso({
   const registro = { puntos: [], eventosHost: [], eventosJugador: [], actualizaciones: 0, terminado: false }
   const reglas = { prueba: false, rondaFinal: false, modo: 'normal', ...opciones }
   const lista = structuredClone(jugadores)
+  const mostrados = new Map()
+  const disponibles = (nombre, { nivel, filtro } = {}) => (contenido[nombre] ?? []).filter(elemento =>
+    !mostrados.get(nombre)?.has(elemento.id) &&
+    (nivel === undefined || [undefined, nivel, 'todos'].includes(elemento.nivel)) && (!filtro || filtro(elemento)))
   const ctx = {
     id, meta, opciones: reglas, ahora, aleatorio,
     jugadores: () => structuredClone(lista),
-    contenido: (nombre) => contenido[nombre],
+    contenido: {
+      elegir(nombre, opciones = {}, filtros = {}) {
+        const { n = 1, nivel, filtro } = typeof opciones === 'number' ? { ...filtros, n: opciones } : opciones
+        return disponibles(nombre, { nivel, filtro }).slice(0, Math.max(0, n))
+      },
+      mostrado(nombre, id) {
+        if (!mostrados.has(nombre)) mostrados.set(nombre, new Set())
+        mostrados.get(nombre).add(id)
+      },
+      restante: (nombre, filtros) => disponibles(nombre, filtros).length,
+    },
     sumarPuntos(jugadorId, puntos, motivo) {
       const jugador = lista.find(({ id }) => id === jugadorId)
       if (!jugador) return
