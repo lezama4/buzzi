@@ -84,9 +84,11 @@ function pintarSala({ sala, urls, ips, ipElegida, jugadores }) {
   el('abrir-menu').disabled = !jugadores.some(({ conectado }) => conectado)
 }
 
-function pintarMenu() {
+function pintarMenu(desplazar) {
   const { apps, seleccion } = estado
-  el('lista-apps').replaceChildren(...apps.map(app => {
+  const lista = el('lista-apps')
+  const posicion = lista.scrollTop
+  lista.replaceChildren(...apps.map(app => {
     const tarjeta = nodo('li', 'tarjeta-app')
     tarjeta.setAttribute('aria-current', seleccion === app.id ? 'true' : 'false')
     tarjeta.setAttribute('aria-disabled', app.estado !== 'disponible')
@@ -94,6 +96,11 @@ function pintarMenu() {
     if (app.estado !== 'disponible') tarjeta.append(nodo('small', '', 'Próximamente'))
     return tarjeta
   }))
+  // Solo se desplaza el catálogo: la cabecera y los controles quedan a la vista.
+  lista.scrollTop = posicion
+  if (desplazar) {
+    lista.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' })
+  }
   const hayNavegacion = apps.length > 1
   el('menu-anterior').disabled = !hayNavegacion
   el('menu-siguiente').disabled = !hayNavegacion
@@ -125,10 +132,14 @@ function seleccionadas(lista) {
 const dificultadesCpu = [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']]
 const editorCpu = crearEditorCpu()
 
-function cambiarParticipantes(cpu = estado.cpu ?? []) {
+function cambiarParticipantes() {
   const perfiles = seleccionadas(el('participantes'))
-  if (!perfiles.length || perfiles.length + cpu.length > 5) return pintarPreparacion()
-  enviarAccion(ACCION.ELEGIR_JUGADORES, { perfiles, cpu })
+  enviarAccion(ACCION.ELEGIR_JUGADORES, { perfiles })
+}
+
+function cambiarCpu(cambioCpu) {
+  // El servidor aplica el cambio sobre su lista actual, no sobre la instantánea de la tele.
+  enviarAccion(ACCION.ELEGIR_JUGADORES, { perfiles: [], cambioCpu })
 }
 
 function crearEditorCpu() {
@@ -147,10 +158,10 @@ function crearEditorCpu() {
     return boton
   }
   const anadir = botonCpu('anadir-cpu', '+ CPU', 'Añadir CPU', () => {
-    cambiarParticipantes([...estado.cpu, { dificultad: 'normal' }])
+    cambiarCpu({ tipo: 'anadir' })
   })
   const quitar = botonCpu('quitar-cpu', '− CPU', 'Quitar CPU', () => {
-    cambiarParticipantes(estado.cpu.slice(0, -1))
+    cambiarCpu({ tipo: 'quitar' })
   })
   panel.append(filas, acciones)
   el('participantes').after(panel)
@@ -166,8 +177,7 @@ function crearEditorCpu() {
         selector = nodo('select')
         selector.setAttribute('aria-label', 'Dificultad de CPU ' + (indice + 1))
         selector.append(...dificultadesCpu.map(([valor, texto]) => new Option(texto, valor)))
-        selector.addEventListener('change', () => cambiarParticipantes(estado.cpu.map((rival, i) =>
-          i === indice ? { dificultad: selector.value } : rival)))
+        selector.addEventListener('change', () => cambiarCpu({ tipo: 'dificultad', indice, dificultad: selector.value }))
         const fila = nodo('label', '', '🤖 ' + (indice + 1) + ' ')
         fila.append(selector)
         filas.append(fila)
@@ -233,7 +243,7 @@ function pintarPreparacion() {
   el('titulo-preparar').textContent = 'Prepara ' + app.nombre
   const conectados = jugadores.filter(({ conectado, cpu }) => conectado && !cpu)
   const lista = el('participantes')
-  pintarCasillas(lista, conectados, participantes, () => cambiarParticipantes())
+  pintarCasillas(lista, conectados, participantes, cambiarParticipantes)
   const cantidad = seleccionadas(lista).length
   for (const casilla of lista.querySelectorAll('input')) {
     casilla.disabled = casilla.checked ? cantidad === 1 : cantidad + cpu.length >= 5
@@ -634,6 +644,7 @@ socket.on(EV.HOST_MEJORANDO, ({ activo }) => {
 })
 
 socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
+  const desplazarMenu = estado?.fase !== FASE.MENU || estado.seleccion !== nuevoEstado.seleccion || estado.sala !== nuevoEstado.sala
   estado = nuevoEstado
   el('conexion').textContent = ''
   el('nombre-plataforma').textContent = estado.plataforma
@@ -648,7 +659,7 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   }
   pintarFotosMarcadores()
   if (fase === FASE.SALA) pintarSala(estado)
-  if (fase === FASE.MENU) pintarMenu()
+  if (fase === FASE.MENU) pintarMenu(desplazarMenu)
   if (fase === FASE.PREPARAR && estado.app) pintarPreparacion()
   if (escenaActual() === FASE.JUGANDO && juego) vistaJuego?.modulo?.actualizar?.(juego.estado)
 })
