@@ -17,6 +17,7 @@ export const EV = {
   ANFITRION_ACCION: 'anfitrion:accion',   // datos: { accion, datos } (solo lo acepta del anfitrión)
   DIBUJO_TRAZOS: 'dibujo:trazos',         // datos: { trazos: [...] } (fase 3, cada ~50 ms)
 
+  PING: 'ping',
   PROTOCOLO: 'protocolo',                 // servidor -> tele y mando: { protocolo }
 
   // ---- Servidor -> tele ----

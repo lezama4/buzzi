@@ -199,6 +199,7 @@ export default class Partida extends JuegoBase {
         if (jugador) jugador.puntos += puntos * (rondaFinal ? 2 : 1)
       },
       ahora: this.ahora,
+      latencia: this.ctx.latencia,
       aleatorio: this.aleatorio,
       actualizar: () => { if (vigente()) this.notificar() },
       eventoHost: (tipo, datos) => { if (vigente()) this.eventoHost(tipo, datos) },

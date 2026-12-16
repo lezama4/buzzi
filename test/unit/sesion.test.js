@@ -99,3 +99,22 @@ test('no elige una app próxima y volver-menu cierra la partida activa', async (
   assert.equal(sesion.fase, FASE.MENU)
   assert.equal(sesion.estadoHost().juego, null)
 })
+
+test('la latencia de la sala llega a Semáforo a través de BUZZI', async () => {
+  const { sesion, avanzar } = await crear({ juegos: '../../apps/buzzi/minijuegos', minijuego: 'semaforo' })
+  sesion.sala.latencia = () => ({ jitter: 8 })
+  sesion.aleatorio = () => 0
+  preparar(sesion)
+  sesion.entendido('atxitxe')
+  sesion.entendido('leire')
+  avanzar(2500)
+  sesion.entendido('atxitxe')
+  sesion.entendido('leire')
+  avanzar(2000)
+  sesion.input('atxitxe', { tipo: 'pulsar' }, 4600)
+  sesion.input('leire', { tipo: 'pulsar' }, 4610)
+  const resultados = sesion.estadoHost().juego.estado.resultados
+  assert.equal(resultados.length, 2)
+  assert.equal(resultados[0].puntos, resultados[1].puntos)
+  assert.ok(resultados.every(resultado => resultado.empate))
+})
