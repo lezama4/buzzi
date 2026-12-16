@@ -70,7 +70,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 |---|---|---|---|---|---|
 | D0 | Documentación D+: AMPLIACION_03, AMPLIACION_02 sin mandos físicos, ARQUITECTURA, AGENTS, CLAUDE, maxJugadores 5 | Orquestador | – | hecha | – |
 | D1 | Seguridad y continuidad en el servidor: tele solo localhost/tokenTele, tokenDispositivo, validación y límites, checkpoint `sesion.json` + restaurar, BUZZI_DATOS, `/salud` `/version`, punto seguro por IPC, reloj monotónico | SOL | F2.1 | pendiente | Seguridad 1-3, conservación de sala/perfiles/puntos |
-| D2 | `npm run publicar`: puertas (test, validar, bots 1/3/5), árbol de release con node_modules de producción, `release.json` con checksums, commit+tag en `estable` (sin push hasta tener repo) | TERRA | – | en curso (tarea/d2-publicar) | Releases identificadas |
+| D2 | `npm run publicar`: puertas (test, validar, bots 1/3/5), árbol de release con node_modules de producción, `release.json` con checksums, commit+tag en `estable` (sin push hasta tener repo) | TERRA | – | hecha | Releases identificadas |
 | D3 | Supervisor + actualizador: ls-remote 10 s, fetch, verificar, preparar, activar en punto seguro, salud, rollback, `fallidas.json`, limpieza; pantalla "¡BUZZI mejora!" e indicador discreto; pruebas con repo git local como "GitHub" | SOL | D1, D2 | pendiente | Actualizaciones 1-14 |
 | D4 | Instalador para Windows 11: acceso directo (supervisor + Chrome quiosco, sin autoarranque), sin suspensión mientras está abierto, cortafuegos LAN, directorios, deploy key de solo lectura, copia diaria al abrir, `/admin` | SOL + TERRA | D3 | pendiente | Arranque manual, independencia |
 | D5 | HTTPS local: lego + Cloudflare DNS-01, registro A, comprobación de resolución, vía HTTP automática en el QR, detección de capacidades en el mando | SOL (+TERRA página de estado) | D4 | router aplazado por Koldo (se prueba en la casa); falta autorizar lego | HTTPS, tablet sin giroscopio, sin vibración |
@@ -116,3 +116,4 @@ Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tr
 - 2026-12-16 — Diseño visual de tele y mando en paralelo: DISEÑO (t2q, Sonnet), rama tarea/diseno-visual. Fase A: propuesta (docs/DISENO.md + maquetas + capturas); fase B tras aprobación.
 - 2026-12-16 — F2.T2 integrada (SOL): 400 frases locales, 76 tests. Codex pasa a lanzarse con `codex-buzzi` (sin confirmaciones, escritura solo en el repo, red permitida). D1 a SOL.
 - 2026-12-16 — Diseño fase A aprobada; DISEÑO (t2q) pasa a fase B.
+- 2026-12-16 — D2 integrada (TERRA + arreglo del orquestador: restaurar `estable` tras un fallo o "Nada que publicar"). 81 tests.
