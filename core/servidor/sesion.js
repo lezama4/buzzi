@@ -1,0 +1,278 @@
+import { ACCION, FASE, MANDO } from '../compartido/eventos.js'
+
+const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
+const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
+
+export class Sesion {
+  constructor({ sala, apps, registro, partidaRapida, publicar = () => {}, liberar = () => {},
+    eventoHost = () => {}, eventoJugador = () => {}, ahora = Date.now, aleatorio = Math.random }) {
+    Object.assign(this, { sala, apps, registro, partidaRapida, publicar, liberar, eventoHost, eventoJugador, ahora, aleatorio })
+    this.fase = FASE.SALA
+    this.seleccion = apps.keys().next().value ?? null
+    this.app = null
+    this.juego = null
+    this.participantes = []
+    this.seleccionManual = false
+    this.opciones = opcionesIniciales()
+    this.entendidos = new Set()
+    this.appsJugadas = new Set()
+    this.marcador = []
+    this.errorPreparacion = null
+    this.version = 0
+  }
+
+  notificar() {
+    this.version++
+    this.publicar()
+  }
+
+  cambiarFase(fase) {
+    this.fase = fase
+    this.notificar()
+  }
+
+  get jugadoresElegidos() {
+    return this.sala.jugadores.filter(jugador => this.participantes.includes(jugador.id))
+  }
+
+  espectador(jugadorId) {
+    return [FASE.PREPARAR, FASE.EXPLICACION, FASE.JUGANDO, FASE.RESULTADOS].includes(this.fase) &&
+      !this.participantes.includes(jugadorId)
+  }
+
+  estadoHost() {
+    const { codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId } = this.sala
+    const partida = this.fase === FASE.JUGANDO && this.llamar('getHostState', juego => juego.getHostState())
+    return {
+      sala: codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId,
+      fase: this.fase, faseJuego: partida?.fase ?? null, juego: partida?.juego ?? null,
+      marcador: partida?.marcador ?? this.marcador,
+      jugadores: this.sala.jugadores.map(jugador => ({ ...jugador, espectador: this.espectador(jugador.id) })),
+      app: this.app?.manifest ?? null, apps: [...this.apps.values()].map(({ manifest }) => manifest),
+      yaJugado: this.appsJugadas.has(this.app?.manifest.id),
+      seleccion: this.seleccion, participantes: [...this.participantes], opciones: this.opciones,
+      perfilesOcupados: [...this.sala.dispositivos.keys()],
+      entendidos: [...this.entendidos], errorPreparacion: this.errorPreparacion,
+    }
+  }
+
+  estadoJugador(jugadorId) {
+    const yo = this.sala.jugadores.find(jugador => jugador.id === jugadorId)
+    if (!yo) return null
+    const espectador = this.espectador(jugadorId)
+    const jugando = this.fase === FASE.JUGANDO
+    const partida = jugando && !espectador && this.llamar('getPlayerState', juego => juego.getPlayerState(jugadorId))
+    const { fase: faseJuego, juego, estado } = partida || {}
+    let mando = partida?.mando ?? espera()
+    if (espectador) mando = { modo: MANDO.ESPERA, texto: 'Estás de espectador. Mira la tele.' }
+    else if (this.fase === FASE.EXPLICACION) {
+      mando = {
+        modo: MANDO.ENTENDIDO, texto: this.app.manifest.frase_mando,
+        icono: this.app.manifest.icono, hecho: this.entendidos.has(jugadorId),
+      }
+    }
+    return {
+      yo: { ...yo }, esAnfitrion: this.sala.anfitrionId === jugadorId, espectador,
+      fase: this.fase, faseJuego: faseJuego ?? this.juego?.fase ?? null, juego: juego ?? null, estado: estado ?? {}, mando,
+      app: this.app?.manifest ?? null,
+    }
+  }
+
+  accion(accion, datos) {
+    if (accion === ACCION.LIBERAR_PERFIL) {
+      if (this.liberar(datos?.perfilId)) this.cambioJugadores()
+      return
+    }
+    if (accion === ACCION.VOLVER_MENU && this.fase !== FASE.MENU) return this.volverMenu()
+
+    const aceptar = [ACCION.EMPEZAR, ACCION.SIGUIENTE, ACCION.MENU_OK].includes(accion)
+    switch (this.fase) {
+      case FASE.SALA:
+        if (aceptar && this.sala.anfitrionId) this.cambiarFase(FASE.MENU)
+        break
+      case FASE.MENU:
+        if (accion === ACCION.MENU_MOVER) this.moverMenu(datos)
+        else if (accion === ACCION.MENU_OK) this.preparar()
+        break
+      case FASE.PREPARAR:
+        if (accion === ACCION.ELEGIR_JUGADORES) this.elegirJugadores(datos?.perfiles)
+        else if (accion === ACCION.OPCIONES_APP) this.elegirOpciones(datos)
+        else if (aceptar) this.explicar()
+        break
+      case FASE.EXPLICACION:
+        if (accion === ACCION.SALTAR || accion === ACCION.SIGUIENTE) this.jugar()
+        break
+      case FASE.JUGANDO:
+        this.llamar('accion', juego => juego.accion?.(accion, datos))
+        break
+      case FASE.RESULTADOS:
+        if (aceptar) this.volverMenu()
+        break
+    }
+  }
+
+  moverMenu(datos) {
+    const paso = [datos?.dx, datos?.dy].find(valor => Number.isFinite(valor) && valor !== 0)
+    if (!paso || !this.apps.size) return
+    const ids = [...this.apps.keys()]
+    const indice = ids.indexOf(this.seleccion) + Math.sign(paso)
+    this.seleccion = ids[(indice + ids.length) % ids.length]
+    this.notificar()
+  }
+
+  preparar() {
+    const app = this.apps.get(this.seleccion)
+    if (!app?.Clase || app.manifest.estado !== 'disponible') return
+    this.app = app
+    this.opciones = opcionesIniciales()
+    this.seleccionManual = false
+    this.participantes = this.sala.jugadores.filter(jugador => jugador.conectado).map(({ id }) => id)
+    this.cambiarFase(FASE.PREPARAR)
+  }
+
+  elegirJugadores(perfiles) {
+    if (!Array.isArray(perfiles) || perfiles.length > 5) return
+    this.seleccionManual = true
+    this.participantes = this.sala.jugadores
+      .filter(jugador => jugador.conectado && perfiles.includes(jugador.id)).map(({ id }) => id)
+    this.errorPreparacion = null
+    this.notificar()
+  }
+
+  elegirOpciones(datos) {
+    if (datos?.modo === 'rapida') this.opciones = opcionesIniciales()
+    else if (datos?.modo === 'manual' && Array.isArray(datos.juegos) && datos.juegos.length <= this.registro.size) {
+      this.opciones = { modo: 'manual', juegos: [...new Set(datos.juegos.filter(id => this.registro.has(id)))] }
+    } else return
+    this.errorPreparacion = null
+    this.notificar()
+  }
+
+  validarPreparacion(cantidad) {
+    const { manifest, Clase } = this.app
+    if (cantidad < manifest.jugadores_min || cantidad > manifest.jugadores_max) {
+      return 'Elige cuántos jugadores van a jugar.'
+    }
+    if (Clase.elegirMinijuegos && !Clase.elegirMinijuegos(this.registro, this.partidaRapida, cantidad, this.opciones).length) {
+      return 'No hay minijuegos compatibles con esta selección.'
+    }
+    return null
+  }
+
+  explicar() {
+    const conectados = this.jugadoresElegidos.filter(jugador => jugador.conectado)
+    this.errorPreparacion = this.validarPreparacion(conectados.length)
+    if (this.errorPreparacion) return this.notificar()
+    this.participantes = conectados.map(({ id }) => id)
+    this.entendidos.clear()
+    this.cambiarFase(FASE.EXPLICACION)
+  }
+
+  entendido(jugadorId) {
+    if (this.espectador(jugadorId)) return
+    if (this.fase === FASE.JUGANDO) return this.llamar('entendido', juego => juego.entendido?.(jugadorId))
+    if (this.fase !== FASE.EXPLICACION || !this.jugadoresElegidos.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
+    this.entendidos.add(jugadorId)
+    this.cambioJugadores()
+  }
+
+  cambioJugadores() {
+    if (this.fase === FASE.PREPARAR && !this.seleccionManual) {
+      this.participantes = this.sala.jugadores.filter(jugador => jugador.conectado).map(({ id }) => id)
+    }
+    if (this.fase === FASE.EXPLICACION) {
+      const conectados = this.jugadoresElegidos.filter(jugador => jugador.conectado)
+      if (conectados.length && conectados.every(({ id }) => this.entendidos.has(id))) return this.jugar()
+    }
+    if (this.fase === FASE.JUGANDO && this.juego?.cambioJugadores) {
+      return this.llamar('cambioJugadores', juego => juego.cambioJugadores())
+    }
+    this.notificar()
+  }
+
+  jugar() {
+    const jugadores = this.jugadoresElegidos
+    this.errorPreparacion = this.validarPreparacion(jugadores.filter(jugador => jugador.conectado).length)
+    if (this.errorPreparacion) return this.cambiarFase(FASE.PREPARAR)
+    for (const jugador of this.sala.jugadores) jugador.puntos = 0
+    this.fase = FASE.JUGANDO
+    const { manifest, Clase } = this.app
+    let instancia
+    const vigente = () => instancia && this.juego === instancia
+    try {
+      instancia = new Clase({
+        id: manifest.id, meta: manifest, opciones: { ...this.opciones, numJugadores: jugadores.length },
+        // La app conserva sus fases internas; los jugadores y sus puntos son los de la sesión.
+        sala: { jugadores, fase: FASE.SALA }, registro: this.registro, partidaRapida: this.partidaRapida,
+        jugadores: () => jugadores.map(jugador => ({ ...jugador })),
+        sumarPuntos: (id, puntos) => {
+          const jugador = jugadores.find(jugador => jugador.id === id)
+          if (vigente() && jugador && Number.isFinite(puntos)) jugador.puntos += puntos
+        },
+        ahora: this.ahora, aleatorio: this.aleatorio,
+        notificar: () => { if (vigente()) this.notificar() },
+        actualizar: () => { if (vigente()) this.notificar() },
+        eventoHost: (tipo, datos) => { if (vigente()) this.eventoHost(tipo, datos) },
+        eventoJugador: (id, tipo, datos) => { if (vigente()) this.eventoJugador(id, tipo, datos) },
+        terminar: resultados => { if (vigente()) this.finalizar(resultados, true) },
+      })
+      this.juego = instancia
+    } catch (error) {
+      console.error(`Falló la app ${manifest.id} al crearla.`, error)
+      return this.finalizar()
+    }
+    const version = this.version
+    this.llamar('init', juego => juego.init())
+    if (version === this.version) this.notificar()
+  }
+
+  llamar(metodo, operacion) {
+    const juego = this.juego
+    if (!juego) return
+    try {
+      return operacion(juego)
+    } catch (error) {
+      console.error(`Falló la app ${this.app.manifest.id} en ${metodo}.`, error)
+      if (juego === this.juego) this.finalizar()
+    }
+  }
+
+  finalizar(resultados, completada = false) {
+    if (completada) this.appsJugadas.add(this.app.manifest.id)
+    this.marcador = resultados ?? this.jugadoresElegidos.map(({ id, puntos }) => ({
+      jugadorId: id, puntos, puntosAntes: puntos,
+    })).sort((a, b) => b.puntos - a.puntos)
+    this.cerrar()
+    this.cambiarFase(FASE.RESULTADOS)
+  }
+
+  cerrar() {
+    const juego = this.juego
+    this.juego = null
+    try {
+      juego?.end()
+    } catch (error) {
+      console.error(`Falló la app ${this.app.manifest.id} en end.`, error)
+    }
+  }
+
+  volverMenu() {
+    this.cerrar()
+    this.app = null
+    this.participantes = []
+    this.errorPreparacion = null
+    this.entendidos.clear()
+    this.marcador = []
+    this.sala.jugadores = this.sala.jugadores.filter(jugador => this.sala.dispositivos.has(jugador.id))
+    this.cambiarFase(FASE.MENU)
+  }
+
+  tick() {
+    if (this.fase === FASE.JUGANDO) this.llamar('tick', juego => juego.tick(this.ahora()))
+  }
+
+  input(jugadorId, input, t) {
+    if (this.fase !== FASE.JUGANDO || this.espectador(jugadorId)) return
+    this.llamar('onPlayerInput', juego => juego.onPlayerInput(jugadorId, input, t))
+  }
+}

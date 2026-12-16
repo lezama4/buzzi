@@ -1,23 +1,26 @@
 import { readFileSync } from 'node:fs'
-import { ACCION, FASE, MANDO } from '../compartido/eventos.js'
+import { ACCION, FASE, MANDO } from '../../core/compartido/eventos.js'
+import JuegoBase from '../../core/compartido/JuegoBase.js'
 
 const contenidoCache = new Map()
 const CORTINILLA_MS = 2500
 
 function contenido(id, nombre) {
   if (!/^[\w-]+$/.test(nombre)) throw new Error('Nombre de contenido no válido.')
-  const ruta = new URL(`../../apps/buzzi/data/${id}/${nombre}.json`, import.meta.url)
+  const ruta = new URL(`./data/${id}/${nombre}.json`, import.meta.url)
   if (!contenidoCache.has(ruta.href)) {
     contenidoCache.set(ruta.href, JSON.parse(readFileSync(ruta, 'utf8')))
   }
   return contenidoCache.get(ruta.href)
 }
 
-export class Partida {
-  constructor({
-    sala, registro, partidaRapida = [], ahora = Date.now, aleatorio = Math.random,
-    notificar = () => {}, eventoHost = () => {}, eventoJugador = () => {},
-  }) {
+export default class Partida extends JuegoBase {
+  constructor(ctx) {
+    super(ctx)
+    const {
+      sala, registro, partidaRapida = [], ahora = Date.now, aleatorio = Math.random,
+      notificar = () => {}, eventoHost = () => {}, eventoJugador = () => {},
+    } = ctx
     Object.assign(this, { sala, registro, partidaRapida, ahora, aleatorio, notificar, eventoHost, eventoJugador })
     this.secuencia = []
     this.indice = -1
@@ -25,6 +28,18 @@ export class Partida {
     this.entendidos = new Set()
     this.puntosAntes = new Map()
     this.ronda = null
+  }
+
+  init() {
+    this.empezar(this.ctx.opciones)
+  }
+
+  end() {
+    this.cerrarRonda()
+  }
+
+  resultados() {
+    return this.getHostState().marcador
   }
 
   get fase() { return this.sala.fase }
@@ -36,19 +51,17 @@ export class Partida {
     return this.sala.jugadores.map(jugador => ({ ...jugador }))
   }
 
-  estadoHost() {
+  getHostState() {
     // El getter puede cerrar la ronda; compón la instantánea después de llamarlo.
     const ronda = this.ronda
     const estado = ronda && this.llamarJuego('getHostState', () => ronda.juego.getHostState())
-    const { codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId } = this.sala
     const marcador = [FASE.MARCADOR, FASE.PODIO].includes(this.fase)
       ? this.sala.jugadores.map(({ id, puntos }) => ({
         jugadorId: id, puntos, puntosAntes: this.puntosAntes.get(id) ?? puntos,
       })).sort((a, b) => b.puntos - a.puntos)
       : []
     return {
-      sala: codigo, urls, ips, ipElegida, nombreJuego, plataforma, fase: this.fase,
-      jugadores: this.jugadores(), anfitrionId, marcador,
+      fase: this.fase, marcador,
       juego: this.actual ? {
         id: this.actual.meta.id, meta: this.actual.meta, numero: this.indice + 1,
         total: this.secuencia.length, rondaFinal: this.final,
@@ -58,7 +71,7 @@ export class Partida {
     }
   }
 
-  estadoJugador(jugadorId) {
+  getPlayerState(jugadorId) {
     const yo = this.sala.jugadores.find(jugador => jugador.id === jugadorId)
     if (!yo) return null
     const { meta } = this.actual ?? {}
@@ -66,7 +79,7 @@ export class Partida {
     const estadoJuego = ronda && this.llamarJuego('getPlayerState', () => ronda.juego.getPlayerState(jugadorId))
     const { mando = { modo: MANDO.ESPERA }, ...estado } = (this.ronda === ronda ? estadoJuego : null) ?? {}
     return {
-      yo: { ...yo }, esAnfitrion: this.sala.anfitrionId === jugadorId, fase: this.fase, estado,
+      yo: { ...yo }, fase: this.fase, estado,
       juego: meta ? {
         id: meta.id, nombre: meta.nombre, numero: this.indice + 1,
         total: this.secuencia.length, prueba: this.ronda?.prueba ?? false,
@@ -112,19 +125,29 @@ export class Partida {
     }
   }
 
+  static elegirMinijuegos(registro, partidaRapida, cantidad, datos) {
+    const ids = datos?.modo === 'rapida' ? partidaRapida
+      : datos?.modo === 'manual' && Array.isArray(datos.juegos) ? datos.juegos : []
+    return ids.map(id => registro.get(id)).filter(disponible => {
+      if (!disponible || !cantidad) return false
+      const { id, jugadores_min, jugadores_max } = disponible.meta
+      // Semáforo ya funciona en modo reto sin CPU ni cambios en el minijuego.
+      const minimo = id === 'semaforo' ? 1 : jugadores_min
+      return cantidad >= minimo && cantidad <= jugadores_max
+    })
+  }
+
   empezar(datos) {
     const cantidad = this.sala.jugadores.filter(jugador => jugador.conectado).length
-    const ids = datos?.modo === 'rapida' ? this.partidaRapida
-      : datos?.modo === 'manual' && Array.isArray(datos.juegos) ? datos.juegos : []
-    const secuencia = ids.map(id => this.registro.get(id)).filter(disponible =>
-      disponible && cantidad >= disponible.meta.jugadores_min && cantidad <= disponible.meta.jugadores_max)
-    if (!secuencia.length || !cantidad) return
+    const secuencia = Partida.elegirMinijuegos(this.registro, this.partidaRapida, cantidad, datos)
+    if (!secuencia.length) return
     this.secuencia = secuencia
     this.cortinilla()
   }
 
   cambiarFase(fase) {
     this.sala.fase = fase
+    if (fase === FASE.PODIO && this.ctx.terminar) return this.ctx.terminar(this.resultados())
     this.notificar()
   }
 
@@ -167,7 +190,7 @@ export class Partida {
     // El ctx solo puede modificar la partida entre la construcción y el cierre.
     const vigente = () => this.ronda === ronda && ronda.juego
     const ctx = {
-      id: meta.id, meta, opciones: { prueba, rondaFinal, modo: 'normal' },
+      id: meta.id, meta, opciones: { prueba, rondaFinal, modo: 'normal', numJugadores: this.sala.jugadores.length },
       jugadores: () => this.jugadores(),
       contenido: nombre => contenido(meta.id, nombre),
       sumarPuntos: (jugadorId, puntos, _motivo) => {
@@ -224,13 +247,12 @@ export class Partida {
     this.cambiarFase(FASE.MARCADOR)
   }
 
-  tick() {
-    const ahora = this.ahora()
+  tick(ahora = this.ahora()) {
     if (this.fase === FASE.CORTINILLA && ahora >= this.hastaCortinilla) return this.explicar()
     if (this.ronda) this.llamarJuego('tick', () => this.ronda.juego.tick(ahora))
   }
 
-  input(jugadorId, input, t = this.ahora()) {
+  onPlayerInput(jugadorId, input, t = this.ahora()) {
     const ronda = this.ronda
     if (!ronda || !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
     const { juego } = ronda

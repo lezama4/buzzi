@@ -32,3 +32,33 @@ export async function cargarJuegos(directorio) {
   }
   return juegos
 }
+
+export async function cargarApps(directorio) {
+  const apps = new Map()
+  const entradas = await readdir(directorio, { withFileTypes: true })
+  for (const entrada of entradas.sort((a, b) => a.name.localeCompare(b.name))) {
+    const id = entrada.name
+    if (!entrada.isDirectory() || !ID_JUEGO.test(id)) continue
+    const carpeta = join(directorio, id)
+    if (!(await readdir(carpeta)).includes('manifest.json')) continue
+
+    try {
+      const manifest = JSON.parse(await readFile(join(carpeta, 'manifest.json'), 'utf8'))
+      if (manifest.id !== id || !['disponible', 'proximamente'].includes(manifest.estado) ||
+          !Number.isInteger(manifest.jugadores_min) || !Number.isInteger(manifest.jugadores_max) ||
+          manifest.jugadores_min < 1 || manifest.jugadores_max > 5 || manifest.jugadores_min > manifest.jugadores_max) {
+        throw new Error('El identificador, el estado o el aforo no son válidos.')
+      }
+      if (manifest.estado === 'proximamente') {
+        apps.set(id, { manifest })
+        continue
+      }
+      const { default: Clase } = await import(pathToFileURL(join(carpeta, 'server.js')).href)
+      if (!(Clase?.prototype instanceof JuegoBase)) throw new Error('La clase debe extender JuegoBase.')
+      apps.set(id, { manifest, Clase })
+    } catch (error) {
+      console.warn(`No se pudo cargar la app ${id}: ${error.message}`)
+    }
+  }
+  return apps
+}

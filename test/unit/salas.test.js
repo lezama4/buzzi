@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FASE, NIVEL } from '../../core/compartido/eventos.js'
 import { Salas } from '../../core/servidor/salas.js'
 
 test('crea códigos no ambiguos y usa solo IP de LAN anunciadas', () => {
@@ -22,35 +21,44 @@ test('crea códigos no ambiguos y usa solo IP de LAN anunciadas', () => {
   })
 })
 
-test('acepta participantes, conserva la identidad y transfiere anfitrión al desconectar', () => {
-  const salas = new Salas({ maxJugadores: 2 })
+test('reserva cada perfil para su dispositivo incluso desconectado y permite recuperarlo', () => {
+  const salas = new Salas()
   const sala = salas.crear()
-  const unirse = (nombre, datos) => salas.unirse({ sala: sala.codigo, nombre, ...datos })
-  const { jugadorId: ane } = unirse(' Ane ', { avatar: '🦊', nivel: NIVEL.NINO })
-  assert.match(ane, /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/)
-  assert.equal(sala.anfitrionId, ane)
-  assert.deepEqual(unirse('ANE'), { ok: false, error: 'nombre-repetido' })
-  const { jugadorId: jon } = unirse('Jon')
-  assert.deepEqual(unirse('June'), { ok: false, error: 'sala-llena' })
-  assert.deepEqual(salas.unirse({}), { ok: false, error: 'sala-no-existe' })
+  const unirse = (perfilId, dispositivoId) => salas.unirse({ sala: sala.codigo, perfilId, dispositivoId })
+  assert.equal(unirse('atxitxe', 'mando-1').jugadorId, 'atxitxe')
+  assert.equal(sala.anfitrionId, 'atxitxe')
+  assert.equal(sala.jugadores[0].control, 'sencillo')
+  assert.equal(unirse('atxitxe', 'mando-2').error, 'perfil-ocupado')
+  assert.equal(unirse('leire', 'mando-1').error, 'perfil-ocupado')
+  assert.equal(unirse('leire', 'mando-2').ok, true)
 
-  const [jugador, segundo] = sala.jugadores
-  assert.notEqual(jugador.color, segundo.color)
+  const [jugador] = sala.jugadores
   jugador.puntos = 23
-  sala.fase = FASE.JUGANDO
-  salas.desconectar(sala, ane)
-  assert.equal(jugador.conectado, false)
-  assert.equal(sala.anfitrionId, jon)
-  assert.deepEqual(unirse('June'), { ok: false, error: 'partida-empezada' })
-  const vuelta = unirse('Otro nombre', { jugadorId: ane, avatar: '🐟', nivel: NIVEL.ADULTO })
-  assert.equal(vuelta.jugadorId, ane)
-  assert.equal(sala.anfitrionId, jon)
-  assert.deepEqual(jugador, {
-    id: ane, nombre: 'Ane', avatar: '🦊', nivel: NIVEL.NINO, color: jugador.color,
-    puntos: 23, conectado: true, equipo: null, fantasma: false,
+  salas.desconectar(sala, 'atxitxe')
+  assert.equal(sala.anfitrionId, 'leire')
+  assert.equal(unirse('atxitxe', 'mando-3').error, 'perfil-ocupado')
+  assert.deepEqual(salas.tarjetas(sala.codigo).perfiles[0], {
+    id: 'atxitxe', nombre: 'Atxitxe', apodo: null, avatar: '🦉', color: '#8e24aa', ocupado: true,
   })
-  salas.desconectar(sala, jon)
-  assert.equal(sala.anfitrionId, ane)
-  salas.desconectar(sala, ane)
+  assert.equal(unirse('atxitxe', 'mando-1').jugadorId, 'atxitxe')
+  assert.equal(sala.anfitrionId, 'leire')
+  assert.equal(jugador.puntos, 23)
+  assert.equal(jugador.conectado, true)
+})
+
+test('permite liberar y ocupar un perfil, sin inventar perfiles ni revelar el dispositivo', () => {
+  const salas = new Salas()
+  const { codigo } = salas.crear()
+  const sala = salas.buscar(codigo)
+  assert.deepEqual(salas.tarjetas('????'), { ok: false, error: 'sala-no-existe' })
+  assert.equal(salas.tarjetas(codigo).perfiles.length, 5)
+  assert.equal(salas.unirse({ sala: codigo, perfilId: 'visitante', dispositivoId: 'mando' }).error, 'perfil-ocupado')
+  assert.equal(salas.unirse({ sala: codigo, perfilId: 'amets', dispositivoId: '' }).error, 'perfil-ocupado')
+  assert.equal(salas.unirse({ sala: codigo, perfilId: 'amets', dispositivoId: 'mando-a' }).ok, true)
+  assert.equal(salas.liberar(sala, 'amets'), true)
   assert.equal(sala.anfitrionId, null)
+  assert.equal(salas.tarjetas(codigo).perfiles.find(({ id }) => id === 'amets').ocupado, false)
+  assert.equal(salas.unirse({ sala: codigo, perfilId: 'amets', dispositivoId: 'mando-b' }).ok, true)
+  assert.equal(sala.jugadores[0].nivel, 'nino')
+  assert.equal('dispositivoId' in sala.jugadores[0], false)
 })
