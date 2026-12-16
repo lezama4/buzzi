@@ -38,7 +38,7 @@ Rutas HTTP: `/host`, `/play?sala=XXXX`, `/core/compartido/*`, `/core/cliente/*`,
 - **1 a 5 jugadores** en todos los juegos principales, con **CPU** cuando haga falta.
 - **Contenido sin repeticiones** entre partidas y días: ningún juego elige contenido por su cuenta; usa `ctx.contenido` (§9).
 - **Presentador**: los juegos no escriben frases, envían **eventos** a `ctx.presentador` (§10).
-- **Entrada abstracta**: los juegos reciben acciones (§8), nunca táctil, sensores ni mando directamente. Todo juego se juega con los 4 tipos de control.
+- **Entrada abstracta**: los juegos reciben acciones (§8), nunca táctil, sensores ni mando directamente. Todo juego se juega con los 3 tipos de control (normal, sencillo, movimiento). **No hay mandos físicos.**
 - **Android + Chrome** únicamente. Nada específico de iOS/Safari.
 - **Batería**: mando ligero (sin 3D ni animaciones continuas), sensores solo durante juegos que los usan, movimiento ≤ 30 Hz y solo con cambios, Wake Lock solo jugando, vibración en pulsos cortos.
 - **Se juega sentado**: gestos pequeños de muñeca, nunca amplios.
@@ -54,9 +54,9 @@ Nombres exactos en `core/compartido/eventos.js` (`EV`). Con respuesta = *ack*.
 | `host:crear-sala` | tele → srv | `{ sala? }` (recupera su sala al recargar) | `{ ok, sala, urls, ips, ipElegida }` |
 | `host:elegir-ip` | tele → srv | `{ ip }` | `{ ok, urls }` |
 | `host:accion` | tele → srv | `{ accion, datos? }` (teclado; mismas acciones que el anfitrión) | – |
-| `host:mando-fisico` | tele → srv | `{ mandoId, accion, valor }` (Gamepad API en la tele) [F9] | – |
 | `jugador:perfiles` | mando → srv | `{ sala }` | `{ ok, perfiles: [TarjetaPerfil] }` [F2] |
 | `jugador:unirse` | mando → srv | `{ sala, perfilId, dispositivoId }` [F2] | `{ ok }` o `{ ok:false, error: 'sala-no-existe'|'perfil-ocupado' }` |
+| `jugador:foto` | mando → srv | `{ datos }` (JPEG base64, ≤ 256 px, ≤ 60 KB) [F2] | `{ ok }` |
 | `jugador:salir` | mando → srv | `{}` ("cambiar de jugador") [F2] | – |
 | `jugador:entendido` | mando → srv | `{}` | – |
 | `jugador:input` | mando → srv | `Accion` (§8) | – |
@@ -79,9 +79,11 @@ Acciones del anfitrión (`ACCION`): navegación de menú (`menu-mover {dx,dy}`, 
    "movimiento": { "sensibilidad": 1, "invertirX": false, "invertirY": false, "zonaMuerta": 0.08 } }]
 ```
 
-Ids fijos: `atxitxe`, `leire`, `belen`, `amets`, `koldobika`. Nivel `adulto` ⇒ `control: "sencillo"` por defecto (los adultos no manejan bien el móvil); `nino` ⇒ `normal`.
+Ids fijos: `atxitxe`, `leire`, `belen`, `amets`, `koldobika`. Perfiles iniciales: `amets` nivel `nino`; `atxitxe` (el mayor, no maneja bien el móvil) `adulto` con `control: "sencillo"`; `leire`, `belen`, `koldobika` `adulto` con `control: "normal"`. Todo configurable en `config/jugadores.json` y desde los ajustes del perfil.
 
-**Foto de avatar** [F2]: al entrar en la sesión el mando ofrece "Hazte una foto" con `<input type="file" accept="image/*" capture="user">` (usa la cámara de Android y funciona sin HTTPS). El móvil la reduce a 256 px (JPEG) y la envía con `jugador:foto { datos }`; el servidor la guarda en memoria y en `saves/fotos/<perfilId>.jpg` (no va a git). La tele la pinta deformada (caricatura: ojos/boca agrandados, estirados, ondas) con canvas 2D; nunca se envía fuera de la LAN. Sin foto, emoji. `control`: `normal | sencillo | movimiento | fisico`. Hasta que Koldo confirme niveles y avatares: todos `adulto` y avatares provisionales. Récords y estadísticas (victorias, rachas, cantes falsos…) en `saves/perfiles.json` (no en config).
+**Foto de avatar** [F2]: al entrar en la sesión el mando ofrece "Hazte una foto" con `<input type="file" accept="image/*" capture="user">` (usa la cámara de Android y funciona sin HTTPS). El móvil la reduce a 256 px (JPEG) y la envía con `jugador:foto { datos }`; el servidor la guarda en memoria y en `saves/fotos/<perfilId>.jpg` (no va a git). La tele la pinta deformada (caricatura: ojos/boca agrandados, estirados, ondas) con canvas 2D; nunca se envía fuera de la LAN. Sin foto, emoji provisional.
+
+`control`: `normal | sencillo | movimiento`. Récords y estadísticas (victorias, rachas, cantes falsos…) en `saves/perfiles.json` (no en config).
 
 **Jugador** en una sesión = perfil conectado (o CPU):
 
@@ -94,7 +96,6 @@ Ids fijos: `atxitxe`, `leire`, `belen`, `amets`, `koldobika`. Nivel `adulto` ⇒
 - El `jugadorId` **es el id del perfil**: reconexión trivial. El móvil guarda `perfilId` y `dispositivoId` en localStorage y ofrece "¿Eres Leire? → Entrar".
 - Un perfil solo puede estar en un dispositivo; las tarjetas ocupadas salen en gris. El anfitrión puede `liberar-perfil`.
 - Anfitrión: el primero que entra; si se desconecta, pasa al siguiente conectado.
-- Un jugador con mando físico no necesita móvil: se asigna en la sala ("Pulsa un botón… ¿Quién eres?") [F9].
 
 ## 5. ctx: lo que el núcleo da a cada app y minijuego
 
@@ -138,7 +139,7 @@ sala -> menu -> preparar (anfitrión elige jugadores, CPU, opciones de la app)
   "estado": "disponible", "jugadores_min": 1, "jugadores_max": 5, "admite_cpu": true,
   "modos_por_numero_de_jugadores": { "1": "contra 1-3 cartones CPU", "2-5": "normal" },
   "duracion_aprox": 600, "admite_equipos": false, "usa_contenido": false,
-  "acciones": { "accion": { "normal": "boton", "sencillo": "boton", "movimiento": "boton", "fisico": "A" } },
+  "acciones": { "accion": { "normal": "boton", "sencillo": "boton", "movimiento": "boton" } },
   "explicacion": ["…", "…", "…"], "frase_mando": "…", "demo": { "segundos": 8 } }
 ```
 
@@ -169,7 +170,7 @@ Los juegos reciben **acciones**, nunca eventos crudos. Hoy (`jugador:input`):
 { tipo: 'pulsar' } | { tipo: 'color', valor: 0..3 } | { tipo: 'texto', valor } | { tipo: 'voto', valor } | { tipo: 'sabotaje', valor }
 ```
 
-Se amplían [F2 contrato / F9 implementación] con: `confirmar`, `accion`, `secundaria`, `mover {x:-1..1, y:-1..1}`, `girar {valor:-1..1}`, `saltar`, `apuntar {x:0..1, y:0..1}`, `lanzar {intensidad:0..1}`, `cargar {fase:'inicio'|'fin'}`, `elegir {valor}` (rejilla, ficha, número del cartón). La capa `core/entrada` traduce cada tipo de control (normal, sencillo, movimiento, físico, y teclado de pruebas) a estas acciones; el juego no sabe cuál usó el jugador. `ctx.opciones.asistido[id]` le permite aplicar ayudas discretas.
+Se amplían [F2 contrato / F9 implementación] con: `confirmar`, `accion`, `secundaria`, `mover {x:-1..1, y:-1..1}`, `girar {valor:-1..1}`, `saltar`, `apuntar {x:0..1, y:0..1}`, `lanzar {intensidad:0..1}`, `cargar {fase:'inicio'|'fin'}`, `elegir {valor}` (rejilla, ficha, número del cartón). La capa `core/entrada` traduce cada tipo de control (normal, sencillo, movimiento, y teclado de pruebas) a estas acciones; el juego no sabe cuál usó el jugador. `ctx.opciones.asistido[id]` le permite aplicar ayudas discretas.
 
 **Mando** (lo que pinta el móvil, siempre en `EstadoJugador.mando`): `espera`, `pulsador`, `colores {etiquetas?, deshabilitados?}`, `escribir {maxLength, sugerencias?}`, `votar {opciones}`, `dibujar`, `bloqueado`, `fantasma {sabotajes?}`, `entendido {texto, icono}`, y nuevos [F2+]: `cruceta`, `rejilla {opciones}`, `apuntar`, `potencia`, `dado`, `carton {…}`, `tablero {…}`, `reacciones`. Campos comunes: `titulo`, `texto`, `hecho`. El modo `sencillo` reduce cualquier mando a 1-2 botones enormes sin gestos.
 
@@ -180,16 +181,16 @@ Se amplían [F2 contrato / F9 implementación] con: `confirmar`, `accion`, `secu
 - `ctx.contenido.elegir(coleccion, n, { nivel, filtro })` devuelve solo no usados; `mostrado()` los marca. Demo y ronda de prueba usan `apps/<id>/data/demo.json`, que nunca sale en partida.
 - `contenidoRestante(coleccion)` en partidas aproximadas → aviso si < 2, "Sin contenido nuevo" si 0 (solo jugable si el anfitrión acepta repetir).
 - Juegos de mecánica pura (Semáforo, Isla, Penaltis, Bingo, Parchís, carreras) no usan historial salvo para sus frases del presentador; sí aleatoriedad sembrada.
-- **Sin preguntas de conocimiento ni trivial.** Excepción: colecciones temáticas `harry-potter`, `dragoi-bola` y `futbol` (sencillas; fútbol puede ser más difícil). Ningún juego depende de saber cultura general.
+- **Todo contenido con preguntas o datos debe ser sencillo para un niño de 10 años.** Temas favoritos para colecciones propias: Harry Potter, Dragoi Bola y fútbol actual (en fútbol puede ser más difícil: el niño sabe mucho).
 - Datos con respuesta real llevan `fuente` y `verificado`; solo entran los verificados. Mínimos por banco en docs/CONTENIDO.md [F2].
 
 ## 10. Presentador interactivo [F2 motor]
 
 `ctx.presentador(tipo, { jugadorId, datos, prioridad })`. Tipos comunes: `inicio`, `va-ganando`, `va-perdiendo`, `remontada`, `racha-buena`, `racha-mala`, `casi`, `fallo-tonto`, `acierto-espectacular`, `empate`, `tension`, `aburrimiento`, `final`, `podio`, `bateria-baja`; cada app añade los suyos en `apps/<id>/presentador/`. El motor decide si habla (cola con prioridad, nivel de charla, nunca encima de lo importante, reparto justo, sin repetir frases en la noche) y emite `host:evento` `presentador {animacion, texto, voz, jugadorId}` y, si toca, `jugador:evento` `susurro {texto}`. Frases en `core/presentador/frases/<tipo>.json`: `[{ "texto": "{nombre}, …", "tono": "burla|animo|chiste|rima|dato" }]`. Humor blanco, nunca sobre físico, edad ni temas delicados.
 
-## 11. Red, HTTPS y mandos [F3 HTTPS con dominio · F9 movimiento, mando físico y batería]
+## 11. Red, HTTPS y mandos [F3 HTTPS con dominio · F9 movimiento y batería]
 
-Dominio propio + Let's Encrypt DNS-01 + registro A a la IP LAN (actualizado al arrancar); respaldo mkcert + `/instalar-certificado`; HTTP solo redirige. Indicador "🔒 Movimiento disponible". Gamepad API en la tele. Detalle en AMPLIACION_02 §D-E; se concretará al empezar esa fase.
+Dominio propio + Let's Encrypt DNS-01 + registro A a la IP LAN (actualizado al arrancar); respaldo mkcert + `/instalar-certificado`; HTTP solo redirige. Indicador "🔒 Movimiento disponible". Detalle en AMPLIACION_02 §D-E; se concretará al empezar esa fase.
 
 ## 12. Bots
 
@@ -197,4 +198,4 @@ Dominio propio + Let's Encrypt DNS-01 + registro A a la IP LAN (actualizado al a
 
 ## 13. Previsto para el backlog
 
-Apps nuevas = carpeta en `apps/` + `npm run nueva-app`; minijuegos de BUZZI = `npm run nuevo-minijuego`; atracciones de Barracas = `apps/barracas/atracciones/<id>/` con el mismo patrón. Todo juego futuro: 1-5 jugadores (con CPU), perfiles fijos, contenido sin repeticiones, eventos al presentador, 4 tipos de control.
+Apps nuevas = carpeta en `apps/` + `npm run nueva-app`; minijuegos de BUZZI = `npm run nuevo-minijuego`; atracciones de Barracas = `apps/barracas/atracciones/<id>/` con el mismo patrón. Todo juego futuro: 1-5 jugadores (con CPU), perfiles fijos, contenido sin repeticiones, eventos al presentador, 3 tipos de control.

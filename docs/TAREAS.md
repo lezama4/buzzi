@@ -10,8 +10,9 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 ## Decisiones de Koldo
 
 - 2026-12-16 — Plan v2 aprobado.
-- 2026-12-16 — Niveles: los **adultos** no saben usar el móvil → control `sencillo` por defecto (1-2 botones enormes; mando físico como alternativa en F9). Los **niños** usan el mando normal.
-- 2026-12-16 — Contenido: **sin preguntas de conocimiento ni trivial**. Única excepción: preguntas sencillas de **Harry Potter, Dragoi Bola y fútbol** (de fútbol pueden ser más difíciles: ahí el niño sabe mucho).
+- 2026-12-16 — Perfiles: **Amets** niño; **Atxitxe** (el mayor) adulto con control `sencillo`; **Leire, Belén, Koldobika** adultos con control normal. Configurable.
+- 2026-12-16 — **No habrá mandos físicos** (se quita el Gamepad de AMPLIACION_02).
+- 2026-12-16 — Contenido: los minijuegos pueden preguntar o usar datos, pero **sencillos para un niño de 10 años**. Temas favoritos: Harry Potter, Dragoi Bola y fútbol actual (este puede ser más difícil).
 - 2026-12-16 — Avatares: **foto** tomada con el móvil o la tablet al empezar la partida; el juego la **deforma** (caricatura). Sin foto, emoji provisional.
 
 ## Fase 0 — Preparación (orquestador)
@@ -56,7 +57,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | F6 Eliminación | Modo fantasmas + Isla que se hunde | Sonidos, podio, Copa de la noche, premios de broma |
 | F7 Mentiroso + contenido | El mentiroso (falsas_cpu) + pulido del presentador | 80 preguntas verificadas, generar/aprobar contenido, presentador a mínimos, tests de no repetición, jugar.bat/sh, README |
 | F8 Quién es quién | Generador de personajes SVG | QUIÉN ES QUIÉN + CPU |
-| F9 Mandos | Capa de entrada completa, mando físico (Gamepad), movimiento (filtros, gestos, puntero, calibración), batería | /test-movimiento, simulador de movimiento para bots, ajustes de perfil, asignación de mandos, README de mandos |
+| F9 Mandos | Capa de entrada completa, movimiento (filtros, gestos, puntero, calibración), batería | /test-movimiento, simulador de movimiento para bots, ajustes de perfil, README de mandos |
 | F10 Penaltis | 8a escena 3D + física · 8b mecánica + servidor + CPU · 8c animaciones (se para en cada subfase) | Assets CC0 + LICENSES.md, sonido de estadio, comentarista, rótulos, torneo/liguilla |
 | F11 Parchís | Reglas, tableros 4 y 6, CPU, guardado, tests | Tableros visuales, eventos del presentador, bots |
 | F12-F15 | Motor de carreras + Huida → Karts → Carrera de obstáculos → Barracas (Dardos, Camellos) | Piezas y generadores de recorridos, ambientación, frases, README |

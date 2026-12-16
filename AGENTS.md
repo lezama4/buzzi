@@ -24,7 +24,8 @@ apps/<id>/   apps/buzzi/minijuegos/<id>/   apps/buzzi/data/<id>/   saves/   scri
 - **1 a 5 jugadores** en todo juego principal, con **CPU** si hace falta. Prueba con 1, 3 y 5.
 - **Contenido sin repeticiones**: nunca elijas contenido con `Math.random` sobre un JSON; usa `ctx.contenido.elegir` y marca con `ctx.contenido.mostrado`.
 - **Presentador**: no escribas frases en el juego; envía eventos con `ctx.presentador(tipo, {...})`.
-- **Entrada abstracta**: el juego recibe acciones (§8 de ARQUITECTURA), nunca táctil, sensores ni Gamepad directamente. Todo juego se debe poder jugar con los 4 tipos de control (normal, sencillo, movimiento, físico).
+- **Entrada abstracta**: el juego recibe acciones (§8 de ARQUITECTURA), nunca táctil ni sensores directamente. Todo juego se debe poder jugar con los 3 tipos de control (normal, sencillo, movimiento). No hay mandos físicos.
+- **Contenido para un niño de 10 años**: toda pregunta o dato, sencillo. Temas favoritos: Harry Potter, Dragoi Bola y fútbol actual (este, más difícil).
 - **Android + Chrome** únicamente. No añadas arreglos de iOS/Safari.
 - **Batería**: mando ligero (sin 3D, sin animaciones continuas, fondo oscuro), sensores solo durante el juego que los usa, movimiento ≤ 30 Hz y solo con cambios, Wake Lock solo jugando, vibración ≤ 40 ms y solo en momentos importantes.
 - **Se juega sentado**: gestos pequeños de muñeca; nunca movimientos amplios.
