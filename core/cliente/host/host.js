@@ -122,8 +122,81 @@ function seleccionadas(lista) {
   return [...lista.querySelectorAll('input:checked')].map(entrada => entrada.value)
 }
 
-function cambiarParticipantes() {
-  enviarAccion(ACCION.ELEGIR_JUGADORES, { perfiles: seleccionadas(el('participantes')) })
+const dificultadesCpu = [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']]
+const editorCpu = crearEditorCpu()
+
+function cambiarParticipantes(cpu = estado.cpu ?? []) {
+  const perfiles = seleccionadas(el('participantes'))
+  if (!perfiles.length || perfiles.length + cpu.length > 5) return pintarPreparacion()
+  enviarAccion(ACCION.ELEGIR_JUGADORES, { perfiles, cpu })
+}
+
+function crearEditorCpu() {
+  const panel = nodo('div')
+  panel.id = 'cpu-preparacion'
+  panel.hidden = true
+  const filas = nodo('div', 'dificultades-cpu')
+  const acciones = nodo('div', 'acciones-escena')
+  function botonCpu(id, texto, etiqueta, accion) {
+    const boton = nodo('button', 'boton-escena', texto)
+    boton.id = id
+    boton.type = 'button'
+    boton.setAttribute('aria-label', etiqueta)
+    boton.addEventListener('click', accion)
+    acciones.append(boton)
+    return boton
+  }
+  const anadir = botonCpu('anadir-cpu', '+ CPU', 'Añadir CPU', () => {
+    cambiarParticipantes([...estado.cpu, { dificultad: 'normal' }])
+  })
+  const quitar = botonCpu('quitar-cpu', '− CPU', 'Quitar CPU', () => {
+    cambiarParticipantes(estado.cpu.slice(0, -1))
+  })
+  panel.append(filas, acciones)
+  el('participantes').after(panel)
+
+  return (cpu, admiteCpu, cantidad) => {
+    panel.hidden = !admiteCpu && !cpu.length
+    anadir.disabled = !admiteCpu || !cantidad || cpu.length >= 4 || cantidad + cpu.length >= 5
+    quitar.disabled = !cpu.length
+    while (filas.children.length > cpu.length) filas.lastElementChild.remove()
+    cpu.forEach(({ dificultad }, indice) => {
+      let selector = filas.children[indice]?.querySelector('select')
+      if (!selector) {
+        selector = nodo('select')
+        selector.setAttribute('aria-label', 'Dificultad de CPU ' + (indice + 1))
+        selector.append(...dificultadesCpu.map(([valor, texto]) => new Option(texto, valor)))
+        selector.addEventListener('change', () => cambiarParticipantes(estado.cpu.map((rival, i) =>
+          i === indice ? { dificultad: selector.value } : rival)))
+        const fila = nodo('label', '', '🤖 ' + (indice + 1) + ' ')
+        fila.append(selector)
+        filas.append(fila)
+      }
+      selector.disabled = !admiteCpu
+      selector.value = dificultad
+    })
+  }
+}
+
+function navegarPreparacion(evento) {
+  const activo = document.activeElement
+  const flecha = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[evento.key]
+  if (flecha && !(activo.matches('select') && ['ArrowDown', 'ArrowUp'].includes(evento.key))) {
+    const controles = [...vistas[FASE.PREPARAR].querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), summary')]
+      .filter(control => control.getClientRects().length)
+    if (!controles.length) return false
+    const indice = controles.indexOf(activo)
+    const siguiente = indice < 0 ? (flecha > 0 ? 0 : controles.length - 1) : (indice + flecha + controles.length) % controles.length
+    evento.preventDefault()
+    controles[siguiente].focus()
+    return true
+  }
+  if (evento.key === 'Enter' && activo.matches('input[type="checkbox"]') && vistas[FASE.PREPARAR].contains(activo)) {
+    evento.preventDefault()
+    activo.click()
+    return true
+  }
+  return false
 }
 
 function cambiarMinijuegos() {
@@ -156,10 +229,16 @@ function pintarPerfilesOcupados(jugadores, ocupados) {
 }
 
 function pintarPreparacion() {
-  const { app, opciones, jugadores, participantes, errorPreparacion, perfilesOcupados = [] } = estado
+  const { app, opciones, jugadores, participantes, cpu = [], admiteCpu, errorPreparacion, perfilesOcupados = [] } = estado
   el('titulo-preparar').textContent = 'Prepara ' + app.nombre
-  const conectados = jugadores.filter(({ conectado }) => conectado)
-  pintarCasillas(el('participantes'), conectados, participantes, cambiarParticipantes)
+  const conectados = jugadores.filter(({ conectado, cpu }) => conectado && !cpu)
+  const lista = el('participantes')
+  pintarCasillas(lista, conectados, participantes, () => cambiarParticipantes())
+  const cantidad = seleccionadas(lista).length
+  for (const casilla of lista.querySelectorAll('input')) {
+    casilla.disabled = casilla.checked ? cantidad === 1 : cantidad + cpu.length >= 5
+  }
+  editorCpu(cpu, admiteCpu, cantidad)
   const esBuzzi = app.id === 'buzzi'
   el('opciones-app').hidden = !esBuzzi
   if (esBuzzi) {
@@ -170,7 +249,7 @@ function pintarPreparacion() {
   }
   pintarPerfilesOcupados(jugadores, perfilesOcupados)
   el('error-preparacion').textContent = errorPreparacion ?? ''
-  el('preparar-empezar').disabled = !conectados.some(({ id }) => participantes.includes(id)) ||
+  el('preparar-empezar').disabled = !cantidad ||
     (esBuzzi && opciones.modo === 'manual' && !opciones.juegos.length)
 }
 
@@ -452,7 +531,7 @@ function cambiarVista(juego) {
   else if (!mensajePresentador.hidden) animar(micro, 'hablar')
   for (const [fase, seccion] of Object.entries(vistas)) seccion.hidden = fase !== escena
   plato.dataset.fase = escena
-  el('ayuda-teclado').textContent = escena === FASE.MENU
+  el('ayuda-teclado').textContent = [FASE.MENU, FASE.PREPARAR].includes(escena)
     ? 'Usa las flechas y pulsa Intro para elegir.'
     : 'Pulsa la barra espaciadora para avanzar.'
   const titulo = juego?.meta.nombre
@@ -670,8 +749,10 @@ document.addEventListener('pointerdown', activarAudio)
 document.addEventListener('keydown', (evento) => {
   if (evento.repeat) return
   activarAudio()
-  if (!estado || evento.target.closest?.('input, select, textarea, [contenteditable]')) return
+  if (!estado) return
   const { fase } = estado
+  if (fase === FASE.PREPARAR && navegarPreparacion(evento)) return
+  if (evento.target.closest?.('input, select, textarea, [contenteditable]')) return
   if (evento.code === 'Escape' && [FASE.PREPARAR, FASE.EXPLICACION, FASE.JUGANDO, FASE.RESULTADOS].includes(fase)) {
     evento.preventDefault()
     confirmarVuelta()
@@ -695,7 +776,7 @@ document.addEventListener('keydown', (evento) => {
 
   // Los botones y enlaces conservan su activación nativa.
   if (evento.target.closest?.('button, a')) return
-  if (evento.code === 'Enter' && [FASE.MENU, FASE.PREPARAR].includes(fase)) {
+  if (evento.code === 'Enter' && fase === FASE.MENU) {
     evento.preventDefault()
     enviarAccion(ACCION.MENU_OK)
   } else if (evento.code === 'Space') {
