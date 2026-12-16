@@ -17,6 +17,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 - 2026-12-16 — Avatares: **foto** tomada con el móvil o la tablet al empezar la partida; el juego la **deforma** (caricatura). Sin foto, emoji provisional.
 - 2026-12-16 — Portátil de producción: **Windows 11**, Dell Vostro 15 3530, i7-1355U, 16 GB. D4 se hace para Windows.
 - 2026-12-16 — **Nada al arrancar el portátil**: BUZZI se abre a mano con un acceso directo. El router se deja para probarlo en la casa; hasta entonces se juega por `http://IP:3000` (sin control por movimiento).
+- 2026-12-16 — **Validación visual**: diseño avanza en pasos pequeños; tras cada paso, capturas (tele y mando) en `diseno/galeria.html` y espera el OK de Koldo. Cada juego o minijuego nuevo que entre en `main` se captura entero para que Koldo lo valide.
 - 2026-12-16 — **Nombres**: la plataforma se llama **KabiGames** (antes "Juegos en Casa") y BUZZI pasa a **KabiBuzzi**. Solo cambian los nombres visibles; los ids internos (`buzzi`, `apps/buzzi`, `BUZZI_DATOS`, repo `lezama4/buzzi`) se mantienen.
 - 2026-12-16 — Minijuegos sin fase repartidos entre F3 y F7 por motor común; "Pasa la bomba" es minijuego de KabiBuzzi (F3).
 - 2026-12-16 — Plató de la tele: jugadores en **atriles** con su **foto caricaturizada**, y **movimiento** en la tele durante los juegos (atriles que se iluminan, rebotes, foco, transiciones; p. ej. un objeto que pasa de atril en atril). Estilo de concurso propio, sin copiar ningún juego comercial. Idea de minijuego: **"Pasa la bomba"** (patata caliente), a diseñar.
