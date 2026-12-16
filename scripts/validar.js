@@ -162,7 +162,21 @@ export function validarPictionary(lista) {
   return validarLista(lista, 'palabra', validarNivel)
 }
 
+function validarSonidos(lista) {
+  return validarLista(lista, 'id', (elemento, error) => {
+    validarCampo(elemento, 'pista', error)
+    if (validarTextos(elemento.opciones, 4, 'opciones', error) && !elemento.opciones.includes(elemento.respuesta)) {
+      error('La respuesta debe aparecer entre las cuatro opciones')
+    }
+  })
+}
+
 export const VALIDADORES = {
+  'que-suena/sonidos.json': validarSonidos,
+  'que-suena/demo.json': validarSonidos,
+  'zoom-extremo/elementos.json': validarQueEsEsto,
+  'zoom-extremo/demo.json': validarQueEsEsto,
+  'telefono-escacharrado/demo.json': validarTelefono,
   'que-es-esto/elementos.json': validarQueEsEsto,
   'que-es-esto/demo.json': validarQueEsEsto,
   'quien-es-mas-probable/demo.json': validarQuienEsMasProbable,

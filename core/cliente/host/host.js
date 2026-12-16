@@ -495,6 +495,7 @@ function montarJuego(juego, esDemo) {
       if (!esDemo && vista === vistaJuego) enviarAccion(accion, datos)
     },
     sonido,
+    salidaAudio: () => vistaJuego === vista && !silencio && audio?.state === 'running' ? ganancia : null,
     presentador,
     cuentaAtras(elemento, segundos) {
       vista.temporizadores.get(elemento)?.()
