@@ -1,0 +1,22 @@
+[
+  { "texto": "¡{nombre} se pone en cabeza! ¿Quién se apunta a la persecución?", "tono": "animo" },
+  { "texto": "Al marcador le ha salido una flecha: «Por aquí va {nombre}».", "tono": "chiste" },
+  { "texto": "{rival}, deja de contar el confeti: todavía puedes alcanzar a {nombre}.", "tono": "burla" },
+  { "texto": "Buen plan, {nombre}: has ido sumando sin hacer ruido y ahora vas delante.", "tono": "animo" },
+  { "texto": "El primer puesto ya tiene timbre. Si llamáis, abre {nombre}.", "tono": "chiste" },
+  { "texto": "Hay que ir a por {nombre}, pero queda partida. ¡No aflojéis!", "tono": "animo" },
+  { "texto": "{nombre}, no saques el mantel. Que vayas delante no significa que el podio sea tu casa.", "tono": "burla" },
+  { "texto": "{puntos} puntos y el primer puesto para {nombre}. ¡Así se marca el ritmo!", "tono": "animo" },
+  { "texto": "{nombre} ha llegado primero al mirador del marcador. La vista promete.", "tono": "chiste" },
+  { "texto": "Ahora vais detrás de {nombre}. Mirad qué bien se ve desde ahí el camino a la cima.", "tono": "animo" },
+  { "texto": "El marcador pone a {nombre} arriba. El mando de {rival} pide una segunda opinión.", "tono": "burla" },
+  { "texto": "La clasificación es una fila. De momento, {nombre} va primero sin colarse.", "tono": "chiste" },
+  { "texto": "{nombre} tiene la ventaja. ¡Que no se os escape ni una oportunidad de recortarla!", "tono": "animo" },
+  { "texto": "Tenía preparada una lista de candidatos. {nombre} la ha convertido en una lista de espera.", "tono": "chiste" },
+  { "texto": "Ahí está {nombre}, arriba del todo. Lo difícil ahora es conservar la ventaja.", "tono": "animo" },
+  { "texto": "¡{nombre}, disfruta de la delantera! Aquí no hay botón para congelar el marcador.", "tono": "burla" },
+  { "texto": "{nombre} ha puesto el listón alto. A ver quién nos sorprende en la siguiente.", "tono": "animo" },
+  { "texto": "El liderato acaba de reservar mesa para {nombre}. Eso sí, solo hasta el próximo turno.", "tono": "chiste" },
+  { "texto": "De momento manda {nombre}. El resto aún tiene margen para darle la vuelta.", "tono": "animo" },
+  { "texto": "La ventaja es de {nombre}, pero el trofeo no lleva pegamento. ¡Todavía puede moverse!", "tono": "burla" }
+]
