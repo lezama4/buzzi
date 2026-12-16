@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import { fork } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { io } from 'socket.io-client'
+import { Socket as EngineSocket } from 'engine.io-client'
 import { ACCION, EV, FASE, INPUT } from '../../core/compartido/eventos.js'
 import { arrancar } from '../../core/servidor/index.js'
-import { puedeSerTele } from '../../core/servidor/seguridad.js'
+import { limitarAcciones, originPermitido, puedeSerTele } from '../../core/servidor/seguridad.js'
 
 const PERFIL = 'leire'
 const HORA = 3_600_000
@@ -183,16 +184,92 @@ test('El servidor filtra acciones malformadas, atrasadas, repetidas y en exceso'
   assert.equal(pulsaciones, total)
 })
 
-test('Se admiten hasta diez conexiones simultáneas', { timeout: 12000 }, async t => {
+test('Las conexiones remotas ociosas caducan y no impiden conectar la tele local', { timeout: 12000 }, async t => {
+  const direccion = Object.values(networkInterfaces()).flat().find(interfaz => interfaz.family === 'IPv4' && !interfaz.internal)?.address
+  if (!direccion) return t.skip('No hay interfaz IPv4 local no loopback')
   const e = await entorno(t)
-  const { origen } = await e.iniciar()
-  const sockets = await Promise.all(Array.from({ length: 10 }, () => e.conectar(origen)))
-  const extra = e.nuevoSocket(origen)
+  const { origen, app } = await e.iniciar({ plazoSinUnirse: 2500 })
+  const remoto = `http://${direccion}:${app.puerto}`
+  for (let i = 0; i < 10; i++) {
+    const local = io(origen, { autoConnect: false, reconnection: false, transports: ['polling'] })
+    t.after(() => local.disconnect())
+    const conectado = once(local, 'connect', { signal: limite() })
+    local.connect()
+    await conectado
+  }
+  const sockets = []
+  for (let i = 0; i < 10; i++) sockets.push(await e.conectar(remoto))
+  const extra = e.nuevoSocket(remoto)
   const rechazado = once(extra, 'connect_error', { signal: limite() })
   extra.connect()
   await rechazado
-  assert.ok(sockets.every(socket => socket.connected))
-  assert.equal((await httpJson(origen, '/salud')).ok, true)
+  const tele = await e.conectar(origen)
+  assert.equal((await ack(tele, EV.HOST_CREAR_SALA, {})).ok, true)
+  const desconectados = sockets.map(socket => once(socket, 'disconnect', { signal: limite() }))
+  await Promise.all(desconectados)
+  const nuevo = await e.conectar(remoto)
+  assert.equal(nuevo.connected, true)
+  assert.equal(tele.connected, true)
+})
+
+test('Un transporte que no abre Socket.IO tampoco conserva una conexión indefinidamente', async t => {
+  const e = await entorno(t)
+  const { origen } = await e.iniciar({ plazoSinUnirse: 100 })
+  const transporte = new EngineSocket(origen, { path: '/socket.io/', transports: ['websocket'] })
+  t.after(() => transporte.close())
+  await once(transporte, 'open', { signal: limite() })
+  await once(transporte, 'close', { signal: limite() })
+})
+
+test('Origin debe coincidir con Host en Socket.IO y POST', { timeout: 12000 }, async t => {
+  const e = await entorno(t)
+  const { origen } = await e.iniciar()
+  for (const transport of ['websocket', 'polling']) {
+    const socket = io(origen, { autoConnect: false, reconnection: false, transports: [transport],
+      extraHeaders: { Origin: 'http://malo.example' } })
+    t.after(() => socket.disconnect())
+    const rechazado = once(socket, 'connect_error', { signal: limite() })
+    socket.connect()
+    await rechazado
+    const permitido = io(origen, { autoConnect: false, reconnection: false, transports: [transport],
+      extraHeaders: { Origin: origen } })
+    t.after(() => permitido.disconnect())
+    const conectado = once(permitido, 'connect', { signal: limite() })
+    permitido.connect()
+    await conectado
+  }
+  const post = await fetch(`${origen}/api/admin/rollback`, { method: 'POST', headers: { Origin: 'http://malo.example' } })
+  assert.equal(post.status, 403)
+  const sinOrigin = await fetch(`${origen}/ruta-inexistente`, { method: 'POST' })
+  assert.equal(sinOrigin.status, 404)
+})
+
+test('Un socket solo puede intentar unirse cinco veces cada diez segundos', { timeout: 12000 }, async t => {
+  const e = await entorno(t)
+  const { origen } = await e.iniciar()
+  const tele = await e.conectar(origen)
+  const { sala } = await ack(tele, EV.HOST_CREAR_SALA, {})
+  const mando = await e.conectar(origen)
+  for (let i = 0; i < 5; i++) {
+    assert.deepEqual(await ack(mando, EV.JUGADOR_UNIRSE, { sala: 'XXXX', perfilId: PERFIL }),
+      { ok: false, error: 'sala-no-existe' })
+  }
+  assert.deepEqual(await ack(mando, EV.JUGADOR_UNIRSE, { sala, perfilId: PERFIL }),
+    { ok: false, error: 'Espera un momento' })
+  const tarjetas = await ack(mando, EV.JUGADOR_PERFILES, { sala })
+  assert.equal(tarjetas.perfiles.find(perfil => perfil.id === PERFIL).ocupado, false)
+})
+
+test('La ventana de uniones se renueva y Origin rechaza valores malformados', () => {
+  const permite = limitarAcciones(5, 10_000)
+  for (let i = 0; i < 5; i++) assert.equal(permite(i), true)
+  assert.equal(permite(9999), false)
+  assert.equal(permite(10_000), true)
+  assert.equal(originPermitido(undefined, 'localhost:3000'), true)
+  assert.equal(originPermitido('http://localhost:3000', 'localhost:3000'), true)
+  for (const origin of ['null', 'http://localhost:3001', 'http://localhost:3000/ruta', 'http://localhost:3000.ejemplo']) {
+    assert.equal(originPermitido(origin, 'localhost:3000'), false)
+  }
 })
 
 test('El supervisor recibe el punto seguro y confirma el checkpoint por IPC', { timeout: 12000 }, async t => {

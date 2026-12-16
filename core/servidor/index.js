@@ -19,7 +19,8 @@ import { ipsLan } from './red.js'
 import { cargarApps, cargarJuegos, ID_JUEGO } from './registro.js'
 import { Salas } from './salas.js'
 import {
-  admiteOrden, esRegistro, limitarAcciones, MAX_CONEXIONES, MAX_MENSAJE,
+  admiteOrden, esLoopback, esRegistro, limitarAcciones, MAX_CONEXIONES, MAX_MENSAJE,
+  originPermitido,
   puedeSerTele, textoAcotado, validaAccion,
 } from './seguridad.js'
 
@@ -51,6 +52,7 @@ export async function arrancar({
   dirJuegos = join(buzzi, 'minijuegos'),
   dirDatos = directorioDatos(),
   intervaloPing = 2000,
+  plazoSinUnirse = 15_000,
 } = {}) {
   const salirDuranteInicio = () => process.exit(0)
   if (typeof process.send === 'function') {
@@ -63,6 +65,11 @@ export async function arrancar({
   const version = cargarVersion()
   const checkpoint = cargarCheckpoint(dirDatos)
   const app = express()
+
+  app.use((req, res, next) => {
+    if (req.method === 'POST' && !originPermitido(req.headers.origin, req.headers.host)) return res.sendStatus(403)
+    next()
+  })
 
   montarAdmin(app, { dirDatos, version, obtenerEstado: () => estadoSupervisor, obtenerSala: () => salaActiva, supervisor: () => enviarIPC({ tipo: 'estado-supervisor' }), enviar: { disponible: () => typeof process.send === 'function' && process.connected, rollback: () => enviarIPC({ tipo: 'rollback' }) } })
   for (const vista of ['host', 'play']) {
@@ -110,7 +117,24 @@ export async function arrancar({
   const servidor = createServer(app)
   const io = new Server(servidor, {
     maxHttpBufferSize: MAX_MENSAJE,
-    allowRequest: (_req, continuar) => continuar(null, io.engine.clientsCount < MAX_CONEXIONES),
+    allowRequest: (req, continuar) => {
+      const remotos = Object.values(io.engine.clients).filter(cliente => !esLoopback(cliente.remoteAddress)).length
+      continuar(null, originPermitido(req.headers.origin, req.headers.host) &&
+        (esLoopback(req.socket.remoteAddress) || remotos < MAX_CONEXIONES))
+    },
+  })
+  io.engine.use((req, res, next) => {
+    if (!originPermitido(req.headers.origin, req.headers.host)) {
+      res.writeHead(403)
+      return res.end()
+    }
+    next()
+  })
+  const esperasTransporte = new WeakMap()
+  io.engine.on('connection', transporte => {
+    const espera = setTimeout(() => transporte.close(), plazoSinUnirse)
+    esperasTransporte.set(transporte, espera)
+    transporte.once('close', () => clearTimeout(espera))
   })
   // La escucha dual admite tanto el localhost IPv6 como las conexiones IPv4 de la LAN.
   servidor.listen(puerto)
@@ -264,15 +288,25 @@ export async function arrancar({
 
   let cerrando
   io.on('connection', socket => {
+    clearTimeout(esperasTransporte.get(socket.conn))
     let sala
     let jugadorId
     let rondaAnterior
     let ultimaSecuencia
     const permiteAccion = limitarAcciones()
+    const permiteUnion = limitarAcciones(5, 10_000)
     // Una conexión reemplazada deja de tener autoridad antes de que llegue su disconnect.
     const esTele = () => sala?.host === socket
     const esMando = () => sala?.mandos.get(jugadorId) === socket
     const responder = (ack, datos) => { if (typeof ack === 'function') ack(datos) }
+    let esperaUnion
+    function esperarUnion() {
+      clearTimeout(esperaUnion)
+      esperaUnion = setTimeout(() => {
+        if (!esTele() && !esMando()) socket.disconnect(true)
+      }, plazoSinUnirse)
+    }
+    esperarUnion()
     socket.emit(EV.PROTOCOLO, { protocolo: version.protocolo })
 
     function aceptarAccion(datos, t) {
@@ -328,6 +362,7 @@ export async function arrancar({
       sala = destino
       const anterior = sala.host
       sala.host = socket
+      clearTimeout(esperaUnion)
       // Conserva una sola tele activa: el socket reemplazado ya no puede mandar.
       if (anterior && anterior !== socket) anterior.disconnect(true)
       const { codigo, urls, ips, ipElegida, tokenTele } = sala
@@ -352,10 +387,14 @@ export async function arrancar({
       if (esRegistro(datos) && textoAcotado(datos.sala, 16)) responder(ack, salas.tarjetas(datos.sala))
     })
     socket.on(EV.JUGADOR_SALIR, datos => {
-      if (esMando() && esRegistro(datos) && Object.keys(datos).length === 0) desvincular(true)
+      if (esMando() && esRegistro(datos) && Object.keys(datos).length === 0) {
+        desvincular(true)
+        esperarUnion()
+      }
     })
 
     socket.on(EV.JUGADOR_UNIRSE, (datos, ack) => {
+      if (!permiteUnion(performance.now())) return responder(ack, { ok: false, error: 'Espera un momento' })
       if (!esRegistro(datos) || !textoAcotado(datos.sala, 16) || !textoAcotado(datos.perfilId, 64) ||
           (datos.tokenDispositivo !== undefined && !textoAcotado(datos.tokenDispositivo, 64))) return
       if (esTele()) return responder(ack, { ok: false, error: 'sala-no-existe' })
@@ -373,6 +412,7 @@ export async function arrancar({
       if (!datos.tokenDispositivo) sala.reiniciarLatencia(jugadorId)
       const anterior = sala.mandos.get(jugadorId)
       sala.mandos.set(jugadorId, socket)
+      clearTimeout(esperaUnion)
       // Al cerrar la conexión vieja no se marca al jugador como desconectado.
       if (anterior && anterior !== socket) anterior.disconnect(true)
       if (anterior !== socket) guardar()
@@ -434,7 +474,10 @@ export async function arrancar({
         sala.sesion.input(jugadorId, accion, t)
       }
     })
-    socket.on('disconnect', () => desvincular())
+    socket.on('disconnect', () => {
+      clearTimeout(esperaUnion)
+      desvincular()
+    })
   })
 
   // El mismo reloj del servidor hace avanzar las cortinillas y los minijuegos.

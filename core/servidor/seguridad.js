@@ -1,4 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { isIP } from 'node:net'
 import { ACCION } from '../compartido/eventos.js'
 
 export const MAX_MENSAJE = 64 * 1024
@@ -13,9 +14,28 @@ export function coincideToken(recibido, esperado) {
     timingSafeEqual(Buffer.from(recibido, 'hex'), Buffer.from(esperado, 'hex'))
 }
 
+export function esLoopback(direccion) {
+  if (typeof direccion !== 'string') return false
+  const ipv4 = direccion.toLowerCase().startsWith('::ffff:') ? direccion.slice(7) : direccion
+  return direccion === '::1' || (isIP(ipv4) === 4 && ipv4.startsWith('127.'))
+}
+
 export function puedeSerTele(direccion, tokenTele, tokenEsperado) {
-  return direccion === '127.0.0.1' || direccion === '::1' || direccion === '::ffff:127.0.0.1' ||
-    coincideToken(tokenTele, tokenEsperado)
+  return esLoopback(direccion) || coincideToken(tokenTele, tokenEsperado)
+}
+
+export function originPermitido(origin, host) {
+  if (origin === undefined) return true
+  if (typeof origin !== 'string' || typeof host !== 'string') return false
+  try {
+    const url = new URL(origin)
+    const destino = new URL(`${url.protocol}//${host}`)
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password &&
+      url.pathname === '/' && !url.search && !url.hash && !destino.username && !destino.password &&
+      destino.pathname === '/' && !destino.search && !destino.hash && url.host === destino.host
+  } catch {
+    return false
+  }
 }
 
 export function esRegistro(valor) {
@@ -73,11 +93,11 @@ export function validaInput(input) {
   }
 }
 
-export function limitarAcciones() {
+export function limitarAcciones(maximo = 30, ventana = 1000) {
   const tiempos = []
   return t => {
-    while (tiempos.length && t - tiempos[0] >= 1000) tiempos.shift()
-    if (tiempos.length >= 30) return false
+    while (tiempos.length && t - tiempos[0] >= ventana) tiempos.shift()
+    if (tiempos.length >= maximo) return false
     tiempos.push(t)
     return true
   }
