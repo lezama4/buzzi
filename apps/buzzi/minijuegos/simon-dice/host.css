@@ -1,0 +1,16 @@
+.juego-simon-dice .simon-estado { color: var(--oro); margin: .25em 0 .6em; }
+.juego-simon-dice .simon-tablero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35em; }
+.juego-simon-dice .simon-casilla {
+  --pintura: #67b9ff;
+  padding: .8em .4em;
+  color: #eff3ff;
+  border: .12em solid var(--pintura);
+  border-radius: .65em;
+  background: #192450;
+  text-align: center;
+}
+.juego-simon-dice [data-color="1"] { --pintura: #ffad68; }
+.juego-simon-dice [data-color="2"] { --pintura: #a7e899; }
+.juego-simon-dice [data-color="3"] { --pintura: #ffe891; }
+.juego-simon-dice [data-activa="true"] { background: var(--pintura); color: #151933; font-weight: 800; }
+.demo-juego .juego-simon-dice .simon-casilla { padding: .35em .2em; }
