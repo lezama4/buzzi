@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { io } from 'socket.io-client'
 import { ACCION, EV, FASE, MANDO } from '../../core/compartido/eventos.js'
@@ -23,13 +26,17 @@ function esperar(socket, evento, cumple) {
 
 for (const cantidad of [3, 5]) {
   test('Socket.IO: partida, recuperación y podio con ' + cantidad + ' mandos', { timeout: 12000 }, async (t) => {
-    const app = await arrancar({ puerto: 0, dirJuegos: 'test/fixtures/minijuegos' })
-    const origen = 'http://127.0.0.1:' + app.puerto
+    const dirDatos = await mkdtemp(join(tmpdir(), 'buzzi-socket-'))
+    const iniciar = puerto => arrancar({ puerto, dirDatos, dirJuegos: 'test/fixtures/minijuegos' })
     const sockets = []
+    let app
     t.after(async () => {
       for (const socket of sockets) socket.disconnect()
-      await app.cerrar()
+      await app?.cerrar()
+      await rm(dirDatos, { recursive: true, force: true })
     })
+    app = await iniciar(0)
+    const origen = 'http://127.0.0.1:' + app.puerto
     async function conectar() {
       const socket = io(origen, { autoConnect: false, reconnection: false, transports: ['websocket'] })
       sockets.push(socket)
@@ -40,8 +47,9 @@ for (const cantidad of [3, 5]) {
     }
 
     let tele = await conectar()
-    const { sala, ok, urls } = await tele.timeout(2000).emitWithAck(EV.HOST_CREAR_SALA, {})
+    const { sala, ok, urls, tokenTele } = await tele.timeout(2000).emitWithAck(EV.HOST_CREAR_SALA, {})
     assert.equal(ok, true)
+    assert.match(tokenTele, /^[a-f0-9]{32}$/)
     assert.match(sala, /^[A-HJ-NP-Z]{4}$/)
     assert.equal(new URL(urls.play).searchParams.get('sala'), sala)
     if (cantidad === 3) {
@@ -73,6 +81,7 @@ for (const cantidad of [3, 5]) {
       assert.match(await qr.text(), /<svg/)
     }
     const mandos = []
+    const tokens = []
     const tarjetas = await tele.timeout(2000).emitWithAck(EV.JUGADOR_PERFILES, { sala })
     assert.equal(tarjetas.perfiles.length, 5)
     const ids = tarjetas.perfiles.slice(0, cantidad).map(({ id }) => id)
@@ -81,9 +90,11 @@ for (const cantidad of [3, 5]) {
       mandos.push(mando)
       const estado = esperar(mando, EV.JUGADOR_ESTADO, (e) => e.fase === FASE.SALA)
       const ack = await mando.timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
-        sala, perfilId: ids[i], dispositivoId: 'mando-' + i,
+        sala, perfilId: ids[i],
       })
       assert.equal(ack.ok, true)
+      assert.match(ack.tokenDispositivo, /^[a-f0-9]{32}$/)
+      tokens.push(ack.tokenDispositivo)
       const unido = await estado
       assert.equal(unido.yo.id, ids[i])
       assert.equal(unido.esAnfitrion, i === 0)
@@ -92,8 +103,9 @@ for (const cantidad of [3, 5]) {
     tele.disconnect()
     tele = await conectar()
     const recuperada = esperar(tele, EV.HOST_ESTADO, (e) => e.sala === sala)
-    const recuperacion = await tele.timeout(2000).emitWithAck(EV.HOST_CREAR_SALA, { sala })
+    const recuperacion = await tele.timeout(2000).emitWithAck(EV.HOST_CREAR_SALA, { sala, tokenTele })
     assert.equal(recuperacion.sala, sala)
+    assert.equal(recuperacion.tokenTele, tokenTele)
     const estadoRecuperado = await recuperada
     assert.equal(estadoRecuperado.jugadores.length, cantidad)
     assert.equal(estadoRecuperado.nombreJuego, 'BUZZI')
@@ -102,7 +114,9 @@ for (const cantidad of [3, 5]) {
     const menu = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.MENU)
     // El orden por socket permite comprobar el rechazo antes de empezar con el anfitrión.
     mandos[1].emit(EV.ANFITRION_ACCION, { accion: ACCION.EMPEZAR })
-    const ajeno = await mandos[1].timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, { sala: '????' })
+    const ajeno = await mandos[1].timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
+      sala: sala === 'AAAA' ? 'BBBB' : 'AAAA', perfilId: ids[1],
+    })
     assert.equal(ajeno.error, 'sala-no-existe')
     mandos[0].emit(EV.ANFITRION_ACCION, { accion: ACCION.EMPEZAR })
     await menu
@@ -127,10 +141,11 @@ for (const cantidad of [3, 5]) {
     assert.equal((await jugando).mando.modo, MANDO.PULSADOR)
     const puntuado = esperar(mandos[0], EV.JUGADOR_ESTADO, (e) => e.yo.puntos === 20)
     const pulsado = esperar(tele, EV.HOST_ESTADO, (e) => e.juego?.estado?.pulsaciones === 1)
-    const antes = Date.now()
+    const antes = performance.now()
     mandos[0].emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', t: 1 })
     await puntuado
-    assert.ok((await pulsado).juego.estado.ultima >= antes)
+    const { ultima } = (await pulsado).juego.estado
+    assert.ok(ultima >= antes && ultima <= performance.now())
 
     const sucesor = esperar(tele, EV.HOST_ESTADO, (e) => e.anfitrionId === ids[1])
     mandos[0].disconnect()
@@ -138,13 +153,14 @@ for (const cantidad of [3, 5]) {
     mandos[0] = await conectar()
     const vuelve = esperar(mandos[0], EV.JUGADOR_ESTADO, (e) => e.fase === FASE.JUGANDO)
     const ocupado = await mandos[0].timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
-      sala, perfilId: ids[0], dispositivoId: 'intruso',
+      sala, perfilId: ids[0],
     })
     assert.deepEqual(ocupado, { ok: false, error: 'perfil-ocupado' })
     const ack = await mandos[0].timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
-      sala, perfilId: ids[0], dispositivoId: 'mando-0',
+      sala, perfilId: ids[0], tokenDispositivo: tokens[0],
     })
     assert.equal(ack.ok, true)
+    assert.equal(ack.tokenDispositivo, tokens[0])
     const jugador = await vuelve
     assert.equal(jugador.yo.puntos, 20)
     assert.equal(jugador.yo.nombre, tarjetas.perfiles[0].nombre)
@@ -161,19 +177,53 @@ for (const cantidad of [3, 5]) {
     mandos[1].emit(EV.ANFITRION_ACCION, { accion: ACCION.SIGUIENTE })
     await volver
 
+    if (cantidad === 3) {
+      const checkpoint = JSON.parse(await readFile(join(dirDatos, 'sesion.json'), 'utf8'))
+      assert.equal(checkpoint.formato, 1)
+      assert.equal(checkpoint.sala, sala)
+      assert.equal(checkpoint.puntosNoche[ids[0]], 60)
+      const puerto = app.puerto
+      await app.cerrar()
+      app = await iniciar(puerto)
+      const salud = await (await fetch(origen + '/salud')).json()
+      assert.equal(salud.checkpoint, true)
+      tele = await conectar()
+      const restaurada = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.MENU)
+      const recuperada = await tele.timeout(2000).emitWithAck(EV.HOST_CREAR_SALA, { sala, tokenTele })
+      const anterior = await restaurada
+      assert.equal(recuperada.tokenTele, tokenTele)
+      assert.deepEqual(recuperada.urls, urls)
+      assert.deepEqual(anterior.jugadores.map(({ id, conectado }) => [id, conectado]), ids.map(id => [id, false]))
+      assert.equal(anterior.puntosNoche[ids[0]], 60)
+      assert.ok(!JSON.stringify(anterior).includes(tokenTele))
+      for (const i of [1, 0, 2]) {
+        mandos[i] = await conectar()
+        const recuperado = esperar(mandos[i], EV.JUGADOR_ESTADO, e => e.fase === FASE.MENU)
+        const ack = await mandos[i].timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
+          sala, perfilId: ids[i], tokenDispositivo: tokens[i],
+        })
+        assert.equal(ack.tokenDispositivo, tokens[i])
+        const mando = await recuperado
+        assert.equal(mando.yo.id, ids[i])
+        assert.equal(mando.yo.puntos, i === 0 ? 60 : 0)
+        assert.ok(!JSON.stringify(mando).includes(tokens[i]))
+      }
+    }
+
     const intruso = await conectar()
     mandos[2].emit(EV.ANFITRION_ACCION, { accion: ACCION.LIBERAR_PERFIL, datos: { perfilId: ids[0] } })
     const sinCambios = await mandos[2].timeout(2000).emitWithAck(EV.JUGADOR_PERFILES, { sala })
     assert.equal(sinCambios.perfiles.find(({ id }) => id === ids[0]).ocupado, true)
     const intento = await intruso.timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
-      sala, perfilId: ids[0], dispositivoId: 'nuevo',
+      sala, perfilId: ids[0],
     })
     assert.equal(intento.error, 'perfil-ocupado')
     const liberado = esperar(mandos[0], EV.JUGADOR_EVENTO, e => e.tipo === 'perfil-liberado')
     mandos[1].emit(EV.ANFITRION_ACCION, { accion: ACCION.LIBERAR_PERFIL, datos: { perfilId: ids[0] } })
     await liberado
-    assert.deepEqual(await intruso.timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, {
-      sala, perfilId: ids[0], dispositivoId: 'nuevo',
-    }), { ok: true })
+    const alta = await intruso.timeout(2000).emitWithAck(EV.JUGADOR_UNIRSE, { sala, perfilId: ids[0] })
+    assert.equal(alta.ok, true)
+    assert.match(alta.tokenDispositivo, /^[a-f0-9]{32}$/)
+    assert.notEqual(alta.tokenDispositivo, tokens[0])
   })
 }

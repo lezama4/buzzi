@@ -17,19 +17,16 @@ const anfitrion = porId('anfitrion')
 const salaUrl = new URLSearchParams(location.search).get('sala')?.trim().toUpperCase()
 const claveSala = 'jec:sala'
 const clavePerfil = 'jec:perfilId'
-const claveDispositivo = 'jec:dispositivoId'
+const claveToken = 'jec:tokenDispositivo'
 const errores = {
   'sala-no-existe': 'Esa sala no existe. Mira el código en la tele.',
   'perfil-ocupado': 'Ese perfil está ocupado. Elige otro.',
 }
 
-// getRandomValues también está disponible al abrir el mando por HTTP en la LAN.
-const dispositivoId = localStorage.getItem(claveDispositivo) ||
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), valor => valor.toString(16).padStart(2, '0')).join('')
-localStorage.setItem(claveDispositivo, dispositivoId)
-
 let identidad
 let estado
+let protocolo
+let secuencia = 0
 let vista
 let faseAnfitrion
 let bloqueo
@@ -42,7 +39,13 @@ codigo.value = salaUrl || sessionStorage.getItem(claveSala) || localStorage.getI
 function leerIdentidad(almacen) {
   const sala = almacen.getItem(claveSala)
   const perfilId = almacen.getItem(clavePerfil)
-  return sala && perfilId ? { sala, perfilId } : null
+  const tokenDispositivo = almacen.getItem(claveToken)
+  return sala && perfilId && tokenDispositivo ? { sala, perfilId, tokenDispositivo } : null
+}
+
+function identidadEnSala(sala) {
+  return [identidad, leerIdentidad(sessionStorage), leerIdentidad(localStorage)]
+    .find(datos => datos?.sala === sala)
 }
 
 function guardarIdentidad(datos) {
@@ -50,6 +53,7 @@ function guardarIdentidad(datos) {
   for (const almacen of [localStorage, sessionStorage]) {
     almacen.setItem(claveSala, datos.sala)
     almacen.setItem(clavePerfil, datos.perfilId)
+    almacen.setItem(claveToken, datos.tokenDispositivo)
   }
   const url = new URL(location.href)
   url.searchParams.set('sala', datos.sala)
@@ -57,11 +61,14 @@ function guardarIdentidad(datos) {
 }
 
 function olvidarIdentidad(datos) {
-  if (!datos) return
+  if (!datos?.tokenDispositivo) return
+  if (identidad?.tokenDispositivo === datos.tokenDispositivo) identidad = null
   for (const almacen of [localStorage, sessionStorage]) {
     const guardado = leerIdentidad(almacen)
-    if (guardado?.sala !== datos.sala || guardado.perfilId !== datos.perfilId) continue
+    if (guardado?.sala !== datos.sala || guardado.perfilId !== datos.perfilId ||
+        guardado.tokenDispositivo !== datos.tokenDispositivo) continue
     almacen.removeItem(clavePerfil)
+    almacen.removeItem(claveToken)
   }
 }
 
@@ -70,8 +77,8 @@ function salaActual() {
 }
 
 function pintarPerfiles(sala, lista) {
-  const guardado = leerIdentidad(localStorage)
-  const recordado = guardado?.sala === sala && lista.find(perfil => perfil.id === guardado.perfilId)
+  const guardado = identidadEnSala(sala)
+  const recordado = guardado && lista.find(perfil => perfil.id === guardado.perfilId)
   perfilRecordado.replaceChildren()
   tarjetas.replaceChildren()
   if (recordado) {
@@ -145,13 +152,16 @@ function soltarPerfil(mensaje = '') {
 
 function unirse(datos, cambiar = false) {
   if (!socket.connected || perfiles.inert) return
-  ++consulta
+  const vigente = ++consulta
   perfiles.inert = true
   enviarFormulario.disabled = true
+  codigo.disabled = true
   aviso.textContent = 'Uniéndote a la sala…'
-  socket.timeout(5000).emit(EV.JUGADOR_UNIRSE, { ...datos, dispositivoId }, (error, respuesta) => {
+  socket.timeout(5000).emit(EV.JUGADOR_UNIRSE, datos, (error, respuesta) => {
+    if (vigente !== consulta) return
     perfiles.inert = false
     enviarFormulario.disabled = false
+    codigo.disabled = false
     if (!socket.connected) return
     if (respuesta?.ok) {
       if (cambiar) {
@@ -160,7 +170,7 @@ function unirse(datos, cambiar = false) {
         pedirPerfiles(datos.sala)
         return
       }
-      guardarIdentidad(datos)
+      guardarIdentidad({ ...datos, tokenDispositivo: respuesta.tokenDispositivo })
       aviso.textContent = ''
       formulario.hidden = true
       perfiles.hidden = true
@@ -198,6 +208,9 @@ function vibrar(ms = 35) {
 
 function enviar(evento, datos) {
   if (!socket.connected || !estado) return
+  if (evento === EV.JUGADOR_INPUT && Number.isSafeInteger(estado.ronda)) {
+    datos = { ...datos, ronda: estado.ronda, seq: ++secuencia }
+  }
   socket.emit(evento, datos)
   if (evento === EV.JUGADOR_INPUT || evento === EV.JUGADOR_ENTENDIDO) vibrar()
 }
@@ -398,11 +411,17 @@ async function mantenerPantalla() {
   }
 }
 
-socket.on('connect', () => {
+socket.on(EV.PROTOCOLO, ({ protocolo: nuevo }) => {
+  if (protocolo !== undefined && nuevo !== protocolo) {
+    location.reload()
+    return
+  }
+  protocolo = nuevo
   perfiles.inert = false
   enviarFormulario.disabled = false
-  const guardado = identidad ?? leerIdentidad(sessionStorage)
-  if (guardado?.sala === salaActual()) unirse(guardado)
+  codigo.disabled = false
+  const guardado = identidadEnSala(salaActual())
+  if (guardado) unirse(guardado)
   else {
     aviso.textContent = ''
     pedirPerfiles(salaActual())

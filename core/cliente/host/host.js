@@ -15,6 +15,7 @@ const vistas = {
 
 const socket = window.io({ autoConnect: false })
 const claveSala = 'jec:host:sala'
+const claveTokenTele = 'jec:host:tokenTele'
 const claveSilencio = 'jec:host:silencio'
 const plato = document.querySelector('.plato')
 const micro = el('presentador').querySelector('.micro')
@@ -29,6 +30,7 @@ let temporizadorConfeti
 const atriles = new Map()
 const ipSala = el('ip-sala')
 let estado
+let protocolo
 let claveVista
 let vistaJuego
 let minijuegos
@@ -430,12 +432,22 @@ function cambiarVista(juego) {
   }
 }
 
-socket.on('connect', () => {
+socket.on(EV.PROTOCOLO, ({ protocolo: nuevo }) => {
+  if (protocolo !== undefined && nuevo !== protocolo) {
+    location.reload()
+    return
+  }
+  protocolo = nuevo
   el('conexion').textContent = 'Conectando con la sala…'
-  const sala = sessionStorage.getItem(claveSala)
-  socket.emit(EV.HOST_CREAR_SALA, sala ? { sala } : {}, (respuesta) => {
-    if (respuesta.ok) sessionStorage.setItem(claveSala, respuesta.sala)
-    else el('conexion').textContent = 'No se pudo abrir la sala.'
+  const sala = localStorage.getItem(claveSala) || undefined
+  const tokenTele = localStorage.getItem(claveTokenTele) || undefined
+  socket.emit(EV.HOST_CREAR_SALA, { sala, tokenTele }, (respuesta) => {
+    if (!respuesta?.ok) {
+      el('conexion').textContent = 'No se pudo abrir la sala.'
+      return
+    }
+    localStorage.setItem(claveSala, respuesta.sala)
+    localStorage.setItem(claveTokenTele, respuesta.tokenTele)
   })
 })
 socket.on('disconnect', (motivo) => {

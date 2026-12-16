@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
+import { directorioDatos, escribirJsonAtomico } from '../datos.js'
 
 // Normaliza los textos para reconocer contenido equivalente.
 export function normalizar(texto) {
@@ -17,7 +18,7 @@ export function idDeContenido(texto) {
 }
 
 // Mantiene las colecciones en memoria y el historial de cada perfil en disco.
-export function crearContenido({ dirSaves, perfilHistorial = 'familia', aleatorio = Math.random, ahora = () => new Date() }) {
+export function crearContenido({ dirSaves = directorioDatos(), perfilHistorial = 'familia', aleatorio = Math.random, ahora = () => new Date() } = {}) {
   const colecciones = new Map()
   let perfilActual = perfilHistorial
   let historial
@@ -42,7 +43,9 @@ export function crearContenido({ dirSaves, perfilHistorial = 'familia', aleatori
       throw error
     }
     try {
-      return JSON.parse(contenido)
+      const datos = JSON.parse(contenido)
+      // Los historiales de F2.T1 no tienen formato; siguen siendo legibles.
+      return datos?.formato === 1 ? datos.historial ?? {} : datos
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error
       renameSync(archivo, `${archivo}.roto-${Date.now()}`)
@@ -51,11 +54,8 @@ export function crearContenido({ dirSaves, perfilHistorial = 'familia', aleatori
     }
   }
 
-  // El cambio de nombre evita dejar un JSON parcialmente escrito.
   function guardar() {
-    const archivo = archivoPerfil(perfilActual)
-    writeFileSync(`${archivo}.tmp`, JSON.stringify(historial, null, 2))
-    renameSync(`${archivo}.tmp`, archivo)
+    escribirJsonAtomico(archivoPerfil(perfilActual), { historial })
   }
 
   // Comparte los criterios entre el recuento y la selección.

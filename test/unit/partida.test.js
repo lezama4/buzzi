@@ -13,8 +13,8 @@ const crear = async (cantidad = 2) => {
   const sala = salas.crear()
   sala.fase = FASE.SALA
   const perfiles = [...salas.perfiles.keys()].slice(0, cantidad)
-  const jugadores = perfiles.map((perfilId, i) =>
-    salas.unirse({ sala: sala.codigo, perfilId, dispositivoId: 'mando-' + i }).jugadorId)
+  const jugadores = perfiles.map(perfilId =>
+    salas.unirse({ sala: sala.codigo, perfilId }).jugadorId)
   let hora = 100
   const eventos = []
   const partida = new Partida({

@@ -7,11 +7,17 @@ import { fileURLToPath } from 'node:url'
 import express from 'express'
 import QRCode from 'qrcode'
 import { Server } from 'socket.io'
-import { EV } from '../compartido/eventos.js'
+import { EV, FASE } from '../compartido/eventos.js'
+import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint.js'
+import { directorioDatos } from './datos.js'
 import { Sesion } from './sesion.js'
 import { ipsLan } from './red.js'
 import { cargarApps, cargarJuegos, ID_JUEGO } from './registro.js'
 import { Salas } from './salas.js'
+import {
+  admiteOrden, esRegistro, limitarAcciones, MAX_CONEXIONES, MAX_MENSAJE,
+  puedeSerTele, textoAcotado, validaAccion, validaInput,
+} from './seguridad.js'
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url))
 const cliente = join(raiz, 'core', 'cliente')
@@ -21,13 +27,30 @@ const config = JSON.parse(readFileSync(join(raiz, 'config.json'), 'utf8'))
 const archivosApp = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'manifest.json'])
 const archivosJuego = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'meta.json'])
 
+function cargarVersion() {
+  try {
+    const { version, protocolo } = JSON.parse(readFileSync(join(raiz, 'release.json'), 'utf8'))
+    if (!textoAcotado(version, 80) || !Number.isSafeInteger(protocolo) || protocolo < 1) {
+      throw new Error('Versión o protocolo inválidos en release.json')
+    }
+    return { version, protocolo }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  const { version, buzzi } = JSON.parse(readFileSync(join(raiz, 'package.json'), 'utf8'))
+  return { version, protocolo: buzzi?.protocolo ?? 1 }
+}
+
 export async function arrancar({
   puerto = Number(process.env.PORT ?? config.puerto),
   dirJuegos = join(buzzi, 'minijuegos'),
+  dirDatos = directorioDatos(),
 } = {}) {
   const directorio = resolve(dirJuegos)
   const registro = await cargarJuegos(directorio)
   const apps = await cargarApps(directorioApps)
+  const version = cargarVersion()
+  const checkpoint = cargarCheckpoint(dirDatos)
   const app = express()
 
   for (const vista of ['host', 'play']) {
@@ -60,6 +83,8 @@ export async function arrancar({
   })
   app.get('/api/apps', (_req, res) => res.json([...apps.values()].map(({ manifest }) => manifest)))
   app.get('/api/minijuegos', (_req, res) => res.json([...registro.values()].map(({ meta }) => meta)))
+  app.get('/salud', (_req, res) => res.set('Cache-Control', 'no-store').json({ ok: true, ...version, checkpoint: !!checkpoint }))
+  app.get('/version', (_req, res) => res.set('Cache-Control', 'no-store').json(version))
   app.get('/qr.svg', async (req, res) => {
     const { texto } = req.query
     if (typeof texto !== 'string' || !texto.trim() || texto.length > 1024) return res.sendStatus(400)
@@ -71,16 +96,47 @@ export async function arrancar({
   })
 
   const servidor = createServer(app)
-  const io = new Server(servidor)
-  servidor.listen(puerto, '0.0.0.0')
+  const io = new Server(servidor, {
+    maxHttpBufferSize: MAX_MENSAJE,
+    allowRequest: (_req, continuar) => continuar(null, io.engine.clientsCount < MAX_CONEXIONES),
+  })
+  // La escucha dual admite tanto el localhost IPv6 como las conexiones IPv4 de la LAN.
+  servidor.listen(puerto)
   await once(servidor, 'listening')
   puerto = servidor.address().port
 
   const salas = new Salas({ plataforma: config.plataforma, ips: ipsLan(networkInterfaces()), puerto })
+  let salaActiva
+  let seguroAnterior
+  let faseAnterior
+  const enviarIPC = mensaje => {
+    if (typeof process.send === 'function' && process.connected) process.send(mensaje, () => {})
+  }
+  const guardar = () => salaActiva && guardarCheckpoint(dirDatos, salaActiva)
+
+  function estadoSeguro(fase) {
+    return fase === FASE.MENU || fase === FASE.RESULTADOS
+  }
+
+  function comprobarFase() {
+    const fase = salaActiva?.sesion.fase
+    const seguro = estadoSeguro(fase)
+    if (seguro && fase !== faseAnterior) guardar()
+    faseAnterior = fase
+    if (seguro !== seguroAnterior) enviarIPC({ tipo: 'seguro', seguro })
+    seguroAnterior = seguro
+  }
+
+  function recibirIPC(mensaje) {
+    if (mensaje?.tipo === 'checkpoint' && guardar()) {
+      enviarIPC({ tipo: 'checkpoint-ok' })
+    }
+  }
 
   function preparar(sala) {
     sala.mandos = new Map()
     const publicar = () => {
+      comprobarFase()
       const version = sala.sesion.version
       const host = sala.host && sala.sesion.estadoHost()
       const mandos = [...sala.mandos].map(([id, mando]) => [mando, sala.sesion.estadoJugador(id)])
@@ -94,24 +150,55 @@ export async function arrancar({
       const mando = sala.mandos.get(perfilId)
       sala.mandos.delete(perfilId)
       mando?.emit(EV.JUGADOR_EVENTO, { tipo: 'perfil-liberado' })
+      guardar()
       return true
     }
     sala.sesion = new Sesion({
       sala, apps, registro, partidaRapida: config.partidaRapida, publicar, liberar,
+      perfilesOcupados: () => salas.reservasVigentes(sala),
       eventoHost: (tipo, datos) => sala.host?.emit(EV.HOST_EVENTO, { tipo, datos }),
       eventoJugador: (id, tipo, datos) => sala.mandos.get(id)?.emit(EV.JUGADOR_EVENTO, { tipo, datos }),
     })
     return sala
   }
 
+  if (checkpoint) {
+    salaActiva = preparar(recuperarSala(salas, checkpoint))
+    // Sin mandos recuperables, la sala conserva el QR visible para volver a entrar.
+    if (salaActiva.jugadores.length) salaActiva.sesion.fase = FASE.MENU
+    faseAnterior = salaActiva.sesion.fase
+  }
+  if (typeof process.send === 'function') process.on('message', recibirIPC)
+  comprobarFase()
+
   let cerrando
   io.on('connection', socket => {
     let sala
     let jugadorId
+    let rondaAnterior
+    let ultimaSecuencia
+    const permiteAccion = limitarAcciones()
     // Una conexión reemplazada deja de tener autoridad antes de que llegue su disconnect.
     const esTele = () => sala?.host === socket
     const esMando = () => sala?.mandos.get(jugadorId) === socket
     const responder = (ack, datos) => { if (typeof ack === 'function') ack(datos) }
+    socket.emit(EV.PROTOCOLO, { protocolo: version.protocolo })
+
+    function aceptarAccion(datos, t) {
+      if (!permiteAccion(t)) return false
+      const ronda = sala.sesion.ronda
+      if (datos.ronda !== undefined && datos.ronda !== ronda) return false
+      if (ronda !== rondaAnterior) {
+        rondaAnterior = ronda
+        ultimaSecuencia = undefined
+      }
+      if (datos.seq !== undefined) {
+        if (ultimaSecuencia !== undefined && datos.seq <= ultimaSecuencia) return false
+        ultimaSecuencia = datos.seq
+      }
+      if (esMando()) salas.registrarUso(sala, jugadorId)
+      return true
+    }
 
     function desvincular(liberar = false) {
       if (esTele()) sala.host = null
@@ -120,44 +207,68 @@ export async function arrancar({
         // Salas elige al siguiente anfitrión conectado antes de publicar el cambio.
         if (liberar) salas.liberar(sala, jugadorId)
         else salas.desconectar(sala, jugadorId)
-        if (!cerrando) sala.sesion.cambioJugadores()
+        if (!cerrando) {
+          guardar()
+          sala.sesion.cambioJugadores()
+        }
       }
       sala = undefined
       jugadorId = undefined
+      rondaAnterior = undefined
+      ultimaSecuencia = undefined
     }
 
     socket.on(EV.HOST_CREAR_SALA, (datos, ack) => {
       if (typeof datos === 'function') [datos, ack] = [{}, datos]
-      if (esMando()) return responder(ack, { ok: false })
-      const destino = salas.buscar(datos?.sala) ?? preparar(salas.crear())
+      if (!esRegistro(datos) || (datos.sala !== undefined && !textoAcotado(datos.sala, 16)) ||
+          (datos.tokenTele !== undefined && !textoAcotado(datos.tokenTele, 64))) return
+      if (esMando() || !puedeSerTele(socket.handshake.address, datos.tokenTele, salaActiva?.tokenTele)) {
+        return responder(ack, { ok: false })
+      }
+      if (!salaActiva) {
+        salaActiva = preparar(salas.crear())
+        guardar()
+      }
+      const destino = salaActiva
       if (sala !== destino) desvincular()
       sala = destino
       const anterior = sala.host
       sala.host = socket
       // Conserva una sola tele activa: el socket reemplazado ya no puede mandar.
       if (anterior && anterior !== socket) anterior.disconnect(true)
-      const { codigo, urls, ips, ipElegida } = sala
-      responder(ack, { ok: true, sala: codigo, urls, ips, ipElegida })
+      const { codigo, urls, ips, ipElegida, tokenTele } = sala
+      responder(ack, { ok: true, sala: codigo, urls, ips, ipElegida, tokenTele })
       sala.sesion.notificar()
     })
 
     socket.on(EV.HOST_ELEGIR_IP, (datos, ack) => {
-      if (!esTele() || !salas.elegirIp(sala, datos?.ip)) return responder(ack, { ok: false })
+      if (!esRegistro(datos) || !textoAcotado(datos.ip, 45)) return
+      const anterior = sala?.ipElegida
+      if (!esTele() || !aceptarAccion({}, performance.now()) || !salas.elegirIp(sala, datos.ip)) {
+        return responder(ack, { ok: false })
+      }
+      if (sala.ipElegida !== anterior) guardar()
       responder(ack, { ok: true, urls: sala.urls })
       sala.sesion.notificar()
     })
 
-    socket.on(EV.JUGADOR_PERFILES, (datos, ack) => responder(ack, salas.tarjetas(datos?.sala)))
-    socket.on(EV.JUGADOR_SALIR, () => { if (esMando()) desvincular(true) })
+    socket.on(EV.JUGADOR_PERFILES, (datos, ack) => {
+      if (esRegistro(datos) && textoAcotado(datos.sala, 16)) responder(ack, salas.tarjetas(datos.sala))
+    })
+    socket.on(EV.JUGADOR_SALIR, datos => {
+      if (esMando() && esRegistro(datos) && Object.keys(datos).length === 0) desvincular(true)
+    })
 
     socket.on(EV.JUGADOR_UNIRSE, (datos, ack) => {
+      if (!esRegistro(datos) || !textoAcotado(datos.sala, 16) || !textoAcotado(datos.perfilId, 64) ||
+          (datos.tokenDispositivo !== undefined && !textoAcotado(datos.tokenDispositivo, 64))) return
       if (esTele()) return responder(ack, { ok: false, error: 'sala-no-existe' })
-      const destino = salas.buscar(datos?.sala)
+      const destino = salas.buscar(datos.sala)
       if (!destino) return responder(ack, { ok: false, error: 'sala-no-existe' })
-      if (esMando() && (destino !== sala || datos?.perfilId !== jugadorId)) {
+      if (esMando() && (destino !== sala || datos.perfilId !== jugadorId)) {
         return responder(ack, { ok: false, error: 'perfil-ocupado' })
       }
-      const resultado = salas.unirse(datos ?? {})
+      const resultado = salas.unirse(datos)
       if (!resultado.ok) return responder(ack, resultado)
       if (sala !== resultado.sala || jugadorId !== resultado.jugadorId) desvincular()
       sala = resultado.sala
@@ -166,33 +277,41 @@ export async function arrancar({
       sala.mandos.set(jugadorId, socket)
       // Al cerrar la conexión vieja no se marca al jugador como desconectado.
       if (anterior && anterior !== socket) anterior.disconnect(true)
-      responder(ack, { ok: true })
+      if (anterior !== socket) guardar()
+      responder(ack, { ok: true, tokenDispositivo: resultado.tokenDispositivo })
       sala.sesion.cambioJugadores()
     })
 
     socket.on(EV.HOST_ACCION, datos => {
-      if (esTele()) sala.sesion.accion(datos?.accion, datos?.datos)
+      const t = performance.now()
+      if (esTele() && validaAccion(datos) && aceptarAccion(datos, t)) sala.sesion.accion(datos.accion, datos.datos)
     })
     socket.on(EV.ANFITRION_ACCION, datos => {
-      if (esMando() && jugadorId === sala.anfitrionId) sala.sesion.accion(datos?.accion, datos?.datos)
+      const t = performance.now()
+      if (esMando() && jugadorId === sala.anfitrionId && validaAccion(datos) && aceptarAccion(datos, t)) {
+        sala.sesion.accion(datos.accion, datos.datos)
+      }
     })
-    socket.on(EV.JUGADOR_ENTENDIDO, () => {
-      if (esMando()) sala.sesion.entendido(jugadorId)
+    socket.on(EV.JUGADOR_ENTENDIDO, datos => {
+      const t = performance.now()
+      if (esMando() && esRegistro(datos) && admiteOrden(datos) && aceptarAccion(datos, t)) {
+        sala.sesion.entendido(jugadorId)
+      }
     })
     socket.on(EV.JUGADOR_INPUT, input => {
-      const t = Date.now()
-      if (esMando()) sala.sesion.input(jugadorId, input, t)
+      const t = performance.now()
+      if (esMando() && validaInput(input) && aceptarAccion(input, t)) sala.sesion.input(jugadorId, input, t)
     })
     socket.on('disconnect', () => desvincular())
   })
 
   // El mismo reloj del servidor hace avanzar las cortinillas y los minijuegos.
   const intervalo = setInterval(() => {
-    for (const sala of salas.salas.values()) sala.sesion.tick()
+    salaActiva?.sesion.tick()
   }, 100)
 
   for (const ip of salas.ips) {
-    console.log(`Tele: http://${ip}:${puerto}/host · Mandos: http://${ip}:${puerto}/play`)
+    console.log(`Tele: http://localhost:${puerto}/host · Mandos: http://${ip}:${puerto}/play`)
   }
 
   return {
@@ -202,9 +321,10 @@ export async function arrancar({
       if (!cerrando) {
         // Detén los ticks antes de limpiar los juegos y cerrar las conexiones.
         clearInterval(intervalo)
+        process.off('message', recibirIPC)
         cerrando = Promise.resolve().then(async () => {
           try {
-            for (const sala of salas.salas.values()) sala.sesion.cerrar()
+            salaActiva?.sesion.cerrar()
           } finally {
             await io.close()
           }
