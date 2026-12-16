@@ -3,57 +3,33 @@
 
 :root {
   color-scheme: dark;
-  --tinta: #faf6ff;
-  --suave: #ddd4fa;
-  --violeta: #6343c8;
-  --escalon: #30227c;
-  --borde: #a494ef;
-  --tam-texto: clamp(1.5rem, 1.9vw, 2.4rem);
-  --tam-titulo: clamp(3rem, 4vw, 5.4rem);
+  /* Los colores base vienen de comun/estilo.css. Tamaños pensados para 3 m (docs/DISENO.md §4):
+     a 1920 px de ancho, 1vw = 19,2 px. */
+  --suave: #c9d1ff;
+  --borde: #7d8be0;
+  --escalon: #232c6b;
+  --tam-texto: clamp(1.6rem, 2.08vw, 2.6rem);      /* 40 px */
+  --tam-titulo: clamp(3.2rem, 5.4vw, 6.6rem);      /* 104 px */
+  --tam-pequeno: clamp(1.2rem, 1.67vw, 2.1rem);    /* 32 px: nunca menos */
 }
 
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 42% 72%, #2d2272, transparent 62%),
-              linear-gradient(130deg, #090e34, #21104b 70%, #100a2b);
+  background: var(--noche);
   color: var(--tinta);
-  font: 600 var(--tam-texto)/1.15 var(--fuente, Fredoka, system-ui, sans-serif);
+  font: 600 var(--tam-texto)/1.2 var(--fuente, Fredoka, system-ui, sans-serif);
 }
 
+/* Un solo foco, quieto: sin haces que se muevan y cambien el contraste del texto */
 .focos {
   position: fixed;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(circle at 8% 32%, #fff8 0 1px, transparent 3px),
-              radial-gradient(circle at 74% 59%, #fff6 0 2px, transparent 4px),
-              radial-gradient(circle at 90% 22%, #fff8 0 2px, transparent 4px),
-              radial-gradient(circle at 53% 17%, #fff7 0 1px, transparent 3px);
+  background: radial-gradient(ellipse 47% 65% at 50% 38%, #2b3a9a66, transparent 70%),
+              radial-gradient(ellipse 73% 46% at 50% 112%, #7a2fb544, transparent 70%);
 }
-
-.focos i {
-  position: absolute;
-  inset: -50% -17%;
-  background: radial-gradient(ellipse 4% 45% at 50% 64%, #556bfb55, transparent 100%);
-  transform-origin: 50% 20%;
-  animation: foco 15s ease-in-out infinite alternate;
-}
-.focos i:nth-child(2) {
-  left: -50%;
-  background: radial-gradient(ellipse 5% 48% at 50% 63%, #e259ed55, transparent 100%);
-  animation-delay: -12s;
-  animation-duration: 20s;
-}
-.focos i:nth-child(3) {
-  left: 34%;
-  background: radial-gradient(ellipse 4% 50% at 50% 63%, #36c7dc45, transparent 100%);
-  animation-delay: -9s;
-  animation-duration: 18s;
-}
-@keyframes foco {
-  from { transform: rotate(-35deg); }
-  to { transform: rotate(38deg); }
-}
+.focos i { display: none; }
 
 .plato {
   isolation: isolate;
@@ -70,7 +46,7 @@ body {
 .cabecera, .ajustes, footer { display: flex; align-items: center; gap: .6em; }
 .cabecera, footer { justify-content: space-between; }
 .cabecera { grid-row: 1; }
-#nombre-plataforma { display: block; color: var(--suave); font-size: clamp(.85rem, 1.3vw, 1.5rem); }
+#nombre-plataforma { display: block; color: var(--suave); font-size: var(--tam-pequeno); }
 #conexion { grid-row: 2; margin: 0; }
 #conexion:empty { display: none; }
 h1, h2 {
@@ -78,58 +54,64 @@ h1, h2 {
   font-weight: 700;
   font-size: var(--tam-titulo);
   line-height: 1;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.065em #100c36;
-  text-shadow: 0 .075em .13em #090322;
+  /* Sombra dura y corta: más limpia a 3 m que el trazo exterior grueso de antes */
+  text-shadow: 0 .06em 0 #05081c;
 }
-h1 { color: #ffe478; }
+h1 { color: var(--oro); font-size: clamp(3rem, 4.6vw, 5.5rem); }
 p { margin: .35em 0; }
 button, select { font: inherit; }
+.ajustes { opacity: .85; }
 .ajustes button, select {
-  border-radius: .6rem;
-  font-size: clamp(1rem, 1.5vw, 1.5rem);
-  border: 1px solid #b5a4ec;
-  color: var(--tinta);
-  background: #2c2057;
-  padding: .48em .8em;
+  border-radius: .5em;
+  font-size: var(--tam-pequeno);
+  border: 2px solid var(--borde);
+  color: var(--suave);
+  background: var(--panel);
+  padding: .3em .8em;
 }
 .ajustes button { cursor: pointer; min-width: 2.6em; }
-button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #ffe478; outline-offset: 3px; }
-a { color: #b7deff; overflow-wrap: anywhere; }
+button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 4px solid var(--oro); outline-offset: 4px; }
+a { color: var(--cian); text-decoration: none; overflow-wrap: anywhere; }
 .rotulo {
-  color: #ffe478;
-  letter-spacing: .075em;
+  color: var(--oro);
+  letter-spacing: .1em;
   text-transform: uppercase;
-  font-size: clamp(1.2rem, 1.7vw, 2rem);
+  font-size: clamp(1.3rem, 1.9vw, 2.3rem);
 }
 footer {
   grid-row: 5;
   color: var(--suave);
-  font-size: clamp(.95rem, 1.4vw, 1.35rem);
+  font-size: var(--tam-pequeno);
 }
 footer small { font-size: 1em; }
 
 .escena { grid-area: 3 / 1; align-self: center; min-width: 0; }
 .sala { display: grid; grid-template-columns: minmax(0,.66fr) minmax(0,1fr); align-items: center; gap: clamp(1rem, 3vw, 4rem); }
 .codigo-sala {
-  color: #ffe478;
-  font-size: clamp(5rem, 9.5vw, 11rem);
+  /* Placa: el código es lo único que hay que leer desde el sofá */
+  display: inline-block;
+  padding: 0 .22em;
+  border: .04em solid var(--oro);
+  border-radius: .18em;
+  background: #1a1448;
+  color: var(--oro);
+  font-size: clamp(4.5rem, 9.9vw, 12rem);
   font-weight: 700;
-  letter-spacing: .085em;
-  line-height: .96;
-  text-shadow: 0 .05em #351249, 0 .08em .14em #0008;
+  letter-spacing: .1em;
+  line-height: 1.1;
 }
 .qr-sala {
   justify-self: center;
   width: min(100%, 40vh, 25rem);
   height: auto;
-  border: .2rem solid #f9f2ff;
-  border-radius: 1rem;
+  padding: 1.2rem;
+  border: .5rem solid var(--oro);
+  border-radius: 1.8rem;
   background: white;
-  box-shadow: 0 0 2.5rem #b784ff66, 0 .8rem 2rem #100828;
+  box-shadow: 0 0 4rem #ffd44744;
 }
-.ayuda-sala { color: var(--suave); max-width: 26em; }
-#url-sala { font-size: clamp(1.2rem, 1.9vw, 2.25rem); }
+.ayuda-sala { color: var(--suave); font-size: .9em; max-width: 26em; }
+#url-sala { font-size: clamp(1.4rem, 2.3vw, 2.8rem); }
 
 .cortinilla { text-align: center; }
 .cortinilla::before {
@@ -138,8 +120,8 @@ footer small { font-size: 1em; }
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(118deg, transparent 15%, #bd1c7850 15.3% 29%, transparent 29.3% 34%,
-                                        #5424ca95 34.3% 65%, #1cb0be80 65.3% 74%, transparent 74.3%);
+  background: linear-gradient(118deg, transparent 15%, #bd1c7840 15.3% 29%, transparent 29.3% 34%,
+                                        #3a3fc080 34.3% 65%, #1cb0be60 65.3% 74%, transparent 74.3%);
   animation: barrido 1.2s cubic-bezier(.16,.85,.25,1) both;
 }
 @keyframes barrido { from { transform: translateX(-120vw); } }
@@ -156,20 +138,19 @@ footer small { font-size: 1em; }
   position: relative;
   padding: .55em .75em;
   border-radius: 1.1rem;
-  color: #201339;
-  background: #fff3da;
-  box-shadow: 0 .23em #d5acee, 0 .38em 1em #110c32;
+  color: #1a1236;
+  background: #fff3d6;
+  box-shadow: 0 .2em 0 #c9a96a;
 }
 .explicacion .bocadillo { font-size: var(--tam-texto); line-height: 1.17; }
 .explicacion .bocadillo p + p { margin-top: .55em; }
 .demo-juego {
   min-width: 0;
   padding: .35em .45em;
-  border: .18em solid #957fe0;
+  border: .12em solid var(--borde);
   border-radius: .7em;
   color: var(--tinta);
-  background: #0e1532;
-  box-shadow: inset 0 0 1.8rem #533d9e75, 0 .25em #382772;
+  background: var(--panel);
 }
 .explicacion:has(.demo-juego[hidden]) .bocadillo { grid-column: 1 / -1; }
 .partida { text-align: center; }
@@ -199,7 +180,7 @@ footer small { font-size: 1em; }
   top: 100%;
   right: 16%;
   border: .35em solid transparent;
-  border-top-color: #d5acee;
+  border-top-color: #c9a96a;
 }
 .plato[data-fase="jugando"] .presentador { width: 63%; }
 .plato[data-fase="jugando"] .presentador .bocadillo { width: min(33vw, 12em); }
@@ -224,38 +205,69 @@ footer small { font-size: 1em; }
   padding: 0;
   list-style: none;
 }
+/* ── Avatar: marco circular (hoy muestra el emoji; con la foto caricaturizada de F2.2 mostrará una <img>) ──
+   Contrato: <span class="avatar"> con texto (emoji) o con <img src alt=""> dentro.
+   El tamaño lo manda --emoji (tamaño del emoji); el marco mide 1,3 × --emoji. La imagen rellena el círculo. */
+.avatar {
+  --emoji: 1.4em;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  overflow: hidden;
+  border: .06em solid var(--color-jugador, var(--borde));
+  border-radius: 50%;
+  background: var(--noche);
+  font-size: var(--emoji);
+  line-height: 1;
+}
+.avatar > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ── Atril: el jugador de pie tras su atril; el avatar sobresale por arriba ── */
 .atril {
   position: relative;
   display: grid;
-  justify-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  column-gap: .4em;
   min-width: 0;
   min-height: 0;
-  padding: .25em .22em .32em;
-  border: 2px solid color-mix(in srgb, var(--color-jugador), white 30%);
-  border-radius: .5em .5em .25em .25em;
-  background: linear-gradient(170deg, color-mix(in srgb, var(--color-jugador), #221733 54%), #1a1334 78%);
-  box-shadow: inset 0 .08em #fff4, 0 .2em .4em #080319a0;
-  font-size: clamp(1.1rem, 1.65vw, 2rem);
-  line-height: 1.06;
+  margin-top: .9em;                       /* hueco para lo que sobresale */
+  padding: .15em .5em .45em;
+  /* El frontal lleva el color del perfil arriba; el resto es siempre el mismo azul (contraste fijo) */
+  border: 3px solid #323d8c;
+  border-top: .4em solid var(--color-jugador);
+  border-radius: .6em .6em .2em .2em;
+  background: linear-gradient(180deg, var(--panel-alto), var(--panel) 60%);
+  box-shadow: 0 .3em 0 #05081c;           /* zócalo del atril */
+  font-size: clamp(1.4rem, 1.98vw, 2.4rem);   /* nombre a 38 px */
+  line-height: 1.05;
 }
-.atril .avatar { font-size: 1.55em; }
+.atril .avatar { --emoji: 2.1em; grid-row: 1 / 3; align-self: start; margin-top: -.55em; border-width: .05em; }
 .atril .nombre {
+  align-self: end;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.atril .puntos { color: #fff0a5; }
+.atril .puntos { align-self: start; color: var(--oro); font-size: .94em; white-space: nowrap; }
 .separador-atril { display: none; }
-.atril[data-conectado="false"] { opacity: .48; }
+.atril[data-conectado="false"] { opacity: .55; border-style: dashed; }
 .atril[data-conectado="false"]::before { content: "📵"; position: absolute; top: .22em; right: .3em; }
-.atril[data-listo="true"] { border-color: #afffc2; box-shadow: inset 0 0 .75em #87e99e66, 0 0 .5em #87e99e88; }
-.atril[data-listo="true"]::before { content: "✓"; position: absolute; top: .16em; right: .32em; color: #d5ffb8; }
+.atril[data-listo="true"] { border-color: var(--ok); border-top-color: var(--color-jugador); }
+.atril[data-listo="true"]::before { content: "✓"; position: absolute; top: .4em; right: .3em; color: var(--ok); }
 .atril[data-efecto="iluminar"] { animation: ilumina 600ms ease-out; }
 .atril[data-efecto="saltar"] { animation: salto 500ms ease-out; }
 .atril[data-efecto="apagar"] { animation: apagar 1s ease-in-out; }
-@keyframes ilumina { 35% { box-shadow: inset 0 0 1.3em #fff8, 0 0 1em var(--color-jugador); } }
-@keyframes salto { 45% { transform: translateY(-.44em); } }
+/* Foco en quien va ganando: corona y marco oro. Necesita data-lider="true" en el atril (lo pone host.js). */
+.atril[data-lider="true"] { border-color: var(--oro); border-top-color: var(--oro); background: linear-gradient(180deg, #5a4a14, var(--panel) 70%); transform: translateY(-.25em); transition: transform 400ms cubic-bezier(.3,1.5,.5,1); }
+.atril[data-lider="true"] .avatar { border-color: var(--oro); }
+.atril[data-lider="true"]::after { content: "👑"; position: absolute; top: -1.35em; left: .45em; font-size: 1.1em; }
+@keyframes ilumina { 30% { transform: scale(1.07); background: #3b4aa8; box-shadow: 0 0 2em .2em var(--oro), 0 .3em 0 #05081c; } }
+@keyframes salto { 35% { transform: translateY(-.7em) scale(1.04); } 60% { transform: translateY(.06em); } 80% { transform: translateY(-.15em); } }
 @keyframes apagar { 18%, 83% { filter: brightness(.58); } }
 
 #clasificacion, #clasificacion-final { padding: 0; list-style: none; margin: .55em 0 0; }
@@ -268,30 +280,31 @@ footer small { font-size: 1em; }
   position: absolute;
   inset: 0 0 auto;
   display: grid;
-  grid-template-columns: 2.2ch 1.3em minmax(0, 1fr) auto;
+  grid-template-columns: 2.2ch auto minmax(0, 1fr) auto;
   gap: 0 .38em;
   align-items: center;
   min-height: calc(var(--paso) - .18em);
   padding: .13em .5em .2em;
   border-radius: .45em;
-  background: #241953e8;
-  border: 1px solid #ab88ea65;
+  background: var(--panel);
+  border: 2px solid #323d8c;
   transform: translateY(calc(var(--hasta-fila) * var(--paso)));
   animation: reordenar 650ms .85s both;
-  font-size: clamp(1.2rem, 2vw, 2.4rem);
+  font-size: clamp(1.5rem, 2.08vw, 2.6rem);
 }
+#clasificacion .avatar { --emoji: 1.1em; }
 #clasificacion .nombre, #clasificacion-final .nombre {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#clasificacion .puntos, #clasificacion-final .puntos { white-space: nowrap; color: #ffe478; }
+#clasificacion .puntos, #clasificacion-final .puntos { white-space: nowrap; color: var(--oro); }
 .pista-puntos {
   grid-column: 2 / -1;
   align-self: center;
   height: .26em;
   border-radius: 1em;
-  background: #100b36;
+  background: var(--noche);
   overflow: hidden;
 }
 .barra-puntos {
@@ -299,7 +312,7 @@ footer small { font-size: 1em; }
   width: var(--hasta-puntos);
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--color-jugador), color-mix(in srgb, var(--color-jugador), white 55%));
+  background: var(--color-jugador);
   animation: crecer 1.5s cubic-bezier(.22,.6,.23,1) both;
 }
 @keyframes reordenar { from { transform: translateY(calc(var(--desde-fila) * var(--paso))); } }
@@ -319,8 +332,8 @@ footer small { font-size: 1em; }
   gap: .25em;
   padding: .25em .5em;
   border-radius: .4em;
-  background: #2a1c5f;
-  font-size: clamp(1rem, 1.6vw, 1.9rem);
+  background: var(--panel);
+  font-size: clamp(1.3rem, 1.9vw, 2.3rem);
 }
 #clasificacion-final .escalon {
   --altura: 21vh;
@@ -329,17 +342,18 @@ footer small { font-size: 1em; }
   align-content: end;
   gap: .12em;
   min-height: var(--altura);
-  border-top: 3px solid var(--color-jugador);
-  background: linear-gradient(155deg, color-mix(in srgb, var(--color-jugador), #33237d 58%), var(--escalon) 84%);
-  box-shadow: inset 0 .12em #fff6, 0 .15em .4em #08032288;
+  /* Escalón liso: oro el 1.º, plata el 2.º, bronce el 3.º; el jugador se reconoce por avatar y nombre */
+  border-top: .35em solid var(--color-jugador);
+  border-radius: .5em .5em 0 0;
+  background: var(--panel-alto);
   padding: .32em;
   font-size: clamp(1.35rem, 2.2vw, 2.7rem);
 }
-#clasificacion-final .escalon:first-child { --altura: 29vh; grid-column: 2; border-color: #ffe478; }
+#clasificacion-final .escalon:first-child { --altura: 29vh; grid-column: 2; background: #4a3f12; border-color: var(--oro); }
 #clasificacion-final .escalon:nth-child(2) { --altura: 24vh; grid-column: 1; }
 #clasificacion-final .escalon:nth-child(3) { grid-column: 3; }
-#clasificacion-final .escalon .avatar { font-size: 1.95em; line-height: 1; }
-#clasificacion-final .escalon .puesto { color: #fff0ad; font-size: 1.2em; }
+#clasificacion-final .escalon .avatar { --emoji: 2.4em; justify-self: center; line-height: 1; }
+#clasificacion-final .escalon .puesto { color: var(--oro); font-size: 1.2em; }
 #clasificacion-final li:not(.escalon) { text-align: left; }
 
 .cuenta-atras {
@@ -352,8 +366,8 @@ footer small { font-size: 1em; }
 }
 .cuenta-atras svg { position: absolute; inset: 0; width: 100%; transform: rotate(-90deg); }
 .cuenta-atras circle { fill: none; stroke-width: 7; }
-.fondo-cuenta { stroke: #aba0eb55; }
-.avance-cuenta { stroke: var(--amarillo, #fdd835); stroke-dasharray: 100; stroke-linecap: round; transition: stroke-dashoffset 100ms linear; }
+.fondo-cuenta { stroke: #7d8be055; }
+.avance-cuenta { stroke: var(--oro); stroke-dasharray: 100; stroke-linecap: round; transition: stroke-dashoffset 100ms linear; }
 
 .confeti { position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
 .confeti i {
@@ -369,7 +383,7 @@ footer small { font-size: 1em; }
   to { transform: translate(var(--deriva), 107vh) rotate(540deg); opacity: .22; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .focos i, .micro, .atril, .cortinilla::before,
+  .micro, .atril, .cortinilla::before,
   #clasificacion li, .barra-puntos { animation: none !important; }
   .atril[data-efecto="iluminar"], .atril[data-efecto="saltar"] { outline: 2px solid #fff3b1; }
   .atril[data-efecto="apagar"] { filter: brightness(.58); }
@@ -377,35 +391,50 @@ footer small { font-size: 1em; }
   .avance-cuenta { transition: none; }
 }
 
+/* Botón principal = oro con relleno; secundario = solo contorno (docs/DISENO.md §7) */
 .boton-escena {
-  padding: .35em .8em;
-  border: 2px solid var(--borde);
+  padding: .35em 1em;
+  border: .1em solid var(--borde);
   border-radius: .55em;
   color: var(--tinta);
-  background: #2c2057;
+  background: transparent;
+  font-size: clamp(1.7rem, 2.5vw, 3rem);   /* 48 px */
+  font-weight: 700;
   cursor: pointer;
 }
-.boton-escena:disabled { opacity: .58; cursor: default; }
+#abrir-menu, #menu-elegir, #preparar-empezar, #podio-volver {
+  border-color: var(--oro);
+  background: var(--oro);
+  color: var(--noche);
+  box-shadow: 0 .12em 0 #a8801a;
+}
+.boton-escena:disabled { opacity: .5; cursor: default; box-shadow: none; }
 .acciones-escena { display: flex; flex-wrap: wrap; gap: .45em; margin-top: .55em; }
 #lista-apps {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
   gap: .45em;
-  padding: 0;
+  padding: .3em;
   margin: .55em 0;
   list-style: none;
 }
 .tarjeta-app {
   display: grid;
   gap: .1em;
-  padding: .5em .7em;
-  border: 2px solid var(--borde);
-  border-radius: .7em;
-  background: linear-gradient(150deg, #432784, #201548);
+  min-height: 6em;
+  padding: .6em .8em;
+  border: 3px solid #323d8c;
+  border-radius: .8em;
+  background: var(--panel);
 }
-.tarjeta-app[aria-current="true"] { border-color: #ffe478; box-shadow: inset 0 0 .65em #ffe47855; }
-.tarjeta-app[aria-disabled="true"] { opacity: .65; }
-.icono-app { font-size: 1.8em; }
+.tarjeta-app[aria-current="true"] {
+  border: .15em solid var(--oro);
+  background: var(--panel-alto);
+  box-shadow: 0 0 2.5rem #ffd44755;
+  transform: scale(1.04);
+}
+.tarjeta-app[aria-disabled="true"] { opacity: .55; }
+.icono-app { font-size: 2.6em; line-height: 1.1; }
 .tarjeta-app small, #aviso-minijuegos { color: var(--suave); }
 .preparacion {
   display: grid;
@@ -417,17 +446,65 @@ footer small { font-size: 1em; }
   min-width: 0;
   margin: 0;
   padding: .3em .55em .45em;
-  border: 2px solid var(--borde);
+  border: 3px solid #323d8c;
   border-radius: .6em;
-  background: #201548;
+  background: var(--panel);
 }
-.preparacion legend { color: #ffe478; }
+.preparacion legend { color: var(--oro); padding-inline: .3em; }
 .preparacion label { display: block; min-height: 1.35em; }
-.preparacion input[type="checkbox"] { width: .7em; height: .7em; accent-color: #ffe478; }
-#error-preparacion { color: #fff0a5; }
+/* Casilla grande: a 3 m la nativa (14 px) no se ve */
+.preparacion input[type="checkbox"] { font-size: inherit; width: 1em; height: 1em; margin-inline-end: .3em; vertical-align: -.12em; accent-color: var(--oro); }
+#error-preparacion { color: var(--oro); }
 #error-preparacion:empty, #aviso-minijuegos:empty { display: none; }
 #podio-volver { margin-top: .6em; }
 .atril[data-espectador="true"] .puntos { visibility: hidden; }
-.atril[data-espectador="true"]::after { content: "Espectador"; position: absolute; bottom: .28em; color: var(--suave); font-size: .75em; }
-#gestionar-perfiles { margin-top: .5em; font-size: .75em; }
+.atril[data-espectador="true"]::after { content: "Espectador"; position: absolute; bottom: .28em; right: .5em; color: var(--suave); font-size: .8em; }
+#gestionar-perfiles { margin-top: .5em; font-size: .8em; color: var(--suave); }
 #gestionar-perfiles summary { cursor: pointer; }
+
+/* Semáforo a escala de tele. Su CSS propio está en apps/buzzi/minijuegos/semaforo/host.css (no es
+   de esta tarea); aquí solo se agranda y aplana con más especificidad para que el semáforo
+   sea el protagonista (docs/DISENO.md §7). Cuando esa app adopte el sistema, se puede borrar. */
+.plato .juego-semaforo .ronda-semaforo { font-size: var(--tam-texto); color: var(--suave); }
+.plato .juego-semaforo .indicacion-semaforo { font-size: clamp(2.6rem, 8.5vh, 6rem); text-shadow: 0 .06em 0 #05081c; }
+.plato .juego-semaforo .luces-semaforo:not([hidden]) {
+  width: clamp(5rem, 13vh, 9.5rem);
+  padding: clamp(.6rem, 1.4vh, 1rem);
+  border: 4px solid #323d8c;
+  background: var(--noche);
+  box-shadow: 0 0 6rem #0008;
+}
+.plato .juego-semaforo .luces-semaforo span {
+  border-width: 3px;
+  background: color-mix(in srgb, var(--lente) 14%, var(--noche));
+  box-shadow: none;
+}
+.plato .juego-semaforo .luces-semaforo[data-luz="rojo"] [data-color="rojo"],
+.plato .juego-semaforo .luces-semaforo[data-luz="verde"] [data-color="verde"] {
+  background: var(--lente);
+  box-shadow: 0 0 4rem 1rem color-mix(in srgb, var(--lente) 55%, transparent);
+}
+.plato .juego-semaforo .luces-semaforo [data-color="rojo"] { --lente: var(--stop); }
+.plato .juego-semaforo .luces-semaforo [data-color="verde"] { --lente: var(--ok); }
+.plato .juego-semaforo .resultados-semaforo { columns: 1; max-width: 34em; font-size: clamp(1.4rem, 1.98vw, 2.4rem); }
+
+
+/* ── Movimiento de la tele (solo transform/opacity; docs/DISENO.md §6 y §14) ── */
+.escena:not([hidden]) { animation: entra-escena 420ms cubic-bezier(.2,.9,.3,1) both; }
+@keyframes entra-escena { from { opacity: 0; transform: translateY(2.5vh) scale(.985); } }
+
+/* El podio se descubre de abajo arriba: 3.º, 2.º y por último el campeón */
+#clasificacion-final .escalon { animation: sube-escalon 600ms cubic-bezier(.2,1.2,.4,1) both; }
+#clasificacion-final .escalon:nth-child(3) { animation-delay: .2s; }
+#clasificacion-final .escalon:nth-child(2) { animation-delay: .9s; }
+#clasificacion-final .escalon:first-child { animation-delay: 1.8s; }
+@keyframes sube-escalon { from { opacity: 0; transform: translateY(40%); } }
+
+/* Objeto que viaja de atril en atril (p. ej. la bomba de "pasa la bomba"): el juego pone la clase
+   y fija --dx/--dy (distancia al atril de destino); la transición hace el viaje con rebote. */
+.objeto-pasa { translate: var(--dx, 0) var(--dy, 0); transition: translate 450ms cubic-bezier(.3,1.4,.5,1); will-change: translate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .escena:not([hidden]), #clasificacion-final .escalon { animation: none !important; }
+  .objeto-pasa, .atril[data-lider="true"] { transition: none; }
+}

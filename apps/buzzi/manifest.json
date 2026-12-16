@@ -1,6 +1,6 @@
 {
   "id": "buzzi",
-  "nombre": "BUZZI",
+  "nombre": "KabiBuzzi",
   "icono": "🏆",
   "descripcion_corta": "Un concurso de minijuegos para toda la familia.",
   "estado": "disponible",
@@ -22,6 +22,6 @@
     "Jugaremos a uno o más minijuegos.",
     "Mira la tele y usa tu mando para conseguir puntos."
   ],
-  "explicacion_corta": "Otra ronda de BUZZI. Mira la tele y prepara tu mando.",
+  "explicacion_corta": "Otra ronda de KabiBuzzi. Mira la tele y prepara tu mando.",
   "frase_mando": "Mira la tele y pulsa «Entendido» para empezar."
 }

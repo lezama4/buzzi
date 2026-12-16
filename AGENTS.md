@@ -1,6 +1,6 @@
-# AGENTS.md — convenciones de "Juegos en Casa"
+# AGENTS.md — convenciones de KabiGames
 
-Plataforma de juegos para la tele (/host) con móviles y tablets Android como mandos (/play). BUZZI (concurso de minijuegos) es una de sus apps. Se ejecuta en un portátil de casa, sin Internet; las versiones estables llegan por GitHub privado (docs/AMPLIACION_03.md). Lee **docs/ARQUITECTURA.md** antes de tocar nada: es el contrato entre módulos. Lo funcional está en docs/AMPLIACION_01.md y docs/AMPLIACION_02.md.
+Plataforma de juegos para la tele (/host) con móviles y tablets Android como mandos (/play). KabiBuzzi (concurso de minijuegos; id interno `buzzi`) es una de sus apps. Nombres visibles: **KabiGames** y **KabiBuzzi**; los ids internos no cambian. Se ejecuta en un portátil de casa, sin Internet; las versiones estables llegan por GitHub privado (docs/AMPLIACION_03.md). Lee **docs/ARQUITECTURA.md** antes de tocar nada: es el contrato entre módulos. Lo funcional está en docs/AMPLIACION_01.md y docs/AMPLIACION_02.md.
 
 > Hasta que se integre el refactor R.1, el código sigue la estructura v1 (server/, shared/, public/, games/, data/: docs/ARQUITECTURA_v1.md).
 

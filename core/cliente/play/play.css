@@ -1,8 +1,8 @@
 body {
   margin: 0;
   padding: clamp(0.5rem, 3vw, 1rem);
-  background: #0a0c13;
-  color: #f7f5ff;
+  background: var(--fondo-mando, #0e111b);
+  color: #f2f4ff;
   font: 500 1rem var(--fuente, system-ui), sans-serif;
   color-scheme: dark;
   touch-action: manipulation;
@@ -10,31 +10,29 @@ body {
 }
 
 .mando {
-  --plastico: #4a3e83;
+  --plastico: #3a4170;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - 2 * clamp(0.5rem, 3vw, 1rem));
   max-width: 32rem;
   margin: 0 auto;
-  padding: clamp(0.75rem, 4vw, 1.5rem);
-  border: 2px solid #444d67;
-  border-radius: 2rem;
-  background: #181e30;
-  box-shadow: inset 0 2px #ffffff20, inset 0 -7px #090e1b;
+  padding: 0;
+  background: transparent;
   text-align: center;
 }
 
+/* El título "Mando" ocupa alto sin aportar nada: queda para lectores de pantalla */
 .mando h1 {
-  margin: 0 0 0.6rem;
-  color: #aab4cf;
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 #aviso:empty { display: none; }
+#aviso { margin: 0 0 0.75rem; padding: 0.6rem 0.9rem; border: 2px solid #3a4170; border-radius: 1rem; color: #aab4d4; font-size: 1.2rem; font-weight: 600; }
 
 .formulario-unirse:not([hidden]),
 .controles-mando form,
@@ -63,39 +61,38 @@ select {
 .mando button {
   max-width: 100%;
   padding: 0.65rem 0.85rem;
-  border: 1px solid #ffffff36;
-  border-radius: 0.85rem;
-  background: radial-gradient(ellipse at 32% 0%, #fff4, transparent 70%), var(--plastico);
-  box-shadow: 0 0.25rem #090c15;
-  color: #fff;
+  border: 0;
+  border-bottom: 0.4rem solid #1f2447;
+  border-radius: 1.2rem;
+  background: var(--plastico);
+  color: #f2f4ff;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 110ms ease-out;
 }
 
 .mando button:not(:disabled):is(:active, .pulsado) {
-  transform: translateY(0.2rem);
-  box-shadow: 0 0.05rem #090c15;
+  transform: translateY(0.25rem);
+  border-bottom-width: 0.15rem;
 }
 
 .mando button:disabled {
-  --plastico: #383b49;
-  color: #c4c6ce;
-  box-shadow: none;
+  --plastico: #232842;
+  color: #9aa3c7;
+  border-bottom-color: #232842;
   cursor: default;
 }
 
 .mando :is(button, input, select, summary):focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid #ffc533;
   outline-offset: 3px;
 }
 
 .mando :is(input:not([type="checkbox"]), select) {
   width: 100%;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #677393;
-  border-radius: 0.65rem;
-  background: #101524;
+  border: 2px solid #3a4170;
+  border-radius: 0.85rem;
+  background: #1a2033;
   color: #fff;
   user-select: text;
 }
@@ -112,10 +109,11 @@ select {
   display: flex;
   align-items: center;
   gap: 0.8rem;
+  min-height: 4.5rem;
   padding: 0.65rem 0.85rem;
-  border-radius: 1rem;
-  border-inline-start: 0.45rem solid var(--color-jugador);
-  background: #101524;
+  border-radius: 1.1rem;
+  border-inline-start: 0.6rem solid var(--color-jugador);
+  background: #1a2033;
   text-align: start;
 }
 
@@ -128,17 +126,19 @@ select {
 
 #nombre-jugador {
   display: block;
-  color: color-mix(in srgb, var(--color-jugador) 46%, white);
-  font-size: 1.45rem;
+  /* El color del perfil como letra no daba contraste (el morado, 2,6:1): se aclara */
+  color: color-mix(in srgb, var(--color-jugador) 45%, white);
+  font-size: 1.6rem;
   overflow-wrap: anywhere;
 }
 
-#puntos-jugador { color: #c4cbe0; }
+#puntos-jugador { color: #aab4d4; font-size: 1.2rem; }
 
 .ronda {
   margin: 0;
   padding: 0.35rem;
-  color: #bac5de;
+  color: #aab4d4;
+  font-size: 1.2rem;
   font-weight: 600;
 }
 
@@ -169,26 +169,25 @@ select {
 }
 
 .mando .mando-pulsador {
-  --plastico: var(--rojo, #e53935);
-  width: 88%;
-  min-height: clamp(11rem, 31svh, 18rem);
+  --plastico: #ff5a52;
+  width: 100%;
+  min-height: clamp(14rem, 42svh, 26rem);
   padding: 1rem;
-  border-radius: 2rem;
-  background: radial-gradient(ellipse at 34% 0%, #fff6, transparent 62%), var(--plastico);
-  box-shadow: inset 0 -5px #8f151f6b, 0 0.65rem #66101d;
-  color: #221018;
-  font-size: clamp(1.85rem, 8vw, 3.2rem);
-  text-shadow: 0 1px #ffffff42;
+  border-radius: 2.2rem;
+  border-bottom-width: 0.8rem;
+  border-bottom-color: #9e2a24;
+  color: #0b1030;               /* texto oscuro sobre #ff5a52: 6,0:1 */
+  font-size: clamp(2.2rem, 10vw, 3.6rem);
 }
 
 .mando .mando-pulsador:not(:disabled):is(:active, .pulsado) {
-  transform: translateY(0.45rem);
-  box-shadow: inset 0 -3px #8f151f6b, 0 0.2rem #66101d;
+  transform: translateY(0.5rem);
+  border-bottom-width: 0.3rem;
 }
 
-.mando-colores button { color: #171922; }
+.mando-colores button { color: #0b1030; }
 
-.mando-colores button:disabled { color: #d3d5df; }
+.mando-colores button:disabled { color: #9aa3c7; }
 
 .color-azul { --plastico: var(--azul, #1e88e5); }
 .color-naranja { --plastico: var(--naranja, #fb8c00); }
@@ -200,31 +199,34 @@ select {
   margin: 0 0 0.8rem;
   padding: 1.15rem 0.8rem;
   border-radius: 1rem;
-  background: #34394a;
-  color: #f0eff5;
-  font-size: clamp(1.4rem, 5.2vw, 2rem);
+  background: #1a2033;
+  color: #f2f4ff;
+  font-size: clamp(1.5rem, 6vw, 2.2rem);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .mando-hecho {
-  background: #15432e;
-  color: #e3f7ea;
+  background: #123a28;
+  color: #46d369;
 }
 
 .mando-modo[data-modo="bloqueado"] .mando-mensaje::before { content: "🔒 "; }
 
 .mando-modo[data-modo="fantasma"] .mando-mensaje {
-  background: #35363c;
-  color: #ebebee;
+  background: #1a2033;
+  color: #aab4d4;
 }
 
 .mando-modo[data-modo="entendido"] .mando-mensaje {
-  background: #263358;
+  background: #1a2033;
 }
 
 .mando-modo[data-modo="entendido"] button {
-  --plastico: #245c4b;
+  --plastico: #46d369;
+  border-bottom-color: #1f7a36;
+  color: #0b1030;
+  min-height: 5.5rem;
   width: 100%;
 }
 
@@ -238,17 +240,17 @@ select {
 .controles-anfitrion {
   margin-top: auto;
   padding-block: 0.75rem 0.35rem;
-  border-top: 1px solid #465273;
+  border-top: 2px solid #232842;
   text-align: center;
 }
 
 .controles-anfitrion :is(button, summary) {
   padding: 0.5rem 0.7rem;
-  border: 1px solid #57617b;
-  border-radius: 0.5rem;
-  background: #272f42;
-  box-shadow: none;
-  font-size: 0.9rem;
+  border: 2px solid #3a4170;
+  border-radius: 0.8rem;
+  background: transparent;
+  color: #aab4d4;
+  font-size: 1rem;
   font-weight: 600;
 }
 
@@ -263,8 +265,8 @@ select {
 
 .controles-anfitrion fieldset {
   margin: 0.5rem 0 0;
-  border: 1px solid #57617b;
-  border-radius: 0.5rem;
+  border: 2px solid #3a4170;
+  border-radius: 0.8rem;
   text-align: start;
 }
 
@@ -282,7 +284,7 @@ select {
   text-align: start;
 }
 
-.perfiles h2 { font-size: 1.65rem; }
+.perfiles h2 { font-size: 2.2rem; margin: 0 0 0.75rem; }
 
 .tarjetas-perfil,
 #perfil-recordado:not(:empty) {
@@ -298,21 +300,22 @@ select {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  min-height: 3.75rem;
-  border-inline-start: 0.45rem solid var(--color-jugador);
+  min-height: 5rem;
+  border-inline-start: 0.75rem solid var(--color-jugador);
   text-align: start;
-  font-size: 1.3rem;
+  font-size: 1.7rem;
 }
 
-.tarjeta-perfil > span { font-size: 1.75rem; }
-.tarjeta-perfil > small { margin-inline-start: auto; font-size: 0.8rem; }
+.tarjeta-perfil > span { font-size: 2.4rem; }
+.tarjeta-perfil > small { margin-inline-start: auto; font-size: 1rem; color: #aab4d4; }
 
 .mando #cambiar-perfil {
   align-self: end;
   min-height: 2.75rem;
-  background: #272f42;
-  box-shadow: none;
-  font-size: 0.9rem;
+  background: transparent;
+  border: 2px solid #3a4170;
+  color: #aab4d4;
+  font-size: 1rem;
 }
 
 .controles-anfitrion .cruceta {
@@ -327,10 +330,11 @@ select {
 .controles-anfitrion .cruceta button { font-size: 1.35rem; }
 
 .controles-mando .mando-sencillo button {
-  min-height: 5rem;
+  min-height: clamp(9rem, 30svh, 16rem);
   width: 100%;
+  font-size: clamp(2rem, 9vw, 3.2rem);
 }
 
-.mando .mando-sencillo .elegir-color { color: #171922; }
-.mando .mando-sencillo .elegir-color:disabled { color: #d3d5df; }
-.posicion-opcion { margin: 0; color: #bac5de; }
+.mando .mando-sencillo .elegir-color { color: #0b1030; }
+.mando .mando-sencillo .elegir-color:disabled { color: #9aa3c7; }
+.posicion-opcion { margin: 0; color: #aab4d4; }
