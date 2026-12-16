@@ -326,7 +326,7 @@ function vibrar(ms = 35) {
 
 function enviar(evento, datos) {
   if (!socket.connected || !estado) return
-  if (evento === EV.JUGADOR_INPUT && Number.isSafeInteger(estado.ronda)) {
+  if ([EV.JUGADOR_INPUT, EV.DIBUJO_TRAZOS].includes(evento) && Number.isSafeInteger(estado.ronda)) {
     datos = { ...datos, ronda: estado.ronda, seq: ++secuencia }
   }
   socket.emit(evento, datos)
@@ -672,12 +672,14 @@ function desmontarVista() {
     console.error('Error al desmontar el mando de ' + anterior.id, error)
   }
   anterior?.estilos?.remove()
+  pintarMando.desmontar()
   controles.replaceChildren()
 }
 
 const pintarMando = crearPintorMando(controles, {
   enviar: input => enviar(EV.JUGADOR_INPUT, input),
   entendido: () => enviar(EV.JUGADOR_ENTENDIDO, {}),
+  enviarTrazos: trazos => enviar(EV.DIBUJO_TRAZOS, { trazos }),
 })
 
 const modulos = new Map()
@@ -716,7 +718,7 @@ function volverAlMandoEstandar(actual, error) {
   desmontarVista()
   // Conserva la clave de ronda para no volver a cargar el mismo módulo fallido.
   vista = { clave: actual.clave }
-  pintarMando(estado.mando, true)
+  pintarMando(estado.mando, true, estado.yo.control === 'sencillo')
 }
 
 function actualizarVista(actual) {
@@ -735,7 +737,8 @@ function pintarControles() {
     : estado.mando
   const esApp = fase === FASE.JUGANDO && estado.app?.id !== 'buzzi'
   const id = esApp ? estado.app.id : juego?.id
-  const clave = [fase, faseJuego, id, juego?.numero, juego?.prueba, sencillo, espectador].join(':')
+  const dibujo = mando.modo === MANDO.DIBUJAR || Array.isArray(mando.dibujoPrevio)
+  const clave = [fase, faseJuego, id, juego?.numero, juego?.prueba, sencillo, espectador, dibujo, dibujo ? estado.ronda : null].join(':')
   if (vista?.clave === clave) {
     if (vista.modulo) actualizarVista(vista)
     else pintarMando(mando)
@@ -744,8 +747,8 @@ function pintarControles() {
 
   desmontarVista()
   vista = { clave, id }
-  pintarMando(mando, true)
-  if (!espectador && (esApp || (faseJuego === FASE.JUGANDO && juego?.mandoPropio && !sencillo))) {
+  pintarMando(mando, true, sencillo)
+  if (!espectador && !dibujo && (esApp || (faseJuego === FASE.JUGANDO && juego?.mandoPropio && !sencillo))) {
     cargarMandoPersonalizado(vista, id, esApp)
   }
 }

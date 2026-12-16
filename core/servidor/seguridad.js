@@ -1,6 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { isIP } from 'node:net'
 import { ACCION } from '../compartido/eventos.js'
+import { normalizarLoteTrazos } from '../entrada/dibujo.js'
 
 export const MAX_MENSAJE = 64 * 1024
 export const MAX_CONEXIONES = 10
@@ -50,6 +51,12 @@ const identificadores = (valor, limite) =>
 
 export function admiteOrden(datos) {
   return opcional(datos.ronda, enteroPositivoOCero) && opcional(datos.seq, enteroPositivoOCero)
+}
+
+export function normalizarEnvioDibujo(datos) {
+  if (!esRegistro(datos) || !enteroPositivoOCero(datos.ronda) || !enteroPositivoOCero(datos.seq)) return null
+  const trazos = normalizarLoteTrazos(datos.trazos)
+  return trazos ? { ronda: datos.ronda, seq: datos.seq, trazos } : null
 }
 
 const acciones = new Set(Object.values(ACCION))

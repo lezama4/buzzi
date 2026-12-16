@@ -1,6 +1,7 @@
 import { ACCION, FASE, INPUT, MANDO } from '../../core/compartido/eventos.js'
 import JuegoBase from '../../core/compartido/JuegoBase.js'
 import { normalizarAccion } from '../../core/entrada/acciones.js'
+import { acumularTrazos } from '../../core/entrada/dibujo.js'
 
 const CORTINILLA_MS = 2500
 const modoDeJuego = cantidad => cantidad === 1 ? 'reto' : cantidad === 2 ? 'duelo' : 'normal'
@@ -45,7 +46,8 @@ export default class Partida extends JuegoBase {
   getHostState() {
     // El getter puede cerrar la ronda; compón la instantánea después de llamarlo.
     const ronda = this.ronda
-    const estado = ronda && this.llamarJuego('getHostState', () => ronda.juego.getHostState())
+    let estado = ronda && this.llamarJuego('getHostState', () => ronda.juego.getHostState())
+    if (estado?.dibujo !== undefined) estado = { ...estado, dibujo: acumularTrazos(estado.dibujo) }
     const marcador = [FASE.MARCADOR, FASE.PODIO].includes(this.fase)
       ? this.sala.jugadores.map(({ id, puntos }) => ({
         jugadorId: id, puntos, puntosAntes: this.puntosAntes.get(id) ?? puntos,
@@ -290,5 +292,11 @@ export default class Partida extends JuegoBase {
       limpio.valor = limpio.valor.slice(0, maxLength)
     }
     this.llamarJuego('onPlayerInput', () => juego.onPlayerInput(jugadorId, limpio, t))
+  }
+
+  trazos(jugadorId, trazos, t) {
+    const ronda = this.ronda
+    if (this.fase !== FASE.JUGANDO || !ronda?.juego) return
+    this.llamarJuego('trazos', () => ronda.juego.trazos?.(jugadorId, trazos, t))
   }
 }
