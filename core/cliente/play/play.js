@@ -42,6 +42,7 @@ let protocolo
 let secuencia = 0
 let vista
 let faseAnfitrion
+let editorPreparacion
 let bloqueo
 let solicitandoBloqueo = false
 let paginaActiva = true
@@ -154,6 +155,7 @@ function pedirPerfiles(sala, mensaje = '') {
 function desactivarMando() {
   estado = null
   faseAnfitrion = undefined
+  editorPreparacion = undefined
   seleccionFoto = undefined
   envioFoto = undefined
   archivoFoto.value = ''
@@ -389,6 +391,137 @@ function botonConfirmado(texto, accion) {
   return control
 }
 
+const dificultadesCpu = [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']]
+
+function crearPreparacionAnfitrion() {
+  const panel = document.createElement('fieldset')
+  panel.id = 'preparacion-anfitrion'
+  const titulo = document.createElement('legend')
+  titulo.textContent = 'Quién juega'
+  const lista = document.createElement('div')
+  lista.className = 'perfiles-preparacion'
+  const zonaCpu = document.createElement('div')
+  const filas = document.createElement('div')
+  filas.className = 'dificultades-cpu'
+  const acciones = document.createElement('div')
+  acciones.className = 'acciones-cpu'
+  const aviso = document.createElement('p')
+  aviso.setAttribute('role', 'status')
+  let ultimoControl
+  let clavePerfiles
+
+  function enviarSeleccion(cpu = estado?.preparacion?.cpu ?? []) {
+    const perfiles = [...lista.querySelectorAll('input:checked')].map(entrada => entrada.value)
+    if (!estado?.preparacion) return
+    if (!perfiles.length || perfiles.length + cpu.length > 5) return actualizar(estado.preparacion)
+    accionAnfitrion(ACCION.ELEGIR_JUGADORES, { perfiles, cpu })
+  }
+
+  const anadir = boton('+ CPU', () => enviarSeleccion([...estado.preparacion.cpu, { dificultad: 'normal' }]))
+  anadir.id = 'anadir-cpu-anfitrion'
+  anadir.setAttribute('aria-label', 'Añadir CPU')
+  const quitar = boton('− CPU', () => enviarSeleccion(estado.preparacion.cpu.slice(0, -1)))
+  quitar.id = 'quitar-cpu-anfitrion'
+  quitar.setAttribute('aria-label', 'Quitar CPU')
+  const empezar = boton('Empezar', () => accionAnfitrion(ACCION.MENU_OK))
+  empezar.id = 'empezar-preparacion-anfitrion'
+  acciones.append(quitar, anadir)
+  zonaCpu.append(filas, acciones)
+
+  const controles = () => [...panel.querySelectorAll('input:not(:disabled), select:not(:disabled), .acciones-cpu:not(.navegacion-preparacion) button:not(:disabled), #empezar-preparacion-anfitrion:not(:disabled)')]
+    .filter(control => control.getClientRects().length)
+
+  function mover(direccion) {
+    const destinos = controles()
+    if (!destinos.length) return
+    const indice = destinos.indexOf(ultimoControl)
+    const siguiente = indice < 0 ? (direccion > 0 ? 0 : destinos.length - 1) : (indice + direccion + destinos.length) % destinos.length
+    destinos[siguiente].focus()
+  }
+
+  function activar() {
+    if (!controles().includes(ultimoControl)) return mover(1)
+    ultimoControl.focus()
+    if (ultimoControl.matches('select')) {
+      ultimoControl.selectedIndex = (ultimoControl.selectedIndex + 1) % ultimoControl.options.length
+      ultimoControl.dispatchEvent(new Event('change'))
+    } else {
+      ultimoControl.click()
+    }
+  }
+
+  const navegacion = document.createElement('div')
+  navegacion.className = 'acciones-cpu navegacion-preparacion'
+  navegacion.setAttribute('role', 'group')
+  navegacion.setAttribute('aria-label', 'Navegar por la preparación')
+  const anterior = boton('←', () => mover(-1))
+  anterior.setAttribute('aria-label', 'Control anterior')
+  const siguiente = boton('→', () => mover(1))
+  siguiente.setAttribute('aria-label', 'Control siguiente')
+  navegacion.append(anterior, boton('OK', activar), siguiente)
+  panel.append(titulo, lista, zonaCpu, navegacion, aviso, empezar)
+  panel.addEventListener('focusin', evento => {
+    if (controles().includes(evento.target)) ultimoControl = evento.target
+  })
+
+  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion }) {
+    const clave = JSON.stringify(perfiles.map(({ id, nombre, avatar }) => [id, nombre, avatar]))
+    if (clave !== clavePerfiles) {
+      clavePerfiles = clave
+      lista.replaceChildren(...perfiles.map(({ id, nombre, avatar }) => {
+        const etiqueta = document.createElement('label')
+        const entrada = document.createElement('input')
+        entrada.type = 'checkbox'
+        entrada.value = id
+        entrada.addEventListener('change', () => enviarSeleccion())
+        etiqueta.append(entrada, ' ', [avatar, nombre].filter(Boolean).join(' '))
+        return etiqueta
+      }))
+    }
+    const cantidad = perfiles.filter(({ id }) => participantes.includes(id)).length
+    for (const casilla of lista.querySelectorAll('input')) {
+      casilla.checked = participantes.includes(casilla.value)
+      casilla.disabled = casilla.checked ? cantidad === 1 : cantidad + cpu.length >= 5
+    }
+    zonaCpu.hidden = !admiteCpu && !cpu.length
+    anadir.disabled = !admiteCpu || !cantidad || cpu.length >= 4 || cantidad + cpu.length >= 5
+    quitar.disabled = !cpu.length
+    while (filas.children.length > cpu.length) filas.lastElementChild.remove()
+    cpu.forEach(({ dificultad }, indice) => {
+      let selector = filas.children[indice]?.querySelector('select')
+      if (!selector) {
+        selector = document.createElement('select')
+        selector.setAttribute('aria-label', 'Dificultad de CPU ' + (indice + 1))
+        selector.append(...dificultadesCpu.map(([valor, texto]) => new Option(texto, valor)))
+        selector.addEventListener('change', () => enviarSeleccion(estado.preparacion.cpu.map((rival, i) =>
+          i === indice ? { dificultad: selector.value } : rival)))
+        const fila = document.createElement('label')
+        fila.append('🤖 ' + (indice + 1) + ' ', selector)
+        filas.append(fila)
+      }
+      selector.disabled = !admiteCpu
+      selector.value = dificultad
+    })
+    aviso.textContent = errorPreparacion ?? ''
+    empezar.disabled = !cantidad
+  }
+
+  return { panel, actualizar, mover }
+}
+
+document.addEventListener('keydown', evento => {
+  if (!editorPreparacion || evento.repeat) return
+  const activo = document.activeElement
+  const flecha = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[evento.key]
+  if (flecha && !(activo.matches('select') && ['ArrowDown', 'ArrowUp'].includes(evento.key))) {
+    evento.preventDefault()
+    editorPreparacion.mover(flecha)
+  } else if (evento.key === 'Enter' && activo.matches('input[type="checkbox"]') && editorPreparacion.panel.contains(activo)) {
+    evento.preventDefault()
+    activo.click()
+  }
+})
+
 function crearControlBorradoFoto() {
   const bloque = document.createElement('div')
   const resultado = document.createElement('p')
@@ -459,14 +592,25 @@ function crearControlBorradoFoto() {
 function pintarAnfitrion() {
   const fase = estado.esAnfitrion ? (estado.faseJuego ?? estado.fase) : null
   const clave = [estado.fase, fase].join(':')
-  if (clave === faseAnfitrion) return
+  if (clave === faseAnfitrion) {
+    if (editorPreparacion && estado.preparacion) editorPreparacion.actualizar(estado.preparacion)
+    return
+  }
   faseAnfitrion = clave
+  editorPreparacion = undefined
   anfitrion.replaceChildren()
   anfitrion.hidden = !fase
   if (!fase) return
 
   if (fase === FASE.MENU) {
     anfitrion.append(crearCruceta(), crearControlBorradoFoto())
+    return
+  }
+
+  if (fase === FASE.PREPARAR && estado.preparacion) {
+    editorPreparacion = crearPreparacionAnfitrion()
+    anfitrion.append(editorPreparacion.panel, botonConfirmado('Volver al menú', ACCION.VOLVER_MENU))
+    editorPreparacion.actualizar(estado.preparacion)
     return
   }
 

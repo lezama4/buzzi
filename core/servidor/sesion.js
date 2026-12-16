@@ -3,6 +3,8 @@ import { ACCION, FASE, MANDO } from '../compartido/eventos.js'
 import { adaptarMando } from '../entrada/mandos.js'
 import { crearPresentador } from '../presentador/index.js'
 import { crearContenido } from './contenido/index.js'
+import { crearCpus } from './cpu.js'
+import { normalizarAccion } from '../entrada/acciones.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
 const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
@@ -91,6 +93,7 @@ export class Sesion {
     this.app = null
     this.juego = null
     this.participantes = []
+    this.cpus = []
     this.seleccionManual = false
     this.opciones = opcionesIniciales()
     this.entendidos = new Set()
@@ -131,13 +134,44 @@ export class Sesion {
     this.notificar()
   }
 
-  get jugadoresElegidos() {
+  get humanosElegidos() {
     return this.sala.jugadores.filter(jugador => this.participantes.includes(jugador.id))
+  }
+
+  get jugadoresElegidos() {
+    return [...this.humanosElegidos, ...this.cpus]
   }
 
   espectador(jugadorId) {
     return [FASE.PREPARAR, FASE.EXPLICACION, FASE.JUGANDO, FASE.RESULTADOS].includes(this.fase) &&
-      !this.participantes.includes(jugadorId)
+      !this.participantes.includes(jugadorId) && !this.cpus.some(({ id }) => id === jugadorId)
+  }
+
+  admiteCpu(cantidad, opciones = this.opciones) {
+    if (!this.app || cantidad > this.app.manifest.jugadores_max) return false
+    const { manifest, Clase } = this.app
+    // KabiBuzzi decide por catálogo; las apps simples lo declaran en su manifiesto.
+    return typeof Clase.admiteCpu === 'function'
+      ? Clase.admiteCpu(this.registro, this.partidaRapida, cantidad, opciones)
+      : manifest.admite_cpu === true
+  }
+
+  preparacion() {
+    const perfiles = this.sala.jugadores.filter(({ conectado }) => conectado)
+    const cantidad = perfiles.filter(({ id }) => this.participantes.includes(id)).length
+    return {
+      perfiles: perfiles.map(perfil => ({ ...perfil })), participantes: [...this.participantes],
+      cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
+      admiteCpu: this.admiteCpu(Math.min(5, cantidad + Math.max(1, this.cpus.length))),
+      errorPreparacion: this.errorPreparacion,
+    }
+  }
+
+  jugadoresVisibles() {
+    const humanos = this.sala.jugadores
+    if (this.fase === FASE.PREPARAR || !this.cpus.length) return humanos
+    // Los mandos espectadores siguen conectados aunque no quepan en los atriles.
+    return humanos.length + this.cpus.length <= 5 ? [...humanos, ...this.cpus] : this.jugadoresElegidos
   }
 
   estadoHost() {
@@ -148,10 +182,12 @@ export class Sesion {
       fase: this.fase, faseJuego: partida?.fase ?? null, juego: partida?.juego ?? null, ronda: this.ronda,
       marcador: partida?.marcador ?? this.marcador,
       puntosNoche: { ...this.sala.puntosNoche },
-      jugadores: this.sala.jugadores.map(jugador => ({ ...jugador, espectador: this.espectador(jugador.id) })),
+      jugadores: this.jugadoresVisibles().map(jugador => ({ ...jugador, espectador: this.espectador(jugador.id) })),
       app: this.app?.manifest ?? null, apps: [...this.apps.values()].map(({ manifest }) => manifest),
       yaJugado: this.appsJugadas.has(this.app?.manifest.id),
       seleccion: this.seleccion, participantes: [...this.participantes], opciones: this.opciones,
+      cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
+      admiteCpu: this.fase === FASE.PREPARAR && this.preparacion().admiteCpu,
       perfilesOcupados: this.perfilesOcupados(),
       entendidos: [...this.entendidos], errorPreparacion: this.errorPreparacion,
     }
@@ -172,12 +208,14 @@ export class Sesion {
         icono: this.app.manifest.icono, hecho: this.entendidos.has(jugadorId),
       }
     }
+    const esAnfitrion = this.sala.anfitrionId === jugadorId
     return {
-      yo: { ...yo }, esAnfitrion: this.sala.anfitrionId === jugadorId, espectador,
+      yo: { ...yo }, esAnfitrion, espectador,
       fase: this.fase, faseJuego: faseJuego ?? this.juego?.fase ?? null, juego: juego ?? null, estado: estado ?? {},
       mando: adaptarMando(mando, yo.control),
       ronda: this.ronda,
       app: this.app?.manifest ?? null,
+      ...(esAnfitrion && this.fase === FASE.PREPARAR ? { preparacion: this.preparacion() } : {}),
     }
   }
 
@@ -198,7 +236,7 @@ export class Sesion {
         else if (accion === ACCION.MENU_OK) this.preparar()
         break
       case FASE.PREPARAR:
-        if (accion === ACCION.ELEGIR_JUGADORES) this.elegirJugadores(datos?.perfiles)
+        if (accion === ACCION.ELEGIR_JUGADORES) this.elegirJugadores(datos)
         else if (accion === ACCION.OPCIONES_APP) this.elegirOpciones(datos)
         else if (aceptar) this.explicar()
         break
@@ -227,43 +265,70 @@ export class Sesion {
     const app = this.apps.get(this.seleccion)
     if (!app?.Clase || app.manifest.estado !== 'disponible') return
     this.app = app
+    this.cpus = []
     this.opciones = opcionesIniciales()
     this.seleccionManual = false
     this.participantes = this.sala.jugadores.filter(jugador => jugador.conectado).map(({ id }) => id)
     this.cambiarFase(FASE.PREPARAR)
   }
 
-  elegirJugadores(perfiles) {
-    if (!Array.isArray(perfiles) || perfiles.length > 5) return
+  elegirJugadores(datos) {
+    const perfiles = datos?.perfiles
+    const conectados = this.sala.jugadores.filter(({ conectado }) => conectado)
+    if (!Array.isArray(perfiles) || !perfiles.length || perfiles.length > 5 ||
+        new Set(perfiles).size !== perfiles.length ||
+        !perfiles.every(id => conectados.some(jugador => jugador.id === id))) {
+      return this.rechazarPreparacion('Elige al menos un perfil conectado y no lo repitas.')
+    }
+    const cpus = datos.cpu === undefined ? this.cpus : crearCpus(datos.cpu)
+    if (!cpus || perfiles.length + cpus.length > 5) {
+      return this.rechazarPreparacion('Elige hasta cinco jugadores y una dificultad válida para cada CPU.')
+    }
+    if (cpus.length && !this.admiteCpu(perfiles.length + cpus.length)) {
+      return this.rechazarPreparacion('Esta selección no admite CPU.')
+    }
     this.seleccionManual = true
-    this.participantes = this.sala.jugadores
-      .filter(jugador => jugador.conectado && perfiles.includes(jugador.id)).map(({ id }) => id)
+    this.participantes = [...perfiles]
+    this.cpus = cpus
     this.errorPreparacion = null
+    this.notificar()
+  }
+
+  rechazarPreparacion(error) {
+    this.errorPreparacion = error
     this.notificar()
   }
 
   elegirOpciones(datos) {
-    if (datos?.modo === 'rapida') this.opciones = opcionesIniciales()
+    let opciones
+    if (datos?.modo === 'rapida') opciones = opcionesIniciales()
     else if (datos?.modo === 'manual' && Array.isArray(datos.juegos) && datos.juegos.length <= this.registro.size) {
-      this.opciones = { modo: 'manual', juegos: [...new Set(datos.juegos.filter(id => this.registro.has(id)))] }
+      opciones = { modo: 'manual', juegos: [...new Set(datos.juegos.filter(id => this.registro.has(id)))] }
     } else return
+    if (this.cpus.length && !this.admiteCpu(this.jugadoresElegidos.filter(({ conectado }) => conectado).length, opciones)) {
+      return this.rechazarPreparacion('Quita las CPU antes de elegir esos minijuegos.')
+    }
+    this.opciones = opciones
     this.errorPreparacion = null
     this.notificar()
   }
 
-  validarPreparacion(cantidad) {
+  validarPreparacion(humanos) {
     const { manifest, Clase } = this.app
-    if (cantidad < manifest.jugadores_min || cantidad > manifest.jugadores_max) {
+    const cantidad = humanos + this.cpus.length
+    if (!humanos || cantidad < manifest.jugadores_min || cantidad > Math.min(5, manifest.jugadores_max)) {
       return 'Elige cuántos jugadores van a jugar.'
     }
-    if (Clase.elegirMinijuegos && !Clase.elegirMinijuegos(this.registro, this.partidaRapida, cantidad, this.opciones).length) {
+    if (this.cpus.length && !this.admiteCpu(cantidad)) return 'Esta selección no admite CPU.'
+    if (Clase.elegirMinijuegos && !Clase.elegirMinijuegos(this.registro, this.partidaRapida, cantidad, this.opciones,
+      this.cpus.length > 0).length) {
       return 'No hay minijuegos compatibles con esta selección.'
     }
     return null
   }
 
   explicar() {
-    const conectados = this.jugadoresElegidos.filter(jugador => jugador.conectado)
+    const conectados = this.humanosElegidos.filter(jugador => jugador.conectado)
     this.errorPreparacion = this.validarPreparacion(conectados.length)
     if (this.errorPreparacion) return this.notificar()
     this.participantes = conectados.map(({ id }) => id)
@@ -272,19 +337,20 @@ export class Sesion {
   }
 
   entendido(jugadorId) {
-    if (this.espectador(jugadorId)) return
+    if (!this.humanosElegidos.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
     if (this.fase === FASE.JUGANDO) return this.llamar('entendido', juego => juego.entendido?.(jugadorId))
-    if (this.fase !== FASE.EXPLICACION || !this.jugadoresElegidos.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
+    if (this.fase !== FASE.EXPLICACION) return
     this.entendidos.add(jugadorId)
     this.cambioJugadores()
   }
 
   cambioJugadores() {
-    if (this.fase === FASE.PREPARAR && !this.seleccionManual) {
-      this.participantes = this.sala.jugadores.filter(jugador => jugador.conectado).map(({ id }) => id)
+    if (this.fase === FASE.PREPARAR) {
+      const conectados = this.sala.jugadores.filter(({ conectado }) => conectado).map(({ id }) => id)
+      this.participantes = this.seleccionManual ? this.participantes.filter(id => conectados.includes(id)) : conectados
     }
     if (this.fase === FASE.EXPLICACION) {
-      const conectados = this.jugadoresElegidos.filter(jugador => jugador.conectado)
+      const conectados = this.humanosElegidos.filter(jugador => jugador.conectado)
       if (conectados.length && conectados.every(({ id }) => this.entendidos.has(id))) return this.jugar()
     }
     if (this.fase === FASE.JUGANDO && this.juego?.cambioJugadores) {
@@ -294,10 +360,12 @@ export class Sesion {
   }
 
   jugar() {
-    const jugadores = this.jugadoresElegidos
-    this.errorPreparacion = this.validarPreparacion(jugadores.filter(jugador => jugador.conectado).length)
+    const humanos = this.humanosElegidos.filter(jugador => jugador.conectado)
+    this.errorPreparacion = this.validarPreparacion(humanos.length)
     if (this.errorPreparacion) return this.cambiarFase(FASE.PREPARAR)
-    for (const jugador of this.sala.jugadores) jugador.puntos = 0
+    this.participantes = humanos.map(({ id }) => id)
+    const jugadores = [...humanos, ...this.cpus]
+    for (const jugador of [...this.sala.jugadores, ...this.cpus]) jugador.puntos = 0
     this.fase = FASE.JUGANDO
     const { manifest, Clase } = this.app
     let instancia
@@ -349,7 +417,7 @@ export class Sesion {
   finalizar(resultados, completada = false) {
     if (completada) {
       this.appsJugadas.add(this.app.manifest.id)
-      for (const { id, puntos } of this.jugadoresElegidos) {
+      for (const { id, puntos } of this.humanosElegidos) {
         this.sala.puntosNoche[id] = (this.sala.puntosNoche[id] ?? 0) + puntos
       }
     }
@@ -381,6 +449,7 @@ export class Sesion {
     this.cerrar()
     this.app = null
     this.participantes = []
+    this.cpus = []
     this.errorPreparacion = null
     this.entendidos.clear()
     this.marcador = []
@@ -389,8 +458,24 @@ export class Sesion {
   }
 
   tick() {
-    if (this.fase === FASE.JUGANDO) this.llamar('tick', juego => juego.tick(this.ahora()))
+    if (this.fase === FASE.JUGANDO) {
+      const ahora = this.ahora()
+      const juego = this.juego
+      this.llamar('tick', juego => juego.tick(ahora))
+      if (juego === this.juego && typeof juego?.turnoCpu === 'function') this.turnosCpu(ahora)
+    }
     this.presentador.tick()
+  }
+
+  turnosCpu(ahora) {
+    const ronda = this.ronda
+    for (const { id, dificultad } of this.cpus) {
+      const accion = this.llamar('turnoCpu', juego => juego.turnoCpu(id, dificultad))
+      if (this.fase !== FASE.JUGANDO || ronda !== this.ronda) return
+      const valida = normalizarAccion(accion)
+      if (valida) this.input(id, valida, ahora)
+      if (this.fase !== FASE.JUGANDO || ronda !== this.ronda) return
+    }
   }
 
   input(jugadorId, input, t) {

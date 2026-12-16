@@ -115,11 +115,15 @@ export default class Partida extends JuegoBase {
     }
   }
 
-  static elegirMinijuegos(registro, partidaRapida, cantidad, datos) {
+  static admiteCpu(registro, partidaRapida, cantidad, datos) {
+    return this.elegirMinijuegos(registro, partidaRapida, cantidad, datos, true).length > 0
+  }
+
+  static elegirMinijuegos(registro, partidaRapida, cantidad, datos, conCpu = false) {
     const ids = datos?.modo === 'rapida' ? partidaRapida
       : datos?.modo === 'manual' && Array.isArray(datos.juegos) ? datos.juegos : []
     return ids.map(id => registro.get(id)).filter(disponible => {
-      if (!disponible || !cantidad) return false
+      if (!disponible || !cantidad || (conCpu && disponible.meta.admite_cpu !== true)) return false
       const { id, jugadores_min, jugadores_max } = disponible.meta
       // Semáforo ya funciona en modo reto sin CPU ni cambios en el minijuego.
       const minimo = id === 'semaforo' ? 1 : jugadores_min
@@ -128,8 +132,9 @@ export default class Partida extends JuegoBase {
   }
 
   empezar(datos) {
-    const cantidad = this.sala.jugadores.filter(jugador => jugador.conectado).length
-    const secuencia = Partida.elegirMinijuegos(this.registro, this.partidaRapida, cantidad, datos)
+    const conectados = this.sala.jugadores.filter(({ conectado }) => conectado)
+    const conCpu = conectados.some(({ cpu }) => cpu)
+    const secuencia = Partida.elegirMinijuegos(this.registro, this.partidaRapida, conectados.length, datos, conCpu)
     if (!secuencia.length) return
     this.secuencia = secuencia
     this.cortinilla()
@@ -159,7 +164,7 @@ export default class Partida extends JuegoBase {
 
   entendido(jugadorId) {
     if (this.fase !== FASE.EXPLICACION || this.entendidos.has(jugadorId) ||
-      !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
+      !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado && !jugador.cpu)) return
     this.entendidos.add(jugadorId)
     this.cambioJugadores()
   }
@@ -167,7 +172,7 @@ export default class Partida extends JuegoBase {
   cambioJugadores() {
     // Una desconexión también puede desbloquear la explicación.
     if (this.fase === FASE.EXPLICACION) {
-      const conectados = this.sala.jugadores.filter(jugador => jugador.conectado)
+      const conectados = this.sala.jugadores.filter(({ conectado, cpu }) => conectado && !cpu)
       if (conectados.length && conectados.every(jugador => this.entendidos.has(jugador.id))) return this.jugar()
     }
     this.notificar()
@@ -177,10 +182,12 @@ export default class Partida extends JuegoBase {
     const { meta, Clase } = this.actual
     const ronda = { prueba }
     const rondaFinal = this.final
+    const numJugadores = this.sala.jugadores.length
+    const modo = numJugadores === 1 ? 'reto' : numJugadores === 2 ? 'duelo' : 'normal'
     // El ctx solo puede modificar la partida entre la construcción y el cierre.
     const vigente = () => this.ronda === ronda && ronda.juego
     const ctx = {
-      id: meta.id, meta, opciones: { prueba, rondaFinal, modo: 'normal', numJugadores: this.sala.jugadores.length },
+      id: meta.id, meta, opciones: { prueba, rondaFinal, modo, numJugadores },
       jugadores: () => this.jugadores(),
       contenido: this.ctx.contenido?.paraMinijuego(meta.id, prueba),
       sumarPuntos: (jugadorId, puntos, _motivo) => {
@@ -242,6 +249,12 @@ export default class Partida extends JuegoBase {
   tick(ahora = this.ahora()) {
     if (this.fase === FASE.CORTINILLA && ahora >= this.hastaCortinilla) return this.explicar()
     if (this.ronda) this.llamarJuego('tick', () => this.ronda.juego.tick(ahora))
+  }
+
+  turnoCpu(jugadorId, dificultad) {
+    const ronda = this.ronda
+    if (this.fase !== FASE.JUGANDO || !ronda?.juego || this.actual.meta.admite_cpu !== true) return null
+    return this.llamarJuego('turnoCpu', () => ronda.juego.turnoCpu?.(jugadorId, dificultad))
   }
 
   onPlayerInput(jugadorId, input, t = this.ahora()) {
