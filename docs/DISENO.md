@@ -1,8 +1,11 @@
 # Dirección visual de "Juegos en Casa" / BUZZI
 
-Estado: **propuesta fase A** (pendiente de aprobación de Koldo). Maquetas en `diseno/maquetas/`, capturas en `diseno/capturas/` (`actual-*` = cómo está hoy, `nuevo-*` = propuesta).
+Estado: **dirección aprobada; fase B (CSS) aplicada**. Capturas de la app real en `diseno/capturas/final-*`. Maquetas en `diseno/maquetas/`, capturas en `diseno/capturas/` (`actual-*` = cómo está hoy, `nuevo-*` = propuesta).
 
-Registro de decisiones de Koldo (se anotan aquí cuando las dé): _ninguna todavía_.
+Registro de decisiones de Koldo:
+
+- **Dirección "Plató de noche": APROBADA** (vía orquestador).
+- Color de perfil como franja en el mando y emoji como avatares: se usa la propuesta por defecto; **se revisarán más adelante**.
 
 ## 1. Diagnóstico de lo actual
 
@@ -11,7 +14,7 @@ Capturado con `npm start` (tele 1920×1080, móvil 412×915). Lo que funciona: F
 | Problema visto | Dónde | Efecto a 3 m |
 |---|---|---|
 | Fondo con 3 haces de luz animados + aurora: compite con el texto y cambia el contraste de un fotograma a otro | `host.css` `.focos` | Texto sobre zonas claras pierde contraste |
-| Presentador casi invisible en la sala (opacidad baja) y en otras pantallas tapa o roza texto | sala, preparar | Se pierde el personaje y estorba |
+| Presentador: en la captura de la sala salía casi transparente, pero era la animación de entrada a medias (no un fallo de estilo); lo que sí hay es que ocupa sitio junto al texto | sala, preparar | Estorba si crece |
 | Botón "Ir al menú" deshabilitado se ve como sombra (texto violeta sobre violeta) | sala | Nadie sabe que es el siguiente paso |
 | Etiquetas y pie en 20–24 px (`.rotulo`, "Pulsa la barra espaciadora…") | todas | Ilegible a 3 m |
 | El juego, protagonista, ocupa poco: el semáforo mide ~320 px de 1080 | Semáforo | El niño y Atxitxe no ven bien el estado |
@@ -186,3 +189,52 @@ Solo `core/cliente/**/*.css`, `core/cliente/comun/**` (SVG, fuentes) y, si hace 
 1. ¿Se aprueba la dirección "Plató de noche" (fondo azul noche sobrio, oro como acento)? ¿O quieres ver una segunda opción más alegre/clara?
 2. ¿El móvil de cada persona lleva su color de perfil como franja (propuesto) o prefieres un color por juego?
 3. ¿Mantenemos los emoji como avatares o los sustituimos más adelante por dibujos propios?
+
+## 13. Fase B: lo aplicado y lo que queda
+
+Aplicado solo en `core/cliente/**/*.css` (y variables en `comun/estilo.css`); no se tocó ningún `.js`, ni `index.html`, ni los ids/clases que usa el JS.
+
+- `estilo.css`: variables de paleta; foco de teclado dorado de 4 px.
+- `host.css`: fondo de un foco quieto (se quitan los 3 haces animados); tipografía a escala 1920 (40/32/104 px); sin trazo exterior en títulos; placa del código de sala y QR con marco oro; atriles con franja de color y panel azul fijo; botón principal oro / secundario contorno; casillas grandes en "Quién juega"; tarjetas de menú con selección oro; marcador, podio y bocadillo sin degradados.
+- `play.css`: sin marco ni cabecera "Mando" visible (queda para lectores de pantalla); botones planos con borde inferior; ficha de jugador compacta; pulsador a todo el ancho (texto oscuro sobre rojo 6,0:1); control sencillo con botones que llenan la pantalla; botones de anfitrión de contorno y más pequeños; estado de conexión (`#aviso`) como banda.
+- Semáforo: se agrandan y aplanan las luces desde `host.css` con más especificidad, porque su CSS está en `apps/buzzi/minijuegos/semaforo/` (fuera de esta tarea). Se puede borrar ese bloque cuando la app adopte el sistema.
+
+**Queda / no hecho:**
+- Los minijuegos con CSS propio (`apps/**`) siguen con su estilo; cada uno hay que revisarlo.
+- En el Semáforo, el pulsador del mando es rojo siempre (también en verde): ese color lo decide el juego, no el CSS del núcleo.
+- Los estados "tu turno" (borde dorado) y "error de conexión" (banda roja) de las maquetas necesitan que `play.js` ponga clases/atributos; no se tocó `play.js`. Hoy solo se estiliza `#aviso`.
+- `presentador.svg` sin cambios.
+- Todo validado solo en Chromium de escritorio; falta verlo en la tele y en móviles Android reales.
+
+## 14. Plató con atriles, avatar-retrato y movimiento (ampliación de Koldo)
+
+Mismo "Plató de noche"; estilo de concurso **genérico y propio** (sin imitar el aspecto, personajes, logos ni escenarios de ningún juego comercial).
+
+### Atriles
+Cada jugador (1 a 5) está "de pie" tras su atril, abajo en la tele: **avatar en marco circular que sobresale por arriba**, nombre y puntos en el frontal, franja superior con el **color del perfil**, zócalo oscuro. Se ve en sala, menú, explicación y partida (`.atril`), y en marcador (`#clasificacion .avatar`) y podio (`#clasificacion-final .escalon .avatar`). En la preparación el avatar sigue siendo texto dentro de la casilla (lo pinta `host.js` sin la clase `.avatar`).
+
+### Hueco para la foto caricaturizada (F2.2)
+- Contrato: `<span class="avatar">` que contiene **texto (emoji)** hoy o **`<img src alt="">`** mañana. No hace falta cambiar CSS.
+- Forma: círculo con borde del color del perfil (`--color-jugador`), fondo `--noche`, `overflow: hidden`; la imagen se recorta con `object-fit: cover`.
+- Tamaño: el marco mide **1,3 × `--emoji`**, y `--emoji` lo fija cada sitio. A 1920×1080: atril ≈ 104 px (`--emoji: 2.1em` de 38 px), marcador ≈ 57 px, podio ≈ 125 px.
+- Recomendación para F2.2: servir la imagen **cuadrada, ≥ 256×256 px** (se ve a ≤ 125 px, pero la tele puede ser 4K), con la cara centrada y algo de margen arriba.
+
+### Movimiento (solo `transform`/`opacity`/`translate`, sin librerías; `prefers-reduced-motion` lo desactiva)
+| Efecto | Cómo se activa | Estado |
+|---|---|---|
+| Atril se ilumina (oro, crece 7 %) | `data-efecto="iluminar"` (ya lo pone `host.js`) | hecho |
+| Atril rebota al puntuar / al entrar | `data-efecto="saltar"` (ya existe) | hecho, rebote con 3 botes |
+| Atril se apaga | `data-efecto="apagar"` (ya existe) | sin cambios |
+| **Foco en el que va ganando**: corona 👑, marco oro, sube un poco | `data-lider="true"` en el atril | CSS hecho; **falta que `host.js` lo ponga** |
+| Entrada de cada pantalla (fundido + subida de 2,5 % en 420 ms) | automática al quitar `hidden` | hecho |
+| Podio que se descubre: 3.º, 2.º, campeón (retardos 0,2 / 0,9 / 1,8 s) | automática | hecho |
+| Objeto que viaja de atril en atril ("pasa la bomba") | clase `.objeto-pasa` + `--dx`/`--dy` | utilidad hecha (ver abajo) |
+| Marcador: reordenar filas y crecer barras; confeti; micro | ya existían | sin cambios |
+
+**Objeto que pasa de atril en atril:** el juego (su `host.js`) coloca un elemento absoluto sobre el atril de origen y le añade `.objeto-pasa`; para cada pase cambia `--dx`/`--dy` (distancia en px al atril destino, p. ej. `el.style.setProperty('--dx', destino.x - origen.x + 'px')`). `translate` tiene transición de 450 ms con rebote; no hace falta nada más. El atril receptor puede recibir `data-efecto="saltar"`.
+
+### Lo que necesito de `host.js` (no lo he tocado)
+1. **Líder:** poner `atril.dataset.lider = 'true'` al/los jugadores con más puntos (y `'false'` al resto) en el mismo bucle que ya pinta los atriles. Una línea tras `atril.dataset.espectador = …`. Sin esto, el foco del ganador no se ve.
+2. (Opcional) que `host.js` envíe `data-efecto="saltar"` a quien puntúa en el marcador — hoy lo recibe quien lo pida el juego vía `atril`.
+
+El mando no cambia: sigue sin animaciones continuas.
