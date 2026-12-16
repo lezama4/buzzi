@@ -3,7 +3,7 @@
 Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra).
 Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
 
-**Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Plan v2 aprobado; perfiles decididos. Falta: DNS + subdominio.**
+**Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Plan v2 aprobado; perfiles y DNS decididos. Pendiente: decisión D+ (despliegue) anunciada por Koldo.**
 
 Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 
@@ -13,6 +13,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 - 2026-12-16 — Perfiles: **Amets** niño; **Atxitxe** (el mayor) adulto con control `sencillo`; **Leire, Belén, Koldobika** adultos con control normal. Configurable.
 - 2026-12-16 — **No habrá mandos físicos** (se quita el Gamepad de AMPLIACION_02).
 - 2026-12-16 — Contenido: los minijuegos pueden preguntar o usar datos, pero **sencillos para un niño de 10 años**. Temas favoritos: Harry Potter, Dragoi Bola y fútbol actual (este puede ser más difícil).
+- 2026-12-16 — HTTPS (F3): dominio `kbika.com` en **Cloudflare**; subdominio **`juegos.kbika.com`**. Token de API de Cloudflare con permiso mínimo (Zone.DNS:Edit solo de esa zona) en `.env` (ignorado por git).
 - 2026-12-16 — Avatares: **foto** tomada con el móvil o la tablet al empezar la partida; el juego la **deforma** (caricatura). Sin foto, emoji provisional.
 
 ## Fase 0 — Preparación (orquestador)

@@ -190,7 +190,7 @@ Se amplían [F2 contrato / F9 implementación] con: `confirmar`, `accion`, `secu
 
 ## 11. Red, HTTPS y mandos [F3 HTTPS con dominio · F9 movimiento y batería]
 
-Dominio propio + Let's Encrypt DNS-01 + registro A a la IP LAN (actualizado al arrancar); respaldo mkcert + `/instalar-certificado`; HTTP solo redirige. Indicador "🔒 Movimiento disponible". Detalle en AMPLIACION_02 §D-E; se concretará al empezar esa fase.
+Dominio: **`juegos.kbika.com`** (zona `kbika.com` en Cloudflare; token con solo Zone.DNS:Edit en `.env`). Dominio propio + Let's Encrypt DNS-01 + registro A a la IP LAN (actualizado al arrancar); respaldo mkcert + `/instalar-certificado`; HTTP solo redirige. Indicador "🔒 Movimiento disponible". Detalle en AMPLIACION_02 §D-E; se concretará al empezar esa fase.
 
 ## 12. Bots
 
