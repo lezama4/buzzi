@@ -103,18 +103,13 @@ Lo ejecuta el **supervisor**, un proceso pequeño y estable que lanza el servido
 
 Si el supervisor no puede publicar nada en el portátil, lo indica en `/admin`. El orquestador dice en Herdr "se aplicará en el próximo punto seguro". Los avisos no salen del portátil hacia ningún canal nuevo.
 
-## B5. Arranque automático (depende del SO del portátil, **pendiente de saber**)
+## B5. Arranque automático (portátil: **Windows 11**, Dell Vostro 15 3530, i7-1355U, 16 GB)
 
-- **Linux:**
-  - servicio `systemd` del supervisor con `Restart=always`;
-  - quiosco de Chromium en el autoarranque de la sesión gráfica;
-  - suspensión, salvapantallas y apagado de pantalla desactivados;
-  - `ufw` permite el 3000/443 solo desde la subred LAN.
-- **Windows:**
-  - tarea programada "al iniciar" que lanza el supervisor y se reinicia si falla;
-  - Chrome con `--kiosk` en el inicio;
-  - plan de energía sin suspensión;
-  - regla de Firewall de Windows solo para el perfil "Privada" y la subred local.
+- Tarea programada de Windows "al iniciar sesión" que lanza el supervisor y lo relanza si falla.
+- Chrome con `--kiosk` en el inicio, a pantalla completa en la salida HDMI.
+- Plan de energía sin suspensión ni apagado de pantalla; cerrar la tapa no hace nada.
+- Regla del Firewall de Windows: puertos 3000/443 solo en el perfil "Privada" y solo desde la subred local.
+- El instalador deja Node.js LTS y Git for Windows (para `git ls-remote`/`fetch` de solo lectura); son las únicas piezas externas además de Chrome.
 - La tele abre `http://localhost:3000/host`. Para Chrome, `localhost` es contexto seguro y no depende ni del DNS ni del certificado.
 - La **primera instalación** exige una única visita presencial al portátil: un comando del instalador. Después no hace falta tocarlo.
 

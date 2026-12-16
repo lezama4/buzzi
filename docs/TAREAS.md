@@ -15,6 +15,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 - 2026-12-16 — Contenido: los minijuegos pueden preguntar o usar datos, pero **sencillos para un niño de 10 años**. Temas favoritos: Harry Potter, Dragoi Bola y fútbol actual (este puede ser más difícil).
 - 2026-12-16 — HTTPS (F3): dominio `kbika.com` en **Cloudflare**; subdominio **`juegos.kbika.com`**. Token de API de Cloudflare con permiso mínimo (Zone.DNS:Edit solo de esa zona) en `.env` (ignorado por git).
 - 2026-12-16 — Avatares: **foto** tomada con el móvil o la tablet al empezar la partida; el juego la **deforma** (caricatura). Sin foto, emoji provisional.
+- 2026-12-16 — Portátil de producción: **Windows 11**, Dell Vostro 15 3530, i7-1355U, 16 GB. D4 se hace para Windows.
 
 ## Fase 0 — Preparación (orquestador)
 
