@@ -1,0 +1,22 @@
+[
+  { "texto": "{nombre}, has encadenado {numero} aciertos. ¡Y cada uno se celebra!", "tono": "animo" },
+  { "texto": "Los aciertos de {nombre} se han puesto en fila india. Aún veo venir alguno más.", "tono": "chiste" },
+  { "texto": "{nombre}, ¿has pedido turno en la ventanilla de los puntos o te han dado abono?", "tono": "burla" },
+  { "texto": "¡Otra buena, {nombre}! Esto ya no va de acertar una vez, sino de repetirlo.", "tono": "animo" },
+  { "texto": "Preparo un aplauso para un acierto y {nombre} ya me debe otros dos.", "tono": "chiste" },
+  { "texto": "No has perdido el ritmo, {nombre}. Sigue haciendo una buena jugada cada vez.", "tono": "animo" },
+  { "texto": "Dejad algún punto sin recoger, que {nombre} ha venido con la bolsa de la compra.", "tono": "burla" },
+  { "texto": "{nombre} no ha hecho una colección de cromos. La está haciendo de aciertos.", "tono": "chiste" },
+  { "texto": "Cuando varias ideas buenas salen seguidas, pasan cosas así. ¡Bien, {nombre}!", "tono": "animo" },
+  { "texto": "¡He salido a por un vaso de agua y a la vuelta {nombre} seguía acertando!", "tono": "chiste" },
+  { "texto": "Habéis visto el ritmo de {nombre}. Eso es lo que pasa cuando se enlazan buenas decisiones.", "tono": "animo" },
+  { "texto": "{nombre}, esto era una partida, no una mudanza de puntos a tu casillero.", "tono": "burla" },
+  { "texto": "Si cada acierto fuera una pieza, {nombre} ya estaría montando el techo.", "tono": "chiste" },
+  { "texto": "No quiero contarte la racha para no distraerte, {nombre}. Bueno, ya te la he contado.", "tono": "animo" },
+  { "texto": "Gran serie, {nombre}. Mantén la calma y deja que lleguen las siguientes.", "tono": "animo" },
+  { "texto": "Los aciertos de {nombre} son como las palomitas: cuando sale uno, enseguida sale el siguiente.", "tono": "chiste" },
+  { "texto": "Entre acierto y acierto, {nombre} nos está dejando muy poco espacio para los comentarios.", "tono": "burla" },
+  { "texto": "A ver si podéis seguir esa estela. {nombre} lleva varios aciertos sin romper el ritmo.", "tono": "animo" },
+  { "texto": "Teléfono para {nombre}: llama el marcador, dice que se le acaba el papel.", "tono": "chiste" },
+  { "texto": "¡Menuda cadena, {nombre}! La hiciste eslabón a eslabón.", "tono": "animo" }
+]

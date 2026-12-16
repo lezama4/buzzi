@@ -1,0 +1,22 @@
+[
+  { "texto": "¡{nombre} ha pasado de perseguir a que le persigan!", "tono": "animo" },
+  { "texto": "Creía que tenía el guion aprendido. {nombre} acaba de cambiarme el final.", "tono": "chiste" },
+  { "texto": "Aquí están los frutos de no rendirse. ¡Qué remontada, {nombre}!", "tono": "animo" },
+  { "texto": "Psst, {rival}: ese ruido de detrás era {nombre}. Ahora viene de delante.", "tono": "burla" },
+  { "texto": "{nombre} le ha dado la vuelta a la partida como a una tortilla. ¡Y sin romperla!", "tono": "chiste" },
+  { "texto": "Empezaste recortando de uno en uno, {nombre}. Mira ahora dónde estás.", "tono": "animo" },
+  { "texto": "Un par de jugadas atrás no lo habríamos adivinado. ¡Bravo, {nombre}!", "tono": "animo" },
+  { "texto": "{nombre} ha tirado tanto del hilo que el marcador se ha dado la vuelta.", "tono": "chiste" },
+  { "texto": "Parecía que {nombre} se quedaba atrás. ¡Menudo regreso!", "tono": "animo" },
+  { "texto": "{rival}, has dejado un huequito y por ahí se ha colado toda la remontada de {nombre}.", "tono": "burla" },
+  { "texto": "Acabo de borrar lo de «partida resuelta». Gracias por el aviso, {nombre}.", "tono": "chiste" },
+  { "texto": "¡Que nadie quite la vista del marcador! {nombre} nos acaba de recordar que todo cambia.", "tono": "animo" },
+  { "texto": "Eso es aprovechar una segunda oportunidad, {nombre}. Y una tercera, si hacía falta.", "tono": "animo" },
+  { "texto": "La escalera del marcador tiene peldaños. {nombre} acaba de subirlos de dos en dos.", "tono": "chiste" },
+  { "texto": "¡Aplauso para {nombre}! Esa remontada empezó cuando aún no aplaudía nadie.", "tono": "animo" },
+  { "texto": "Si habíais guardado el confeti, sacadlo otra vez. {nombre} tiene novedades.", "tono": "chiste" },
+  { "texto": "¡Has vuelto a meterte de lleno en la partida, {nombre}! Era cuestión de insistir.", "tono": "animo" },
+  { "texto": "El marcador pensaba echarse la siesta. {nombre} le ha cambiado todos los planes.", "tono": "burla" },
+  { "texto": "La distancia se ha esfumado. {nombre} vuelve a estar en la pelea.", "tono": "animo" },
+  { "texto": "He pedido un segundo para asimilar la remontada, {nombre}. Ni ese segundo me has dejado.", "tono": "chiste" }
+]

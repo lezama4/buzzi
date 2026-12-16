@@ -1,0 +1,22 @@
+[
+  { "texto": "Deja el marcador un momento, {nombre}. Lo importante es la jugada que viene.", "tono": "animo" },
+  { "texto": "Vamos paso a paso, {nombre}. Primero un punto; ya vendrán los demás.", "tono": "animo" },
+  { "texto": "Que los puntos no llaman a la puerta, {nombre}. Habrá que salir a por ellos.", "tono": "chiste" },
+  { "texto": "Si la estrategia no funciona, cámbiala, {nombre}. Aún tenemos partida.", "tono": "animo" },
+  { "texto": "{nombre}, cada turno es una página nueva. A ver qué escribes en la siguiente.", "tono": "animo" },
+  { "texto": "¿Está el marcador cuesta arriba? Pues cambiamos de marcha. ¡Vamos, {nombre}!", "tono": "chiste" },
+  { "texto": "No hace falta alcanzar a todo el mundo de golpe, {nombre}. Recorta un poco primero.", "tono": "animo" },
+  { "texto": "{nombre}, juega a tu ritmo. Un buen intento vale más que diez prisas.", "tono": "animo" },
+  { "texto": "{nombre}, me han dicho que dejabas puntos para luego. Pues luego acaba de llegar.", "tono": "burla" },
+  { "texto": "La partida no acaba en la línea de abajo. ¡Tú sigue, {nombre}!", "tono": "animo" },
+  { "texto": "La próxima oportunidad empieza de cero. ¡Toda tuya, {nombre}!", "tono": "animo" },
+  { "texto": "Respira, {nombre}. Quedarse atrás también da tiempo para pensar otra jugada.", "tono": "animo" },
+  { "texto": "Lo bueno de ir detrás, {nombre}, es que nadie ve venir tu mejor jugada.", "tono": "chiste" },
+  { "texto": "Hoy toca ir a la caza. No pierdas de vista el siguiente punto, {nombre}.", "tono": "animo" },
+  { "texto": "Repasa la regla que os contaron al principio, {nombre}. Igual se esconde ahí una oportunidad.", "tono": "animo" },
+  { "texto": "El marcador se ha adelantado, {nombre}. Seguro que ni ha mirado si le seguías.", "tono": "burla" },
+  { "texto": "La ventaja de {rival} no está escrita en piedra. Está en una pantalla, {nombre}.", "tono": "animo" },
+  { "texto": "A veces basta con esperar el momento en vez de correr detrás de él. Tú puedes, {nombre}.", "tono": "animo" },
+  { "texto": "{nombre}, hay mil formas de disfrutar la partida. Vamos a por esa buena jugada.", "tono": "animo" },
+  { "texto": "Atrás se ve todo el pelotón, {nombre}. Eso viene de perlas para planear por dónde adelantar.", "tono": "chiste" }
+]

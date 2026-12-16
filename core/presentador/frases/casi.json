@@ -1,0 +1,22 @@
+[
+  { "texto": "¡Por un pelo! {nombre}, repite la idea y afina ese remate.", "tono": "animo" },
+  { "texto": "Faltó tan poco que para medirlo voy a necesitar una regla de las diminutas.", "tono": "chiste" },
+  { "texto": "Lo has tenido al alcance, {nombre}. La próxima vez puede caer de tu lado.", "tono": "animo" },
+  { "texto": "¡{nombre} lo tenía! El punto ha salido rebotado como la última aceituna del cuenco.", "tono": "burla" },
+  { "texto": "El punto se ha asomado, ha dicho «hola» y se ha ido por donde venía.", "tono": "chiste" },
+  { "texto": "Se ha escapado al final, pero ibas bien, {nombre}. Quédate con eso.", "tono": "animo" },
+  { "texto": "Yo ya tenía el aplauso a medio abrir. Lo guardo para el siguiente intento.", "tono": "chiste" },
+  { "texto": "Eso ha sido como encestar en la papelera y que la bola salga botando.", "tono": "burla" },
+  { "texto": "Por muy poco no cuenta. ¡No cambies todo el plan por un detalle, {nombre}!", "tono": "animo" },
+  { "texto": "¿Se puede celebrar medio acierto? Yo ya había empezado a menear la pajarita.", "tono": "chiste" },
+  { "texto": "{nombre}, qué buena idea. Solo le faltaba el puntito de la i.", "tono": "animo" },
+  { "texto": "Estuvo tan cerca que me dio tiempo a decir la primera sílaba de «bravo».", "tono": "chiste" },
+  { "texto": "Había poco margen y casi lo encuentras, {nombre}. Vamos otra vez.", "tono": "animo" },
+  { "texto": "A ese intento le faltó lo mismo que a una pizza sin el último trozo: casi nada.", "tono": "burla" },
+  { "texto": "A mí me ha gustado la jugada, {nombre}. El marcador tendrá que esperar para enterarse.", "tono": "animo" },
+  { "texto": "He mirado en el bolsillo: por si acaso quedaba ahí el poquito que faltaba.", "tono": "chiste" },
+  { "texto": "La jugada estaba bien pensada, {nombre}. Ajusta el final, no el principio.", "tono": "animo" },
+  { "texto": "{nombre}, has rozado el punto. Se va con tu firma, aunque no se quede en el marcador.", "tono": "burla" },
+  { "texto": "Cuando os quedáis tan cerca, la siguiente jugada se pone interesante.", "tono": "animo" },
+  { "texto": "¡Casi! El público de mis gafas ya se estaba poniendo en pie.", "tono": "chiste" }
+]

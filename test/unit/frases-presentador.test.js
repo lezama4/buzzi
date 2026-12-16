@@ -1,0 +1,77 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+
+const directorio = new URL('../../core/presentador/frases/', import.meta.url)
+const minimos = {
+  inicio: 20,
+  'va-ganando': 20,
+  'va-perdiendo': 20,
+  remontada: 20,
+  'racha-buena': 20,
+  'racha-mala': 20,
+  casi: 20,
+  'fallo-tonto': 20,
+  'acierto-espectacular': 20,
+  empate: 20,
+  tension: 20,
+  aburrimiento: 20,
+  final: 20,
+  podio: 20,
+  'bateria-baja': 10,
+  chistes: 60,
+}
+const perfiles = ['amets', 'atxitxe', 'belen', 'koldobika', 'leire']
+const tonos = ['burla', 'animo', 'chiste', 'rima', 'dato']
+const marcadores = ['nombre', 'apodo', 'rival', 'puntos', 'numero']
+
+function leerJson(archivo) {
+  return JSON.parse(readFileSync(new URL(archivo, directorio), 'utf8'))
+}
+
+// Ignora mayúsculas, tildes y signos para detectar frases repetidas.
+function normalizar(texto) {
+  return texto.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+}
+
+test('el banco completo cumple el formato, los mínimos y no repite textos', () => {
+  const vistos = new Map()
+  function revisarTexto(texto, origen) {
+    assert.equal(typeof texto, 'string', origen)
+    const clave = normalizar(texto)
+    assert.ok(clave && texto.length <= 110, `${origen}: texto vacío o supera los 110 caracteres`)
+    const sinMarcadores = texto.replace(/\{(\w+)\}/g, (completo, nombre) => {
+      assert.ok(marcadores.includes(nombre), `${origen}: marcador no permitido ${completo}`)
+      return ''
+    })
+    assert.doesNotMatch(sinMarcadores, /[{}]/, `${origen}: marcador mal formado`)
+    assert.ok(!vistos.has(clave), `${origen} repite ${vistos.get(clave)}: ${texto}`)
+    vistos.set(clave, origen)
+  }
+
+  const archivos = readdirSync(directorio).filter(nombre => nombre.endsWith('.json'))
+  for (const tipo of [...Object.keys(minimos), 'rimas']) {
+    assert.ok(archivos.includes(`${tipo}.json`), `Falta ${tipo}.json`)
+  }
+  for (const archivo of archivos) {
+    if (archivo === 'rimas.json') continue
+    const tipo = archivo.slice(0, -5)
+    const minimo = minimos[tipo] ?? 1
+    const frases = leerJson(archivo)
+    assert.ok(Array.isArray(frases) && frases.length >= minimo, `${archivo}: mínimo ${minimo}`)
+    for (const [indice, frase] of frases.entries()) {
+      const origen = `${archivo} #${indice + 1}`
+      revisarTexto(frase?.texto, origen)
+      assert.ok(tonos.includes(frase.tono), `${origen}: tono no válido`)
+      if (tipo === 'chistes') assert.equal(frase.tono, 'chiste', origen)
+    }
+  }
+
+  const rimas = leerJson('rimas.json')
+  assert.deepEqual(Object.keys(rimas).sort(), perfiles)
+  for (const nombre of perfiles) {
+    assert.ok(Array.isArray(rimas[nombre]) && rimas[nombre].length >= 10, nombre)
+    rimas[nombre].forEach((rima, indice) => revisarTexto(rima, `rimas.json · ${nombre} #${indice + 1}`))
+  }
+})

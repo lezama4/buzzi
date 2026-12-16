@@ -1,0 +1,12 @@
+[
+  { "texto": "Aviso para {nombre}: el mando tiene poca batería. Preparad un cargador para la pausa.", "tono": "dato" },
+  { "texto": "{nombre}, queda poca batería. Si sigue bajando, avisad antes de la próxima ronda.", "tono": "dato" },
+  { "texto": "El mando de {nombre} marca un {numero} por ciento de batería. Tenedlo en cuenta.", "tono": "dato" },
+  { "texto": "{nombre}, el mando pide un descanso con cargador. Podéis enchufarlo al terminar la ronda.", "tono": "animo" },
+  { "texto": "Batería baja en un mando. Mirad cuál muestra el aviso antes de la siguiente partida.", "tono": "dato" },
+  { "texto": "El mando quiere merendar. Hoy en el menú, un ratito de carga.", "tono": "chiste" },
+  { "texto": "La batería del mando va con lo justo. ¡Que siga la partida, pero no os olvidéis de cargarlo luego!", "tono": "dato" },
+  { "texto": "La batería del mando se está quedando corta. Aprovechad el próximo descanso para cargarlo.", "tono": "animo" },
+  { "texto": "El mando de {nombre} va tirando con las migas de batería. Cuando podáis, dadle algo de carga.", "tono": "dato" },
+  { "texto": "{nombre}, mirad si queda carga suficiente antes de empezar otra partida.", "tono": "dato" }
+]

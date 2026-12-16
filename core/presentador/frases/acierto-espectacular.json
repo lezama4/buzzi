@@ -1,0 +1,22 @@
+[
+  { "texto": "¡Qué precisión, {nombre}! Si esto fuera un dibujo, no te habrías salido ni un milímetro.", "tono": "animo" },
+  { "texto": "Si el marcador tuviera manos, ahora mismo estaría aplaudiendo.", "tono": "chiste" },
+  { "texto": "No hace falta ver la repetición. Esa jugada se nos ha quedado grabada.", "tono": "animo" },
+  { "texto": "¡Zas! Acaba de aterrizar un acierto con permiso para hacer ruido.", "tono": "chiste" },
+  { "texto": "¡{nombre} ha encontrado la respuesta por el camino más corto!", "tono": "animo" },
+  { "texto": "¡Qué jugada! He levantado las cejas y casi se me salen de las gafas.", "tono": "chiste" },
+  { "texto": "Eso no se improvisa. O sí, pero entonces tiene aún más mérito.", "tono": "animo" },
+  { "texto": "Ponedle un marco a ese acierto. Yo ya le he buscado sitio en la pared.", "tono": "chiste" },
+  { "texto": "¡{nombre}, qué bien has esperado tu momento! Parecía que el juego te hacía una señal.", "tono": "animo" },
+  { "texto": "Ese acierto ha entrado sin llamar y se ha puesto en primera fila.", "tono": "chiste" },
+  { "texto": "Un aplauso, que esta jugada merece escucharse desde la cocina.", "tono": "animo" },
+  { "texto": "Iba a decir algo ingenioso, pero {nombre} se ha adelantado hasta a mi frase.", "tono": "chiste" },
+  { "texto": "¡Vaya forma de sumar! De esas que dan ganas de ponerse las pilas en la siguiente.", "tono": "animo" },
+  { "texto": "Si las jugadas llevaran pegatina, esta tendría una estrella que brilla en la oscuridad.", "tono": "chiste" },
+  { "texto": "¡Acierto de libro! {nombre}, nos acabas de enseñar cómo se hace.", "tono": "animo" },
+  { "texto": "¡Enorme! Mi pajarita se ha puesto recta ella sola.", "tono": "chiste" },
+  { "texto": "La oportunidad duró un suspiro. A {nombre} le ha sobrado aire.", "tono": "animo" },
+  { "texto": "El juego tenía una sorpresa preparada. La sorpresa se la ha llevado el juego.", "tono": "animo" },
+  { "texto": "¿Alguien tiene un rotulador? Esa jugada se subraya dos veces.", "tono": "chiste" },
+  { "texto": "¡Menudo acierto! Hasta quienes iban a por agua se han quedado a verlo.", "tono": "animo" }
+]

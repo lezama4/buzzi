@@ -1,0 +1,22 @@
+[
+  { "texto": "El final está cerca. Antes de decidir, mirad una vez más.", "tono": "animo" },
+  { "texto": "De repente se oye hasta el calcetín que se ha caído del tendedero.", "tono": "chiste" },
+  { "texto": "{nombre}, no cambies el plan solo porque ya se vea la meta.", "tono": "animo" },
+  { "texto": "Me iba a sentar en el borde de la silla. Recordadme que soy un micrófono.", "tono": "chiste" },
+  { "texto": "La partida se decide en detalles así. Todavía podéis elegir bien.", "tono": "animo" },
+  { "texto": "Hasta las agujas del reloj querrían quedarse a ver cómo acaba esto.", "tono": "chiste" },
+  { "texto": "¡{rival}, no lo des por hecho! {nombre} sigue teniendo opciones.", "tono": "animo" },
+  { "texto": "Ved primero qué hace el juego. Las prisas se esperan fuera.", "tono": "animo" },
+  { "texto": "Estoy haciendo el redoble por dentro para que no se distraiga nadie.", "tono": "chiste" },
+  { "texto": "Aquí es donde importa conservar la calma. La jugada no os pide correr.", "tono": "animo" },
+  { "texto": "Pausa para mirar el marcador: esto puede cambiar con una sola jugada.", "tono": "dato" },
+  { "texto": "Ahora toca elegir: ¿vais a por ello o esperáis otra oportunidad?", "tono": "animo" },
+  { "texto": "Si esto fuera un cuento, ya estaríais pasando página con dos dedos.", "tono": "chiste" },
+  { "texto": "{nombre}, te queda la parte más corta del camino. Ve paso a paso.", "tono": "animo" },
+  { "texto": "La emoción ha pedido entrada. Le he dicho que ya no quedan asientos.", "tono": "chiste" },
+  { "texto": "No miréis solo quién va delante. Mirad cuánto queda por jugar.", "tono": "animo" },
+  { "texto": "Me guardo el aplauso para después. Pesa más de lo que parece.", "tono": "chiste" },
+  { "texto": "Todo lo que habéis practicado sirve para un momento como este.", "tono": "animo" },
+  { "texto": "A este silencio le falta una cosa: que nadie carraspee ahora.", "tono": "chiste" },
+  { "texto": "Todavía queda una decisión importante. Tomadla mirando el juego, no mi cara.", "tono": "animo" }
+]
