@@ -167,3 +167,4 @@ Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tr
 - 2026-12-16 — F2.2 (foto) y F2.6 (catálogo) integradas; 130 tests, bots 1/3/5. F2.3 CPU a SOL, D4 instalador Windows a TERRA. Falta probar la cámara en un Android real.
 - 2026-12-16 — F2.3 integrada (137 tests; bots 1/3/5 y 1+2 CPU). Conflicto foto/CPU en play.js resuelto conservando ambos; falta mirar en navegador el panel del anfitrión con los dos bloques.
 - 2026-12-16 — F2.5 (acciones + ctx.contenido; CPU pasan por el mismo validador) y D4 (instalador, lanzador, copias diarias; supervisor/ e instalador/ van en la release) integradas; 162 tests, bots 1/3/5 y 1+2 CPU. D4.b /admin a TERRA; verificación en navegador del cierre de F2 a SOL.
+- 2026-12-16 — D4.b /admin integrada (167 tests). Verificación F2 en navegador (SOL): catálogo no se desplaza, CPU que se pierde con cambios rápidos, "Saltar foto" ambiguo → F2.F (SOL); bocadillo tapa la demo en la explicación → cola de DISEÑO.
