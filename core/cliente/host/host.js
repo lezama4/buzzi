@@ -495,6 +495,7 @@ function montarJuego(juego, esDemo) {
       if (!esDemo && vista === vistaJuego) enviarAccion(accion, datos)
     },
     sonido,
+    salidaAudio: () => vistaJuego === vista && !silencio && audio?.state === 'running' ? ganancia : null,
     presentador,
     cuentaAtras(elemento, segundos) {
       vista.temporizadores.get(elemento)?.()
@@ -687,6 +688,11 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
 
 socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
   switch (tipo) {
+    case EV.DIBUJO_TRAZOS:
+      if (escenaActual() === FASE.JUGANDO && datos?.ronda === estado.ronda) {
+        vistaJuego?.modulo?.evento?.(tipo, datos)
+      }
+      break
     case 'sonido':
       sonido(datos?.nombre)
       break

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "demo-cometa-zoom",
+    "nivel": "facil",
+    "emoji": "🪁",
+    "respuesta": "Cometa",
+    "opciones": [
+      "Paraguas",
+      "Cometa",
+      "Globo",
+      "Sombrero"
+    ]
+  }
+]

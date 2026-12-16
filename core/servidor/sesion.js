@@ -5,12 +5,15 @@ import { crearPresentador } from '../presentador/index.js'
 import { crearContenido } from './contenido/index.js'
 import { crearCpus } from './cpu.js'
 import { normalizarAccion } from '../entrada/acciones.js'
+import { acumularTrazos } from '../entrada/dibujo.js'
 import { esRegistro } from './seguridad.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
 const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
 const config = JSON.parse(readFileSync(new URL('../../config.json', import.meta.url), 'utf8'))
 const bancos = cargarBancos(new URL('../../apps/buzzi/data/', import.meta.url))
+// Las variantes de dibujo comparten palabras e historial, pero no sus demostraciones.
+const bancoDe = id => id === 'dibuja-y-acierta' ? 'pictionary-equipos' : id
 
 function cargarBancos(raiz) {
   const colecciones = new Map()
@@ -67,14 +70,20 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
   return {
     ...adaptar(coleccion => coleccion, bancos.colecciones, true),
     restanteMinijuego(id) {
-      const colecciones = [...bancos.colecciones.keys()].filter(clave => clave.startsWith(id + '/'))
+      const colecciones = [...bancos.colecciones.keys()].filter(clave => clave.startsWith(bancoDe(id) + '/'))
       // Si un banco necesario se agota, el minijuego no debe arrancar sin contenido.
-      return colecciones.length ? Math.min(...colecciones.map(clave => obtenerServicio().restante(clave))) : null
+      if (!colecciones.length) return null
+      const cantidades = colecciones.map(clave => obtenerServicio().restante(clave))
+      // En Teléfono las frases y las plantillas son alternativas para iniciar la cadena.
+      if (id === 'telefono-escacharrado') return cantidades.reduce((total, n) => total + n, 0)
+      const disponibles = Math.min(...cantidades)
+      // Hacen falta tres alternativas además de la palabra que se va a dibujar.
+      return id === 'dibuja-y-acierta' ? Math.max(0, disponibles - 3) : disponibles
     },
     paraMinijuego(id, prueba) {
       // Las rondas de prueba solo leen la demo y no alteran el historial de la partida.
       return prueba ? adaptar(() => id, bancos.demos, false)
-        : adaptar(coleccion => `${id}/${coleccion}`, bancos.colecciones, true)
+        : adaptar(coleccion => `${bancoDe(id)}/${coleccion}`, bancos.colecciones, true)
     },
   }
 }
@@ -225,6 +234,11 @@ export class Sesion {
         modo: MANDO.ENTENDIDO, texto: this.app.manifest.frase_mando,
         icono: this.app.manifest.icono, hecho: this.entendidos.has(jugadorId),
       }
+    }
+    if (mando.dibujo !== undefined || mando.dibujoPrevio !== undefined) {
+      mando = { ...mando }
+      if (mando.dibujo !== undefined) mando.dibujo = acumularTrazos(mando.dibujo)
+      if (mando.dibujoPrevio !== undefined) mando.dibujoPrevio = acumularTrazos(mando.dibujoPrevio)
     }
     const esAnfitrion = this.sala.anfitrionId === jugadorId
     return {
@@ -536,5 +550,15 @@ export class Sesion {
   input(jugadorId, input, t) {
     if (this.fase !== FASE.JUGANDO || this.espectador(jugadorId)) return
     this.llamar('onPlayerInput', juego => juego.onPlayerInput(jugadorId, input, t))
+  }
+
+  trazos(jugadorId, trazos, t, ronda) {
+    const juego = this.juego
+    if (this.fase !== FASE.JUGANDO || ronda !== this.ronda || this.espectador(jugadorId) ||
+        typeof juego?.trazos !== 'function' ||
+        !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado && !jugador.cpu)) return
+    const mando = this.llamar('getPlayerState', juego => juego.getPlayerState(jugadorId))?.mando
+    if (mando?.modo !== MANDO.DIBUJAR || mando.hecho || this.juego !== juego || ronda !== this.ronda) return
+    this.llamar('trazos', juego => juego.trazos(jugadorId, trazos, t))
   }
 }

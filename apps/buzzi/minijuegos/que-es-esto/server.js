@@ -10,7 +10,7 @@ export default class QueEsEsto extends JuegoBase {
 
   init() {
     this.ronda = 0
-    this.total = this.ctx.opciones.prueba ? 1 : RONDAS
+    this.total = this.ctx.opciones.prueba ? 1 : this.constructor.elementosPorPartida
     this.terminado = false
     this.nuevaRonda(this.ctx.ahora())
   }

@@ -1,0 +1,3 @@
+[
+  { "id": "despertador", "respuesta": "Despertador", "pista": "Me oyes al empezar el día.", "opciones": ["Despertador", "Tambor", "Gato", "Lluvia"] }
+]
