@@ -1,0 +1,39 @@
+.juego-telefono-escacharrado .telefono-titulo {
+  margin: .25em 0 .55em;
+  color: var(--oro);
+  font-size: clamp(1.7rem, 3vw, 3.2rem);
+}
+.juego-telefono-escacharrado .telefono-pasos,
+.juego-telefono-escacharrado .telefono-galeria {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .35em;
+}
+.juego-telefono-escacharrado [hidden] { display: none; }
+.juego-telefono-escacharrado .telefono-paso,
+.juego-telefono-escacharrado .telefono-tarjeta {
+  background: #192450;
+  border: 2px solid #6c7ec5;
+  border-radius: .6em;
+  padding: .5em .4em;
+  font-size: clamp(1.05rem, 1.8vw, 2rem);
+  overflow-wrap: anywhere;
+}
+.juego-telefono-escacharrado .telefono-paso[data-activo="true"] {
+  background: #ffe091;
+  color: #141733;
+  border-color: #ffe091;
+}
+.juego-telefono-escacharrado .telefono-listos { margin: .6em 0 0; }
+.juego-telefono-escacharrado .telefono-etapa { display: block; color: var(--oro); }
+.juego-telefono-escacharrado .telefono-autor { display: block; margin-bottom: .35em; }
+.juego-telefono-escacharrado .telefono-texto { margin: .45em 0 0; }
+.juego-telefono-escacharrado .telefono-tarjeta canvas { width: min(100%, 12rem, 24svh); }
+.demo-juego .juego-telefono-escacharrado .telefono-titulo { font-size: 1em; }
+.demo-juego .juego-telefono-escacharrado .telefono-galeria,
+.demo-juego .juego-telefono-escacharrado .telefono-pasos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.demo-juego .juego-telefono-escacharrado .telefono-tarjeta,
+.demo-juego .juego-telefono-escacharrado .telefono-paso { font-size: .73em; }
