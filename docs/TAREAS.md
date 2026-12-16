@@ -3,7 +3,7 @@
 Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra).
 Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
 
-**EN CURSO: integración de AMPLIACION_01 v3 y AMPLIACION_02** (contratos hechos; falta R.1 y la aprobación del plan)
+**Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Falta que Koldo apruebe el plan v2 y responda las preguntas de perfiles, DNS y controles.**
 
 Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 
@@ -36,7 +36,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | Id | Tarea | Quién | Depende de | Estado | Rama |
 |---|---|---|---|---|---|
 | I.1 | Contratos v2: ARQUITECTURA.md (v1 en ARQUITECTURA_v1.md), AGENTS.md, plan de fases | Orquestador | – | hecha | main |
-| R.1 | Refactor estructural sin funciones nuevas: server/shared/public → core/, games/data → apps/buzzi/, nombres "Juegos en Casa" y "BUZZI", quitar lo específico de iOS | SOL | 1.7 | en curso | tarea/r-1-estructura |
+| R.1 | Refactor estructural sin funciones nuevas: server/shared/public → core/, games/data → apps/buzzi/, nombres "Juegos en Casa" y "BUZZI", quitar lo específico de iOS | SOL | 1.7 | hecha | tarea/r-1-estructura |
 
 ## Plan de fases (v2, pendiente de aprobación)
 
@@ -68,3 +68,4 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 - 2026-12-16 — 1.7: TERRA 2 intentos, con 3 bots y semilla 3 nadie puntúa. Pasa a SOL tras 1.3 (regla de reparto). La puntuación de Semáforo está verificada aparte.
 - 2026-12-16 — 1.3 integrada a la primera. 1.7 enviada a SOL.
 - 2026-12-16 — 1.7 integrada (SOL). FASE 1 COMPLETA: etiqueta git `fase-1`. Contratos v2 escritos. R.1 enviada a SOL.
+- 2026-12-16 — R.1 integrada (62 tests). Fase 1 cerrada; esperando aprobación del plan v2.

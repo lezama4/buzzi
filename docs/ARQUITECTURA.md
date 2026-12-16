@@ -1,6 +1,6 @@
 # Arquitectura de "Juegos en Casa"
 
-Hasta el refactor R.1 el código sigue la v1 (docs/ARQUITECTURA_v1.md). Contrato entre módulos (v2: integra AMPLIACION_01 v3 y AMPLIACION_02). Si una tarea necesita cambiar algo de aquí, **lo cambia el orquestador** (o la tarea lo dice explícitamente) y se actualiza este documento en el mismo commit. Las marcas **[Fn]** dicen en qué fase se construye cada pieza; lo que no lleva marca ya existe.
+Contrato entre módulos (v2: integra AMPLIACION_01 v3 y AMPLIACION_02). Si una tarea necesita cambiar algo de aquí, **lo cambia el orquestador** (o la tarea lo dice explícitamente) y se actualiza este documento en el mismo commit. Las marcas **[Fn]** dicen en qué fase se construye cada pieza; lo que no lleva marca ya existe.
 
 ## 0. Qué es
 
