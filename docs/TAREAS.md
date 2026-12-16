@@ -1,9 +1,13 @@
 # Tablero de tareas
 
-Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra).
+**Único orquestador titular: GPT-6.3 Astra (`t2r`)**. Claude Opus (`t2m`) queda como consultor en espera.
+
+Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra) · **DISEÑO = `t2q`** (Claude Code, Sonnet).
 Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
 
-**Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Plan v2 aprobado; perfiles y DNS decididos. D+ integrada en documentación (D0); plan de infraestructura pendiente de aprobación.**
+**F2 cerrada** (`fase-2`, `4c4735e`). F3 no iniciada. Quedan dos decisiones independientes de Koldo: autorizar el inicio de F3 y aprobar el paso 1 de DISEÑO 2 (cabecera, `tarea/diseno-2`).
+
+Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Plan v2 aprobado; perfiles y DNS decididos. D+ integrada en documentación (D0) y plan de infraestructura aprobado.
 
 Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 
@@ -64,6 +68,13 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 | Equilibrio | Dificultad por jugador (niño/adulto) | F7 (nivel en perfiles desde F2.1; aplicarlo en cada juego) |
 | Equilibrio | Equipos mixtos | F5 |
 
+## Catálogo adicional aprobado por Koldo en ChatGPT — pendiente de planificación
+
+Se conserva el catálogo anterior y su reparto por fases. Al planificar, se conciliarán las coincidencias sin sustituir ni eliminar juegos.
+
+- **Juegos del menú:** Bingo configurable (30, 60 o 90 bolas), Parchís, Quién es quién y Penaltis (elección de dirección y potencia según la duración de la pulsación).
+- **Minijuegos de KabiBuzzi:** El precio justo (productos modernos y antiguos, precios verificados en euros y pesetas), ¿Qué pesa más?, Ruleta de palabras y Patata caliente (por casillas, sin cronómetro).
+
 ## Fase 0 — Preparación (orquestador)
 
 | Id | Tarea | Quién | Estado | Rama |
@@ -107,7 +118,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | F2.5 | Contrato de acciones (§8) + ctx.contenido conectado | SOL | F2.1, F2.T1 | hecha | tarea/f2-5-acciones |
 | F2.6 | Manifests "próximamente", nueva-app/nuevo-minijuego, docs/CONTENIDO.md | TERRA | F2.1 | hecha | tarea/f2-6-apps |
 
-## Infraestructura D+ (docs/AMPLIACION_03.md) — plan pendiente de aprobación
+## Infraestructura D+ (docs/AMPLIACION_03.md) — plan aprobado
 
 | Id | Bloque | Quién | Depende de | Estado | Acepta (punto 17) |
 |---|---|---|---|---|---|
@@ -115,14 +126,14 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | D1 | Seguridad y continuidad en el servidor: tele solo localhost/tokenTele, tokenDispositivo, validación y límites, checkpoint `sesion.json` + restaurar, BUZZI_DATOS, `/salud` `/version`, punto seguro por IPC, reloj monotónico | SOL | F2.1 | hecha | Seguridad 1-3, conservación de sala/perfiles/puntos |
 | D2 | `npm run publicar`: puertas (test, validar, bots 1/3/5), árbol de release con node_modules de producción, `release.json` con checksums, commit+tag en `estable` (sin push hasta tener repo) | TERRA | – | hecha | Releases identificadas |
 | D3 | Supervisor + actualizador: ls-remote 10 s, fetch, verificar, preparar, activar en punto seguro, salud, rollback, `fallidas.json`, limpieza; pantalla "¡BUZZI mejora!" e indicador discreto; pruebas con repo git local como "GitHub" | SOL | D1, D2 | hecha | Actualizaciones 1-14 |
-| D4 | Instalador para Windows 11: acceso directo (supervisor + Chrome quiosco, sin autoarranque), sin suspensión mientras está abierto, cortafuegos LAN, directorios, deploy key de solo lectura, copia diaria al abrir, `/admin` | SOL + TERRA | D3 | hecha (sin /admin → D4.b en curso, TERRA; sin probar en Windows) | Arranque manual, independencia |
+| D4 | Instalador para Windows 11: acceso directo (supervisor + Chrome quiosco, sin autoarranque), sin suspensión mientras está abierto, cortafuegos LAN, directorios, deploy key de solo lectura, copia diaria al abrir, `/admin` | SOL + TERRA | D3 | hecha (D4.b `/admin` integrada por TERRA; sin probar en Windows) | Arranque manual, independencia |
 | D5 | HTTPS local: lego + Cloudflare DNS-01, registro A, comprobación de resolución, vía HTTP automática en el QR, detección de capacidades en el mando | SOL (+TERRA página de estado) | D4 | router aplazado por Koldo (se prueba en la casa); falta autorizar lego | HTTPS, tablet sin giroscopio, sin vibración |
 | D6 | Medición de RTT/jitter por dispositivo + empate técnico en Semáforo | TERRA | D1 | hecha | Rendimiento 1-4 |
 | D7 | Repo privado + primera release + instalación presencial + simulacro completo midiendo tiempos | Orquestador | D1-D5, repo `lezama4/buzzi` | pendiente (repo creado y deploy key probada) | Simulacro |
 
-Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tras D1+D2 · D4 tras D3 · D5 código tras D4, prueba de router en la casa · D7 al final. F3 pierde el HTTPS (pasa a D5).
+Al cierre de F2: D0-D4 y D6 integradas. Quedan D5 (HTTPS, trasladado desde F3; prueba del router en la casa) y D7.
 
-## Plan de fases (v2, pendiente de aprobación)
+## Plan de fases (v2, aprobado)
 
 | Fase | SOL | TERRA |
 |---|---|---|
@@ -169,3 +180,4 @@ Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tr
 - 2026-12-16 — F2.5 (acciones + ctx.contenido; CPU pasan por el mismo validador) y D4 (instalador, lanzador, copias diarias; supervisor/ e instalador/ van en la release) integradas; 162 tests, bots 1/3/5 y 1+2 CPU. D4.b /admin a TERRA; verificación en navegador del cierre de F2 a SOL.
 - 2026-12-16 — D4.b /admin integrada (167 tests). Verificación F2 en navegador (SOL): catálogo no se desplaza, CPU que se pierde con cambios rápidos, "Saltar foto" ambiguo → F2.F (SOL); bocadillo tapa la demo en la explicación → cola de DISEÑO.
 - 2026-12-16 — F2.F (catálogo, CPU, "Seguir" foto) y D1.b (conexiones, Origin, límite unirse) integradas; 172 tests, bots 1/3/5 y 1+2 CPU; Origin comprobado con curl (mismo host 200, ajeno 403). Fase 2 lista para cierre.
+- 2026-12-16 — Fase 2 cerrada (`fase-2`, `4c4735e`). Por decisión de Koldo, GPT-6.3 Astra (`t2r`) asume la orquestación en exclusiva y Claude Opus (`t2m`) queda como consultor en espera.
