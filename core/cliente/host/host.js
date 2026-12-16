@@ -199,6 +199,8 @@ function pintarAtriles() {
   const escena = escenaActual()
   const enExplicacion = escena === FASE.EXPLICACION
   const listos = enExplicacion ? estado.juego?.entendidos ?? estado.entendidos ?? [] : []
+  // El foco y la corona van al que más puntos tiene (a todos si empatan); con 0 nadie lidera.
+  const maximo = Math.max(0, ...estado.jugadores.map((jugador) => jugador.puntos))
   for (const { id, avatar, nombre, puntos, color, conectado, espectador } of estado.jugadores) {
     let atril = atriles.get(id)
     if (!atril) {
@@ -220,6 +222,7 @@ function pintarAtriles() {
       nodo('span', 'separador-atril', anfitrion + fuera),
     )
     atril.dataset.conectado = conectado
+    atril.dataset.lider = puntos > 0 && puntos === maximo
     atril.dataset.listo = conectado && !espectador && listos.includes(id)
     atril.dataset.espectador = Boolean(espectador)
     const estadoAtril = espectador ? ' · Espectador' : atril.dataset.listo === 'true' ? ' · Entendido' : ''

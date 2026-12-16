@@ -108,8 +108,8 @@ for (const cantidad of [3, 5]) {
     assert.equal(recuperacion.tokenTele, tokenTele)
     const estadoRecuperado = await recuperada
     assert.equal(estadoRecuperado.jugadores.length, cantidad)
-    assert.equal(estadoRecuperado.nombreJuego, 'BUZZI')
-    assert.equal(estadoRecuperado.plataforma, 'Juegos en Casa')
+    assert.equal(estadoRecuperado.nombreJuego, 'KabiBuzzi')
+    assert.equal(estadoRecuperado.plataforma, 'KabiGames')
 
     const menu = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.MENU)
     // El orden por socket permite comprobar el rechazo antes de empezar con el anfitrión.

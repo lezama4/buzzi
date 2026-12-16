@@ -2,7 +2,7 @@
   "name": "juegos-en-casa",
   "version": "0.1.0",
   "private": true,
-  "description": "Juegos en Casa: plataforma para la tele con los móviles como mandos",
+  "description": "KabiGames: plataforma para la tele con los móviles como mandos",
   "type": "module",
   "engines": {
     "node": ">=20"

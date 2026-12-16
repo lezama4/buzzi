@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Mando · Estados</title>
+<link rel="stylesheet" href="mando.css">
+<div class="fila">
+  <main class="movil" data-j="belen"><span class="etiqueta">1 · CONECTADO (sin partida)</span>
+    <div class="yo"><span class="av">🐱</span><div><b>Belén</b><span>0 puntos</span></div><span class="estado">Conectada</span></div>
+    <div class="relleno" style="justify-content:center;text-align:center;gap:22px"><span style="font-size:120px">📺</span><h1>¡Estás dentro!</h1><p class="suave" style="font-size:26px">Mira la tele.<br>Pronto empieza el juego.</p></div>
+    <button class="bt sec">Cambiar de jugador</button>
+  </main>
+  <main class="movil" data-j="belen"><span class="etiqueta">2 · ESPERANDO (juegan otros)</span>
+    <div class="yo"><span class="av">🐱</span><div><b>Belén</b><span>7 puntos</span></div><span class="estado">Esperando</span></div>
+    <div class="relleno" style="justify-content:center;text-align:center;gap:22px"><span style="font-size:120px">⏳</span><h1>Espera tu turno</h1><p class="suave" style="font-size:26px">Ahora juega Amets.</p></div>
+  </main>
+  <main class="movil" data-j="belen" style="outline:8px solid var(--oro);outline-offset:-8px"><span class="etiqueta">3 · TU TURNO (borde dorado + vibración 40 ms)</span>
+    <div class="yo"><span class="av">🐱</span><div><b>Belén</b><span>7 puntos</span></div><span class="estado" style="color:var(--oro)">¡Tu turno!</span></div>
+    <div class="relleno" style="justify-content:center;text-align:center;gap:22px"><h1 style="font-size:56px;color:var(--oro)">¡Es tu turno!</h1><button class="bt gigante oro" style="min-height:380px">¡EMPEZAR!</button></div>
+  </main>
+  <main class="movil" data-j="belen"><span class="etiqueta">4 · ERROR (sin conexión)</span>
+    <div class="yo"><span class="av">🐱</span><div><b>Belén</b><span>7 puntos</span></div><span class="estado" style="color:var(--error)">Sin conexión</span></div>
+    <p class="banda error">⚠ Se ha cortado la conexión</p>
+    <div class="relleno" style="justify-content:center;text-align:center;gap:22px"><span style="font-size:120px">📡</span><h1>Reconectando…</h1><p class="suave" style="font-size:26px">No cierres el navegador.<br>Tu partida sigue guardada.</p></div>
+    <button class="bt oro">Probar otra vez</button>
+  </main>
+</div>
