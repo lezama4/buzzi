@@ -5,6 +5,7 @@ import { crearPresentador } from '../presentador/index.js'
 import { crearContenido } from './contenido/index.js'
 import { crearCpus } from './cpu.js'
 import { normalizarAccion } from '../entrada/acciones.js'
+import { acumularTrazos } from '../entrada/dibujo.js'
 import { esRegistro } from './seguridad.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
@@ -225,6 +226,11 @@ export class Sesion {
         modo: MANDO.ENTENDIDO, texto: this.app.manifest.frase_mando,
         icono: this.app.manifest.icono, hecho: this.entendidos.has(jugadorId),
       }
+    }
+    if (mando.dibujo !== undefined || mando.dibujoPrevio !== undefined) {
+      mando = { ...mando }
+      if (mando.dibujo !== undefined) mando.dibujo = acumularTrazos(mando.dibujo)
+      if (mando.dibujoPrevio !== undefined) mando.dibujoPrevio = acumularTrazos(mando.dibujoPrevio)
     }
     const esAnfitrion = this.sala.anfitrionId === jugadorId
     return {
@@ -536,5 +542,15 @@ export class Sesion {
   input(jugadorId, input, t) {
     if (this.fase !== FASE.JUGANDO || this.espectador(jugadorId)) return
     this.llamar('onPlayerInput', juego => juego.onPlayerInput(jugadorId, input, t))
+  }
+
+  trazos(jugadorId, trazos, t, ronda) {
+    const juego = this.juego
+    if (this.fase !== FASE.JUGANDO || ronda !== this.ronda || this.espectador(jugadorId) ||
+        typeof juego?.trazos !== 'function' ||
+        !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado && !jugador.cpu)) return
+    const mando = this.llamar('getPlayerState', juego => juego.getPlayerState(jugadorId))?.mando
+    if (mando?.modo !== MANDO.DIBUJAR || mando.hecho || this.juego !== juego || ronda !== this.ronda) return
+    this.llamar('trazos', juego => juego.trazos(jugadorId, trazos, t))
   }
 }

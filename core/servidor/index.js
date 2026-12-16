@@ -9,6 +9,7 @@ import QRCode from 'qrcode'
 import { Server } from 'socket.io'
 import { EV, FASE } from '../compartido/eventos.js'
 import { normalizarAccion } from '../entrada/acciones.js'
+import { normalizarLoteTrazos } from '../entrada/dibujo.js'
 import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint.js'
 import { directorioDatos } from './datos.js'
 import { crearFotos } from './fotos.js'
@@ -20,7 +21,7 @@ import { cargarApps, cargarJuegos, ID_JUEGO } from './registro.js'
 import { Salas } from './salas.js'
 import {
   admiteOrden, esLoopback, esRegistro, limitarAcciones, MAX_CONEXIONES, MAX_MENSAJE,
-  originPermitido,
+  normalizarEnvioDibujo, originPermitido,
   puedeSerTele, textoAcotado, validaAccion,
 } from './seguridad.js'
 
@@ -267,7 +268,14 @@ export async function arrancar({
     sala.sesion = new Sesion({
       sala, apps, registro, partidaRapida: config.partidaRapida, publicar, liberar,
       perfilesOcupados: () => salas.reservasVigentes(sala),
-      eventoHost: (tipo, datos) => sala.host?.emit(EV.HOST_EVENTO, { tipo, datos }),
+      eventoHost: (tipo, datos) => {
+        if (tipo === EV.DIBUJO_TRAZOS) {
+          // Publicar un trazo es una decisión explícita del juego; nunca un eco del móvil.
+          const trazos = normalizarLoteTrazos(datos?.trazos)
+          if (!trazos || sala.sesion.fase !== FASE.JUGANDO) return
+          sala.host?.emit(EV.HOST_EVENTO, { tipo, datos: { ronda: sala.sesion.ronda, trazos } })
+        } else sala.host?.emit(EV.HOST_EVENTO, { tipo, datos })
+      },
       eventoJugador: (id, tipo, datos) => sala.mandos.get(id)?.emit(EV.JUGADOR_EVENTO, { tipo, datos }),
     })
     return sala
@@ -294,6 +302,7 @@ export async function arrancar({
     let rondaAnterior
     let ultimaSecuencia
     const permiteAccion = limitarAcciones()
+    const permiteDibujo = limitarAcciones(24)
     const permiteUnion = limitarAcciones(5, 10_000)
     // Una conexión reemplazada deja de tener autoridad antes de que llegue su disconnect.
     const esTele = () => sala?.host === socket
@@ -472,6 +481,14 @@ export async function arrancar({
       const accion = normalizarAccion(datos)
       if (accion && admiteOrden(datos) && aceptarAccion(datos, t)) {
         sala.sesion.input(jugadorId, accion, t)
+      }
+    })
+    socket.on(EV.DIBUJO_TRAZOS, datos => {
+      if (!esMando() || accionesBloqueadas() || datos?.ronda !== sala.sesion.ronda) return
+      const envio = normalizarEnvioDibujo(datos)
+      const t = performance.now()
+      if (envio && permiteDibujo(t) && aceptarAccion(envio, t)) {
+        sala.sesion.trazos(jugadorId, envio.trazos, t, envio.ronda)
       }
     })
     socket.on('disconnect', () => {

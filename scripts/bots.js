@@ -99,8 +99,15 @@ export function elegirInput(mando, azar) {
   if (mando.modo === MANDO.FANTASMA) {
     return normalizarAccion({ tipo: INPUT.SABOTAJE, valor: elegir(mando.sabotajes)?.valor })
   }
-  // El dibujo necesita trazos, no implementados todavía.
+  // El dibujo viaja por su propio evento, no por una acción de pulsación.
   return null
+}
+
+function trazoDePrueba(indice, ronda) {
+  return [{
+    id: 'bot-' + indice + '-' + ronda.toString(36),
+    puntos: [{ x: 0.2, y: 0.68 }, { x: 0.38, y: 0.35 }, { x: 0.53, y: 0.57 }, { x: 0.75, y: 0.25 }],
+  }]
 }
 
 // Comprueba el contrato recibido por cada jugador.
@@ -259,6 +266,7 @@ export async function jugarPartida(opciones = {}) {
       const bot = { socket, perfilId: perfil.id, pendiente: null, estado: null }
       const reaccion = crearReaccion(config.semilla, indice)
       let secuencia = 0
+      let dibujoEnviado
       bots.push(bot)
 
       function recibirEstado(estado) {
@@ -266,10 +274,10 @@ export async function jugarPartida(opciones = {}) {
         if (errores.length) return rechazar(new Error(errores.join(', ')))
         const anterior = bot.estado
         bot.estado = estado
-        // Una instantánea no cambia la espera si el pulsador sigue activo.
+        // Los cambios de otros mandos no reinician un pulso o un dibujo ya programado.
         if (bot.pendiente && anterior.fase === estado.fase && anterior.faseJuego === estado.faseJuego &&
             anterior.ronda === estado.ronda &&
-            anterior.mando.modo === MANDO.PULSADOR && estado.mando.modo === MANDO.PULSADOR &&
+            anterior.mando.modo === estado.mando.modo && [MANDO.PULSADOR, MANDO.DIBUJAR].includes(estado.mando.modo) &&
             !estado.mando.hecho) return
         if (bot.pendiente) {
           clearTimeout(bot.pendiente)
@@ -284,13 +292,18 @@ export async function jugarPartida(opciones = {}) {
         if (mando.hecho) return
         const pulsador = mando.modo === MANDO.PULSADOR
         const entendido = mando.modo === MANDO.ENTENDIDO
+        const dibujo = mando.modo === MANDO.DIBUJAR && Number.isSafeInteger(ronda) && dibujoEnviado !== ronda
         const input = elegirInput(mando, azar)
-        if (!entendido && !input) return
+        if (!entendido && !dibujo && !input) return
         const espera = pulsador ? reaccion(reintento) + (config.lento ? 200 : 0)
           : config.lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
         bot.pendiente = programar(() => {
           bot.pendiente = null
           if (entendido) socket.emit(EV.JUGADOR_ENTENDIDO, {})
+          else if (dibujo) {
+            dibujoEnviado = ronda
+            socket.emit(EV.DIBUJO_TRAZOS, { trazos: trazoDePrueba(indice, ronda), ronda, seq: ++secuencia })
+          }
           else socket.emit(EV.JUGADOR_INPUT, { ...input, ronda, seq: ++secuencia })
           // Algunos juegos aceptan varias pulsaciones sin cambiar el modo del mando.
           if (pulsador) evaluar(true)

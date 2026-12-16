@@ -1,0 +1,22 @@
+.dibujo-superficie canvas {
+  display: block;
+  width: min(100%, 29rem, 48svh);
+  height: auto;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 2px solid #7283c4;
+  border-radius: .75rem;
+  background-color: #fffdf6;
+}
+.dibujo-superficie[data-editor] canvas { touch-action: none; }
+.dibujo-superficie[data-sencillo] canvas {
+  width: min(100%, 32rem, 55svh);
+  background-image:
+    linear-gradient(90deg, transparent 49.8%, #dcdff0 50%, transparent 50.2%),
+    linear-gradient(transparent 49.8%, #dcdff0 50%, transparent 50.2%);
+}
+.dibujo-superficie .dibujo-ayuda {
+  margin: .4rem 0 0;
+  text-align: center;
+  font-size: 1rem;
+}
