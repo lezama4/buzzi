@@ -30,8 +30,12 @@ export function montar(contenedor) {
   contenedor.replaceChildren(escenario)
   let ultimaBola = null
   return {
+    evento(_tipo, { voz, numero } = {}) {
+      if (voz && numero) textoBola.textContent = voz
+    },
     actualizar(datos) {
       if (!datos) return
+      if (!datos.ultima) textoBola.textContent = 'ÚLTIMA BOLA'
       titulo.textContent = datos.totalPartidas > 1 ? `PARTIDA ${datos.partida} / ${datos.totalPartidas}` : 'EL BOMBO ESTÁ EN MARCHA'
       const ganador = datos.jugadores.find(jugador => jugador.id === datos.ganador)
       estado.textContent = datos.ganador ? `¡BINGO! ${ganador?.nombre || ''}` : datos.pausa ? 'EN PAUSA' : 'EN DIRECTO · ' + ({ lenta: 'LENTA', normal: 'NORMAL', rapida: 'RÁPIDA' }[datos.velocidad] || 'NORMAL')
@@ -51,8 +55,11 @@ export function montar(contenedor) {
         tarjeta.append(nodo('h4', '', `${jugador.avatar || '●'} ${jugador.nombre}`))
         const rejilla = nodo('div', 'bingo-mini')
         rejilla.style.setProperty('--columnas', jugador.carton[0].length)
-        for (const fila of jugador.carton) for (const numero of fila) rejilla.append(nodo('span', numero ? 'marcado' : '', numero ?? ''))
-        tarjeta.append(rejilla, nodo('small', '', `${jugador.marcados} ${jugador.marcados === 1 ? "marcado" : "marcados"}`))
+        for (const numero of jugador.carton.flat()) {
+          rejilla.append(nodo('span', numero ? 'marcado' : '', numero ?? ''))
+        }
+        const resumen = jugador.marcados === 1 ? '1 marcado' : jugador.marcados + ' marcados'
+        tarjeta.append(rejilla, nodo('small', '', jugador.premio ?? resumen))
         return tarjeta
       }))
     },

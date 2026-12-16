@@ -54,6 +54,14 @@ test('el plan advierte cuando hay poco contenido y no sustituye un minijuego ago
   assert.deepEqual(manual.juegos, [])
 })
 
+test('el aviso se calcula en partidas, no en elementos individuales', () => {
+  const entrada = { ...minijuego('imagenes', { usa_contenido: true }), Clase: { elementosPorPartida: 5 } }
+  const registro = new Map([['imagenes', entrada]])
+  const plan = n => Partida.planificar(registro, ['imagenes'], 1, { modo: 'rapida' }, false, { restanteMinijuego: () => n })
+  assert.match(textoPlanBuzzi(plan(9), true), /menos de dos partidas/)
+  assert.equal(plan(10).avisos.length, 0)
+})
+
 test('la preparación consulta el historial real y no deja arrancar una selección agotada', t => {
   const dirSaves = mkdtempSync(join(tmpdir(), 'buzzi-f3-'))
   t.after(() => rmSync(dirSaves, { recursive: true, force: true }))

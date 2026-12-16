@@ -31,7 +31,7 @@ function animacion(tipo, tono) {
 }
 
 export function crearPresentador({
-  contenido, banco, ahora = () => performance.now(), aleatorio = Math.random,
+  contenido, banco, cantes = [], ahora = () => performance.now(), aleatorio = Math.random,
   charla = 'normal', jugadores = () => [], perfilHistorial = 'presentador',
   eventoHost = () => {}, eventoJugador = () => {},
 } = {}) {
@@ -63,6 +63,7 @@ export function crearPresentador({
       const { rimas = {}, ...frases } = banco ?? cargarBanco()
       contenido ??= crearContenido({ perfilHistorial, aleatorio })
       for (const [tipo, elementos] of Object.entries(frases)) cargar(tipo, elementos)
+      cargar('numero', cantes.map((texto, indice) => ({ texto, numero: indice + 1 })))
       for (const [id, textos] of Object.entries(rimas)) {
         cargar(`rima:${id}`, textos.map(texto => ({ texto, tono: 'rima' })))
       }
@@ -117,9 +118,10 @@ export function crearPresentador({
     }
     const filtro = ({ texto }) => [...texto.matchAll(MARCADOR)].every(([, clave]) =>
       Object.hasOwn(valores, clave) && tieneValor(valores[clave]))
-    const rima = mencionar && CON_RIMA.has(tipo) && aleatorio() < 0.2 && elegir(`rima:${jugadorId}`, filtro)
+    const rimar = tipo === 'bingo' || (CON_RIMA.has(tipo) && aleatorio() < 0.2)
+    const rima = mencionar && rimar && elegir(`rima:${jugadorId}`, filtro)
     const chiste = (tipo === 'aburrimiento' || tipo === 'pausa') && elegir('chistes', filtro)
-    const seleccion = rima || chiste || elegir(tipo, filtro)
+    const seleccion = rima || chiste || elegir(tipo === 'bingo' ? 'acierto-espectacular' : tipo, filtro)
     if (!seleccion) return undefined
     const { clave, frase } = seleccion
     const texto = frase.texto.replace(MARCADOR, (_, marcador) => valores[marcador])
@@ -162,6 +164,19 @@ export function crearPresentador({
   function decir(tipo, opciones) {
     const { jugadorId, datos = {}, prioridad = 'normal' } = opciones ?? {}
     const t = ahora()
+    // El bombo puede ir más rápido que la cola de comentarios. Nunca anunciar la bola anterior.
+    if (tipo === 'numero' && Number.isInteger(datos.numero) && datos.numero >= 1 && datos.numero <= cantes.length) {
+      const clave = coleccion(tipo)
+      const rima = prepararContenido() && contenido.elegir(clave, 1, { filtro: f => f.numero === datos.numero })[0]
+      const remate = rima && usarDatos(() => {
+        contenido.mostrado(clave, rima.id)
+        return rima.texto
+      })
+      const voz = '¡El ' + datos.numero + '!' + (remate ? ' ' + remate : '')
+      disponibleDesde = t + 2400
+      eventoHost(EV.PRESENTADOR, { animacion: 'hablar', voz, numero: datos.numero })
+      return
+    }
     if (prioridad === 'silencio') {
       const duracion = datos?.duracion ?? INTERVALO
       if (!Number.isFinite(duracion) || duracion < 0) return

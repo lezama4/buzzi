@@ -16,6 +16,9 @@ test('opciones de Bingo: límites de red y formatos del simulador', () => {
     assert.equal(valida(datos), false)
   }
   assert.ok(valida({ pausa: true }))
+  assert.ok(valida({ partidas: 3 }))
+  assert.equal(valida({ partidas: 2 }), false)
+  assert.equal(valida({ pausa: true, modo: 'rapida' }), false)
   assert.ok(valida({ velocidad: 'rapida' }))
   assert.throws(() => leerArgumentos(['--app', 'bingo', '--bolas', '40']))
   assert.throws(() => leerArgumentos(['--bolas', '60']))
@@ -31,6 +34,8 @@ test('Bingo conserva el formato del anfitrión, añade un rival a solas y proteg
   sesion.accion(ACCION.MENU_OK)
   assert.equal(sesion.estadoJugador('a').preparacion.bolas, 30)
   sesion.accion(ACCION.OPCIONES_APP, { bolas: 90 })
+  sesion.accion(ACCION.OPCIONES_APP, { partidas: 3 })
+  assert.equal(sesion.estadoJugador('a').preparacion.partidas, 3)
   sesion.accion(ACCION.OPCIONES_APP, { bolas: 7 })
   assert.equal(sesion.estadoHost().opciones.bolas, 90)
   sesion.accion(ACCION.MENU_OK)

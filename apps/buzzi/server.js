@@ -72,7 +72,7 @@ export default class Partida extends JuegoBase {
     return {
       yo: { ...yo }, fase: this.fase, estado,
       juego: meta ? {
-        id: meta.id, nombre: meta.nombre, numero: this.indice + 1,
+        id: meta.id, nombre: meta.nombre, numero: this.indice + 1, mandoPropio: this.actual.mandoPropio,
         total: this.secuencia.length, prueba: this.ronda?.prueba ?? false,
       } : null,
       mando: this.fase === FASE.EXPLICACION ? {
@@ -136,10 +136,10 @@ export default class Partida extends JuegoBase {
   static planificar(registro, partidaRapida, cantidad, datos, conCpu, contenido) {
     const compatibles = this.elegirMinijuegos(registro, partidaRapida, cantidad, datos, conCpu)
     const avisos = []
-    const juegos = compatibles.filter(({ meta }) => {
+    const juegos = compatibles.filter(({ meta, Clase }) => {
       if (meta.usa_contenido === false) return true
       const restante = contenido?.restanteMinijuego?.(meta.id) ?? (meta.usa_contenido ? 0 : null)
-      if (restante === null || restante >= 2) return true
+      if (restante === null || restante >= 2 * (Clase?.elementosPorPartida ?? 1)) return true
       avisos.push({ id: meta.id, nombre: meta.nombre, restante })
       return restante > 0
     })

@@ -30,6 +30,7 @@
   margin: .55vh 0;
 }
 .app-bingo .bingo-bombo { display: grid; place-items: center; gap: 1vh; font-size: 2vh; }
+.app-bingo .bingo-bola-texto { letter-spacing: normal; line-height: 1.15; text-wrap: balance; }
 .app-bingo .bingo-bola {
   display: grid;
   place-items: center;

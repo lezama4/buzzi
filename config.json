@@ -3,5 +3,5 @@
   "puerto": 3000,
   "maxJugadores": 5,
   "presentador": { "charla": "normal" },
-  "partidaRapida": ["semaforo", "quien-es-mas-probable", "que-es-esto", "el-mentiroso", "telefono-escacharrado", "isla-que-se-hunde"]
+  "partidaRapida": ["semaforo", "quien-es-mas-probable", "machaca-boton", "que-es-esto", "simon-dice", "cazador", "pasa-la-bomba", "el-mentiroso", "telefono-escacharrado", "isla-que-se-hunde"]
 }

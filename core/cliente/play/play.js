@@ -467,20 +467,28 @@ function crearPreparacionAnfitrion() {
   navegacion.append(anterior, boton('OK', activar), siguiente)
   panel.append(titulo, lista, zonaCpu)
   const bolas = document.createElement('select')
+  const partidas = document.createElement('select')
   if (estado.app.id === 'bingo') {
     const formato = document.createElement('label')
     bolas.append(new Option('30 · Rápido', 30), new Option('60 · Medio', 60), new Option('90 · Clásico', 90))
     bolas.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { bolas: Number(bolas.value) }))
     formato.append('Bolas', bolas)
-    panel.append(formato)
+    const serie = document.createElement('label')
+    partidas.append(new Option('Una', 1), new Option('Tres con puntos acumulados', 3))
+    partidas.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { partidas: Number(partidas.value) }))
+    serie.append('Partidas', partidas)
+    panel.append(formato, serie)
   }
   panel.append(navegacion, aviso, empezar)
   panel.addEventListener('focusin', evento => {
     if (controles().includes(evento.target)) ultimoControl = evento.target
   })
 
-  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas }) {
-    if (cantidadBolas) bolas.value = cantidadBolas
+  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas, partidas: total }) {
+    if (cantidadBolas) {
+      bolas.value = cantidadBolas
+      partidas.value = total
+    }
     const clave = JSON.stringify(perfiles.map(({ id, nombre, avatar }) => [id, nombre, avatar]))
     if (clave !== clavePerfiles) {
       clavePerfiles = clave
@@ -737,7 +745,7 @@ function pintarControles() {
   desmontarVista()
   vista = { clave, id }
   pintarMando(mando, true)
-  if (!espectador && (esApp || (faseJuego === FASE.JUGANDO && juego && !sencillo))) {
+  if (!espectador && (esApp || (faseJuego === FASE.JUGANDO && juego?.mandoPropio && !sencillo))) {
     cargarMandoPersonalizado(vista, id, esApp)
   }
 }

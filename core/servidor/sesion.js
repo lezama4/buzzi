@@ -113,6 +113,7 @@ export class Sesion {
     this.subronda = null
     const codigo = /^[A-Z]{4}$/.test(sala.codigo) ? sala.codigo : 'sesion'
     this.presentador = crearPresentador({
+      cantes: apps.get('bingo')?.cantes,
       ahora, charla: config.presentador?.charla, perfilHistorial: `presentador-${codigo}`,
       jugadores: () => this.jugadoresElegidos, eventoHost, eventoJugador,
     })
@@ -169,7 +170,7 @@ export class Sesion {
     return {
       perfiles: perfiles.map(perfil => ({ ...perfil })), participantes: [...this.participantes],
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
-      ...(this.app?.manifest.id === 'bingo' ? { bolas: this.opciones.bolas } : {}),
+      ...(this.app?.manifest.id === 'bingo' ? this.opciones : {}),
       admiteCpu: this.admiteCpu(Math.min(5, cantidad + Math.max(1, this.cpus.length))),
       errorPreparacion: this.errorPreparacion,
     }
@@ -285,7 +286,7 @@ export class Sesion {
     if (!app?.Clase || app.manifest.estado !== 'disponible') return
     this.app = app
     this.cpus = []
-    this.opciones = app.manifest.id === 'bingo' ? { bolas: 30 } : opcionesIniciales()
+    this.opciones = app.manifest.id === 'bingo' ? { bolas: 30, partidas: 1 } : opcionesIniciales()
     this.seleccionManual = false
     this.participantes = this.sala.jugadores.filter(jugador => jugador.conectado).map(({ id }) => id)
     this.cambiarFase(FASE.PREPARAR)
@@ -344,8 +345,9 @@ export class Sesion {
   elegirOpciones(datos) {
     let opciones
     if (this.app.manifest.id === 'bingo') {
-      if (![30, 60, 90].includes(datos?.bolas)) return
-      opciones = { bolas: datos.bolas }
+      const { bolas = this.opciones.bolas, partidas = this.opciones.partidas } = datos ?? {}
+      if (![30, 60, 90].includes(bolas) || ![1, 3].includes(partidas)) return
+      opciones = { bolas, partidas }
     } else if (datos?.modo === 'rapida') opciones = opcionesIniciales()
     else if (datos?.modo === 'manual' && Array.isArray(datos.juegos) && datos.juegos.length <= this.registro.size) {
       opciones = { modo: 'manual', juegos: [...new Set(datos.juegos.filter(id => this.registro.has(id)))] }

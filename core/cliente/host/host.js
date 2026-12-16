@@ -256,13 +256,19 @@ function pintarPreparacion() {
   editorCpu(cpu, admiteCpu, cantidad)
   const esBuzzi = app.id === 'buzzi'
   el('opciones-bingo').hidden = app.id !== 'bingo'
-  if (app.id === 'bingo') el('bolas-bingo').value = opciones.bolas
+  if (app.id === 'bingo') {
+    el('bolas-bingo').value = opciones.bolas
+    el('partidas-bingo').value = opciones.partidas
+  }
   el('opciones-app').hidden = !esBuzzi
   if (esBuzzi) {
     el('modo-app').value = opciones.modo
     el('modo-app').querySelector('[value="manual"]').disabled = !minijuegos?.length
     el('seleccion-minijuegos').hidden = opciones.modo !== 'manual'
-    pintarCasillas(el('lista-minijuegos'), minijuegos ?? [], opciones.juegos ?? [], cambiarMinijuegos)
+    const disponibles = (minijuegos ?? []).filter(meta =>
+      (meta.id === 'semaforo' || meta.jugadores_min <= cantidad + cpu.length) &&
+      meta.jugadores_max >= cantidad + cpu.length && (!cpu.length || meta.admite_cpu))
+    pintarCasillas(el('lista-minijuegos'), disponibles, opciones.juegos ?? [], cambiarMinijuegos)
   }
   pintarPerfilesOcupados(jugadores, perfilesOcupados)
   el('error-preparacion').textContent = errorPreparacion ?? ''
@@ -685,6 +691,13 @@ socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
       sonido(datos?.nombre)
       break
     case EV.PRESENTADOR:
+      if (datos?.voz && estado?.app?.id === 'bingo' && escenaActual() === FASE.JUGANDO) {
+        ocultarMensajePresentador()
+        sintesis?.cancel()
+        textoVoz = datos.voz
+        hablar()
+        vistaJuego?.modulo?.evento?.(tipo, datos)
+      }
       presentador(datos?.animacion, datos?.texto)
       break
     case 'confeti':
@@ -723,6 +736,9 @@ el('menu-siguiente').addEventListener('click', () => enviarAccion(ACCION.MENU_MO
 el('modo-app').addEventListener('change', cambiarMinijuegos)
 el('bolas-bingo').addEventListener('change', evento => {
   enviarAccion(ACCION.OPCIONES_APP, { bolas: Number(evento.target.value) })
+})
+el('partidas-bingo').addEventListener('change', evento => {
+  enviarAccion(ACCION.OPCIONES_APP, { partidas: Number(evento.target.value) })
 })
 el('preparar-volver').addEventListener('click', confirmarVuelta)
 el('preparar-empezar').addEventListener('click', () => enviarAccion(ACCION.MENU_OK))

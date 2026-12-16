@@ -6,6 +6,8 @@ const DESCANSO = 3000
 const RONDAS = 5
 
 export default class QueEsEsto extends JuegoBase {
+  static elementosPorPartida = RONDAS
+
   init() {
     this.ronda = 0
     this.total = this.ctx.opciones.prueba ? 1 : RONDAS

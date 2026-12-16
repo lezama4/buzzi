@@ -37,6 +37,32 @@ test('bancos incluyen originales y mínimos únicos de contenido', () => {
   assert.ok(frases.some(x => x.texto.includes('calcetines de distinto color')))
 })
 
+test('diez partidas consecutivas no repiten imágenes ni frases, incluso tras volver a cargar el historial', t => {
+  const dirSaves = mkdtempSync(join(tmpdir(), 'bancos-f3-'))
+  t.after(() => rmSync(dirSaves, { recursive: true, force: true }))
+  for (const [id, Clase] of [['que-es-esto', QueEsEsto], ['quien-es-mas-probable', QuienEsMasProbable]]) {
+    const vistos = new Set()
+    for (let partida = 0; partida < 10; partida++) {
+      let ahora = 0
+      const { ctx, registro } = crearCtxFalso({ jugadores: humanos, ahora: () => ahora })
+      ctx.contenido = crearContenidoDeSesion({ dirSaves }).paraMinijuego(id, false)
+      const juego = new Clase(ctx)
+      juego.init()
+      for (let ronda = 0; ronda < 5; ronda++) {
+        const elemento = juego.elemento ?? juego.frase
+        assert.ok(elemento.id && !vistos.has(elemento.id))
+        vistos.add(elemento.id)
+        ahora += 20000
+        juego.tick(ahora)
+        ahora += 4000
+        juego.tick(ahora)
+      }
+      assert.equal(registro.terminado, true)
+    }
+    assert.equal(vistos.size, 50)
+  }
+})
+
 test('imagen progresa, valida colores y revela sin mostrar la solución antes', t => {
   const p = crear(QueEsEsto, 'que-es-esto')
   t.after(p.limpiar)

@@ -4,6 +4,14 @@ import Bingo from '../apps/bingo/server.js'
 import { ACCION, FASE, INPUT, NIVEL } from '../core/compartido/eventos.js'
 import { Sesion } from '../core/servidor/sesion.js'
 import { crearCtxFalso } from './ayudas/ctx-falso.js'
+import { cargarApps } from '../core/servidor/registro.js'
+
+test('hay un cante breve diferente para cada una de las 90 bolas', async () => {
+  const { cantes } = (await cargarApps('apps')).get('bingo')
+  assert.equal(cantes.length, 90)
+  assert.equal(new Set(cantes).size, 90)
+  assert.ok(cantes.every(texto => texto.trim().length > 0 && texto.length < 60))
+})
 
 function partida(bolas = 30, jugadores = [{ id: 'a', nombre: 'Ana', conectado: true }], memoria = new Map(), opciones = {}) {
   let tiempo = 0
@@ -71,6 +79,8 @@ test('línea y bingo se validan y suman puntos; fin no depende del canto', () =>
   datos.marcados = new Set(juego.salidos)
   juego.onPlayerInput('a', { tipo: INPUT.ELEGIR, valor: 'bingo' })
   assert.equal(registro.puntos[1].puntos, 100)
+  assert.equal(juego.getHostState().juego.estado.jugadores[0].premio, '¡Cartón de oro!')
+  assert.equal(registro.presentador.at(-1).tipo, 'bingo')
   avanzar(4000)
   assert.equal(registro.terminado, true)
   const otra = partida()

@@ -34,6 +34,16 @@ function entorno(t, { banco, aleatorio = () => 0, ...opciones } = {}) {
 
 const textos = mensajes => mensajes.map(({ texto }) => texto)
 
+test('el bingo canta cada bola en el acto, sin reciclar la rima al repetir el número', t => {
+  const { motor, mensajes, avanzar } = entorno(t, { banco: {}, cantes: ['Uno', 'Dos'] })
+  motor.decir('numero', { datos: { numero: 2 } })
+  avanzar(2500)
+  motor.decir('numero', { datos: { numero: 1 } })
+  avanzar(2500)
+  motor.decir('numero', { datos: { numero: 2 } })
+  assert.deepEqual(mensajes.map(m => m.voz), ['¡El 2! Dos', '¡El 1! Uno', '¡El 2!'])
+})
+
 test('respeta cuatro segundos, prioridad y FIFO entre frases de igual prioridad', t => {
   const { motor, avanzar, mensajes } = entorno(t, { banco: {
     inicio: [frase('Inicio')], baja: [frase('Baja')], normal: [frase('Normal')],

@@ -6,6 +6,8 @@ const DESCANSO = 4000
 const RONDAS = 5
 
 export default class QuienEsMasProbable extends JuegoBase {
+  static elementosPorPartida = RONDAS
+
   init() {
     this.ronda = 0
     this.total = this.ctx.opciones.prueba ? 1 : RONDAS

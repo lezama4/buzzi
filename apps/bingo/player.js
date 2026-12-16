@@ -27,19 +27,23 @@ export function montar(contenedor, api) {
       const idPropio = yo?.id
       if (!mando?.carton) return
       titulo.textContent = mando.totalPartidas > 1 ? `TU CARTÓN · PARTIDA ${mando.partida}/${mando.totalPartidas}` : 'TU CARTÓN'
-      aviso.textContent = mando.ganador ? (mando.ganador === idPropio ? '¡Has cantado bingo!' : '¡Han cantado bingo!') : mando.bloqueo ? 'Cante falso: espera a la siguiente bola' : mando.pausa ? 'Partida en pausa' : mando.aviso || 'Marca los números que salgan'
+      const parado = Boolean(mando.ganador) || mando.pausa
+      if (mando.ganador) aviso.textContent = mando.ganador === idPropio ? '¡Has cantado bingo!' : '¡Han cantado bingo!'
+      else if (mando.pausa) aviso.textContent = 'Partida en pausa'
+      else if (mando.bloqueo) aviso.textContent = 'Cante falso: espera a la siguiente bola'
+      else aviso.textContent = mando.aviso || (mando.automatico ? 'Tus números se marcan solos' : 'Marca los números que salgan')
       carton.style.setProperty('--columnas', mando.carton[0].length)
       carton.replaceChildren(...mando.carton.flat().map(numero => {
         if (numero === null) return document.createElement('span')
         const marcado = mando.marcados.includes(numero)
-        const elemento = boton(String(numero), numero, marcado ? 'bingo-casilla marcada' : 'bingo-casilla', Boolean(mando.ganador) || !mando.salidos.includes(numero))
+        const elemento = boton(String(numero), numero, marcado ? 'bingo-casilla marcada' : 'bingo-casilla', parado || !mando.salidos.includes(numero))
         elemento.setAttribute('aria-pressed', String(marcado))
         return elemento
       }))
       controles.replaceChildren(
-        boton('¡LÍNEA!', 'linea', 'bingo-linea', Boolean(mando.ganador) || mando.bloqueo || mando.lineaCantada),
-        boton('¡BINGO!', 'bingo', 'bingo-cantar', Boolean(mando.ganador) || mando.bloqueo),
-        boton(`Marcado automático: ${mando.automatico ? 'sí' : 'no'}`, 'auto', 'bingo-auto', Boolean(mando.ganador)),
+        boton('¡LÍNEA!', 'linea', 'bingo-linea', parado || mando.bloqueo || mando.lineaCantada),
+        boton('¡BINGO!', 'bingo', 'bingo-cantar', parado || mando.bloqueo),
+        boton(`Marcado automático: ${mando.automatico ? 'sí' : 'no'}`, 'auto', 'bingo-auto', parado),
       )
     },
     desmontar() { contenedor.replaceChildren() },

@@ -67,7 +67,7 @@ export default class Bingo extends JuegoBase {
     this.jugadores = new Map(this.ctx.jugadores().map(jugador => [jugador.id, {
       jugador, carton: cartonUnico(this.bolas, this.ctx.aleatorio, this.cartonesUsados), marcados: new Set(),
       automatico: anteriores?.get(jugador.id)?.automatico ?? (jugador.nivel === NIVEL.NINO || jugador.control === 'sencillo' || jugador.cpu),
-      bloqueoHasta: 0, lineaCantada: false, aviso: '', cpuDesde: 0,
+      bloqueoHasta: 0, cantosFalsos: 0, lineaCantada: false, aviso: '', cpuDesde: 0,
     }]))
     this.ganador = null
     this.terminarEn = null
@@ -95,11 +95,18 @@ export default class Bingo extends JuegoBase {
     if (ahora < this.proxima) return
     const numero = this.bombo.pop()
     this.salidos.push(numero)
+    let aciertos = 0
+    let cerca
     for (const datos of this.jugadores.values()) {
-      if (datos.automatico && datos.carton.flat().includes(numero)) datos.marcados.add(numero)
+      const acierto = datos.carton.flat().includes(numero)
+      if (acierto) aciertos++
+      if (datos.automatico && acierto) datos.marcados.add(numero)
+      datos.racha = acierto ? (datos.racha ?? 0) + 1 : 0
+      datos.aviso = ''
       datos.cpuDesde = ahora + 1000
       const faltan = datos.carton.flat().filter(n => Number.isInteger(n) && !this.salidos.includes(n)).length
       if (faltan === 1 && !datos.casiAvisado) {
+        cerca = datos.jugador.id
         datos.casiAvisado = true
         datos.aviso = '¡Te falta una!'
         this.ctx.eventoJugador(datos.jugador.id, EV.SUSURRO, { texto: datos.aviso })
@@ -108,7 +115,28 @@ export default class Bingo extends JuegoBase {
     this.proxima = ahora + INTERVALOS[this.velocidad]
     if (!this.bombo.length) this.finSinCanto = ahora + 15000
     this.ctx.presentador?.('numero', { datos: { numero } })
+    if (this.velocidad !== 'rapida') this.comentar(aciertos, cerca)
     this.ctx.actualizar()
+  }
+
+  comentar(aciertos, cerca) {
+    const orden = [...this.jugadores.values()].sort((a, b) => b.marcados.size - a.marcados.size)
+    const racha = orden.find(datos => datos.racha >= 3)
+    if (cerca) this.ctx.presentador('casi', { jugadorId: cerca })
+    else if (racha) this.ctx.presentador('racha-buena', { jugadorId: racha.jugador.id })
+    else if (this.salidos.length % 5 === 0) {
+      const primero = orden[0]
+      const ultimo = orden.at(-1)
+      if (!aciertos) this.ctx.presentador('sin-marca', { prioridad: 'baja' })
+      else if (primero.marcados.size === ultimo.marcados.size || this.salidos.length % 15 === 0) {
+        this.ctx.presentador('pausa', { prioridad: 'baja' })
+      } else {
+        const lider = this.salidos.length % 10 === 0
+        this.ctx.presentador(lider ? 'va-ganando' : 'va-perdiendo', {
+          jugadorId: (lider ? primero : ultimo).jugador.id, prioridad: 'baja',
+        })
+      }
+    }
   }
 
   accion(accion, datos) {
@@ -137,7 +165,11 @@ export default class Bingo extends JuegoBase {
     const valor = input.valor
     if (valor === 'auto') {
       datos.automatico = !datos.automatico
-      if (datos.automatico) for (const n of datos.carton.flat()) if (this.salidos.includes(n)) datos.marcados.add(n)
+      if (datos.automatico) {
+        for (const n of datos.carton.flat()) {
+          if (this.salidos.includes(n)) datos.marcados.add(n)
+        }
+      }
     } else if (Number.isInteger(valor)) {
       if (!datos.carton.flat().includes(valor) || !this.salidos.includes(valor)) return
       if (datos.marcados.has(valor)) datos.marcados.delete(valor)
@@ -147,6 +179,7 @@ export default class Bingo extends JuegoBase {
       const completa = fila => fila.filter(Number.isInteger).every(numero => datos.marcados.has(numero) && this.salidos.includes(numero))
       const valido = valor === 'linea' ? datos.carton.some(completa) : datos.carton.every(completa)
       if (!valido) {
+        datos.cantosFalsos++
         datos.bloqueoHasta = this.salidos.length + 1
         this.ctx.presentador?.('fallo-tonto', { jugadorId: id })
       } else if (valor === 'linea') {
@@ -162,7 +195,7 @@ export default class Bingo extends JuegoBase {
         this.terminarEn = this.ctx.ahora() + 4000
         this.ctx.eventoHost('sonido', { nombre: 'fanfarria' })
         this.ctx.eventoHost('confeti', {})
-        this.ctx.presentador?.('final', { jugadorId: id })
+        this.ctx.presentador('bingo', { jugadorId: id, prioridad: 'alta' })
       }
     } else return
     this.ctx.actualizar()
@@ -188,6 +221,15 @@ export default class Bingo extends JuegoBase {
       id: jugador.id, nombre: jugador.nombre, avatar: jugador.avatar, color: jugador.color,
       carton: carton.map(fila => fila.map(n => marcados.has(n) ? n : null)), marcados: marcados.size,
     }))
+    if (this.ganador) {
+      const minimo = Math.min(...jugadores.map(j => j.marcados))
+      const falsos = Math.max(...[...this.jugadores.values()].map(j => j.cantosFalsos))
+      for (const j of jugadores) {
+        if (j.id === this.ganador) j.premio = '¡Cartón de oro!'
+        else if (falsos && this.jugadores.get(j.id).cantosFalsos === falsos) j.premio = '¡Voz de ensayo!'
+        else if (j.marcados === minimo) j.premio = '¡Paciencia de campeón!'
+      }
+    }
     return { fase: FASE.JUGANDO, juego: { id: 'bingo', meta: this.ctx.meta, estado: {
       partida: this.ronda, totalPartidas: this.totalPartidas, bolas: this.bolas, salidos: [...this.salidos], ultima: this.salidos.at(-1) ?? null,
       jugadores, ganador: this.ganador ?? null, pausa: this.pausa, velocidad: this.velocidad,
