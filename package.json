@@ -8,8 +8,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node server/index.js",
-    "test": "node --test \"test/**/*.test.js\" \"games/**/*.test.js\" \"scripts/**/*.test.js\"",
+    "start": "node core/servidor/index.js",
+    "test": "node --test \"test/**/*.test.js\" \"apps/**/*.test.js\" \"scripts/**/*.test.js\"",
     "bots": "node scripts/bots.js",
     "validar": "node scripts/validar.js",
     "nuevo-juego": "node scripts/nuevo-juego.js"

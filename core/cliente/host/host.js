@@ -1,4 +1,4 @@
-import { ACCION, EV, FASE } from '/shared/eventos.js'
+import { ACCION, EV, FASE } from '/core/compartido/eventos.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 
 const el = (id) => document.getElementById(id)
@@ -173,7 +173,7 @@ function montarJuego(juego, esDemo) {
   contenedor.className = 'juego-' + juego.id
   el(esDemo ? 'demo-juego' : 'minijuego').replaceChildren(contenedor)
 
-  const ruta = '/games/' + encodeURIComponent(juego.id)
+  const ruta = '/apps/buzzi/minijuegos/' + encodeURIComponent(juego.id)
   const css = document.createElement('link')
   css.rel = 'stylesheet'
   css.href = ruta + '/host.css'

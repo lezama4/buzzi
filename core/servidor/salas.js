@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto'
-import { FASE, NIVEL } from '../shared/eventos.js'
+import { FASE, NIVEL } from '../compartido/eventos.js'
 
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 const COLORES = ['#1565c0', '#e65100', '#2e7d32', '#ad1457', '#6a1b9a', '#00695c', '#795548', '#616161']

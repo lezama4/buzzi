@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import test from 'node:test'
 import { io } from 'socket.io-client'
-import { ACCION, EV, FASE, MANDO } from '../../shared/eventos.js'
-import { arrancar } from '../../server/index.js'
+import { ACCION, EV, FASE, MANDO } from '../../core/compartido/eventos.js'
+import { arrancar } from '../../core/servidor/index.js'
 
 function esperar(socket, evento, cumple) {
   return new Promise((resolve, reject) => {
@@ -23,7 +23,7 @@ function esperar(socket, evento, cumple) {
 
 for (const cantidad of [3, 8]) {
   test('Socket.IO: partida, recuperación y podio con ' + cantidad + ' mandos', { timeout: 12000 }, async (t) => {
-    const app = await arrancar({ puerto: 0, dirJuegos: 'test/fixtures/games' })
+    const app = await arrancar({ puerto: 0, dirJuegos: 'test/fixtures/minijuegos' })
     const origen = 'http://127.0.0.1:' + app.puerto
     const sockets = []
     t.after(async () => {
@@ -45,20 +45,23 @@ for (const cantidad of [3, 8]) {
     assert.match(sala, /^[A-HJ-NP-Z]{4}$/)
     assert.equal(new URL(urls.play).searchParams.get('sala'), sala)
     if (cantidad === 3) {
-      const catalogo = await (await fetch(origen + '/api/juegos')).json()
+      const catalogo = await (await fetch(origen + '/api/minijuegos')).json()
       assert.deepEqual(catalogo.map(({ id }) => id), ['eco'])
-      for (const ruta of ['/shared/eventos.js', '/socket.io/socket.io.js',
-        '/games/eco/meta.json', '/games/eco/host.js', '/games/eco/host.css']) {
+      const eco = '/apps/buzzi/minijuegos/eco'
+      for (const ruta of ['/core/compartido/eventos.js', '/socket.io/socket.io.js',
+        '/core/cliente/comun/estilo.css', eco + '/meta.json', eco + '/host.js', eco + '/host.css']) {
         assert.equal((await fetch(origen + ruta)).status, 200, ruta)
       }
-      for (const [ruta, modulo] of [['/host', '/host/host.js'], ['/play?sala=' + sala, '/play/play.js']]) {
+      for (const [ruta, modulo] of [['/host', '/core/cliente/host/host.js'], ['/play?sala=' + sala, '/core/cliente/play/play.js']]) {
         const shell = await fetch(origen + ruta)
         assert.equal(shell.status, 200)
         assert.ok((await shell.text()).includes(modulo))
         assert.equal((await fetch(origen + modulo)).status, 200)
       }
-      assert.equal((await fetch(origen + '/games/eco/server.js')).status, 404)
-      const mandoOpcional = await fetch(origen + '/games/eco/player.js')
+      for (const ruta of [eco + '/server.js', '/api/juegos', '/apps/buzzi/data/que-es-esto/elementos.json']) {
+        assert.equal((await fetch(origen + ruta)).status, 404, ruta)
+      }
+      const mandoOpcional = await fetch(origen + eco + '/player.js')
       assert.equal(mandoOpcional.status, 404)
       assert.equal(await mandoOpcional.text(), 'Not Found')
       const qr = await fetch(origen + '/qr.svg?texto=' + encodeURIComponent(urls.play))

@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
-import { ACCION, FASE, MANDO } from '../shared/eventos.js'
+import { ACCION, FASE, MANDO } from '../compartido/eventos.js'
 
 const contenidoCache = new Map()
 const CORTINILLA_MS = 2500
 
 function contenido(id, nombre) {
   if (!/^[\w-]+$/.test(nombre)) throw new Error('Nombre de contenido no válido.')
-  const ruta = new URL(`../data/${id}/${nombre}.json`, import.meta.url)
+  const ruta = new URL(`../../apps/buzzi/data/${id}/${nombre}.json`, import.meta.url)
   if (!contenidoCache.has(ruta.href)) {
     contenidoCache.set(ruta.href, JSON.parse(readFileSync(ruta, 'utf8')))
   }

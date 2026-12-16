@@ -1,9 +1,6 @@
-import { existsSync } from 'node:fs'
+import JuegoBase from '../../../../core/compartido/JuegoBase.js'
+import { MANDO } from '../../../../core/compartido/eventos.js'
 
-// La misma ficha se puede copiar a games/eco para probarla a mano.
-const raiz = existsSync(new URL('../../server/JuegoBase.js', import.meta.url)) ? '../..' : '../../../..'
-const { default: JuegoBase } = await import(raiz + '/server/JuegoBase.js')
-const { MANDO } = await import(raiz + '/shared/eventos.js')
 const TOTAL = 3
 
 export default class Eco extends JuegoBase {

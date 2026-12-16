@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { ACCION, FASE, MANDO } from '../../shared/eventos.js'
-import { Partida } from '../../server/partida.js'
-import { Salas } from '../../server/salas.js'
-import { cargarJuegos } from '../../server/registro.js'
+import { ACCION, FASE, MANDO } from '../../core/compartido/eventos.js'
+import { Partida } from '../../core/servidor/partida.js'
+import { Salas } from '../../core/servidor/salas.js'
+import { cargarJuegos } from '../../core/servidor/registro.js'
 
-const juegosEco = fileURLToPath(new URL('../fixtures/games', import.meta.url))
+const juegosEco = fileURLToPath(new URL('../fixtures/minijuegos', import.meta.url))
 const crear = async (cantidad = 2) => {
   const registro = await cargarJuegos(juegosEco)
   const salas = new Salas()
@@ -32,6 +32,24 @@ test('partida rápida: filtra juegos inexistentes y los incompatibles por aforo'
   compatible.accion(ACCION.EMPEZAR, { modo: 'rapida' })
   assert.equal(compatible.estadoHost().juego.id, 'eco')
   assert.equal(compatible.estadoHost().juego.total, 1)
+})
+
+test('partida: lee el contenido desde los datos de BUZZI', async () => {
+  const { partida } = await crear()
+  const { meta, Clase } = partida.registro.get('eco')
+  partida.registro.set('que-es-esto', {
+    meta: { ...meta, id: 'que-es-esto' },
+    Clase: class extends Clase {
+      getHostState() {
+        return { conContenido: this.ctx.contenido('elementos').length > 0 }
+      }
+    },
+  })
+
+  partida.accion(ACCION.EMPEZAR, { modo: 'manual', juegos: ['que-es-esto'] })
+  partida.accion(ACCION.SIGUIENTE)
+  partida.accion(ACCION.SALTAR)
+  assert.deepEqual(partida.estadoHost().juego.estado, { conContenido: true })
 })
 
 test('partida: fases, entendidos, prueba sin puntos, explicación corta y ronda final x2', async () => {
