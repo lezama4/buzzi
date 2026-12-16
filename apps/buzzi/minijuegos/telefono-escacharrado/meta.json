@@ -3,15 +3,18 @@
   "nombre": "Teléfono escacharrado",
   "tipo": "dibujo",
   "jugadores_min": 3,
-  "jugadores_max": 8,
-  "duracion_aprox": 420,
+  "jugadores_max": 5,
+  "duracion_aprox": 80,
+  "admite_cpu": false,
+  "usa_contenido": true,
   "admite_equipos": false,
   "admite_eliminacion": false,
   "icono": "📞",
   "frase_mando": "Escribe, dibuja o adivina lo que te toque.",
   "explicacion": [
-    "Escribid una frase, el siguiente la dibuja, el siguiente adivina el dibujo…",
-    "¡Y al final veremos en qué se ha convertido!"
+    "Inventa una frase o elige una sugerencia. Cada persona empieza una cadena.",
+    "Dibuja la frase que te llega; después, interpreta otro dibujo sin ver la frase original.",
+    "Al final se muestran todas las cadenas en la tele."
   ],
   "explicacion_corta": "¡Otra cadena de dibujos! A ver qué sale esta vez.",
   "consejo_nino": "No hace falta dibujar bien: dibuja lo más importante y grande.",
