@@ -17,6 +17,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 - 2026-12-16 — Avatares: **foto** tomada con el móvil o la tablet al empezar la partida; el juego la **deforma** (caricatura). Sin foto, emoji provisional.
 - 2026-12-16 — Portátil de producción: **Windows 11**, Dell Vostro 15 3530, i7-1355U, 16 GB. D4 se hace para Windows.
 - 2026-12-16 — **Nada al arrancar el portátil**: BUZZI se abre a mano con un acceso directo. El router se deja para probarlo en la casa; hasta entonces se juega por `http://IP:3000` (sin control por movimiento).
+- 2026-12-16 — GitHub: cuenta personal **lezama4**, repo privado `lezama4/buzzi`. Este PC publica con una deploy key de escritura solo de ese repo (`~/.ssh/buzzi_github`, host `github-buzzi`); identidad local del repo `lezama4 <lezama4@users.noreply.github.com>`. Los 75 commits anteriores llevan autor Berritzen: decidir antes del primer push.
 
 ## Fase 0 — Preparación (orquestador)
 
@@ -72,7 +73,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | D4 | Instalador para Windows 11: acceso directo (supervisor + Chrome quiosco, sin autoarranque), sin suspensión mientras está abierto, cortafuegos LAN, directorios, deploy key de solo lectura, copia diaria al abrir, `/admin` | SOL + TERRA | D3 | pendiente | Arranque manual, independencia |
 | D5 | HTTPS local: lego + Cloudflare DNS-01, registro A, comprobación de resolución, vía HTTP automática en el QR, detección de capacidades en el mando | SOL (+TERRA página de estado) | D4 | router aplazado por Koldo (se prueba en la casa); falta autorizar lego | HTTPS, tablet sin giroscopio, sin vibración |
 | D6 | Medición de RTT/jitter por dispositivo + empate técnico en Semáforo | TERRA | D1 | pendiente | Rendimiento 1-4 |
-| D7 | Repo privado + primera release + instalación presencial + simulacro completo midiendo tiempos | Orquestador | D1-D5, cuenta GitHub | bloqueada (cuenta GitHub) | Simulacro |
+| D7 | Repo privado + primera release + instalación presencial + simulacro completo midiendo tiempos | Orquestador | D1-D5, repo `lezama4/buzzi` | pendiente (repo y deploy key) | Simulacro |
 
 Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tras D1+D2 · D4 tras D3 · D5 código tras D4, prueba de router en la casa · D7 al final. F3 pierde el HTTPS (pasa a D5).
 

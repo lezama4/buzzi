@@ -15,7 +15,7 @@ Convenciones del proyecto: @AGENTS.md · Contratos: docs/ARQUITECTURA.md · Tabl
 
 - Peticiones de Koldo: llegan pegadas en este panel, también durante una noche de juegos. Flujo: "Empiezo: …" → delegar (o hacerlo si es mínimo) → probar → revisar → merge → `npm run publicar` → avisos breves aquí (empiezo, bloqueo, validado, publicada vX, aplicada o "se aplicará en el próximo punto seguro", rollback) → resumen final de 3-5 líneas copiable. Nada de canales nuevos.
 - Publicar = solo yo, solo desde `main` limpio, solo con las validaciones de §B3 en verde. Un merge a `main` no es una release.
-- Nunca usar infraestructura ni cuentas de Berritzen, ni el VPS. GitHub: cuenta personal de Koldo (pendiente de confirmar).
+- Nunca usar infraestructura ni cuentas de Berritzen, ni el VPS. GitHub: cuenta personal de Koldo, `lezama4` (repo privado `lezama4/buzzi`, remoto por el host SSH `github-buzzi`).
 - Nunca dar por bueno HTTPS local ni rendimiento sin dispositivos reales. Nunca inventar resultados.
 
 ## Cierre de fases
