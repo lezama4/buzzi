@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
-import { ACCION, FASE, MANDO } from '../shared/eventos.js'
+import { ACCION, FASE, MANDO } from '../compartido/eventos.js'
 
 const contenidoCache = new Map()
 const CORTINILLA_MS = 2500
 
 function contenido(id, nombre) {
   if (!/^[\w-]+$/.test(nombre)) throw new Error('Nombre de contenido no válido.')
-  const ruta = new URL(`../data/${id}/${nombre}.json`, import.meta.url)
+  const ruta = new URL(`../../apps/buzzi/data/${id}/${nombre}.json`, import.meta.url)
   if (!contenidoCache.has(ruta.href)) {
     contenidoCache.set(ruta.href, JSON.parse(readFileSync(ruta, 'utf8')))
   }
@@ -40,14 +40,14 @@ export class Partida {
     // El getter puede cerrar la ronda; compón la instantánea después de llamarlo.
     const ronda = this.ronda
     const estado = ronda && this.llamarJuego('getHostState', () => ronda.juego.getHostState())
-    const { codigo, urls, ips, ipElegida, nombreJuego, anfitrionId } = this.sala
+    const { codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId } = this.sala
     const marcador = [FASE.MARCADOR, FASE.PODIO].includes(this.fase)
       ? this.sala.jugadores.map(({ id, puntos }) => ({
         jugadorId: id, puntos, puntosAntes: this.puntosAntes.get(id) ?? puntos,
       })).sort((a, b) => b.puntos - a.puntos)
       : []
     return {
-      sala: codigo, urls, ips, ipElegida, nombreJuego, fase: this.fase,
+      sala: codigo, urls, ips, ipElegida, nombreJuego, plataforma, fase: this.fase,
       jugadores: this.jugadores(), anfitrionId, marcador,
       juego: this.actual ? {
         id: this.actual.meta.id, meta: this.actual.meta, numero: this.indice + 1,

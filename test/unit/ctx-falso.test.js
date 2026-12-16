@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { crearCtxFalso } from '../ayudas/ctx-falso.js'
-import Eco from '../fixtures/games/eco/server.js'
+import Eco from '../fixtures/minijuegos/eco/server.js'
 
 test('ctx falso: controla reloj y azar, recoge efectos y termina la ronda', () => {
   let reloj = 40

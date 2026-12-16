@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import Juego from './server.js'
-import { crearCtxFalso } from '../../test/ayudas/ctx-falso.js'
+import { crearCtxFalso } from '../../../../test/ayudas/ctx-falso.js'
 
 // Prepara dos jugadores y una hora falsa que el test puede adelantar.
 function preparar() {

@@ -1,14 +1,15 @@
 import { randomInt, randomUUID } from 'node:crypto'
-import { FASE, NIVEL } from '../shared/eventos.js'
+import { FASE, NIVEL } from '../compartido/eventos.js'
 
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 const COLORES = ['#1565c0', '#e65100', '#2e7d32', '#ad1457', '#6a1b9a', '#00695c', '#795548', '#616161']
 
 export class Salas {
-  constructor({ maxJugadores = 8, nombreJuego = '¡PULSA!', ips = [], puerto = 3000 } = {}) {
+  constructor({ maxJugadores = 8, nombreJuego = 'BUZZI', plataforma, ips = [], puerto = 3000 } = {}) {
     this.salas = new Map()
     this.maxJugadores = maxJugadores
     this.nombreJuego = nombreJuego
+    this.plataforma = plataforma
     this.ips = ips.length ? ips : ['127.0.0.1']
     this.puerto = puerto
   }
@@ -24,7 +25,7 @@ export class Salas {
     } while (this.salas.has(codigo))
     const sala = {
       codigo, fase: FASE.SALA, jugadores: [], anfitrionId: null,
-      nombreJuego: this.nombreJuego, ips: this.ips,
+      nombreJuego: this.nombreJuego, plataforma: this.plataforma, ips: this.ips,
     }
     this.elegirIp(sala, this.ips[0])
     this.salas.set(codigo, sala)

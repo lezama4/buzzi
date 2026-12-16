@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import JuegoBase from './JuegoBase.js'
+import JuegoBase from '../compartido/JuegoBase.js'
 
 export const ID_JUEGO = /^[a-z0-9-]+$/
 

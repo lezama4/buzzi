@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tele</title>
-  <link rel="stylesheet" href="/comun/estilo.css">
-  <link rel="stylesheet" href="/host/host.css">
+  <link rel="stylesheet" href="/core/cliente/comun/estilo.css">
+  <link rel="stylesheet" href="/core/cliente/host/host.css">
   <script src="/socket.io/socket.io.js" defer></script>
-  <script type="module" src="/host/host.js"></script>
+  <script type="module" src="/core/cliente/host/host.js"></script>
 </head>
 <body>
   <div class="focos" aria-hidden="true"><i></i><i></i><i></i></div>
   <main class="plato">
     <header class="cabecera">
-      <h1 id="nombre-juego"></h1>
+      <div>
+        <span id="nombre-plataforma"></span>
+        <h1 id="nombre-juego"></h1>
+      </div>
       <div class="ajustes">
         <button id="silencio" type="button" aria-label="Silenciar sonido" aria-pressed="false">🔊</button>
         <button id="pantalla-completa" type="button" hidden>Pantalla completa</button>
@@ -65,7 +68,7 @@
       <ul id="jugadores"></ul>
     </aside>
     <aside id="presentador" class="presentador">
-      <img class="micro" src="/comun/presentador.svg" width="240" height="270" alt="Presentador: un micrófono con gafas">
+      <img class="micro" src="/core/cliente/comun/presentador.svg" width="240" height="270" alt="Presentador: un micrófono con gafas">
       <p id="mensaje-presentador" class="bocadillo" role="status" hidden></p>
     </aside>
     <div id="celebracion" class="confeti" aria-hidden="true" hidden></div>

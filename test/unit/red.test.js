@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ipsLan } from '../../server/red.js'
+import { ipsLan } from '../../core/servidor/red.js'
 
 const red = (address, family = 'IPv4', internal = false) => ({ address, family, internal })
 

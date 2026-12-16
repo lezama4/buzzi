@@ -7,33 +7,33 @@ import { fileURLToPath } from 'node:url'
 import express from 'express'
 import QRCode from 'qrcode'
 import { Server } from 'socket.io'
-import { EV } from '../shared/eventos.js'
+import { EV } from '../compartido/eventos.js'
 import { Partida } from './partida.js'
 import { ipsLan } from './red.js'
 import { cargarJuegos, ID_JUEGO } from './registro.js'
 import { Salas } from './salas.js'
 
-const raiz = fileURLToPath(new URL('../', import.meta.url))
+const raiz = fileURLToPath(new URL('../../', import.meta.url))
+const cliente = join(raiz, 'core', 'cliente')
+const buzzi = join(raiz, 'apps', 'buzzi')
 const config = JSON.parse(readFileSync(join(raiz, 'config.json'), 'utf8'))
 const archivosJuego = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'meta.json'])
 
 export async function arrancar({
   puerto = Number(process.env.PORT ?? config.puerto),
-  dirJuegos = join(raiz, 'games'),
+  dirJuegos = join(buzzi, 'minijuegos'),
 } = {}) {
   const directorio = resolve(dirJuegos)
   const registro = await cargarJuegos(directorio)
   const app = express()
 
   for (const vista of ['host', 'play']) {
-    const carpeta = join(raiz, 'public', vista)
-    app.get(`/${vista}`, (_req, res) => res.sendFile(join(carpeta, 'index.html')))
-    app.use(`/${vista}`, express.static(carpeta))
+    app.get(`/${vista}`, (_req, res) => res.sendFile(join(cliente, vista, 'index.html')))
   }
-  app.use('/shared', express.static(join(raiz, 'shared')))
-  app.use('/comun', express.static(join(raiz, 'public', 'comun')))
+  app.use('/core/compartido', express.static(join(raiz, 'core', 'compartido')))
+  app.use('/core/cliente', express.static(cliente))
   // Solo se publican las vistas del juego, nunca su código de servidor.
-  app.get('/games/:id/:archivo', (req, res, next) => {
+  app.get('/apps/buzzi/minijuegos/:id/:archivo', (req, res, next) => {
     const { id, archivo } = req.params
     if (!ID_JUEGO.test(id) || !archivosJuego.has(archivo)) return res.sendStatus(404)
     res.sendFile(`${id}/${archivo}`, { root: directorio }, (error) => {
@@ -42,12 +42,12 @@ export async function arrancar({
       else if (error) next(error)
     })
   })
-  app.get('/data/:id/svg/:archivo', (req, res) => {
+  app.get('/apps/buzzi/data/:id/svg/:archivo', (req, res) => {
     const { id, archivo } = req.params
     if (!ID_JUEGO.test(id) || !/^[\w-]+\.svg$/i.test(archivo)) return res.sendStatus(404)
-    res.sendFile(`${id}/svg/${archivo}`, { root: join(raiz, 'data') })
+    res.sendFile(`${id}/svg/${archivo}`, { root: join(buzzi, 'data') })
   })
-  app.get('/api/juegos', (_req, res) => res.json([...registro.values()].map(({ meta }) => meta)))
+  app.get('/api/minijuegos', (_req, res) => res.json([...registro.values()].map(({ meta }) => meta)))
   app.get('/qr.svg', async (req, res) => {
     const { texto } = req.query
     if (typeof texto !== 'string' || !texto.trim() || texto.length > 1024) return res.sendStatus(400)
@@ -65,7 +65,7 @@ export async function arrancar({
   puerto = servidor.address().port
 
   const salas = new Salas({
-    maxJugadores: config.maxJugadores, nombreJuego: config.nombre,
+    maxJugadores: config.maxJugadores, plataforma: config.plataforma,
     ips: ipsLan(networkInterfaces()), puerto,
   })
 

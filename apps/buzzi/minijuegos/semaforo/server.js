@@ -1,5 +1,5 @@
-import JuegoBase from '../../server/JuegoBase.js'
-import { MANDO, NIVEL } from '../../shared/eventos.js'
+import JuegoBase from '../../../../core/compartido/JuegoBase.js'
+import { MANDO, NIVEL } from '../../../../core/compartido/eventos.js'
 
 const TOTAL_RONDAS = 5
 const ROJO_MIN_MS = 2000

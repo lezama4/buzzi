@@ -13,7 +13,7 @@ import {
   validarTodo,
 } from './validar.js'
 
-const meta = JSON.parse(readFileSync('games/semaforo/meta.json', 'utf8'))
+const meta = JSON.parse(readFileSync('apps/buzzi/minijuegos/semaforo/meta.json', 'utf8'))
 
 test('acepta una ficha válida', () => {
   assert.deepEqual(validarMeta(meta, 'semaforo'), [])
@@ -71,18 +71,23 @@ for (const { nombre, validar, bueno, malo } of casos) {
 }
 
 test('detecta una ficha incorrecta y un JSON roto', () => {
-  const raiz = mkdtempSync(join(tmpdir(), 'pulsa-validar-'))
+  const raiz = mkdtempSync(join(tmpdir(), 'jec-validar-'))
   try {
-    mkdirSync(join(raiz, 'games', 'juego'), { recursive: true })
-    mkdirSync(join(raiz, 'data'), { recursive: true })
-    writeFileSync(join(raiz, 'games', 'juego', 'meta.json'), '{}')
-    writeFileSync(join(raiz, 'data', 'roto.json'), '{')
-    assert.equal(validarTodo(raiz).errores.length > 1, true)
+    mkdirSync(join(raiz, 'apps/buzzi/minijuegos/juego'), { recursive: true })
+    mkdirSync(join(raiz, 'apps/buzzi/data'), { recursive: true })
+    writeFileSync(join(raiz, 'apps/buzzi/minijuegos/juego', 'meta.json'), '{}')
+    writeFileSync(join(raiz, 'apps/buzzi/data', 'roto.json'), '{')
+    const resultado = validarTodo(raiz)
+    assert.ok(resultado.errores.some(error => error.startsWith('apps/buzzi/minijuegos/juego/meta.json:')))
+    assert.ok(resultado.errores.some(error => error.startsWith('apps/buzzi/data/roto.json:')))
   } finally {
     rmSync(raiz, { recursive: true, force: true })
   }
 })
 
 test('acepta los datos de la raíz del proyecto', () => {
-  assert.deepEqual(validarTodo().errores, [])
+  const resultado = validarTodo()
+  assert.deepEqual(resultado.errores, [])
+  assert.ok(resultado.correctos.includes('apps/buzzi/minijuegos/semaforo/meta.json'))
+  assert.ok(resultado.correctos.includes('apps/buzzi/data/que-es-esto/elementos.json'))
 })

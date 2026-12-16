@@ -1,4 +1,4 @@
-import { COLORES, MANDO } from '/shared/eventos.js'
+import { COLORES, MANDO } from '/core/compartido/eventos.js'
 
 function elemento(tipo, texto) {
   const nodo = document.createElement(tipo)

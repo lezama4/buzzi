@@ -1,7 +1,10 @@
-// Valida los JSON de data/ y los meta.json de games/. Uso: npm run validar
+// Valida los datos y las fichas de minijuegos de BUZZI. Uso: npm run validar
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
+
+const RUTA_DATOS = 'apps/buzzi/data'
+const RUTA_MINIJUEGOS = 'apps/buzzi/minijuegos'
 
 // Comprueba que un texto tenga contenido visible.
 function esTexto(valor) {
@@ -147,10 +150,10 @@ export const VALIDADORES = {
 // Comprueba los recursos SVG y avisa si faltan elementos por nivel.
 function revisarContenido(raiz, ruta, datos, errores, avisos) {
   if (!Array.isArray(datos)) return
-  if (ruta === 'data/que-es-esto/elementos.json') {
+  if (ruta === `${RUTA_DATOS}/que-es-esto/elementos.json`) {
     datos.forEach((elemento, posicion) => {
       if (!esObjeto(elemento) || !esTexto(elemento.svg)) return
-      const base = resolve(raiz, 'data/que-es-esto/svg')
+      const base = resolve(raiz, `${RUTA_DATOS}/que-es-esto/svg`)
       const destino = resolve(base, elemento.svg)
       // Impide que el nombre del SVG escape del directorio de recursos.
       if (!destino.startsWith(base + sep) || !existsSync(destino)) {
@@ -158,7 +161,7 @@ function revisarContenido(raiz, ruta, datos, errores, avisos) {
       }
     })
   }
-  if (!['data/que-es-esto/elementos.json', 'data/pictionary-equipos/palabras.json'].includes(ruta)) return
+  if (![`${RUTA_DATOS}/que-es-esto/elementos.json`, `${RUTA_DATOS}/pictionary-equipos/palabras.json`].includes(ruta)) return
   const minimo = ruta.includes('pictionary') ? 30 : 10
   for (const nivel of ['facil', 'normal']) {
     const cantidad = datos.filter(elemento => elemento?.nivel === nivel).length
@@ -204,15 +207,15 @@ export function validarTodo(raiz = process.cwd()) {
     for (const entrada of readdirSync(directorio, { withFileTypes: true })) {
       const ruta = relativa ? `${relativa}/${entrada.name}` : entrada.name
       if (entrada.isDirectory()) recorrer(join(directorio, entrada.name), ruta)
-      else if (entrada.isFile() && entrada.name.endsWith('.json')) revisar(`data/${ruta}`, VALIDADORES[ruta])
+      else if (entrada.isFile() && entrada.name.endsWith('.json')) revisar(`${RUTA_DATOS}/${ruta}`, VALIDADORES[ruta])
     }
   }
-  recorrer(join(raiz, 'data'))
-  const juegos = join(raiz, 'games')
+  recorrer(join(raiz, RUTA_DATOS))
+  const juegos = join(raiz, RUTA_MINIJUEGOS)
   if (existsSync(juegos)) {
     for (const entrada of readdirSync(juegos, { withFileTypes: true })) {
       if (entrada.isDirectory()) {
-        revisar(`games/${entrada.name}/meta.json`, meta => validarMeta(meta, entrada.name))
+        revisar(`${RUTA_MINIJUEGOS}/${entrada.name}/meta.json`, meta => validarMeta(meta, entrada.name))
       }
     }
   }

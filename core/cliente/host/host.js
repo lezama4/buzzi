@@ -1,4 +1,4 @@
-import { ACCION, EV, FASE } from '/shared/eventos.js'
+import { ACCION, EV, FASE } from '/core/compartido/eventos.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 
 const el = (id) => document.getElementById(id)
@@ -12,8 +12,8 @@ const vistas = {
 }
 
 const socket = window.io({ autoConnect: false })
-const claveSala = 'pulsa:host:sala'
-const claveSilencio = 'pulsa:host:silencio'
+const claveSala = 'jec:host:sala'
+const claveSilencio = 'jec:host:silencio'
 const plato = document.querySelector('.plato')
 const micro = el('presentador').querySelector('.micro')
 const mensajePresentador = el('mensaje-presentador')
@@ -173,7 +173,7 @@ function montarJuego(juego, esDemo) {
   contenedor.className = 'juego-' + juego.id
   el(esDemo ? 'demo-juego' : 'minijuego').replaceChildren(contenedor)
 
-  const ruta = '/games/' + encodeURIComponent(juego.id)
+  const ruta = '/apps/buzzi/minijuegos/' + encodeURIComponent(juego.id)
   const css = document.createElement('link')
   css.rel = 'stylesheet'
   css.href = ruta + '/host.css'
@@ -313,8 +313,9 @@ socket.on('connect_error', () => {
 socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   estado = nuevoEstado
   el('conexion').textContent = ''
+  el('nombre-plataforma').textContent = estado.plataforma
   el('nombre-juego').textContent = estado.nombreJuego
-  document.title = estado.nombreJuego + ' — Tele'
+  document.title = `${estado.nombreJuego} — ${estado.plataforma}`
   const { fase, juego } = estado
   pintarAtriles()
   const clave = JSON.stringify([estado.sala, fase, juego?.id, juego?.numero, juego?.prueba, juego?.yaJugado])

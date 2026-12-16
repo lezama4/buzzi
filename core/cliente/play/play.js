@@ -1,4 +1,4 @@
-import { ACCION, EV, FASE, NIVEL } from '/shared/eventos.js'
+import { ACCION, EV, FASE, NIVEL } from '/core/compartido/eventos.js'
 import { boton, crearPintorMando } from './mando.js'
 
 const socket = window.io({ autoConnect: false })
@@ -12,9 +12,9 @@ const ficha = porId('ficha')
 const controles = porId('controles')
 const anfitrion = porId('anfitrion')
 const salaUrl = new URLSearchParams(location.search).get('sala')?.trim().toUpperCase()
-const claveSala = 'pulsa:sala'
-const claveId = 'pulsa:jugadorId'
-const canal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('pulsa:mandos') : null
+const claveSala = 'jec:sala'
+const claveId = 'jec:jugadorId'
+const canal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('jec:mandos') : null
 const errores = {
   'sala-no-existe': 'Esa sala no existe. Mira el código en la tele.',
   'nombre-repetido': 'Ese nombre ya está en uso. Elige otro.',
@@ -159,7 +159,7 @@ function selectorJuegos() {
     cargado = true
     mensaje.textContent = 'Cargando juegos…'
     try {
-      const respuesta = await fetch('/api/juegos')
+      const respuesta = await fetch('/api/minijuegos')
       if (!respuesta.ok) throw new Error('Catálogo no disponible')
       const juegos = await respuesta.json()
       mensaje.textContent = juegos.length ? '' : 'No hay juegos disponibles.'
@@ -242,7 +242,7 @@ const pintarMando = crearPintorMando(controles, {
 const modulos = new Map()
 
 async function cargarMandoPersonalizado(actual, id) {
-  const base = '/games/' + encodeURIComponent(id) + '/'
+  const base = '/apps/buzzi/minijuegos/' + encodeURIComponent(id) + '/'
   if (!modulos.has(id)) modulos.set(id, import(base + 'player.js').catch(() => null))
   const modulo = await modulos.get(id)
   if (vista !== actual || !modulo?.montar) return

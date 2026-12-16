@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import Semaforo from './server.js'
-import { MANDO, NIVEL } from '../../shared/eventos.js'
-import { crearCtxFalso } from '../../test/ayudas/ctx-falso.js'
+import { MANDO, NIVEL } from '../../../../core/compartido/eventos.js'
+import { crearCtxFalso } from '../../../../test/ayudas/ctx-falso.js'
 
 function preparar(jugadores = [{ id: 'a' }, { id: 'b' }], opciones = {}, aleatorio = () => 0) {
   let hora = 0

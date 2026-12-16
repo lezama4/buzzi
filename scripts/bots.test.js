@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { MANDO, FASE } from '../shared/eventos.js'
+import { MANDO, FASE } from '../core/compartido/eventos.js'
 import { leerArgumentos, crearAzar, crearReaccion, elegirInput, comprobarEstadoJugador, jugarPartida } from './bots.js'
 
 test('lee opciones y rechaza valores inválidos', () => {
@@ -57,20 +57,20 @@ test('comprueba el contrato del jugador', () => {
 
 for (const jugadores of [3, 8]) {
   test(`simula eco con ${jugadores} jugadores`, { timeout: 15000 }, async () => {
-    const resultado = await jugarPartida({ jugadores, juego: 'eco', juegosDir: 'test/fixtures/games', semilla: 1 })
+    const resultado = await jugarPartida({ jugadores, juego: 'eco', juegosDir: 'test/fixtures/minijuegos', semilla: 1 })
     assert.equal(resultado.ok, true, resultado.errores.join(', '))
     assert.equal(resultado.clasificacion.length, jugadores)
   })
 }
 
 test('completa una ronda de prueba antes de la partida real', { timeout: 15000 }, async () => {
-  const resultado = await jugarPartida({ jugadores: 3, juego: 'eco', juegosDir: 'test/fixtures/games', prueba: true })
+  const resultado = await jugarPartida({ jugadores: 3, juego: 'eco', juegosDir: 'test/fixtures/minijuegos', prueba: true })
   assert.equal(resultado.ok, true, resultado.errores.join(', '))
   assert.equal(resultado.clasificacion.length, 3)
 })
 
 test('los bots vuelven a intentar el pulsador hasta completar eco', { timeout: 20000 }, async () => {
-  const resultado = await jugarPartida({ jugadores: 3, ninos: 1, juego: 'eco', juegosDir: 'test/fixtures/games', semilla: 1 })
+  const resultado = await jugarPartida({ jugadores: 3, ninos: 1, juego: 'eco', juegosDir: 'test/fixtures/minijuegos', semilla: 1 })
   assert.equal(resultado.ok, true, resultado.errores.join(', '))
   assert.ok(resultado.clasificacion.some(({ puntos }) => puntos > 20), 'un bot debió pulsar más de una vez')
 })

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FASE, NIVEL } from '../../shared/eventos.js'
-import { Salas } from '../../server/salas.js'
+import { FASE, NIVEL } from '../../core/compartido/eventos.js'
+import { Salas } from '../../core/servidor/salas.js'
 
 test('crea códigos no ambiguos y usa solo IP de LAN anunciadas', () => {
   const salas = new Salas({ puerto: 4567, ips: ['192.168.1.20', '10.0.0.1'] })

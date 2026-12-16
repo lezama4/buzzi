@@ -1,15 +1,15 @@
 {
-  "name": "pulsa",
+  "name": "juegos-en-casa",
   "version": "0.1.0",
   "private": true,
-  "description": "¡PULSA! Juego de fiesta para la tele con los móviles como mandos",
+  "description": "Juegos en Casa: plataforma para la tele con los móviles como mandos",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "start": "node server/index.js",
-    "test": "node --test \"test/**/*.test.js\" \"games/**/*.test.js\" \"scripts/**/*.test.js\"",
+    "start": "node core/servidor/index.js",
+    "test": "node --test \"test/**/*.test.js\" \"apps/**/*.test.js\" \"scripts/**/*.test.js\"",
     "bots": "node scripts/bots.js",
     "validar": "node scripts/validar.js",
     "nuevo-juego": "node scripts/nuevo-juego.js"
