@@ -10,6 +10,7 @@ import { Server } from 'socket.io'
 import { EV, FASE } from '../compartido/eventos.js'
 import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint.js'
 import { directorioDatos } from './datos.js'
+import { crearFotos } from './fotos.js'
 import { Sesion } from './sesion.js'
 import { crearMedidor } from './latencia.js'
 import { ipsLan } from './red.js'
@@ -27,6 +28,7 @@ const buzzi = join(directorioApps, 'buzzi')
 const config = JSON.parse(readFileSync(join(raiz, 'config.json'), 'utf8'))
 const archivosApp = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'manifest.json'])
 const archivosJuego = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'meta.json'])
+const HOST_LOCAL = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
 
 function cargarVersion() {
   try {
@@ -48,6 +50,11 @@ export async function arrancar({
   dirDatos = directorioDatos(),
   intervaloPing = 2000,
 } = {}) {
+  const salirDuranteInicio = () => process.exit(0)
+  if (typeof process.send === 'function') {
+    if (!process.connected) salirDuranteInicio()
+    process.once('disconnect', salirDuranteInicio)
+  }
   const directorio = resolve(dirJuegos)
   const registro = await cargarJuegos(directorio)
   const apps = await cargarApps(directorioApps)
@@ -108,9 +115,24 @@ export async function arrancar({
   puerto = servidor.address().port
 
   const salas = new Salas({ plataforma: config.plataforma, ips: ipsLan(networkInterfaces()), puerto })
+  const fotos = crearFotos({ dirDatos, perfiles: salas.perfiles })
+  app.get('/fotos/:perfilId.jpg', (req, res) => {
+    res.set({ 'Cache-Control': 'no-store', 'Cross-Origin-Resource-Policy': 'same-origin',
+      'X-Content-Type-Options': 'nosniff' })
+    // Los mandos suben fotos por Socket.IO, pero solo la tele del portátil puede leerlas.
+    if (!puedeSerTele(req.socket.remoteAddress) || !HOST_LOCAL.test(req.headers.host)) return res.sendStatus(404)
+    const foto = fotos.leerFoto(req.params.perfilId)
+    if (!foto) return res.sendStatus(404)
+    res.type('jpeg').send(foto)
+  })
   let salaActiva
   let seguroAnterior
   let faseAnterior
+  let actualizacionLista
+  let bloqueoActualizacion
+  let comprobandoActivacion = process.env.BUZZI_COMPROBANDO_ACTIVACION === '1' && typeof process.send === 'function'
+  let estadoSupervisor
+  const accionesBloqueadas = () => comprobandoActivacion || !!bloqueoActualizacion
   const enviarIPC = mensaje => {
     if (typeof process.send === 'function' && process.connected) process.send(mensaje, () => {})
   }
@@ -129,13 +151,51 @@ export async function arrancar({
     seguroAnterior = seguro
   }
 
+  function cancelarActualizacion() {
+    if (!bloqueoActualizacion) return
+    clearTimeout(bloqueoActualizacion)
+    bloqueoActualizacion = undefined
+    salaActiva?.host?.emit(EV.HOST_MEJORANDO, { activo: false })
+  }
+
   function recibirIPC(mensaje) {
-    if (mensaje?.tipo === 'checkpoint' && guardar()) {
-      enviarIPC({ tipo: 'checkpoint-ok' })
+    const intento = mensaje?.intento
+    const correlacion = Number.isSafeInteger(intento) && intento >= 0 ? { intento } : {}
+    switch (mensaje?.tipo) {
+      case 'salir':
+        void salirIPC()
+        break
+      case 'checkpoint':
+        if (guardar()) enviarIPC({ tipo: 'checkpoint-ok', ...correlacion })
+        break
+      case 'actualizacion-lista':
+        if (!textoAcotado(mensaje.version, 80)) return
+        actualizacionLista = { version: mensaje.version }
+        salaActiva?.host?.emit(EV.HOST_ACTUALIZACION_LISTA, actualizacionLista)
+        break
+      case 'mejorando':
+        if (!estadoSeguro(salaActiva?.sesion.fase) || bloqueoActualizacion) return
+        // Confirma el punto seguro solo tras reservarlo para que no empiece otra partida.
+        bloqueoActualizacion = setTimeout(cancelarActualizacion, 15_000).unref()
+        salaActiva.host?.emit(EV.HOST_MEJORANDO, { activo: true })
+        enviarIPC({ tipo: 'mejorando-ok', ...correlacion })
+        break
+      case 'cancelar-actualizacion':
+        cancelarActualizacion()
+        break
+      case 'activacion-confirmada':
+        comprobandoActivacion = false
+        break
+      case 'estado-supervisor': {
+        const { actual, anterior, preparada, seguro, proximaConsultaMs } = mensaje
+        estadoSupervisor = { actual, anterior, preparada, seguro, proximaConsultaMs }
+        break
+      }
     }
   }
 
   function preparar(sala) {
+    for (const jugador of sala.jugadores) jugador.foto = fotos.fotoPerfil(jugador.id)
     sala.mandos = new Map()
     const medidores = new Map()
     const avisos = new Map()
@@ -192,7 +252,11 @@ export async function arrancar({
     if (salaActiva.jugadores.length) salaActiva.sesion.fase = FASE.MENU
     faseAnterior = salaActiva.sesion.fase
   }
-  if (typeof process.send === 'function') process.on('message', recibirIPC)
+  if (typeof process.send === 'function') {
+    process.off('disconnect', salirDuranteInicio)
+    process.on('message', recibirIPC)
+    process.on('disconnect', salirIPC)
+  }
   comprobarFase()
 
   let cerrando
@@ -265,6 +329,8 @@ export async function arrancar({
       if (anterior && anterior !== socket) anterior.disconnect(true)
       const { codigo, urls, ips, ipElegida, tokenTele } = sala
       responder(ack, { ok: true, sala: codigo, urls, ips, ipElegida, tokenTele })
+      if (actualizacionLista) socket.emit(EV.HOST_ACTUALIZACION_LISTA, actualizacionLista)
+      if (bloqueoActualizacion) socket.emit(EV.HOST_MEJORANDO, { activo: true })
       sala.sesion.notificar()
     })
 
@@ -300,6 +366,7 @@ export async function arrancar({
       if (sala !== resultado.sala || jugadorId !== resultado.jugadorId) desvincular()
       sala = resultado.sala
       jugadorId = resultado.jugadorId
+      sala.jugadores.find(({ id }) => id === jugadorId).foto = fotos.fotoPerfil(jugadorId)
       if (!datos.tokenDispositivo) sala.reiniciarLatencia(jugadorId)
       const anterior = sala.mandos.get(jugadorId)
       sala.mandos.set(jugadorId, socket)
@@ -310,13 +377,43 @@ export async function arrancar({
       sala.sesion.cambioJugadores()
     })
 
+    socket.on(EV.JUGADOR_FOTO, (datos, ack) => {
+      if (!esMando()) return responder(ack, { ok: false, error: 'no-autorizado' })
+      if (!esRegistro(datos)) return responder(ack, { ok: false, error: 'foto-invalida' })
+      if (!permiteAccion(performance.now())) return responder(ack, { ok: false, error: 'foto-frecuencia' })
+      const resultado = fotos.guardarFoto(jugadorId, datos.datos)
+      if (!resultado.ok) return responder(ack, resultado)
+      sala.jugadores.find(({ id }) => id === jugadorId).foto = resultado.foto
+      salas.registrarUso(sala, jugadorId)
+      responder(ack, resultado)
+      sala.sesion.notificar()
+    })
+
+    socket.on(EV.ANFITRION_BORRAR_FOTO, (datos, ack) => {
+      if (!esTele() && !(esMando() && jugadorId === sala.anfitrionId)) {
+        return responder(ack, { ok: false, error: 'no-autorizado' })
+      }
+      if (!esRegistro(datos)) return responder(ack, { ok: false, error: 'foto-invalida' })
+      if (!permiteAccion(performance.now())) return responder(ack, { ok: false, error: 'foto-frecuencia' })
+      const resultado = fotos.borrarFoto(datos.perfilId)
+      responder(ack, resultado)
+      if (!resultado.ok) return
+      const jugador = sala.jugadores.find(({ id }) => id === datos.perfilId)
+      if (jugador?.foto) {
+        jugador.foto = null
+        sala.sesion.notificar()
+      }
+    })
+
     socket.on(EV.HOST_ACCION, datos => {
       const t = performance.now()
-      if (esTele() && validaAccion(datos) && aceptarAccion(datos, t)) sala.sesion.accion(datos.accion, datos.datos)
+      if (!accionesBloqueadas() && esTele() && validaAccion(datos) && aceptarAccion(datos, t)) {
+        sala.sesion.accion(datos.accion, datos.datos)
+      }
     })
     socket.on(EV.ANFITRION_ACCION, datos => {
       const t = performance.now()
-      if (esMando() && jugadorId === sala.anfitrionId && validaAccion(datos) && aceptarAccion(datos, t)) {
+      if (!accionesBloqueadas() && esMando() && jugadorId === sala.anfitrionId && validaAccion(datos) && aceptarAccion(datos, t)) {
         sala.sesion.accion(datos.accion, datos.datos)
       }
     })
@@ -347,26 +444,36 @@ export async function arrancar({
     console.log(`Tele: http://localhost:${puerto}/host · Mandos: http://${ip}:${puerto}/play`)
   }
 
+  function salirIPC() {
+    guardar()
+    return cerrar().then(() => process.exit(0), () => process.exit(1))
+  }
+
+  function cerrar() {
+    if (!cerrando) {
+      clearInterval(intervalo)
+      clearInterval(ping)
+      process.off('message', recibirIPC)
+      process.off('disconnect', salirIPC)
+      cancelarActualizacion()
+      cerrando = Promise.resolve().then(async () => {
+        try {
+          salaActiva?.sesion.cerrar()
+        } finally {
+          await io.close()
+        }
+      })
+    }
+    return cerrando
+  }
+
   return {
     servidor,
     puerto,
+    get estadoSupervisor() { return estadoSupervisor },
+    solicitarEstadoSupervisor: () => enviarIPC({ tipo: 'estado-supervisor' }),
     latencia: id => salaActiva?.latencia(id) ?? null,
-    cerrar() {
-      if (!cerrando) {
-        // Detén los ticks antes de limpiar los juegos y cerrar las conexiones.
-        clearInterval(intervalo)
-        clearInterval(ping)
-        process.off('message', recibirIPC)
-        cerrando = Promise.resolve().then(async () => {
-          try {
-            salaActiva?.sesion.cerrar()
-          } finally {
-            await io.close()
-          }
-        })
-      }
-      return cerrando
-    },
+    cerrar,
   }
 }
 

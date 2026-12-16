@@ -24,16 +24,27 @@ function esperar(socket, evento, cumple) {
   })
 }
 
+async function leerBanco(tipo) {
+  return JSON.parse(await readFile(new URL(`../../core/presentador/frases/${tipo}.json`, import.meta.url), 'utf8'))
+}
+
 for (const cantidad of [3, 5]) {
   test('Socket.IO: partida, recuperación y podio con ' + cantidad + ' mandos', { timeout: 12000 }, async (t) => {
     const dirDatos = await mkdtemp(join(tmpdir(), 'buzzi-socket-'))
+    const dirDatosAnterior = process.env.BUZZI_DATOS
+    process.env.BUZZI_DATOS = dirDatos
     const iniciar = puerto => arrancar({ puerto, dirDatos, dirJuegos: 'test/fixtures/minijuegos' })
     const sockets = []
     let app
     t.after(async () => {
-      for (const socket of sockets) socket.disconnect()
-      await app?.cerrar()
-      await rm(dirDatos, { recursive: true, force: true })
+      try {
+        for (const socket of sockets) socket.disconnect()
+        await app?.cerrar()
+        await rm(dirDatos, { recursive: true, force: true })
+      } finally {
+        if (dirDatosAnterior === undefined) delete process.env.BUZZI_DATOS
+        else process.env.BUZZI_DATOS = dirDatosAnterior
+      }
     })
     app = await iniciar(0)
     const origen = 'http://127.0.0.1:' + app.puerto
@@ -130,9 +141,24 @@ for (const cantidad of [3, 5]) {
     const explicarApp = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.EXPLICACION)
     mandos[0].emit(EV.ANFITRION_ACCION, { accion: ACCION.MENU_OK })
     await explicarApp
+
+    let faseTele
+    tele.on(EV.HOST_ESTADO, ({ fase }) => { faseTele = fase })
+    const comentario = fase => esperar(tele, EV.HOST_EVENTO,
+      ({ tipo, datos }) => tipo === EV.PRESENTADOR && datos?.texto && faseTele === fase)
+    const inicio = cantidad === 3 ? comentario(FASE.JUGANDO) : undefined
     const cortinilla = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.JUGANDO && e.faseJuego === FASE.CORTINILLA)
     for (const mando of mandos) mando.emit(EV.JUGADOR_ENTENDIDO, {})
-    assert.equal((await cortinilla).juego.rondaFinal, true)
+    const [estadoCortinilla, comentarioInicio] = await Promise.all([cortinilla, inicio])
+    assert.equal(estadoCortinilla.juego.rondaFinal, true)
+    let rimas
+    if (comentarioInicio) {
+      const { datos } = comentarioInicio
+      rimas = await leerBanco('rimas')
+      const frasesInicio = (await leerBanco('inicio')).map(({ texto }) => texto)
+      assert.ok([...frasesInicio, ...(rimas[datos.jugadorId] ?? [])].includes(datos.texto),
+        'La tele recibió una frase de inicio')
+    }
 
     const explicacion = esperar(tele, EV.HOST_ESTADO, e => e.faseJuego === FASE.EXPLICACION)
     if (cantidad === 5) tele.emit(EV.HOST_ACCION, { accion: ACCION.SIGUIENTE })
@@ -173,8 +199,17 @@ for (const cantidad of [3, 5]) {
     mandos[0].emit(EV.JUGADOR_INPUT, { tipo: 'pulsar' })
     assert.equal((await marcador).marcador[0].puntos, 60)
     const podio = esperar(tele, EV.HOST_ESTADO, (e) => e.fase === FASE.RESULTADOS)
+    const comentarioPodio = cantidad === 3 ? comentario(FASE.RESULTADOS) : undefined
     mandos[1].emit(EV.ANFITRION_ACCION, { accion: ACCION.SIGUIENTE })
-    assert.equal((await podio).marcador[0].jugadorId, ids[0])
+    // Eco termina antes de que el presentador pueda volver a hablar.
+    const [resultados, frasePodio] = await Promise.all([podio, comentarioPodio])
+    assert.equal(resultados.marcador[0].jugadorId, ids[0])
+    if (frasePodio) {
+      const { datos } = frasePodio
+      const frasesPodio = (await leerBanco('podio')).map(({ texto }) => texto
+        .replaceAll('{nombre}', tarjetas.perfiles[0].nombre).replaceAll('{puntos}', '60'))
+      assert.ok([...frasesPodio, ...rimas[ids[0]]].includes(datos.texto), 'La tele recibió una frase de podio')
+    }
     const volver = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.MENU)
     mandos[1].emit(EV.ANFITRION_ACCION, { accion: ACCION.SIGUIENTE })
     await volver

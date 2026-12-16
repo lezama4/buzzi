@@ -11,10 +11,12 @@ export const EV = {
   // ---- Mando -> servidor ----
   JUGADOR_PERFILES: 'jugador:perfiles',   // datos: { sala } -> ack { ok, perfiles }
   JUGADOR_UNIRSE: 'jugador:unirse',       // datos: { sala, perfilId, dispositivoId } -> ack { ok, error? }
+  JUGADOR_FOTO: 'jugador:foto',           // datos: { datos } -> ack { ok, foto?, error? }
   JUGADOR_SALIR: 'jugador:salir',
   JUGADOR_ENTENDIDO: 'jugador:entendido', // datos: {}
   JUGADOR_INPUT: 'jugador:input',         // datos: Input (ver ARQUITECTURA.md §4)
   ANFITRION_ACCION: 'anfitrion:accion',   // datos: { accion, datos } (solo lo acepta del anfitrión)
+  ANFITRION_BORRAR_FOTO: 'anfitrion:borrar-foto', // datos: { perfilId } -> ack { ok, error? }
   DIBUJO_TRAZOS: 'dibujo:trazos',         // datos: { trazos: [...] } (fase 3, cada ~50 ms)
 
   PING: 'ping',
@@ -23,10 +25,14 @@ export const EV = {
   // ---- Servidor -> tele ----
   HOST_ESTADO: 'host:estado',             // instantánea completa (ver ARQUITECTURA.md §3)
   HOST_EVENTO: 'host:evento',             // efecto puntual: { tipo, datos } (sonido, presentador, confeti...)
+  HOST_ACTUALIZACION_LISTA: 'host:actualizacion-lista', // { version }
+  HOST_MEJORANDO: 'host:mejorando',       // { activo }
+  PRESENTADOR: 'presentador',             // tipo de HOST_EVENTO: { animacion, texto, jugadorId }
 
   // ---- Servidor -> mando ----
   JUGADOR_ESTADO: 'jugador:estado',       // instantánea completa para ESE jugador
   JUGADOR_EVENTO: 'jugador:evento',       // efecto puntual: { tipo, datos } (vibrar, sonido...)
+  SUSURRO: 'susurro',                     // tipo de JUGADOR_EVENTO: { texto }
 }
 
 // Acciones del anfitrión (móvil del primer jugador) y del teclado de la tele.
