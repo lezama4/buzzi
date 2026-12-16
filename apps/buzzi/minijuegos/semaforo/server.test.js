@@ -172,3 +172,20 @@ test('en prueba muestra una sola clasificación y deja intacto el marcador', () 
   assert.equal(registro.terminado, true)
   assert.deepEqual(ctx.jugadores().map(({ puntos }) => puntos), [50, 0])
 })
+
+for (const [diferencia, latencia, empate] of [[10, true, true], [40, true, false], [10, false, false]]) {
+  test(`empate técnico: diferencia ${diferencia} ms, latencia ${latencia}`, () => {
+    const { ctx, tele, tick, pulsar } = preparar()
+    const eventos = []
+    if (latencia) ctx.latencia = () => ({ jitter: 8 })
+    ctx.presentador = (...datos) => eventos.push(datos)
+    tick(2000)
+    pulsar('a', 2100)
+    pulsar('b', 2100 + diferencia)
+    const resultados = tele().resultados
+    assert.equal(resultados[0].puntos === resultados[1].puntos, empate)
+    assert.equal(Boolean(resultados[0].empate), empate)
+    assert.equal(Boolean(resultados[1].empate), empate)
+    assert.equal(eventos.length, empate ? 1 : 0)
+  })
+}
