@@ -22,6 +22,43 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 - 2026-12-16 — **Plan de infraestructura D+ aprobado.**
 - 2026-12-16 — GitHub: cuenta personal **lezama4**, repo privado `lezama4/buzzi`. Este PC publica con una deploy key de escritura solo de ese repo (`~/.ssh/buzzi_github`, host `github-buzzi`); identidad local del repo `lezama4 <lezama4@users.noreply.github.com>`. Koldo pidió cambiar el autor: todo el historial (ramas y tags) reescrito a `lezama4` antes del primer push.
 
+## Catálogo aprobado por Koldo (fijo; "SIN FASE" = falta asignarlo)
+
+**Juegos del menú** (1-5 jugadores, con CPU si hace falta):
+
+| Juego | Fase |
+|---|---|
+| BUZZI (fiesta de minijuegos) | F2-F7 |
+| BINGO (30/60/90 bolas, un cartón por jugador, presentador que vacila, chistes y rimas) | F3 |
+| QUIÉN ES QUIÉN | F8 |
+| PENALTIS (elegir sitio y fuerza; el niño juega al mismo nivel) | F10 |
+| PARCHÍS | F11 |
+| CARRERA DE OBSTÁCULOS (controles fáciles) | F12-F15 |
+| HUIDA POR CARRILES | F12-F15 |
+| KARTS SENCILLOS (aceleración automática, girar y objetos) | F12-F15 |
+| BARRACAS (Dardos, Carrera de camellos) | F12-F15 |
+| Pasa la bomba (patata caliente), a diseñar | SIN FASE |
+
+**Minijuegos de BUZZI:**
+
+| Grupo | Minijuego | Fase |
+|---|---|---|
+| Reflejos | Semáforo | hecho (F1) |
+| Reflejos | Machaca botón · Simón dice · Cazador | SIN FASE |
+| Ver y oír | ¿Qué es esto? | F3 |
+| Ver y oír | Zoom extremo · ¿Qué suena? · ¿Cuál es más? · Ordénalos | SIN FASE |
+| Risas y creatividad | Pictionary | F4 |
+| Risas y creatividad | El mentiroso | F7 |
+| Risas y creatividad | Se acerca más | SIN FASE |
+| Familia | ¿Quién es más probable que…? | F3 |
+| Familia | ¿Quién es el bebé? · ¿Qué ha contestado…? | SIN FASE |
+| Dibujo, equipos y eliminación | Teléfono escacharrado | F4 |
+| Dibujo, equipos y eliminación | Pictionary por equipos | F5 |
+| Dibujo, equipos y eliminación | Isla que se hunde | F6 |
+| Finales con suerte | La bomba · puntos dobles | SIN FASE |
+| Equilibrio | Dificultad por jugador (niño/adulto) | parcial (nivel en perfiles F2.1; falta aplicarlo en cada juego) |
+| Equilibrio | Equipos mixtos | parcial (modo equipos F5; falta el reparto mixto) |
+
 ## Fase 0 — Preparación (orquestador)
 
 | Id | Tarea | Quién | Estado | Rama |
