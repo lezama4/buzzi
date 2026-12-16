@@ -1,4 +1,5 @@
 import { COLORES, INPUT, MANDO } from '/core/compartido/eventos.js'
+import { crearEditorDibujo, crearVisorDibujo } from '../comun/dibujo.js'
 
 function elemento(tipo, texto) {
   const nodo = document.createElement(tipo)
@@ -97,7 +98,7 @@ function pintarSencillo(contenedor, sencillo, enviar, entendido, omitir) {
   if (opciones.length > 1) contenedor.append(siguiente)
 }
 
-export function crearPintorMando(contenedor, { enviar, entendido }) {
+export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos = () => {} }) {
   let anterior
   let modoAnterior
   let titulo
@@ -105,16 +106,26 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
   let hecho
   let acciones
   let omitido = false
+  let editor
+  let visor
 
-  return (mando, reiniciar = false) => {
+  function cerrarDibujo() {
+    editor?.desmontar()
+    visor?.desmontar()
+    editor = visor = undefined
+  }
+
+  function pintar(mando, reiniciar = false, sencilloDibujo = false) {
     const sencillo = mando.sencillo
-    const clave = JSON.stringify(sencillo ? [mando.modo, sencillo]
-      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias])
+    const previo = Array.isArray(mando.dibujoPrevio)
+    const clave = JSON.stringify([previo, ...(sencillo ? [mando.modo, sencillo]
+      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias])])
     // Los cambios de texto conservan el input, su selección y el teclado abierto.
     if (reiniciar || anterior !== clave) {
       const borrador = !reiniciar && mando.modo === MANDO.ESCRIBIR
         ? acciones?.querySelector('input')?.value ?? ''
         : ''
+      cerrarDibujo()
       anterior = clave
       omitido = false
       const vista = elemento('div')
@@ -129,7 +140,9 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
       hecho.className = 'mando-hecho'
       hecho.setAttribute('role', 'status')
       acciones = elemento('div')
-      vista.append(titulo, mensaje, hecho, acciones)
+      vista.append(titulo, mensaje, hecho)
+      if (previo) visor = crearVisorDibujo(vista)
+      vista.append(acciones)
       contenedor.replaceChildren(vista)
 
       if (sencillo) pintarSencillo(acciones, sencillo, enviar, entendido, () => {
@@ -167,7 +180,7 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
           acciones.append(boton('¡Entendido!', entendido))
           break
         case MANDO.DIBUJAR:
-          acciones.append(elemento('p', 'Dibujo: próximamente.'))
+          editor = crearEditorDibujo(acciones, { enviar: enviarTrazos, sencillo: sencilloDibujo })
           break
       }
     }
@@ -177,6 +190,8 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
     titulo.hidden = !mando.titulo
     hecho.hidden = !ocupado
     acciones.hidden = ocupado
+    editor?.actualizar(mando.dibujo, !ocupado)
+    visor?.actualizar(mando.dibujoPrevio)
 
     let texto = mando.texto
     switch (mando.modo) {
@@ -219,4 +234,6 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
     mensaje.textContent = texto ?? ''
     mensaje.hidden = ocupado || !texto
   }
+  pintar.desmontar = cerrarDibujo
+  return pintar
 }
