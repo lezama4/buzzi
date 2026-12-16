@@ -77,9 +77,15 @@ test('detecta una ficha incorrecta y un JSON roto', () => {
     mkdirSync(join(raiz, 'apps/buzzi/data'), { recursive: true })
     writeFileSync(join(raiz, 'apps/buzzi/minijuegos/juego', 'meta.json'), '{}')
     writeFileSync(join(raiz, 'apps/buzzi/data', 'roto.json'), '{')
+    writeFileSync(join(raiz, 'apps/buzzi/manifest.json'), JSON.stringify({
+      id: 'buzzi', nombre: 'BUZZI', icono: '🏆', descripcion_corta: 'Concurso',
+      estado: 'disponible', jugadores_min: 1, jugadores_max: 6,
+    }))
     const resultado = validarTodo(raiz)
     assert.ok(resultado.errores.some(error => error.startsWith('apps/buzzi/minijuegos/juego/meta.json:')))
     assert.ok(resultado.errores.some(error => error.startsWith('apps/buzzi/data/roto.json:')))
+    assert.ok(resultado.errores.includes('apps/buzzi/manifest.json: límites de jugadores inválidos'))
+    assert.ok(resultado.errores.includes('apps/buzzi/manifest.json: frase_mando debe ser un texto no vacío'))
   } finally {
     rmSync(raiz, { recursive: true, force: true })
   }
@@ -88,6 +94,7 @@ test('detecta una ficha incorrecta y un JSON roto', () => {
 test('acepta los datos de la raíz del proyecto', () => {
   const resultado = validarTodo()
   assert.deepEqual(resultado.errores, [])
+  assert.ok(resultado.correctos.includes('apps/buzzi/manifest.json'))
   assert.ok(resultado.correctos.includes('apps/buzzi/minijuegos/semaforo/meta.json'))
   assert.ok(resultado.correctos.includes('apps/buzzi/data/que-es-esto/elementos.json'))
 })

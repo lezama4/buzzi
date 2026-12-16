@@ -54,6 +54,29 @@ export function validarMeta(meta, carpeta) {
   return errores
 }
 
+export function validarManifest(manifest, carpeta) {
+  if (!esObjeto(manifest)) return ['debe ser un objeto']
+  const errores = []
+  if (manifest.id !== carpeta || !/^[a-z0-9-]+$/.test(manifest.id)) {
+    errores.push('id no coincide con la carpeta o es inválido')
+  }
+  for (const campo of ['nombre', 'icono', 'descripcion_corta']) {
+    if (!esTexto(manifest[campo])) errores.push(`${campo} debe ser un texto no vacío`)
+  }
+  if (!['disponible', 'proximamente'].includes(manifest.estado)) errores.push('estado no válido')
+  const { jugadores_min: minimo, jugadores_max: maximo } = manifest
+  if (!Number.isInteger(minimo) || !Number.isInteger(maximo) || minimo < 1 || maximo > 5 || minimo > maximo) {
+    errores.push('límites de jugadores inválidos')
+  }
+  if (manifest.estado === 'disponible') {
+    if (!esTexto(manifest.frase_mando)) errores.push('frase_mando debe ser un texto no vacío')
+    if (!Array.isArray(manifest.explicacion) || !manifest.explicacion.length || !manifest.explicacion.every(esTexto)) {
+      errores.push('explicacion debe contener textos no vacíos')
+    }
+  }
+  return errores
+}
+
 // Aplica las reglas comunes y registra la posición de cada error.
 function validarLista(lista, clave, comprobar) {
   if (!Array.isArray(lista) || !lista.length) return ['debe ser un array no vacío']
@@ -216,6 +239,15 @@ export function validarTodo(raiz = process.cwd()) {
     for (const entrada of readdirSync(juegos, { withFileTypes: true })) {
       if (entrada.isDirectory()) {
         revisar(`${RUTA_MINIJUEGOS}/${entrada.name}/meta.json`, meta => validarMeta(meta, entrada.name))
+      }
+    }
+  }
+  const apps = join(raiz, 'apps')
+  if (existsSync(apps)) {
+    for (const entrada of readdirSync(apps, { withFileTypes: true })) {
+      const ruta = `apps/${entrada.name}/manifest.json`
+      if (entrada.isDirectory() && existsSync(join(raiz, ruta))) {
+        revisar(ruta, manifest => validarManifest(manifest, entrada.name))
       }
     }
   }
