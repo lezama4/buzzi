@@ -2,8 +2,8 @@
   "id": "que-es-esto",
   "nombre": "¿Qué es esto?",
   "tipo": "ver-oir",
-  "jugadores_min": 2,
-  "jugadores_max": 8,
+  "jugadores_min": 1,
+  "jugadores_max": 5,
   "duracion_aprox": 120,
   "admite_equipos": false,
   "admite_eliminacion": false,
@@ -18,5 +18,14 @@
   "consejo_nino": "Si no lo tienes claro, espera un poco: se verá mejor.",
   "demo": {
     "segundos": 8
+  },
+  "admite_cpu": true,
+  "usa_contenido": true,
+  "acciones": {
+    "color": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
   }
 }

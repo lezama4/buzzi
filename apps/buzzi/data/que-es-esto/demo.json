@@ -1,0 +1,14 @@
+[
+  {
+    "id": "demo-estrella-magica",
+    "nivel": "facil",
+    "emoji": "🌟",
+    "respuesta": "Estrella mágica",
+    "opciones": [
+      "Luna de juguete",
+      "Estrella mágica",
+      "Sol de papel",
+      "Nube brillante"
+    ]
+  }
+]

@@ -71,8 +71,9 @@ test('partida: selecciona contenido sembrado sin repetir hasta agotar y aísla l
   partida.accion(ACCION.SIGUIENTE)
   partida.accion(ACCION.RONDA_PRUEBA)
   const prueba = partida.ronda.juego.ctx.contenido
-  assert.deepEqual(prueba.elegir('elementos', { n: 1 }), [])
-  prueba.mostrado('elementos', 'perro')
+  const [demo] = prueba.elegir('elementos', { n: 1 })
+  assert.equal(demo.respuesta, 'Estrella mágica')
+  prueba.mostrado('elementos', demo.id)
   assert.equal(contenido.restante(clave), cantidad)
   partida.terminarRonda()
   partida.accion(ACCION.SALTAR)
