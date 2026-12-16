@@ -5,7 +5,7 @@ import { coincideToken, nuevoToken, VIGENCIA_TOKEN } from './seguridad.js'
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 
 export class Salas {
-  constructor({ perfiles = cargarPerfiles(), nombreJuego = 'BUZZI', plataforma, ips = [], puerto = 3000, fecha = Date.now } = {}) {
+  constructor({ perfiles = cargarPerfiles(), nombreJuego = 'KabiBuzzi', plataforma, ips = [], puerto = 3000, fecha = Date.now } = {}) {
     this.salas = new Map()
     this.perfiles = perfiles
     this.nombreJuego = nombreJuego

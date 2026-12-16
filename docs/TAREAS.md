@@ -17,18 +17,20 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 - 2026-12-16 — Avatares: **foto** tomada con el móvil o la tablet al empezar la partida; el juego la **deforma** (caricatura). Sin foto, emoji provisional.
 - 2026-12-16 — Portátil de producción: **Windows 11**, Dell Vostro 15 3530, i7-1355U, 16 GB. D4 se hace para Windows.
 - 2026-12-16 — **Nada al arrancar el portátil**: BUZZI se abre a mano con un acceso directo. El router se deja para probarlo en la casa; hasta entonces se juega por `http://IP:3000` (sin control por movimiento).
+- 2026-12-16 — **Nombres**: la plataforma se llama **KabiGames** (antes "Juegos en Casa") y BUZZI pasa a **KabiBuzzi**. Solo cambian los nombres visibles; los ids internos (`buzzi`, `apps/buzzi`, `BUZZI_DATOS`, repo `lezama4/buzzi`) se mantienen.
+- 2026-12-16 — Minijuegos sin fase repartidos entre F3 y F7 por motor común; "Pasa la bomba" es minijuego de KabiBuzzi (F3).
 - 2026-12-16 — Plató de la tele: jugadores en **atriles** con su **foto caricaturizada**, y **movimiento** en la tele durante los juegos (atriles que se iluminan, rebotes, foco, transiciones; p. ej. un objeto que pasa de atril en atril). Estilo de concurso propio, sin copiar ningún juego comercial. Idea de minijuego: **"Pasa la bomba"** (patata caliente), a diseñar.
 - 2026-12-16 — Diseño visual: aprobada la dirección **"Plató de noche"** (docs/DISENO.md en tarea/diseno-visual). Franja de color y emoji por defecto, a revisar más adelante.
 - 2026-12-16 — **Plan de infraestructura D+ aprobado.**
 - 2026-12-16 — GitHub: cuenta personal **lezama4**, repo privado `lezama4/buzzi`. Este PC publica con una deploy key de escritura solo de ese repo (`~/.ssh/buzzi_github`, host `github-buzzi`); identidad local del repo `lezama4 <lezama4@users.noreply.github.com>`. Koldo pidió cambiar el autor: todo el historial (ramas y tags) reescrito a `lezama4` antes del primer push.
 
-## Catálogo aprobado por Koldo (fijo; "SIN FASE" = falta asignarlo)
+## Catálogo aprobado por Koldo (fijo)
 
 **Juegos del menú** (1-5 jugadores, con CPU si hace falta):
 
 | Juego | Fase |
 |---|---|
-| BUZZI (fiesta de minijuegos) | F2-F7 |
+| KabiBuzzi (fiesta de minijuegos; antes BUZZI) | F2-F7 |
 | BINGO (30/60/90 bolas, un cartón por jugador, presentador que vacila, chistes y rimas) | F3 |
 | QUIÉN ES QUIÉN | F8 |
 | PENALTIS (elegir sitio y fuerza; el niño juega al mismo nivel) | F10 |
@@ -37,27 +39,29 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 | HUIDA POR CARRILES | F12-F15 |
 | KARTS SENCILLOS (aceleración automática, girar y objetos) | F12-F15 |
 | BARRACAS (Dardos, Carrera de camellos) | F12-F15 |
-| Pasa la bomba (patata caliente), a diseñar | SIN FASE |
 
 **Minijuegos de BUZZI:**
 
 | Grupo | Minijuego | Fase |
 |---|---|---|
 | Reflejos | Semáforo | hecho (F1) |
-| Reflejos | Machaca botón · Simón dice · Cazador | SIN FASE |
+| Reflejos | Machaca botón · Simón dice · Cazador | F3 |
+| Reflejos | Pasa la bomba (patata caliente; usa `.objeto-pasa`) | F3 |
 | Ver y oír | ¿Qué es esto? | F3 |
-| Ver y oír | Zoom extremo · ¿Qué suena? · ¿Cuál es más? · Ordénalos | SIN FASE |
+| Ver y oír | Zoom extremo · ¿Qué suena? | F4 |
+| Ver y oír | ¿Cuál es más? · Ordénalos | F5 |
 | Risas y creatividad | Pictionary | F4 |
 | Risas y creatividad | El mentiroso | F7 |
-| Risas y creatividad | Se acerca más | SIN FASE |
+| Risas y creatividad | Se acerca más | F7 |
 | Familia | ¿Quién es más probable que…? | F3 |
-| Familia | ¿Quién es el bebé? · ¿Qué ha contestado…? | SIN FASE |
+| Familia | ¿Quién es el bebé? (necesita fotos, F2.2) | F6 |
+| Familia | ¿Qué ha contestado…? | F7 |
 | Dibujo, equipos y eliminación | Teléfono escacharrado | F4 |
 | Dibujo, equipos y eliminación | Pictionary por equipos | F5 |
 | Dibujo, equipos y eliminación | Isla que se hunde | F6 |
-| Finales con suerte | La bomba · puntos dobles | SIN FASE |
-| Equilibrio | Dificultad por jugador (niño/adulto) | parcial (nivel en perfiles F2.1; falta aplicarlo en cada juego) |
-| Equilibrio | Equipos mixtos | parcial (modo equipos F5; falta el reparto mixto) |
+| Finales con suerte | La bomba · puntos dobles | F6 |
+| Equilibrio | Dificultad por jugador (niño/adulto) | F7 (nivel en perfiles desde F2.1; aplicarlo en cada juego) |
+| Equilibrio | Equipos mixtos | F5 |
 
 ## Fase 0 — Preparación (orquestador)
 
@@ -122,11 +126,11 @@ Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tr
 | Fase | SOL | TERRA |
 |---|---|---|
 | F2 Plataforma | Sesión + menú + registro de apps + BUZZI como app contenedora; perfiles fijos + tarjetas + reconexión por perfil; elegir jugadores + interfaz CPU; servicio de contenido + historial; motor del presentador; contrato de acciones (§8) | config/jugadores.json, manifests "próximamente", nueva-app/nuevo-minijuego + NUEVA_APP.md, banco inicial de frases del presentador, bots con --app y 1-5, docs/CONTENIDO.md |
-| F3 Buzzi 2 + Bingo | Marcador animado + partida rápida por nº de jugadores (reto/duelo/normal) + aviso de contenido bajo (el HTTPS pasa a D5) | "¿Qué es esto?" y "¿Quién es más probable…?" (bancos a mínimos); BINGO completo + cantes 1-90 + rimas |
-| F4 Dibujo | Motor de dibujo + Teléfono escacharrado + generador por plantillas | Pictionary a 300 palabras, galería |
-| F5 Equipos | Modo equipos + Pictionary por equipos + cooperativo de 2 | Ruleta de equipos, pruebas 1-5 con CPU |
-| F6 Eliminación | Modo fantasmas + Isla que se hunde | Sonidos, podio, Copa de la noche, premios de broma |
-| F7 Mentiroso + contenido | El mentiroso (falsas_cpu) + pulido del presentador | 80 preguntas verificadas, generar/aprobar contenido, presentador a mínimos, tests de no repetición, jugar.bat/sh, README |
+| F3 Buzzi 2 + Bingo | Marcador animado + partida rápida por nº de jugadores (reto/duelo/normal) + aviso de contenido bajo (el HTTPS pasa a D5) | "¿Qué es esto?" y "¿Quién es más probable…?" (bancos a mínimos); BINGO completo + cantes 1-90 + rimas | · **+ Machaca botón, Simón dice, Cazador, Pasa la bomba**
+| F4 Dibujo | Motor de dibujo + Teléfono escacharrado + generador por plantillas | Pictionary a 300 palabras, galería | · **+ Zoom extremo, ¿Qué suena?**
+| F5 Equipos | Modo equipos + Pictionary por equipos + cooperativo de 2 | Ruleta de equipos, pruebas 1-5 con CPU | · **+ ¿Cuál es más?, Ordénalos, equipos mixtos**
+| F6 Eliminación | Modo fantasmas + Isla que se hunde | Sonidos, podio, Copa de la noche, premios de broma | · **+ La bomba, puntos dobles, ¿Quién es el bebé?**
+| F7 Mentiroso + contenido | El mentiroso (falsas_cpu) + pulido del presentador | 80 preguntas verificadas, generar/aprobar contenido, presentador a mínimos, tests de no repetición, jugar.bat/sh, README | · **+ Se acerca más, ¿Qué ha contestado…?, dificultad por jugador**
 | F8 Quién es quién | Generador de personajes SVG | QUIÉN ES QUIÉN + CPU |
 | F9 Mandos | Capa de entrada completa, movimiento (filtros, gestos, puntero, calibración), batería | /test-movimiento, simulador de movimiento para bots, ajustes de perfil, README de mandos |
 | F10 Penaltis | 8a escena 3D + física · 8b mecánica + servidor + CPU · 8c animaciones (se para en cada subfase) | Assets CC0 + LICENSES.md, sonido de estadio, comentarista, rótulos, torneo/liguilla |
