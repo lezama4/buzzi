@@ -1,0 +1,242 @@
+import assert from 'node:assert/strict'
+import { fork } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { io } from 'socket.io-client'
+import { ACCION, EV, FASE } from '../../core/compartido/eventos.js'
+import { arrancar } from '../../core/servidor/index.js'
+import { puedeSerTele } from '../../core/servidor/seguridad.js'
+
+const PERFIL = 'leire'
+const HORA = 3_600_000
+const limite = () => AbortSignal.timeout(4000)
+const leerJson = async archivo => JSON.parse(await readFile(archivo, 'utf8'))
+const httpJson = async (origen, ruta) => {
+  const respuesta = await fetch(origen + ruta, { signal: limite() })
+  assert.equal(respuesta.status, 200)
+  return respuesta.json()
+}
+const ack = (socket, evento, datos) => socket.timeout(2000).emitWithAck(evento, datos)
+
+async function entorno(t) {
+  const dirDatos = await mkdtemp(join(tmpdir(), 'buzzi-d1-'))
+  const archivo = join(dirDatos, 'sesion.json')
+  const sockets = []
+  const servidores = []
+  t.after(async () => {
+    for (const socket of sockets) socket.disconnect()
+    for (const app of servidores.reverse()) await app.cerrar()
+    await rm(dirDatos, { recursive: true, force: true })
+  })
+  async function iniciar(opciones = {}) {
+    const app = await arrancar({ puerto: 0, dirDatos, ...opciones })
+    servidores.push(app)
+    return { app, origen: `http://127.0.0.1:${app.puerto}` }
+  }
+  function nuevoSocket(origen) {
+    const socket = io(origen, { autoConnect: false, reconnection: false, transports: ['websocket'] })
+    sockets.push(socket)
+    return socket
+  }
+  async function conectar(origen) {
+    const socket = nuevoSocket(origen)
+    const conectado = once(socket, 'connect', { signal: limite() })
+    socket.connect()
+    await conectado
+    return socket
+  }
+  return { dirDatos, archivo, iniciar, conectar, nuevoSocket }
+}
+
+function cuando(emisor, evento, cumple) {
+  return new Promise((resolve, reject) => {
+    const tiempo = setTimeout(() => {
+      emisor.off(evento, recibir)
+      reject(new Error(`No llegó ${evento} con los datos esperados`))
+    }, 3500)
+    function recibir(datos) {
+      if (!cumple(datos)) return
+      clearTimeout(tiempo)
+      emisor.off(evento, recibir)
+      resolve(datos)
+    }
+    emisor.on(evento, recibir)
+  })
+}
+
+const estadoHost = (tele, cumple) => cuando(tele, EV.HOST_ESTADO, cumple)
+
+async function accion(tele, accion, cumple) {
+  const estado = estadoHost(tele, cumple)
+  tele.emit(EV.HOST_ACCION, { accion })
+  return estado
+}
+
+test('La tele requiere una conexión local o su propio token', () => {
+  const token = 'a'.repeat(32)
+  for (const direccion of ['127.0.0.1', '::1', '::ffff:127.0.0.1']) {
+    assert.equal(puedeSerTele(direccion, undefined, token), true)
+  }
+  const lan = '192.0.2.10'
+  assert.equal(puedeSerTele(lan, undefined, token), false)
+  assert.equal(puedeSerTele(lan, 'b'.repeat(32), token), false)
+  assert.equal(puedeSerTele(lan, token, token), true)
+})
+
+test('Se rechazan tokens caducados y no se restaura un checkpoint de más de 12 horas', { timeout: 15000 }, async t => {
+  const e = await entorno(t)
+  const inicio = await e.iniciar()
+  const tele = await e.conectar(inicio.origen)
+  const { sala } = await ack(tele, EV.HOST_CREAR_SALA, {})
+  const mando = await e.conectar(inicio.origen)
+  const alta = await ack(mando, EV.JUGADOR_UNIRSE, { sala, perfilId: PERFIL })
+  assert.equal(alta.ok, true)
+  await inicio.app.cerrar()
+
+  const viejos = await leerJson(e.archivo)
+  viejos.dispositivos[PERFIL].usado -= 8 * 24 * HORA
+  await writeFile(e.archivo, JSON.stringify(viejos))
+  const conCheckpoint = await e.iniciar()
+  assert.equal((await httpJson(conCheckpoint.origen, '/salud')).checkpoint, true)
+  const otroMando = await e.conectar(conCheckpoint.origen)
+  const intento = await ack(otroMando, EV.JUGADOR_UNIRSE, {
+    sala, perfilId: PERFIL, tokenDispositivo: alta.tokenDispositivo,
+  })
+  assert.deepEqual(intento, { ok: false, error: 'perfil-ocupado' })
+  const nuevaAlta = await ack(otroMando, EV.JUGADOR_UNIRSE, { sala, perfilId: PERFIL })
+  assert.equal(nuevaAlta.ok, true)
+  assert.notEqual(nuevaAlta.tokenDispositivo, alta.tokenDispositivo)
+  await conCheckpoint.app.cerrar()
+
+  viejos.actualizado -= 13 * HORA
+  await writeFile(e.archivo, JSON.stringify(viejos))
+  const sinCheckpoint = await e.iniciar()
+  assert.equal((await httpJson(sinCheckpoint.origen, '/salud')).checkpoint, false)
+  const sinSala = await e.conectar(sinCheckpoint.origen)
+  assert.deepEqual(await ack(sinSala, EV.JUGADOR_PERFILES, { sala }), { ok: false, error: 'sala-no-existe' })
+})
+
+test('El servidor filtra acciones malformadas, atrasadas, repetidas y en exceso', { timeout: 12000 }, async t => {
+  const e = await entorno(t)
+  const { origen } = await e.iniciar({ dirJuegos: 'test/fixtures/minijuegos-limites' })
+  const tele = await e.conectar(origen)
+  const { sala } = await ack(tele, EV.HOST_CREAR_SALA, {})
+  let mando = await e.conectar(origen)
+  const { tokenDispositivo } = await ack(mando, EV.JUGADOR_UNIRSE, { sala, perfilId: PERFIL })
+  await accion(tele, ACCION.EMPEZAR, e => e.fase === FASE.MENU)
+  await accion(tele, ACCION.MENU_OK, e => e.fase === FASE.PREPARAR)
+  tele.emit(EV.HOST_ACCION, { accion: ACCION.OPCIONES_APP, datos: { modo: 'manual', juegos: ['medidor'] } })
+  await accion(tele, ACCION.MENU_OK, e => e.fase === FASE.EXPLICACION)
+  await accion(tele, ACCION.SIGUIENTE, e => e.faseJuego === FASE.CORTINILLA)
+  await accion(tele, ACCION.SIGUIENTE, e => e.faseJuego === FASE.EXPLICACION)
+  const { ronda } = await accion(tele, ACCION.SALTAR, e => e.faseJuego === FASE.JUGANDO)
+  assert.ok(Number.isSafeInteger(ronda) && ronda > 0)
+
+  let pulsaciones
+  tele.on(EV.HOST_ESTADO, e => { pulsaciones = e.juego?.estado?.pulsaciones })
+  const lectura = async () => {
+    // Los dos acuses ordenan los paquetes primero en el mando y luego en la tele.
+    await ack(mando, EV.JUGADOR_PERFILES, { sala })
+    await ack(tele, EV.HOST_CREAR_SALA, { sala })
+    return pulsaciones
+  }
+  mando.emit(EV.JUGADOR_INPUT, ['pulsar'])
+  mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', seq: '1' })
+  mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', ronda: ronda - 1, seq: 1 })
+  mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', ronda, seq: 1 })
+  mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', ronda, seq: 1 })
+  assert.equal(await lectura(), 1)
+
+  const siguiente = estadoHost(tele, e => e.ronda > ronda)
+  mando.emit(EV.JUGADOR_INPUT, { tipo: 'color', valor: 0, ronda, seq: 2 })
+  const { ronda: nuevaRonda } = await siguiente
+  mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', ronda, seq: 3 })
+  mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', ronda: nuevaRonda, seq: 1 })
+  assert.equal(await lectura(), 2)
+
+  mando = await e.conectar(origen)
+  const volver = await ack(mando, EV.JUGADOR_UNIRSE, { sala, perfilId: PERFIL, tokenDispositivo })
+  assert.equal(volver.ok, true)
+  for (let seq = 1; seq <= 100; seq++) mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', ronda: nuevaRonda, seq })
+  const total = await lectura()
+  assert.ok(total > 2 && total <= 32, `Se aceptaron ${total - 2} acciones de la ráfaga`)
+
+  const desconectado = once(mando, 'disconnect', { signal: limite() })
+  mando.emit(EV.JUGADOR_INPUT, { tipo: 'texto', valor: 'a'.repeat(64 * 1024) })
+  await desconectado
+  assert.equal((await httpJson(origen, '/salud')).ok, true)
+  await ack(tele, EV.HOST_CREAR_SALA, { sala })
+  assert.equal(pulsaciones, total)
+})
+
+test('Se admiten hasta diez conexiones simultáneas', { timeout: 12000 }, async t => {
+  const e = await entorno(t)
+  const { origen } = await e.iniciar()
+  const sockets = await Promise.all(Array.from({ length: 10 }, () => e.conectar(origen)))
+  const extra = e.nuevoSocket(origen)
+  const rechazado = once(extra, 'connect_error', { signal: limite() })
+  extra.connect()
+  await rechazado
+  assert.ok(sockets.every(socket => socket.connected))
+  assert.equal((await httpJson(origen, '/salud')).ok, true)
+})
+
+test('El supervisor recibe el punto seguro y confirma el checkpoint por IPC', { timeout: 12000 }, async t => {
+  let hijo
+  t.after(async () => {
+    if (!hijo?.pid || hijo.exitCode !== null || hijo.signalCode !== null) return
+    const salido = once(hijo, 'exit', { signal: limite() })
+    hijo.kill()
+    await salido
+  })
+  const e = await entorno(t)
+  hijo = fork('core/servidor/index.js', [], {
+    env: { ...process.env, PORT: '0', BUZZI_DATOS: e.dirDatos },
+    execArgv: [],
+    silent: true,
+  })
+  hijo.stdout.setEncoding('utf8')
+  let salida = ''
+  const puerto = cuando(hijo.stdout, 'data', trozo => {
+    salida += trozo
+    return /:(\d+)\/host/.test(salida)
+  })
+  const inicio = once(hijo, 'message', { signal: limite() })
+  await puerto
+  assert.deepEqual((await inicio)[0], { tipo: 'seguro', seguro: false })
+  const origen = `http://127.0.0.1:${salida.match(/:(\d+)\/host/)[1]}`
+  const version = await leerJson('package.json')
+  const release = await leerJson('release.json').catch(error => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  const declarada = { version: release?.version ?? version.version, protocolo: release?.protocolo ?? version.buzzi?.protocolo ?? 1 }
+  assert.deepEqual(await httpJson(origen, '/version'), declarada)
+  assert.deepEqual(await httpJson(origen, '/salud'), { ok: true, ...declarada, checkpoint: false })
+
+  const tele = e.nuevoSocket(origen)
+  const protocolo = once(tele, EV.PROTOCOLO, { signal: limite() })
+  tele.connect()
+  assert.deepEqual((await protocolo)[0], { protocolo: declarada.protocolo })
+  const { sala } = await ack(tele, EV.HOST_CREAR_SALA, {})
+  const mando = await e.conectar(origen)
+  await ack(mando, EV.JUGADOR_UNIRSE, { sala, perfilId: PERFIL })
+  const llegadaMenu = once(hijo, 'message', { signal: limite() })
+  await accion(tele, ACCION.EMPEZAR, e => e.fase === FASE.MENU)
+  assert.deepEqual((await llegadaMenu)[0], { tipo: 'seguro', seguro: true })
+
+  await rm(e.archivo)
+  const grabado = once(hijo, 'message', { signal: limite() })
+  hijo.send({ tipo: 'checkpoint' })
+  assert.deepEqual((await grabado)[0], { tipo: 'checkpoint-ok' })
+  const checkpoint = await leerJson(e.archivo)
+  assert.equal(checkpoint.formato, 1)
+  assert.equal(checkpoint.sala, sala)
+  assert.equal(checkpoint.jugadores[0].id, PERFIL)
+
+  const salidaMenu = once(hijo, 'message', { signal: limite() })
+  await accion(tele, ACCION.MENU_OK, e => e.fase === FASE.PREPARAR)
+  assert.deepEqual((await salidaMenu)[0], { tipo: 'seguro', seguro: false })
+})

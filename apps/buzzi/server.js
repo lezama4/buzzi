@@ -18,7 +18,7 @@ export default class Partida extends JuegoBase {
   constructor(ctx) {
     super(ctx)
     const {
-      sala, registro, partidaRapida = [], ahora = Date.now, aleatorio = Math.random,
+      sala, registro, partidaRapida = [], ahora = () => performance.now(), aleatorio = Math.random,
       notificar = () => {}, eventoHost = () => {}, eventoJugador = () => {},
     } = ctx
     Object.assign(this, { sala, registro, partidaRapida, ahora, aleatorio, notificar, eventoHost, eventoJugador })

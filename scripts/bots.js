@@ -2,8 +2,9 @@
 import { io } from 'socket.io-client'
 import { EV, ACCION, FASE, MANDO } from '../core/compartido/eventos.js'
 import { arrancar } from '../core/servidor/index.js'
-import { randomUUID } from 'node:crypto'
-import { resolve } from 'node:path'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const OPCIONES_PREDETERMINADAS = { jugadores: 4, app: 'buzzi', minijuego: 'rapida', semilla: 42, prueba: false, lento: false }
@@ -95,6 +96,7 @@ export async function jugarPartida(opciones = {}) {
   const sockets = []
   const temporizadores = new Set()
   let app
+  let dirDatos
   let terminado = false
   let fase = 'sin conexión'
   let cambio = Date.now()
@@ -110,7 +112,10 @@ export async function jugarPartida(opciones = {}) {
   }
   try {
     validarOpciones(config)
-    if (!config.url) app = await arrancar({ puerto: 0, dirJuegos: config.juegosDir || 'apps/buzzi/minijuegos' })
+    if (!config.url) {
+      dirDatos = await mkdtemp(join(tmpdir(), 'buzzi-bots-'))
+      app = await arrancar({ puerto: 0, dirDatos, dirJuegos: config.juegosDir || 'apps/buzzi/minijuegos' })
+    }
     const origen = config.url || `http://127.0.0.1:${app.puerto}`
     const conectar = () => new Promise((ok, error) => {
       const socket = io(origen, { reconnection: false, transports: ['websocket'], timeout: 5000 })
@@ -195,6 +200,7 @@ export async function jugarPartida(opciones = {}) {
       if (!perfil) throw new Error('No quedan perfiles libres en la sala')
       const bot = { socket, pendiente: null, estado: null }
       const reaccion = crearReaccion(config.semilla, indice)
+      let secuencia = 0
       bots.push(bot)
 
       function recibirEstado(estado) {
@@ -204,6 +210,7 @@ export async function jugarPartida(opciones = {}) {
         bot.estado = estado
         // Una instantánea no cambia la espera si el pulsador sigue activo.
         if (bot.pendiente && anterior.fase === estado.fase && anterior.faseJuego === estado.faseJuego &&
+            anterior.ronda === estado.ronda &&
             anterior.mando.modo === MANDO.PULSADOR && estado.mando.modo === MANDO.PULSADOR &&
             !estado.mando.hecho) return
         if (bot.pendiente) {
@@ -215,7 +222,7 @@ export async function jugarPartida(opciones = {}) {
       }
 
       function evaluar(reintento = false) {
-        const { mando } = bot.estado
+        const { mando, ronda } = bot.estado
         if (mando.hecho) return
         const pulsador = mando.modo === MANDO.PULSADOR
         const entendido = mando.modo === MANDO.ENTENDIDO
@@ -226,14 +233,14 @@ export async function jugarPartida(opciones = {}) {
         bot.pendiente = programar(() => {
           bot.pendiente = null
           if (entendido) socket.emit(EV.JUGADOR_ENTENDIDO, {})
-          else socket.emit(EV.JUGADOR_INPUT, input)
+          else socket.emit(EV.JUGADOR_INPUT, { ...input, ronda, seq: ++secuencia })
           // Algunos juegos aceptan varias pulsaciones sin cambiar el modo del mando.
           if (pulsador) evaluar(true)
         }, espera)
       }
       socket.on(EV.JUGADOR_ESTADO, recibirEstado)
       const ack = await socket.timeout(5000).emitWithAck(EV.JUGADOR_UNIRSE, {
-        sala: sala.sala, perfilId: perfil.id, dispositivoId: randomUUID(),
+        sala: sala.sala, perfilId: perfil.id,
       })
       if (!ack.ok) throw new Error(`No se pudo unir ${perfil.nombre}: ${ack.error}`)
       empezar()
@@ -250,7 +257,11 @@ export async function jugarPartida(opciones = {}) {
     terminado = true
     for (const timer of temporizadores) { clearTimeout(timer); clearInterval(timer) }
     for (const socket of sockets) socket.disconnect()
-    if (app) await app.cerrar()
+    try {
+      if (app) await app.cerrar()
+    } finally {
+      if (dirDatos) await rm(dirDatos, { recursive: true, force: true })
+    }
   }
 }
 

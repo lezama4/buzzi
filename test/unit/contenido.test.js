@@ -31,11 +31,27 @@ test('excluye lo mostrado, deduplica y persiste el historial sin temporal', () =
     assert.equal(servicio.restante('frases'), 1)
     assert.deepEqual(servicio.elegir('frases', 5).map(elemento => elemento.texto), ['Adiós'])
     const guardado = JSON.parse(readFileSync(join(dirSaves, 'historial-familia.json'), 'utf8'))
-    assert.equal(guardado.frases[idDeContenido('hola')], '2020-01-02T00:00:00.000Z')
+    assert.equal(guardado.formato, 1)
+    assert.equal(guardado.historial.frases[idDeContenido('hola')], '2020-01-02T00:00:00.000Z')
     assert.ok(!readdirSync(dirSaves).some(archivo => archivo.endsWith('.tmp')))
     const otro = crearContenido({ dirSaves })
     otro.cargar('frases', elementos)
     assert.equal(otro.restante('frases'), 1)
+  })
+})
+
+test('lee el historial anterior a D1 sin perder las marcas al volver a guardar', () => {
+  conDirectorio(dirSaves => {
+    const archivo = join(dirSaves, 'historial-familia.json')
+    writeFileSync(archivo, JSON.stringify({ formato: { a: '2020-01-02T00:00:00.000Z' } }))
+    const servicio = crearContenido({ dirSaves })
+    servicio.cargar('formato', [{ id: 'a' }, { id: 'b' }])
+    assert.deepEqual(servicio.elegir('formato', 5).map(({ id }) => id), ['b'])
+    servicio.mostrado('formato', 'b')
+    const guardado = JSON.parse(readFileSync(archivo, 'utf8'))
+    assert.equal(guardado.formato, 1)
+    assert.equal(guardado.historial.formato.a, '2020-01-02T00:00:00.000Z')
+    assert.ok(guardado.historial.formato.b)
   })
 })
 

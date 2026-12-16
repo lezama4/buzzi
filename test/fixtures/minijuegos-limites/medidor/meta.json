@@ -1,0 +1,8 @@
+{
+  "id": "medidor",
+  "nombre": "Medidor",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "explicacion": ["Pulsa el botón para contar."],
+  "frase_mando": "Pulsa el botón para contar."
+}

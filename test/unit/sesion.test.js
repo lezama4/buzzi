@@ -6,18 +6,18 @@ import { cargarApps, cargarJuegos } from '../../core/servidor/registro.js'
 import { Salas } from '../../core/servidor/salas.js'
 import { Sesion } from '../../core/servidor/sesion.js'
 
-async function crear() {
+async function crear({ juegos = '../fixtures/minijuegos', minijuego = 'eco' } = {}) {
   const salas = new Salas()
   const sala = salas.crear()
   for (const id of ['atxitxe', 'leire', 'amets']) {
-    salas.unirse({ sala: sala.codigo, perfilId: id, dispositivoId: id })
+    salas.unirse({ sala: sala.codigo, perfilId: id })
   }
-  const registro = await cargarJuegos(fileURLToPath(new URL('../fixtures/minijuegos', import.meta.url)))
+  const registro = await cargarJuegos(fileURLToPath(new URL(juegos, import.meta.url)))
   const apps = await cargarApps(fileURLToPath(new URL('../../apps', import.meta.url)))
   apps.set('bingo', { manifest: { id: 'bingo', estado: 'proximamente' } })
   let hora = 0
   const sesion = new Sesion({
-    sala, apps, registro, partidaRapida: ['eco'],
+    sala, apps, registro, partidaRapida: [minijuego],
     ahora: () => hora,
     liberar: id => salas.liberar(sala, id),
   })
@@ -30,6 +30,24 @@ function preparar(sesion) {
   sesion.accion(ACCION.ELEGIR_JUGADORES, { perfiles: ['atxitxe', 'leire'] })
   sesion.accion(ACCION.MENU_OK)
 }
+
+test('avanza el identificador de ronda entre dos subrondas de Semáforo', async () => {
+  const { sesion, avanzar } = await crear({ juegos: '../../apps/buzzi/minijuegos', minijuego: 'semaforo' })
+  preparar(sesion)
+  sesion.entendido('atxitxe')
+  sesion.entendido('leire')
+  avanzar(2500)
+  sesion.entendido('atxitxe')
+  sesion.entendido('leire')
+  const primera = sesion.estadoJugador('leire').ronda
+  assert.equal(sesion.estadoHost().juego.estado.ronda, 1)
+
+  avanzar(6000)
+  avanzar(3000)
+  avanzar(3000)
+  assert.equal(sesion.estadoHost().juego.estado.ronda, 2)
+  assert.ok(sesion.estadoJugador('leire').ronda > primera)
+})
 
 test('BUZZI juega dentro de la sesión, excluye a espectadores y vuelve al menú desde resultados', async () => {
   const { sesion, avanzar } = await crear()

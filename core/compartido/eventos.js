@@ -17,6 +17,8 @@ export const EV = {
   ANFITRION_ACCION: 'anfitrion:accion',   // datos: { accion, datos } (solo lo acepta del anfitrión)
   DIBUJO_TRAZOS: 'dibujo:trazos',         // datos: { trazos: [...] } (fase 3, cada ~50 ms)
 
+  PROTOCOLO: 'protocolo',                 // servidor -> tele y mando: { protocolo }
+
   // ---- Servidor -> tele ----
   HOST_ESTADO: 'host:estado',             // instantánea completa (ver ARQUITECTURA.md §3)
   HOST_EVENTO: 'host:evento',             // efecto puntual: { tipo, datos } (sonido, presentador, confeti...)

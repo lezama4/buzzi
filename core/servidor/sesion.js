@@ -5,8 +5,10 @@ const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
 
 export class Sesion {
   constructor({ sala, apps, registro, partidaRapida, publicar = () => {}, liberar = () => {},
-    eventoHost = () => {}, eventoJugador = () => {}, ahora = Date.now, aleatorio = Math.random }) {
+    perfilesOcupados = () => [...sala.dispositivos.keys()],
+    eventoHost = () => {}, eventoJugador = () => {}, ahora = () => performance.now(), aleatorio = Math.random }) {
     Object.assign(this, { sala, apps, registro, partidaRapida, publicar, liberar, eventoHost, eventoJugador, ahora, aleatorio })
+    this.perfilesOcupados = perfilesOcupados
     this.fase = FASE.SALA
     this.seleccion = apps.keys().next().value ?? null
     this.app = null
@@ -19,6 +21,22 @@ export class Sesion {
     this.marcador = []
     this.errorPreparacion = null
     this.version = 0
+    this.numeroRonda = 0
+    this.identidadRonda = null
+    this.subronda = null
+  }
+
+  get ronda() {
+    const juego = this.fase === FASE.JUGANDO ? this.juego : null
+    // BUZZI cambia de instancia por minijuego, pero Semáforo reutiliza la suya en cada subronda.
+    const identidad = juego?.ronda ?? juego
+    const subronda = Number.isSafeInteger(identidad?.juego?.ronda) ? identidad.juego.ronda : null
+    if (identidad !== this.identidadRonda || subronda !== this.subronda) {
+      this.identidadRonda = identidad
+      this.subronda = subronda
+      this.numeroRonda++
+    }
+    return this.numeroRonda
   }
 
   notificar() {
@@ -45,13 +63,14 @@ export class Sesion {
     const partida = this.fase === FASE.JUGANDO && this.llamar('getHostState', juego => juego.getHostState())
     return {
       sala: codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId,
-      fase: this.fase, faseJuego: partida?.fase ?? null, juego: partida?.juego ?? null,
+      fase: this.fase, faseJuego: partida?.fase ?? null, juego: partida?.juego ?? null, ronda: this.ronda,
       marcador: partida?.marcador ?? this.marcador,
+      puntosNoche: { ...this.sala.puntosNoche },
       jugadores: this.sala.jugadores.map(jugador => ({ ...jugador, espectador: this.espectador(jugador.id) })),
       app: this.app?.manifest ?? null, apps: [...this.apps.values()].map(({ manifest }) => manifest),
       yaJugado: this.appsJugadas.has(this.app?.manifest.id),
       seleccion: this.seleccion, participantes: [...this.participantes], opciones: this.opciones,
-      perfilesOcupados: [...this.sala.dispositivos.keys()],
+      perfilesOcupados: this.perfilesOcupados(),
       entendidos: [...this.entendidos], errorPreparacion: this.errorPreparacion,
     }
   }
@@ -74,6 +93,7 @@ export class Sesion {
     return {
       yo: { ...yo }, esAnfitrion: this.sala.anfitrionId === jugadorId, espectador,
       fase: this.fase, faseJuego: faseJuego ?? this.juego?.fase ?? null, juego: juego ?? null, estado: estado ?? {}, mando,
+      ronda: this.ronda,
       app: this.app?.manifest ?? null,
     }
   }
@@ -238,7 +258,12 @@ export class Sesion {
   }
 
   finalizar(resultados, completada = false) {
-    if (completada) this.appsJugadas.add(this.app.manifest.id)
+    if (completada) {
+      this.appsJugadas.add(this.app.manifest.id)
+      for (const { id, puntos } of this.jugadoresElegidos) {
+        this.sala.puntosNoche[id] = (this.sala.puntosNoche[id] ?? 0) + puntos
+      }
+    }
     this.marcador = resultados ?? this.jugadoresElegidos.map(({ id, puntos }) => ({
       jugadorId: id, puntos, puntosAntes: puntos,
     })).sort((a, b) => b.puntos - a.puntos)
