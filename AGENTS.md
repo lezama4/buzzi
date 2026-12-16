@@ -67,4 +67,4 @@ Pruebas en navegador: tele a 1920x1080 y móvil Android a 412x915 (Chromium).
 1. Trabaja en el worktree `worktrees/<tarea>` (rama `tarea/<tarea>`) que te da el orquestador. `cd` ahí y `npm install` la primera vez.
 2. Cumple los criterios de aceptación. Si algo del contrato no encaja, no lo inventes: dilo.
 3. Antes de cerrar: `npm test`, `npm run validar` y los bots que pida la tarea (por defecto 1, 3 y 5 jugadores) en verde.
-4. Cierra con **commits en tu rama** (Conventional Commits en español) y responde con **Resumen**, **Cómo probarlo** y **Pendiente / dudas**.
+4. **No hagas commit**: tu sandbox tiene `.git` en solo lectura. Deja los cambios sin confirmar en tu worktree y responde con **Resumen**, **Cómo probarlo**, **Pendiente / dudas** y el **mensaje de commit** propuesto (Conventional Commits en español). El orquestador revisa y confirma.

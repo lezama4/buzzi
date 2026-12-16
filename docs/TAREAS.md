@@ -69,7 +69,7 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | Id | Bloque | Quién | Depende de | Estado | Acepta (punto 17) |
 |---|---|---|---|---|---|
 | D0 | Documentación D+: AMPLIACION_03, AMPLIACION_02 sin mandos físicos, ARQUITECTURA, AGENTS, CLAUDE, maxJugadores 5 | Orquestador | – | hecha | – |
-| D1 | Seguridad y continuidad en el servidor: tele solo localhost/tokenTele, tokenDispositivo, validación y límites, checkpoint `sesion.json` + restaurar, BUZZI_DATOS, `/salud` `/version`, punto seguro por IPC, reloj monotónico | SOL | F2.1 | pendiente | Seguridad 1-3, conservación de sala/perfiles/puntos |
+| D1 | Seguridad y continuidad en el servidor: tele solo localhost/tokenTele, tokenDispositivo, validación y límites, checkpoint `sesion.json` + restaurar, BUZZI_DATOS, `/salud` `/version`, punto seguro por IPC, reloj monotónico | SOL | F2.1 | hecha | Seguridad 1-3, conservación de sala/perfiles/puntos |
 | D2 | `npm run publicar`: puertas (test, validar, bots 1/3/5), árbol de release con node_modules de producción, `release.json` con checksums, commit+tag en `estable` (sin push hasta tener repo) | TERRA | – | hecha | Releases identificadas |
 | D3 | Supervisor + actualizador: ls-remote 10 s, fetch, verificar, preparar, activar en punto seguro, salud, rollback, `fallidas.json`, limpieza; pantalla "¡BUZZI mejora!" e indicador discreto; pruebas con repo git local como "GitHub" | SOL | D1, D2 | pendiente | Actualizaciones 1-14 |
 | D4 | Instalador para Windows 11: acceso directo (supervisor + Chrome quiosco, sin autoarranque), sin suspensión mientras está abierto, cortafuegos LAN, directorios, deploy key de solo lectura, copia diaria al abrir, `/admin` | SOL + TERRA | D3 | pendiente | Arranque manual, independencia |
@@ -117,3 +117,4 @@ Orden: F2 sigue (F2.1 en curso) ∥ D2 ya · D1 tras F2.1 · D6 tras D1 · D3 tr
 - 2026-12-16 — F2.T2 integrada (SOL): 400 frases locales, 76 tests. Codex pasa a lanzarse con `codex-buzzi` (sin confirmaciones, escritura solo en el repo, red permitida). D1 a SOL.
 - 2026-12-16 — Diseño fase A aprobada; DISEÑO (t2q) pasa a fase B.
 - 2026-12-16 — D2 integrada (TERRA + arreglo del orquestador: restaurar `estable` tras un fallo o "Nada que publicar"). 81 tests.
+- 2026-12-16 — D1 integrada (SOL; 88 tests, bots 1/3/5; revisión sin bloqueantes). Deuda menor: tope de 10 conexiones cuenta sockets ociosos (exentar loopback), sin comprobar Origin en Socket.IO, `unirse` sin límite de frecuencia, aviso "perfil ocupado" confuso tras caducar el token. Los ejecutores Codex ya no hacen commit (`.git` en solo lectura en su sandbox): confirma el orquestador.
