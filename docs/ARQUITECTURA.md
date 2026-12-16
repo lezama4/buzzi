@@ -79,7 +79,9 @@ Acciones del anfitrión (`ACCION`): navegación de menú (`menu-mover {dx,dy}`, 
    "movimiento": { "sensibilidad": 1, "invertirX": false, "invertirY": false, "zonaMuerta": 0.08 } }]
 ```
 
-Ids fijos: `atxitxe`, `leire`, `belen`, `amets`, `koldobika`. `control`: `normal | sencillo | movimiento | fisico`. Hasta que Koldo confirme niveles y avatares: todos `adulto` y avatares provisionales. Récords y estadísticas (victorias, rachas, cantes falsos…) en `saves/perfiles.json` (no en config).
+Ids fijos: `atxitxe`, `leire`, `belen`, `amets`, `koldobika`. Nivel `adulto` ⇒ `control: "sencillo"` por defecto (los adultos no manejan bien el móvil); `nino` ⇒ `normal`.
+
+**Foto de avatar** [F2]: al entrar en la sesión el mando ofrece "Hazte una foto" con `<input type="file" accept="image/*" capture="user">` (usa la cámara de Android y funciona sin HTTPS). El móvil la reduce a 256 px (JPEG) y la envía con `jugador:foto { datos }`; el servidor la guarda en memoria y en `saves/fotos/<perfilId>.jpg` (no va a git). La tele la pinta deformada (caricatura: ojos/boca agrandados, estirados, ondas) con canvas 2D; nunca se envía fuera de la LAN. Sin foto, emoji. `control`: `normal | sencillo | movimiento | fisico`. Hasta que Koldo confirme niveles y avatares: todos `adulto` y avatares provisionales. Récords y estadísticas (victorias, rachas, cantes falsos…) en `saves/perfiles.json` (no en config).
 
 **Jugador** en una sesión = perfil conectado (o CPU):
 
@@ -178,6 +180,7 @@ Se amplían [F2 contrato / F9 implementación] con: `confirmar`, `accion`, `secu
 - `ctx.contenido.elegir(coleccion, n, { nivel, filtro })` devuelve solo no usados; `mostrado()` los marca. Demo y ronda de prueba usan `apps/<id>/data/demo.json`, que nunca sale en partida.
 - `contenidoRestante(coleccion)` en partidas aproximadas → aviso si < 2, "Sin contenido nuevo" si 0 (solo jugable si el anfitrión acepta repetir).
 - Juegos de mecánica pura (Semáforo, Isla, Penaltis, Bingo, Parchís, carreras) no usan historial salvo para sus frases del presentador; sí aleatoriedad sembrada.
+- **Sin preguntas de conocimiento ni trivial.** Excepción: colecciones temáticas `harry-potter`, `dragoi-bola` y `futbol` (sencillas; fútbol puede ser más difícil). Ningún juego depende de saber cultura general.
 - Datos con respuesta real llevan `fuente` y `verificado`; solo entran los verificados. Mínimos por banco en docs/CONTENIDO.md [F2].
 
 ## 10. Presentador interactivo [F2 motor]

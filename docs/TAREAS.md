@@ -7,6 +7,13 @@ Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main
 
 Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 
+## Decisiones de Koldo
+
+- 2026-12-16 — Plan v2 aprobado.
+- 2026-12-16 — Niveles: los **adultos** no saben usar el móvil → control `sencillo` por defecto (1-2 botones enormes; mando físico como alternativa en F9). Los **niños** usan el mando normal.
+- 2026-12-16 — Contenido: **sin preguntas de conocimiento ni trivial**. Única excepción: preguntas sencillas de **Harry Potter, Dragoi Bola y fútbol** (de fútbol pueden ser más difíciles: ahí el niño sabe mucho).
+- 2026-12-16 — Avatares: **foto** tomada con el móvil o la tablet al empezar la partida; el juego la **deforma** (caricatura). Sin foto, emoji provisional.
+
 ## Fase 0 — Preparación (orquestador)
 
 | Id | Tarea | Quién | Estado | Rama |
