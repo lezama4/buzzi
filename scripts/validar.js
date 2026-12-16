@@ -164,6 +164,8 @@ export function validarPictionary(lista) {
 
 export const VALIDADORES = {
   'que-es-esto/elementos.json': validarQueEsEsto,
+  'que-es-esto/demo.json': validarQueEsEsto,
+  'quien-es-mas-probable/demo.json': validarQuienEsMasProbable,
   'quien-es-mas-probable/frases.json': validarQuienEsMasProbable,
   'el-mentiroso/preguntas.json': validarMentiroso,
   'telefono-escacharrado/frases.json': validarTelefono,
@@ -173,7 +175,7 @@ export const VALIDADORES = {
 // Comprueba los recursos SVG y avisa si faltan elementos por nivel.
 function revisarContenido(raiz, ruta, datos, errores, avisos) {
   if (!Array.isArray(datos)) return
-  if (ruta === `${RUTA_DATOS}/que-es-esto/elementos.json`) {
+  if (ruta.startsWith(`${RUTA_DATOS}/que-es-esto/`)) {
     datos.forEach((elemento, posicion) => {
       if (!esObjeto(elemento) || !esTexto(elemento.svg)) return
       const base = resolve(raiz, `${RUTA_DATOS}/que-es-esto/svg`)

@@ -3,7 +3,7 @@
   "nombre": "¿Quién es más probable que…?",
   "tipo": "familia",
   "jugadores_min": 3,
-  "jugadores_max": 8,
+  "jugadores_max": 5,
   "duracion_aprox": 150,
   "admite_equipos": false,
   "admite_eliminacion": false,
@@ -17,5 +17,14 @@
   "consejo_nino": "Piensa en lo que votarían los demás, no solo tú.",
   "demo": {
     "segundos": 8
+  },
+  "admite_cpu": false,
+  "usa_contenido": true,
+  "acciones": {
+    "voto": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
   }
 }
