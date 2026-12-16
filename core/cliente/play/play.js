@@ -234,6 +234,7 @@ function pintarFoto() {
   if (opcionesFoto.hidden) return
   opcionesFoto.dataset.control = estado.yo.control
   hacerFoto.textContent = estado.yo.foto ? 'Repetir foto' : '📸 Hazte una foto'
+  saltarFoto.textContent = estado.yo.foto ? 'Seguir' : 'Saltar foto'
   hacerFoto.disabled = !!envioFoto
   saltarFoto.disabled = !!envioFoto
 }
@@ -410,17 +411,22 @@ function crearPreparacionAnfitrion() {
   let ultimoControl
   let clavePerfiles
 
-  function enviarSeleccion(cpu = estado?.preparacion?.cpu ?? []) {
+  function enviarSeleccion() {
     const perfiles = [...lista.querySelectorAll('input:checked')].map(entrada => entrada.value)
     if (!estado?.preparacion) return
-    if (!perfiles.length || perfiles.length + cpu.length > 5) return actualizar(estado.preparacion)
-    accionAnfitrion(ACCION.ELEGIR_JUGADORES, { perfiles, cpu })
+    if (!perfiles.length || perfiles.length + estado.preparacion.cpu.length > 5) return actualizar(estado.preparacion)
+    accionAnfitrion(ACCION.ELEGIR_JUGADORES, { perfiles })
   }
 
-  const anadir = boton('+ CPU', () => enviarSeleccion([...estado.preparacion.cpu, { dificultad: 'normal' }]))
+  function enviarCambioCpu(cambioCpu) {
+    if (!estado?.preparacion) return
+    accionAnfitrion(ACCION.ELEGIR_JUGADORES, { perfiles: [], cambioCpu })
+  }
+
+  const anadir = boton('+ CPU', () => enviarCambioCpu({ tipo: 'anadir' }))
   anadir.id = 'anadir-cpu-anfitrion'
   anadir.setAttribute('aria-label', 'Añadir CPU')
-  const quitar = boton('− CPU', () => enviarSeleccion(estado.preparacion.cpu.slice(0, -1)))
+  const quitar = boton('− CPU', () => enviarCambioCpu({ tipo: 'quitar' }))
   quitar.id = 'quitar-cpu-anfitrion'
   quitar.setAttribute('aria-label', 'Quitar CPU')
   const empezar = boton('Empezar', () => accionAnfitrion(ACCION.MENU_OK))
@@ -493,8 +499,7 @@ function crearPreparacionAnfitrion() {
         selector = document.createElement('select')
         selector.setAttribute('aria-label', 'Dificultad de CPU ' + (indice + 1))
         selector.append(...dificultadesCpu.map(([valor, texto]) => new Option(texto, valor)))
-        selector.addEventListener('change', () => enviarSeleccion(estado.preparacion.cpu.map((rival, i) =>
-          i === indice ? { dificultad: selector.value } : rival)))
+        selector.addEventListener('change', () => enviarCambioCpu({ tipo: 'dificultad', indice, dificultad: selector.value }))
         const fila = document.createElement('label')
         fila.append('🤖 ' + (indice + 1) + ' ', selector)
         filas.append(fila)
