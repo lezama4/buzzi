@@ -1,4 +1,4 @@
-import { COLORES, MANDO } from '/core/compartido/eventos.js'
+import { COLORES, INPUT, MANDO } from '/core/compartido/eventos.js'
 
 function elemento(tipo, texto) {
   const nodo = document.createElement(tipo)
@@ -58,44 +58,26 @@ function entradaTexto(contenedor, mando, enviar, borrador) {
   contenedor.append(formulario)
 }
 
-function opcionesSencillas(mando) {
-  switch (mando.modo) {
-    case MANDO.COLORES:
-      return COLORES.flatMap((color, valor) => mando.deshabilitados?.includes(valor) ? [] : [{
-        texto: mando.etiquetas?.[valor] || color,
-        nombre: mando.etiquetas?.[valor] ? mando.etiquetas[valor] + ', ' + color : color,
-        clase: 'color-' + color,
-        input: { tipo: 'color', valor },
-      }])
-    case MANDO.VOTAR:
-      return (mando.opciones ?? []).map(({ valor, etiqueta, avatar }) => ({
-        texto: [avatar, etiqueta].filter(Boolean).join(' '),
-        input: { tipo: 'voto', valor },
-      }))
-    case MANDO.ESCRIBIR:
-      return (mando.sugerencias ?? []).map(texto => ({
-        texto,
-        input: { tipo: 'texto', valor: texto.slice(0, mando.maxLength ?? 60) },
-      }))
-    default:
-      return []
-  }
+function pintarPulsador(contenedor, enviar, input) {
+  const pulsar = botonRapido('', () => enviar(input))
+  pulsar.className = 'mando-pulsador'
+  contenedor.append(pulsar)
 }
 
-function elegirSencillo(contenedor, mando, enviar, omitir) {
+function pintarSencillo(contenedor, sencillo, enviar, entendido, omitir) {
+  const { tipo, opciones, rapido } = sencillo
+  if (tipo === 'accion') return pintarPulsador(contenedor, enviar, sencillo.input)
+  if (tipo === 'entendido') return contenedor.append(boton('¡Entendido!', entendido))
+
   contenedor.className = 'mando-opciones mando-sencillo'
-  const opciones = opcionesSencillas(mando)
-  if (mando.modo === MANDO.ESCRIBIR && !opciones.length) {
-    contenedor.append(boton('Saltar', omitir))
-    return
-  }
-  if (!opciones.length) return
+  if (tipo === 'omitir') return contenedor.append(boton('Saltar', omitir))
+  if (!opciones?.length) return
 
   let indice = 0
   const etiqueta = elemento('p')
   etiqueta.className = 'posicion-opcion'
   etiqueta.setAttribute('aria-live', 'polite')
-  const crearBoton = mando.modo === MANDO.COLORES ? botonRapido : boton
+  const crearBoton = rapido ? botonRapido : boton
   const elegir = crearBoton('Elegir', () => enviar(opciones[indice].input))
   const siguiente = boton('Otra opción', () => {
     indice = (indice + 1) % opciones.length
@@ -124,10 +106,10 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
   let acciones
   let omitido = false
 
-  return (mando, reiniciar = false, sencillo = false) => {
-    const reducir = sencillo && [MANDO.COLORES, MANDO.VOTAR, MANDO.ESCRIBIR].includes(mando.modo)
-    const clave = JSON.stringify([mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias, reducir,
-      reducir && mando.deshabilitados, reducir && mando.maxLength])
+  return (mando, reiniciar = false) => {
+    const sencillo = mando.sencillo
+    const clave = JSON.stringify(sencillo ? [mando.modo, sencillo]
+      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias])
     // Los cambios de texto conservan el input, su selección y el teclado abierto.
     if (reiniciar || anterior !== clave) {
       const borrador = !reiniciar && mando.modo === MANDO.ESCRIBIR
@@ -150,7 +132,7 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
       vista.append(titulo, mensaje, hecho, acciones)
       contenedor.replaceChildren(vista)
 
-      if (reducir) elegirSencillo(acciones, mando, enviar, () => {
+      if (sencillo) pintarSencillo(acciones, sencillo, enviar, entendido, () => {
         // Sin una acción de omitir en el contrato, el juego conserva su propio plazo.
         omitido = true
         acciones.hidden = true
@@ -158,12 +140,9 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
         mensaje.hidden = true
       })
       else switch (mando.modo) {
-        case MANDO.PULSADOR: {
-          const pulsar = botonRapido('', () => enviar({ tipo: 'pulsar' }))
-          pulsar.className = 'mando-pulsador'
-          acciones.append(pulsar)
+        case MANDO.PULSADOR:
+          pintarPulsador(acciones, enviar, { tipo: INPUT.PULSAR })
           break
-        }
         case MANDO.COLORES: {
           acciones.className = 'mando-opciones mando-colores'
           COLORES.forEach((color, valor) => {
@@ -206,13 +185,13 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
         texto = ''
         break
       case MANDO.COLORES:
-        if (reducir) break
+        if (sencillo) break
         for (const [valor, opcion] of Array.from(acciones.children).entries()) {
           opcion.disabled = ocupado || (mando.deshabilitados?.includes(valor) ?? false)
         }
         break
       case MANDO.ESCRIBIR: {
-        if (reducir) break
+        if (sencillo) break
         const entrada = acciones.querySelector('input')
         entrada.setAttribute('aria-label', texto || 'Tu respuesta')
         entrada.maxLength = mando.maxLength ?? 60
@@ -234,7 +213,7 @@ export function crearPintorMando(contenedor, { enviar, entendido }) {
       default:
         texto ||= '¡Espera!'
     }
-    if (mando.modo !== MANDO.COLORES || reducir) {
+    if (mando.modo !== MANDO.COLORES || sencillo) {
       for (const boton of acciones.querySelectorAll('button')) boton.disabled = ocupado
     }
     mensaje.textContent = texto ?? ''

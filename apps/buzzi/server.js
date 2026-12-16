@@ -1,24 +1,14 @@
-import { readFileSync } from 'node:fs'
-import { ACCION, FASE, MANDO } from '../../core/compartido/eventos.js'
+import { ACCION, FASE, INPUT, MANDO } from '../../core/compartido/eventos.js'
 import JuegoBase from '../../core/compartido/JuegoBase.js'
+import { normalizarAccion } from '../../core/entrada/acciones.js'
 
-const contenidoCache = new Map()
 const CORTINILLA_MS = 2500
-
-function contenido(id, nombre) {
-  if (!/^[\w-]+$/.test(nombre)) throw new Error('Nombre de contenido no válido.')
-  const ruta = new URL(`./data/${id}/${nombre}.json`, import.meta.url)
-  if (!contenidoCache.has(ruta.href)) {
-    contenidoCache.set(ruta.href, JSON.parse(readFileSync(ruta, 'utf8')))
-  }
-  return contenidoCache.get(ruta.href)
-}
 
 export default class Partida extends JuegoBase {
   constructor(ctx) {
     super(ctx)
     const {
-      sala, registro, partidaRapida = [], ahora = () => performance.now(), aleatorio = Math.random,
+      sala, registro, partidaRapida = [], ahora = () => performance.now(), aleatorio,
       notificar = () => {}, eventoHost = () => {}, eventoJugador = () => {},
     } = ctx
     Object.assign(this, { sala, registro, partidaRapida, ahora, aleatorio, notificar, eventoHost, eventoJugador })
@@ -192,7 +182,7 @@ export default class Partida extends JuegoBase {
     const ctx = {
       id: meta.id, meta, opciones: { prueba, rondaFinal, modo: 'normal', numJugadores: this.sala.jugadores.length },
       jugadores: () => this.jugadores(),
-      contenido: nombre => contenido(meta.id, nombre),
+      contenido: this.ctx.contenido?.paraMinijuego(meta.id, prueba),
       sumarPuntos: (jugadorId, puntos, _motivo) => {
         if (!vigente() || prueba || !Number.isFinite(puntos)) return
         const jugador = this.sala.jugadores.find(jugador => jugador.id === jugadorId)
@@ -258,30 +248,13 @@ export default class Partida extends JuegoBase {
     const ronda = this.ronda
     if (!ronda || !this.sala.jugadores.some(jugador => jugador.id === jugadorId && jugador.conectado)) return
     const { juego } = ronda
-    // Valida la forma del input; las reglas de la ronda le corresponden al juego.
-    const limpio = { tipo: input?.tipo }
-    switch (limpio.tipo) {
-      case 'pulsar':
-        break
-      case 'color':
-        if (!Number.isInteger(input.valor) || input.valor < 0 || input.valor > 3) return
-        limpio.valor = input.valor
-        break
-      case 'texto': {
-        if (typeof input.valor !== 'string') return
-        const limite = this.llamarJuego('getPlayerState', () => juego.getPlayerState(jugadorId))?.mando?.maxLength
-        if (this.ronda !== ronda) return
-        const maxLength = Number.isSafeInteger(limite) && limite >= 0 ? limite : 60
-        limpio.valor = input.valor.slice(0, maxLength)
-        break
-      }
-      case 'voto':
-      case 'sabotaje':
-        if (input.valor === undefined) return
-        limpio.valor = input.valor
-        break
-      default:
-        return
+    const limpio = normalizarAccion(input)
+    if (!limpio) return
+    if (limpio.tipo === INPUT.TEXTO) {
+      const limite = this.llamarJuego('getPlayerState', () => juego.getPlayerState(jugadorId))?.mando?.maxLength
+      if (this.ronda !== ronda) return
+      const maxLength = Number.isSafeInteger(limite) && limite >= 0 ? limite : 60
+      limpio.valor = limpio.valor.slice(0, maxLength)
     }
     this.llamarJuego('onPlayerInput', () => juego.onPlayerInput(jugadorId, limpio, t))
   }

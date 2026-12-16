@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { io } from 'socket.io-client'
-import { ACCION, EV, FASE } from '../../core/compartido/eventos.js'
+import { ACCION, EV, FASE, INPUT } from '../../core/compartido/eventos.js'
 import { arrancar } from '../../core/servidor/index.js'
 import { puedeSerTele } from '../../core/servidor/seguridad.js'
 
@@ -136,7 +136,11 @@ test('El servidor filtra acciones malformadas, atrasadas, repetidas y en exceso'
   assert.ok(Number.isSafeInteger(ronda) && ronda > 0)
 
   let pulsaciones
-  tele.on(EV.HOST_ESTADO, e => { pulsaciones = e.juego?.estado?.pulsaciones })
+  let movimiento
+  tele.on(EV.HOST_ESTADO, e => {
+    pulsaciones = e.juego?.estado?.pulsaciones
+    movimiento = e.juego?.estado?.movimiento
+  })
   const lectura = async () => {
     // Los dos acuses ordenan los paquetes primero en el mando y luego en la tele.
     await ack(mando, EV.JUGADOR_PERFILES, { sala })
@@ -150,10 +154,17 @@ test('El servidor filtra acciones malformadas, atrasadas, repetidas y en exceso'
   mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', ronda, seq: 1 })
   assert.equal(await lectura(), 1)
 
+  mando.emit(EV.JUGADOR_INPUT, { tipo: INPUT.MOVER, x: '1', y: 0, ronda, seq: 2 })
+  await lectura()
+  assert.equal(movimiento, undefined)
+  mando.emit(EV.JUGADOR_INPUT, { tipo: INPUT.MOVER, x: 1.5, y: -2, ronda, seq: 2, t: 1 })
+  await lectura()
+  assert.deepEqual(movimiento, { tipo: INPUT.MOVER, x: 1, y: -1 })
+
   const siguiente = estadoHost(tele, e => e.ronda > ronda)
-  mando.emit(EV.JUGADOR_INPUT, { tipo: 'color', valor: 0, ronda, seq: 2 })
+  mando.emit(EV.JUGADOR_INPUT, { tipo: 'color', valor: 0, ronda, seq: 3 })
   const { ronda: nuevaRonda } = await siguiente
-  mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', ronda, seq: 3 })
+  mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', ronda, seq: 4 })
   mando.emit(EV.JUGADOR_INPUT, { tipo: 'pulsar', ronda: nuevaRonda, seq: 1 })
   assert.equal(await lectura(), 2)
 

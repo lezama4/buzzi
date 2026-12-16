@@ -1,10 +1,75 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { ACCION, FASE, MANDO } from '../compartido/eventos.js'
+import { adaptarMando } from '../entrada/mandos.js'
 import { crearPresentador } from '../presentador/index.js'
+import { crearContenido } from './contenido/index.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
 const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
 const config = JSON.parse(readFileSync(new URL('../../config.json', import.meta.url), 'utf8'))
+const bancos = cargarBancos(new URL('../../apps/buzzi/data/', import.meta.url))
+
+function cargarBancos(raiz) {
+  const colecciones = new Map()
+  const demos = new Map()
+  for (const juego of readdirSync(raiz, { withFileTypes: true })) {
+    if (!juego.isDirectory() || !/^[a-z0-9-]+$/.test(juego.name)) continue
+    const directorio = new URL(`${juego.name}/`, raiz)
+    for (const archivo of readdirSync(directorio, { withFileTypes: true })) {
+      if (!archivo.isFile() || !/^[a-z0-9-]+\.json$/.test(archivo.name)) continue
+      const datos = JSON.parse(readFileSync(new URL(archivo.name, directorio), 'utf8'))
+      if (!Array.isArray(datos) || datos.some(elemento => !elemento || typeof elemento !== 'object' || Array.isArray(elemento))) {
+        throw new Error(`Banco de contenido inválido: ${juego.name}/${archivo.name}`)
+      }
+      // Las preguntas con respuesta real solo se ofrecen cuando se ha verificado su fuente.
+      const elementos = datos.filter(elemento => !('pregunta' in elemento && 'respuesta' in elemento) ||
+        (elemento.verificado === true && typeof elemento.fuente === 'string' && elemento.fuente.trim()))
+      if (archivo.name === 'demo.json') demos.set(juego.name, elementos)
+      else colecciones.set(`${juego.name}/${archivo.name.slice(0, -5)}`, elementos)
+    }
+  }
+  return { colecciones, demos }
+}
+
+export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
+  let servicio
+  function obtenerServicio() {
+    if (!servicio) {
+      servicio = crearContenido({ aleatorio, dirSaves })
+      for (const [clave, elementos] of bancos.colecciones) servicio.cargar(clave, elementos)
+      for (const [id, elementos] of bancos.demos) servicio.cargar(`demo:${id}`, elementos)
+    }
+    return servicio
+  }
+
+  function adaptar(clavePara, colecciones, guardar) {
+    return {
+      elegir(coleccion, cantidad = {}, filtros = {}) {
+        const { n = 1, nivel, filtro } = typeof cantidad === 'number' ? { ...filtros, n: cantidad } : cantidad
+        const clave = clavePara(coleccion)
+        return colecciones.has(clave) && Number.isSafeInteger(n) && n > 0
+          ? obtenerServicio().elegir(guardar ? clave : `demo:${clave}`, n, { nivel, filtro }) : []
+      },
+      mostrado(coleccion, id) {
+        const clave = clavePara(coleccion)
+        if (guardar && colecciones.has(clave)) obtenerServicio().mostrado(clave, id)
+      },
+      restante(coleccion, filtros) {
+        const clave = clavePara(coleccion)
+        return colecciones.has(clave) ? obtenerServicio().restante(guardar ? clave : `demo:${clave}`, filtros) : 0
+      },
+    }
+  }
+
+  return {
+    ...adaptar(coleccion => coleccion, bancos.colecciones, true),
+    paraMinijuego(id, prueba) {
+      // Las rondas de prueba solo leen la demo y no alteran el historial de la partida.
+      return prueba ? adaptar(() => id, bancos.demos, false)
+        : adaptar(coleccion => `${id}/${coleccion}`, bancos.colecciones, true)
+    },
+  }
+}
 
 function ganadorDelPodio(marcador) {
   const primeros = marcador.filter(({ puesto }) => puesto === 1)
@@ -17,9 +82,10 @@ function ganadorDelPodio(marcador) {
 export class Sesion {
   constructor({ sala, apps, registro, partidaRapida, publicar = () => {}, liberar = () => {},
     perfilesOcupados = () => [...sala.dispositivos.keys()],
-    eventoHost = () => {}, eventoJugador = () => {}, ahora = () => performance.now(), aleatorio = Math.random }) {
+    eventoHost = () => {}, eventoJugador = () => {}, ahora = () => performance.now(), aleatorio = Math.random, contenido }) {
     Object.assign(this, { sala, apps, registro, partidaRapida, publicar, liberar, eventoHost, eventoJugador, ahora, aleatorio })
     this.perfilesOcupados = perfilesOcupados
+    this.contenido = contenido ?? crearContenidoDeSesion({ aleatorio })
     this.fase = FASE.SALA
     this.seleccion = apps.keys().next().value ?? null
     this.app = null
@@ -108,7 +174,8 @@ export class Sesion {
     }
     return {
       yo: { ...yo }, esAnfitrion: this.sala.anfitrionId === jugadorId, espectador,
-      fase: this.fase, faseJuego: faseJuego ?? this.juego?.fase ?? null, juego: juego ?? null, estado: estado ?? {}, mando,
+      fase: this.fase, faseJuego: faseJuego ?? this.juego?.fase ?? null, juego: juego ?? null, estado: estado ?? {},
+      mando: adaptarMando(mando, yo.control),
       ronda: this.ronda,
       app: this.app?.manifest ?? null,
     }
@@ -241,6 +308,7 @@ export class Sesion {
         // La app conserva sus fases internas; los jugadores y sus puntos son los de la sesión.
         sala: { jugadores, fase: FASE.SALA }, registro: this.registro, partidaRapida: this.partidaRapida,
         jugadores: () => jugadores.map(jugador => ({ ...jugador })),
+        contenido: this.contenido,
         sumarPuntos: (id, puntos) => {
           const jugador = jugadores.find(jugador => jugador.id === id)
           if (vigente() && jugador && Number.isFinite(puntos)) jugador.puntos += puntos

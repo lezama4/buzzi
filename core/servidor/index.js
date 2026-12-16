@@ -8,6 +8,7 @@ import express from 'express'
 import QRCode from 'qrcode'
 import { Server } from 'socket.io'
 import { EV, FASE } from '../compartido/eventos.js'
+import { normalizarAccion } from '../entrada/acciones.js'
 import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint.js'
 import { directorioDatos } from './datos.js'
 import { crearFotos } from './fotos.js'
@@ -18,7 +19,7 @@ import { cargarApps, cargarJuegos, ID_JUEGO } from './registro.js'
 import { Salas } from './salas.js'
 import {
   admiteOrden, esRegistro, limitarAcciones, MAX_CONEXIONES, MAX_MENSAJE,
-  puedeSerTele, textoAcotado, validaAccion, validaInput,
+  puedeSerTele, textoAcotado, validaAccion,
 } from './seguridad.js'
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url))
@@ -423,9 +424,13 @@ export async function arrancar({
         sala.sesion.entendido(jugadorId)
       }
     })
-    socket.on(EV.JUGADOR_INPUT, input => {
+    socket.on(EV.JUGADOR_INPUT, datos => {
       const t = performance.now()
-      if (esMando() && validaInput(input) && aceptarAccion(input, t)) sala.sesion.input(jugadorId, input, t)
+      if (!esMando()) return
+      const accion = normalizarAccion(datos)
+      if (accion && admiteOrden(datos) && aceptarAccion(datos, t)) {
+        sala.sesion.input(jugadorId, accion, t)
+      }
     })
     socket.on('disconnect', () => desvincular())
   })
