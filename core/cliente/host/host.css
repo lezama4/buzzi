@@ -458,6 +458,9 @@ footer small { font-size: 1em; }
 .preparacion label { display: block; min-height: 1.35em; }
 /* Casilla grande: a 3 m la nativa (14 px) no se ve */
 .preparacion input[type="checkbox"] { font-size: inherit; width: 1em; height: 1em; margin-inline-end: .3em; vertical-align: -.12em; accent-color: var(--oro); }
+.preparacion input[type="checkbox"]:focus-visible { outline: 4px solid var(--oro); outline-offset: 3px; }
+#cpu-preparacion .dificultades-cpu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2em; }
+#cpu-preparacion .dificultades-cpu label { white-space: nowrap; }
 #error-preparacion { color: var(--oro); }
 #error-preparacion:empty, #aviso-minijuegos:empty { display: none; }
 #podio-volver { margin-top: .6em; }

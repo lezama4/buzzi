@@ -24,6 +24,7 @@ function preparar(jugadores = [{ id: 'a' }, { id: 'b' }], opciones = {}, aleator
     mando: id => juego.getPlayerState(id).mando,
     tick: t => { hora = t; juego.tick(hora) },
     pulsar: (id, t = hora) => juego.onPlayerInput(id, { tipo: 'pulsar' }, t),
+    turnoCpu: (id, dificultad) => juego.turnoCpu(id, dificultad),
     desconectar: id => desconectados.add(id),
   }
 }
@@ -189,3 +190,50 @@ for (const [diferencia, latencia, empate] of [[10, true, true], [40, true, false
     assert.equal(eventos.length, empate ? 1 : 0)
   })
 }
+
+test('las CPU juegan 50 rondas sembradas y la difícil supera a la fácil en puntos y reacción', () => {
+  let semilla = 29
+  const aleatorio = () => {
+    semilla = (Math.imul(1664525, semilla) + 1013904223) >>> 0
+    return semilla / 2 ** 32
+  }
+  const dificultades = ['facil', 'normal', 'dificil']
+  const jugadores = dificultades.map(dificultad => ({ id: dificultad, cpu: true }))
+  const rondas = []
+  for (let partida = 0; partida < 10; partida++) {
+    const { tele, tick, pulsar, turnoCpu, registro } = preparar(jugadores, {}, aleatorio)
+    let ultimaRonda = 0
+    for (let ahora = 0; ahora <= 60000 && !registro.terminado; ahora += 10) {
+      tick(ahora)
+      for (const dificultad of dificultades) {
+        const accion = turnoCpu(dificultad, dificultad)
+        if (!accion) continue
+        assert.deepEqual(accion, { tipo: 'pulsar' })
+        assert.equal(turnoCpu(dificultad, dificultad), null)
+        pulsar(dificultad)
+      }
+      const estado = tele()
+      if (estado.luz !== 'resultados' || estado.ronda === ultimaRonda) continue
+      ultimaRonda = estado.ronda
+      rondas.push(estado.resultados)
+    }
+    assert.equal(registro.terminado, true)
+  }
+  assert.equal(rondas.length, 50)
+  const verificar = (id, minimo, maximo) => {
+    const resultados = rondas.flat().filter(({ jugadorId }) => jugadorId === id)
+    const fallos = resultados.filter(({ enRojo }) => enRojo).length
+    assert.equal(resultados.length, 50)
+    for (const { ms, enRojo } of resultados) {
+      if (!enRojo) assert.ok(ms >= minimo && ms <= maximo, `${id}: ${ms} ms`)
+    }
+    const media = resultados.reduce((total, { puntos }) => total + puntos, 0) / rondas.length
+    return { fallos, media }
+  }
+  const facil = verificar('facil', 550, 800)
+  const normal = verificar('normal', 350, 550)
+  const dificil = verificar('dificil', 220, 380)
+  assert.ok(facil.fallos > 0 && facil.fallos < 50)
+  assert.equal(normal.fallos + dificil.fallos, 0)
+  assert.ok(facil.media > 0 && facil.media < normal.media && normal.media < dificil.media)
+})

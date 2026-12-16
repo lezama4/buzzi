@@ -7,14 +7,14 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const OPCIONES_PREDETERMINADAS = { jugadores: 4, app: 'buzzi', minijuego: 'rapida', semilla: 42, prueba: false, lento: false }
+const OPCIONES_PREDETERMINADAS = { jugadores: 4, cpu: 0, app: 'buzzi', minijuego: 'rapida', semilla: 42, prueba: false, lento: false }
 const ESPERAS_PULSADOR = [[1400, 3000], [3650, 4050], [6250, 6500]]
 
 // Lee y valida las opciones de la línea de comandos.
 export function leerArgumentos(argv) {
   const opciones = { ...OPCIONES_PREDETERMINADAS }
   const campos = {
-    '--jugadores': 'jugadores', '--app': 'app', '--minijuego': 'minijuego', '--juego': 'minijuego',
+    '--jugadores': 'jugadores', '--cpu': 'cpu', '--app': 'app', '--minijuego': 'minijuego', '--juego': 'minijuego',
     '--url': 'url', '--semilla': 'semilla', '--juegos-dir': 'juegosDir',
   }
   for (let indice = 0; indice < argv.length; indice++) {
@@ -26,14 +26,16 @@ export function leerArgumentos(argv) {
     const campo = campos[argumento]
     if (!campo || !argv[indice + 1] || argv[indice + 1].startsWith('--')) throw new Error(`Argumento inválido: ${argumento}`)
     const valor = argv[++indice]
-    opciones[campo] = ['jugadores', 'semilla'].includes(campo) ? Number(valor) : valor
+    opciones[campo] = ['jugadores', 'cpu', 'semilla'].includes(campo) ? Number(valor) : valor
   }
   validarOpciones(opciones)
   return opciones
 }
 
-function validarOpciones({ jugadores, app, minijuego, semilla }) {
+function validarOpciones({ jugadores, cpu, app, minijuego, semilla }) {
   if (!Number.isInteger(jugadores) || jugadores < 1 || jugadores > 5) throw new Error('jugadores debe estar entre 1 y 5')
+  if (!Number.isInteger(cpu) || cpu < 0 || cpu > 4) throw new Error('cpu debe estar entre 0 y 4')
+  if (jugadores + cpu > 5) throw new Error('El total de jugadores y CPU no puede superar 5')
   if (!Number.isInteger(semilla)) throw new Error('semilla debe ser un entero')
   if (app !== 'buzzi' && minijuego !== 'rapida') throw new Error('Solo BUZZI admite elegir un minijuego')
 }
@@ -132,6 +134,8 @@ export async function jugarPartida(opciones = {}) {
     let pruebaPedida = false
     let estabaEnMarcador = false
     let faseAnterior
+    let cpuSolicitadas = false
+    let preparacionCompleta = false
     let clasificacion
     let estadoTele
     const dirigir = (accion, datos) => bots[0].socket.emit(EV.ANFITRION_ACCION, { accion, datos })
@@ -141,6 +145,35 @@ export async function jugarPartida(opciones = {}) {
       if (iniciado || bots.length !== config.jugadores || estadoTele?.jugadores?.length !== config.jugadores) return
       iniciado = true
       dirigir(ACCION.EMPEZAR)
+    }
+
+    function preparar(estado, cambioFase) {
+      if (estado.errorPreparacion) return rechazar(new Error(estado.errorPreparacion))
+      const manual = config.minijuego !== 'rapida'
+      if (cambioFase && manual) dirigir(ACCION.OPCIONES_APP, { modo: 'manual', juegos: [config.minijuego] })
+      if (!config.cpu) {
+        if (cambioFase) dirigir(ACCION.MENU_OK)
+        return
+      }
+
+      // La capacidad de CPU depende del minijuego confirmado por el servidor.
+      if (manual && (cambioFase || estado.opciones.modo !== 'manual')) return
+      if (manual && !estado.opciones.juegos.includes(config.minijuego)) {
+        return rechazar(new Error('Minijuego no disponible: ' + config.minijuego))
+      }
+      if (preparacionCompleta) return
+      const perfiles = bots.map(({ perfilId }) => perfilId)
+      if (!cpuSolicitadas) {
+        if (!estado.admiteCpu) return rechazar(new Error('La selección no admite CPU'))
+        cpuSolicitadas = true
+        dirigir(ACCION.ELEGIR_JUGADORES, { perfiles, cpu: Array.from({ length: config.cpu }, () => ({ dificultad: 'normal' })) })
+        return
+      }
+
+      if (estado.cpu?.length !== config.cpu || !estado.cpu.every(({ dificultad }) => dificultad === 'normal') ||
+          estado.participantes.length !== perfiles.length || !perfiles.every(id => estado.participantes.includes(id))) return
+      preparacionCompleta = true
+      dirigir(ACCION.MENU_OK)
     }
 
     tele.on(EV.HOST_ESTADO, estado => {
@@ -161,15 +194,7 @@ export async function jugarPartida(opciones = {}) {
         else dirigir(ACCION.MENU_MOVER, { dx: 1, dy: 0 })
       }
 
-      if (estado.fase === FASE.PREPARAR) {
-        if (estado.errorPreparacion) return rechazar(new Error(estado.errorPreparacion))
-        if (cambioFase) {
-          if (config.minijuego !== 'rapida') {
-            dirigir(ACCION.OPCIONES_APP, { modo: 'manual', juegos: [config.minijuego] })
-          }
-          dirigir(ACCION.MENU_OK)
-        }
-      }
+      if (estado.fase === FASE.PREPARAR) preparar(estado, cambioFase)
 
       if (estado.faseJuego === FASE.EXPLICACION && config.prueba && !pruebaPedida) {
         pruebaPedida = true
@@ -185,6 +210,13 @@ export async function jugarPartida(opciones = {}) {
       estabaEnMarcador = enMarcador
 
       if (estado.fase === FASE.RESULTADOS && !clasificacion) {
+        if (config.cpu) {
+          const cpuEnPodio = estado.marcador.filter(({ jugadorId }) =>
+            estado.jugadores.some(({ id, cpu }) => id === jugadorId && cpu)).length
+          if (estado.marcador.length !== config.jugadores + config.cpu || cpuEnPodio !== config.cpu) {
+            return rechazar(new Error('El podio no incluye a todos los participantes y CPU'))
+          }
+        }
         clasificacion = estado.marcador.map(({ jugadorId, puntos }) => ({
           nombre: estado.jugadores.find(jugador => jugador.id === jugadorId)?.nombre ?? jugadorId,
           puntos,
@@ -198,7 +230,7 @@ export async function jugarPartida(opciones = {}) {
       const tarjetas = await socket.timeout(5000).emitWithAck(EV.JUGADOR_PERFILES, { sala: sala.sala })
       const perfil = tarjetas.ok && tarjetas.perfiles.find(({ ocupado }) => !ocupado)
       if (!perfil) throw new Error('No quedan perfiles libres en la sala')
-      const bot = { socket, pendiente: null, estado: null }
+      const bot = { socket, perfilId: perfil.id, pendiente: null, estado: null }
       const reaccion = crearReaccion(config.semilla, indice)
       let secuencia = 0
       bots.push(bot)

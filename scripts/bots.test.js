@@ -6,6 +6,7 @@ import { leerArgumentos, crearAzar, crearReaccion, elegirInput, comprobarEstadoJ
 test('lee opciones y rechaza valores inválidos', () => {
   const defaults = leerArgumentos([])
   assert.equal(defaults.jugadores, 4)
+  assert.equal(defaults.cpu, 0)
   assert.equal(defaults.app, 'buzzi')
   assert.equal(defaults.minijuego, 'rapida')
   const manual = leerArgumentos(['--jugadores', '5', '--app', 'buzzi', '--minijuego', 'semaforo', '--prueba'])
@@ -18,6 +19,17 @@ test('lee opciones y rechaza valores inválidos', () => {
   assert.throws(() => leerArgumentos(['--jugadores', '6']))
   assert.throws(() => leerArgumentos(['--jugadores', '0']))
   assert.throws(() => leerArgumentos(['--ninos', '1']), /Argumento inválido/)
+})
+
+test('lee el número de CPU y valida el aforo combinado', () => {
+  assert.equal(leerArgumentos(['--jugadores', '1', '--cpu', '4']).cpu, 4)
+  assert.equal(leerArgumentos(['--jugadores', '3', '--cpu', '2']).cpu, 2)
+  assert.equal(leerArgumentos(['--jugadores', '5', '--cpu', '0']).cpu, 0)
+  assert.throws(() => leerArgumentos(['--jugadores', '1', '--cpu', '5']), /cpu debe estar entre 0 y 4/)
+  assert.throws(() => leerArgumentos(['--cpu', '-1']), /cpu debe estar entre 0 y 4/)
+  assert.throws(() => leerArgumentos(['--cpu', '1.5']), /cpu debe estar entre 0 y 4/)
+  assert.throws(() => leerArgumentos(['--cpu', 'a']), /cpu debe estar entre 0 y 4/)
+  assert.throws(() => leerArgumentos(['--jugadores', '3', '--cpu', '3']), /no puede superar 5/)
 })
 
 test('la semilla reproduce la secuencia', () => {
@@ -92,4 +104,10 @@ test('rechaza una app no disponible en lugar de esperar', { timeout: 5000 }, asy
   const resultado = await jugarPartida({ jugadores: 1, app: 'no-existe' })
   assert.equal(resultado.ok, false)
   assert.deepEqual(resultado.errores, ['App no disponible: no-existe'])
+})
+
+test('rechaza CPU si el minijuego elegido no las admite', { timeout: 5000 }, async () => {
+  const resultado = await jugarPartida({ jugadores: 2, cpu: 1, minijuego: 'eco', juegosDir: 'test/fixtures/minijuegos' })
+  assert.equal(resultado.ok, false)
+  assert.deepEqual(resultado.errores, ['La selección no admite CPU'])
 })
