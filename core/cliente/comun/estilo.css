@@ -25,6 +25,17 @@
 :root {
   color-scheme: dark;
   --fuente: Fredoka, system-ui, sans-serif;
+  /* Paleta "Plató de noche" (docs/DISENO.md §3). Contrastes AA calculados. */
+  --noche: #0b1030;
+  --panel: #161d4a;
+  --panel-alto: #232c6b;
+  --tinta: #fdfbff;
+  --suave: #c9d1ff;
+  --oro: #ffd447;
+  --cian: #5fe3f0;
+  --ok: #43c463;
+  --stop: #e5453d;
+  /* Colores de los 4 botones de color de los minijuegos (los usa play.css y los juegos) */
   --azul: #1e88e5;
   --naranja: #fb8c00;
   --verde: #43a047;
@@ -34,4 +45,4 @@
 
 [hidden] { display: none !important; }
 *, *::before, *::after { box-sizing: border-box; }
-:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+:focus-visible { outline: 4px solid var(--oro); outline-offset: 3px; }

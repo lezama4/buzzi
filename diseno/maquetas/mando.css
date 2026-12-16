@@ -1,0 +1,73 @@
+/* Maqueta del mando (412x915, Android + Chrome). CSS estático, sin JS.
+   Reglas de batería: fondo oscuro plano, sin gradientes grandes, sin animaciones, sin 3D. */
+@font-face { font-family: Fredoka; font-weight: 500; src: url('../../core/cliente/comun/fuentes/fredoka-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: Fredoka; font-weight: 600; src: url('../../core/cliente/comun/fuentes/fredoka-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: Fredoka; font-weight: 700; src: url('../../core/cliente/comun/fuentes/fredoka-latin-700-normal.woff2') format('woff2'); }
+:root {
+  --fondo: #0e111b;      /* igual que hoy: casi negro (ahorra batería en OLED) */
+  --panel: #1a2033;
+  --borde: #3a4170;
+  --tinta: #f2f4ff;      /* 17:1 */
+  --suave: #aab4d4;      /* 9:1 */
+  --oro: #ffc533;        /* botón principal, texto oscuro encima (11,7:1) */
+  --ok: #46d369;         /* conectado (9,5:1 sobre fondo) */
+  --aviso: #ffc533;
+  --error: #ff6b63;      /* texto de error sobre fondo oscuro */
+  --atxitxe: #c77ddf; --leire: #ff6b63; --belen: #ffa726; --amets: #4cc35b; --koldobika: #4aa3ff;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: #05070c; color: var(--tinta); font: 600 20px/1.25 Fredoka, system-ui, sans-serif; }
+/* En la maqueta se pueden poner varios móviles en fila */
+.fila { display: flex; gap: 40px; padding: 0; width: max-content; }
+.movil { width: 412px; height: 915px; background: var(--fondo); display: flex; flex-direction: column; padding: 16px; gap: 14px; overflow: hidden; position: relative; }
+.etiqueta { position: absolute; top: 0; left: 0; right: 0; text-align: center; font-size: 14px; color: #6f78a0; padding: 2px; }
+
+/* Barra de jugador: quién soy, siempre arriba y pequeña */
+.yo { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 18px; background: var(--panel); border-left: 10px solid var(--c, var(--borde)); min-height: 72px; }
+.yo .av { font-size: 40px; line-height: 1; }
+.yo b { font-size: 26px; display: block; color: var(--c, var(--tinta)); }
+.yo span { font-size: 20px; color: var(--suave); }
+.yo .estado { margin-left: auto; font-size: 18px; color: var(--ok); display: flex; align-items: center; gap: 8px; }
+.yo .estado::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+[data-j="atxitxe"] { --c: var(--atxitxe); } [data-j="leire"] { --c: var(--leire); } [data-j="belen"] { --c: var(--belen); }
+[data-j="amets"] { --c: var(--amets); } [data-j="koldobika"] { --c: var(--koldobika); }
+
+h1 { font-size: 36px; line-height: 1.05; }
+.suave { color: var(--suave); }
+.centro { text-align: center; }
+.relleno { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+/* Botones: planos, borde inferior grueso como "pulsador", mínimo 64 px de alto */
+.bt { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 64px; padding: 12px 18px; border-radius: 20px;
+  background: #3a4170; color: var(--tinta); font: 700 24px Fredoka, sans-serif; border: 0; border-bottom: 6px solid #1f2447; text-align: center; }
+.bt.oro { background: var(--oro); color: #0b1030; border-bottom-color: #a8801a; }
+.bt.sec { background: transparent; border: 3px solid var(--borde); color: var(--suave); }
+.bt.gigante { flex: 1; font-size: 56px; border-radius: 36px; border-bottom-width: 12px; }
+.bt.verde { background: var(--ok); color: #0b1030; border-bottom-color: #1f7a36; }
+.bt.rojo { background: #ff5a52; color: #0b1030; border-bottom-color: #9e2a24; }
+.bt.azul { background: #2f56d6; border-bottom-color: #172d78; }
+.bt.off { background: #232842; color: #8f98bf; border-bottom-color: #232842; }
+
+/* Perfiles */
+.perfil { display: flex; align-items: center; gap: 18px; min-height: 84px; padding: 10px 20px; border-radius: 22px; background: var(--panel); border-left: 12px solid var(--c); font-size: 32px; font-weight: 700; }
+.perfil .av { font-size: 48px; }
+.perfil small { margin-left: auto; font-size: 20px; color: var(--suave); }
+.perfil.ocupado { opacity: .55; }
+.banda { padding: 12px 16px; border-radius: 16px; font-size: 22px; background: var(--panel); border: 2px solid var(--borde); color: var(--suave); text-align: center; }
+.banda.error { border-color: var(--error); color: var(--error); background: #2a1217; }
+.banda.ok { border-color: var(--ok); color: var(--ok); }
+
+/* Controles */
+.pad { flex: 1; display: grid; place-items: center; }
+.zona { width: 340px; height: 340px; border-radius: 50%; border: 6px dashed var(--borde); display: grid; place-items: center; position: relative; }
+.zona .punto { width: 84px; height: 84px; border-radius: 50%; background: var(--oro); position: absolute; left: 190px; top: 80px; }
+.zona .centro-x { width: 20px; height: 20px; border-radius: 50%; background: var(--borde); }
+.opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.opciones .bt { min-height: 96px; }
+.pie { display: flex; gap: 10px; }
+.pie .bt { flex: 1; min-height: 56px; font-size: 20px; }
+.marcador-final { display: flex; flex-direction: column; gap: 10px; }
+.fila-res { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; background: var(--panel); font-size: 26px; }
+.fila-res .n { width: 40px; color: var(--oro); font-size: 30px; }
+.fila-res b { margin-left: auto; color: var(--oro); }
+.fila-res.yo-mismo { border: 3px solid var(--oro); }
