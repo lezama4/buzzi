@@ -238,5 +238,965 @@
   {
     "palabra": "Escalar una montaña",
     "nivel": "normal"
+  },
+  {
+    "palabra": "Vaca",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cerdo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Oveja",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Caballo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Gallina",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Pato",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Ratón",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Rana",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Oso",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "León",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Tigre",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Zorro",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Lobo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Mono",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Gorila",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cebra",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Canguro",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Koala",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Delfín",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Ballena",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Tiburón",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Pulpo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cangrejo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Medusa",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Abeja",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Hormiga",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Mosca",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Mariquita",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Araña",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Serpiente",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cocodrilo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Hipopótamo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Rinoceronte",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Camello",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Ardilla",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Erizo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Búho",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Loro",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Águila",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Pavo real",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Pájaro",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Murciélago",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Panda",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Foca",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Oruga",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Saltamontes",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Estrella",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Arcoíris",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Lluvia",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Nieve",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Rayo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Montaña",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Volcán",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Isla",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Playa",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Río",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Mar",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Ola",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Palmera",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cactus",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Hoja",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Seta",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Piedra",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Fuego",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Coche",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Autobús",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Tren",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Bicicleta",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Moto",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cohete",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Camión",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Tractor",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Ambulancia",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Helicóptero",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Submarino",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Patinete",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Globo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cometa",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Pelota",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Balón de fútbol",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Raqueta",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Portería",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Corona",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Castillo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Puente",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Faro",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Tienda",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Ventana",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Puerta",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Escalera",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cama",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Almohada",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Sofá",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Lámpara",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Espejo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cepillo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Peine",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Toalla",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Jabón",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Mochila",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Lápiz",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Goma",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Papel",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Libro",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cuaderno",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Tijeras",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Regla",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Pincel",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Pintura",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cuchara",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Tenedor",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Cuchillo",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Plato",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Olla",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Sartén",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Botella",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Vaso",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Calcetín",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Camiseta",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Pantalón",
+    "nivel": "facil"
+  },
+  {
+    "palabra": "Hacer pompas de jabón",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Pasear al perro",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Plantar una semilla",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Regar las flores",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Saltar a la comba",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Volar una cometa",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Remar en una barca",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Construir un muñeco de nieve",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Pescar en un río",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Patinar sobre hielo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Montar en bicicleta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Tocar el tambor",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cantar en un escenario",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Leer un cuento",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Escribir una carta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Pintar un cuadro",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Dibujar una estrella",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Borrar una pizarra",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cortar papel",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Pegar una pegatina",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Atarse los zapatos",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Abrochar una chaqueta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Doblar una camiseta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Abrir un paraguas",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Poner una mesa",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Lavar los platos",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Barrer el suelo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Fregar una ventana",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Preparar una ensalada",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cortar una sandía",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Hacer una tortilla",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Hervir un huevo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Amasar una pizza",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Hacer palomitas",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Soplar una vela",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Decorar una tarta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Envolver un regalo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Abrir una caja",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Inflar un globo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Hacer un nudo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Bailar con un sombrero",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Tocar el piano",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Tocar el violín",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Tocar la trompeta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Dirigir una orquesta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Sacar una foto",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Grabar una película",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Encender una linterna",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Buscar con prismáticos",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Mirar las estrellas",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Encontrar un tesoro",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Leer un mapa",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Navegar en un barco",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Conducir un autobús",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Volar en avión",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Lanzar un cohete",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Viajar en tren",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cruzar un puente",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Subir a un faro",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Entrar en una cueva",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Construir un castillo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Construir una torre",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Excavar un agujero",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cruzar un río",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Escalar un árbol",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Buscar setas",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Recoger hojas",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Atrapar una mariposa",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Seguir las huellas",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Observar una hormiga",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Alimentar a los peces",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cepillar un caballo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Bañar a un perro",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Despertar a un gato",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cuidar una tortuga",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Volar como un pájaro",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Nadar como un delfín",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Saltar como una rana",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Caminar como un pingüino",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Dormir como un oso",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Jugar al fútbol",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Parar un penalti",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Marcar un gol",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Botar una pelota",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Encestar en baloncesto",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Jugar al tenis",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Jugar al voleibol",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Jugar al ping-pong",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Tirar una pelota",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Lanzar un frisbi",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Correr una carrera",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Hacer una pirueta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Saltar un charco",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Tirar de una cuerda",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Jugar al escondite",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Jugar al dominó",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Montar un puzle",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Construir con bloques",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Hacer un desfile",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Preparar una fiesta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Celebrar un cumpleaños",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Apagar las luces",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cerrar una puerta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Abrir una ventana",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Buscar las llaves",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Mirarse al espejo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Lavarse las manos",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Peinarse el pelo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Lavarse los dientes",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Ponerse las gafas",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Ponerse un sombrero",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cuidar una planta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Cambiar una bombilla",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Arreglar una bicicleta",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Martillar un clavo",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Medir una mesa",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Coser un botón",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Bordar una flor",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Hacer una corona",
+    "nivel": "normal"
+  },
+  {
+    "palabra": "Diseñar una bandera",
+    "nivel": "normal"
   }
 ]

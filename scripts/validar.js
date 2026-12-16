@@ -184,6 +184,7 @@ export const VALIDADORES = {
   'el-mentiroso/preguntas.json': validarMentiroso,
   'telefono-escacharrado/frases.json': validarTelefono,
   'pictionary-equipos/palabras.json': validarPictionary,
+  'dibuja-y-acierta/demo.json': validarPictionary,
 }
 
 // Comprueba los recursos SVG y avisa si faltan elementos por nivel.

@@ -12,6 +12,8 @@ const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
 const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
 const config = JSON.parse(readFileSync(new URL('../../config.json', import.meta.url), 'utf8'))
 const bancos = cargarBancos(new URL('../../apps/buzzi/data/', import.meta.url))
+// Las variantes de dibujo comparten palabras e historial, pero no sus demostraciones.
+const bancoDe = id => id === 'dibuja-y-acierta' ? 'pictionary-equipos' : id
 
 function cargarBancos(raiz) {
   const colecciones = new Map()
@@ -68,14 +70,17 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
   return {
     ...adaptar(coleccion => coleccion, bancos.colecciones, true),
     restanteMinijuego(id) {
-      const colecciones = [...bancos.colecciones.keys()].filter(clave => clave.startsWith(id + '/'))
+      const colecciones = [...bancos.colecciones.keys()].filter(clave => clave.startsWith(bancoDe(id) + '/'))
       // Si un banco necesario se agota, el minijuego no debe arrancar sin contenido.
-      return colecciones.length ? Math.min(...colecciones.map(clave => obtenerServicio().restante(clave))) : null
+      if (!colecciones.length) return null
+      const disponibles = Math.min(...colecciones.map(clave => obtenerServicio().restante(clave)))
+      // Hacen falta tres alternativas además de la palabra que se va a dibujar.
+      return id === 'dibuja-y-acierta' ? Math.max(0, disponibles - 3) : disponibles
     },
     paraMinijuego(id, prueba) {
       // Las rondas de prueba solo leen la demo y no alteran el historial de la partida.
       return prueba ? adaptar(() => id, bancos.demos, false)
-        : adaptar(coleccion => `${id}/${coleccion}`, bancos.colecciones, true)
+        : adaptar(coleccion => `${bancoDe(id)}/${coleccion}`, bancos.colecciones, true)
     },
   }
 }
