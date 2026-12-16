@@ -5,13 +5,16 @@
 Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra) · **DISEÑO = `t2q`** (Claude Code, Sonnet).
 Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
 
-**F3 cerrada en desarrollo local** (`fase-3`, integración `e2735a2`). [Galería para revisión de Koldo](../diseno/f3/galeria.html). F4 no iniciada. DISEÑO 2 sigue en pausa: la cabecera (`tarea/diseno-2`) espera aprobación de Koldo.
+**F4 autorizada en desarrollo local** sobre `fase-3`. La [galería F3](../diseno/f3/galeria.html) sigue en revisión. Koldo aprueba únicamente la cabecera B de DISEÑO 2. El podio requiere una aprobación independiente.
 
 Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Plan v2 aprobado; perfiles y DNS decididos. D+ integrada en documentación (D0) y plan de infraestructura aprobado.
 
 Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 
 ## Decisiones de Koldo
+
+- 2026-12-16 — Tras comparar A/B, se aprueba la cabecera B: KABIGAMES espaciado sobre KabiBuzzi en oro. DISEÑO puede preparar solo el paso 2 (podio escalonado animado) y parar con capturas antes/después para Koldo. Avisos a Astra (`t2r`); el bocadillo sobre las demos sigue en cola.
+- 2026-12-16 — F4 autorizada en paralelo, sin publicación, infraestructura ni F5. La aprobación no se extiende a las demás vistas de F3.
 
 - 2026-12-16 — Plan v2 aprobado.
 - 2026-12-16 — Perfiles: **Amets** niño; **Atxitxe** (el mayor) adulto con control `sencillo`; **Leire, Belén, Koldobika** adultos con control normal. Configurable.
@@ -130,6 +133,21 @@ Paralelo: SOL 1.1 ‖ TERRA 1.4 → 1.5. Al mergear 1.1, TERRA 1.6 (prueba final
 | F3.6 | Verificación conjunta y galería de cierre para Koldo | Orquestador | hecha | tarea/f3-integracion (`21fb7f6`) |
 
 Trabajo en paralelo por módulos, sin tocar DISEÑO 2. Por entrega: revisar cambios, `npm test`, `npm run validar`, bots 1/3/5 y 1 + 2 CPU cuando corresponda. En cada hito visual, capturas reales anónimas de tele 1920×1080 y mando 412×915 en `diseno/f3/`, con cambios y decisión pendiente. Sin publicación ni avance a F4.
+
+## Fase 4 — Dibujo, imágenes y sonido
+
+| Id | Objetivo | Responsable | Estado | Rama |
+|---|---|---|---|---|
+| D2.1 visual | Integrar solo la cabecera B sobre F3 | Astra | en curso | tarea/f4-integracion |
+| D2.2 visual | Podio con escalones y animación, antes/después sin integrar | DISEÑO | pendiente | tarea/f4-podio |
+| F4.1 | Lienzo y transporte validado de trazos, mando sencillo y bots | SOL | pendiente | tarea/f4-motor |
+| F4.2 | Dibuja y acierta, 300 palabras y galería de dibujos, sin equipos | TERRA | pendiente | tarea/f4-dibuja |
+| F4.3 | Teléfono escacharrado: cadenas, 60 frases y plantillas | SOL | pendiente | tarea/f4-telefono |
+| F4.4 | Zoom extremo | TERRA | pendiente | tarea/f4-zoom |
+| F4.5 | ¿Qué suena? con audio local | Astra | pendiente | tarea/f4-integracion |
+| F4.6 | Integración, pruebas y galería local para Koldo | Astra | pendiente | tarea/f4-integracion |
+
+Verificación por módulo y al cierre: `npm test`, `npm run validar`, bots según aforo (1/3/5 y 1 + 2 CPU cuando proceda), tele 1920×1080 y mando 412×915 con perfiles de prueba sin fotos ni datos de conexión. Galería de desarrollo en `diseno/f4/galeria.html`. La revisión del podio no bloquea la fase.
 
 ## Infraestructura D+ (docs/AMPLIACION_03.md) — plan aprobado
 
