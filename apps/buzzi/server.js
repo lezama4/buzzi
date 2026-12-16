@@ -203,6 +203,7 @@ export default class Partida extends JuegoBase {
       actualizar: () => { if (vigente()) this.notificar() },
       eventoHost: (tipo, datos) => { if (vigente()) this.eventoHost(tipo, datos) },
       eventoJugador: (id, tipo, datos) => { if (vigente()) this.eventoJugador(id, tipo, datos) },
+      presentador: (tipo, opciones) => { if (vigente()) this.ctx.presentador?.(tipo, opciones) },
       terminar: () => { if (vigente()) this.terminarRonda() },
     }
     this.ronda = ronda

@@ -7,7 +7,7 @@ import { Salas } from '../../core/servidor/salas.js'
 import { cargarJuegos } from '../../core/servidor/registro.js'
 
 const juegosEco = fileURLToPath(new URL('../fixtures/minijuegos', import.meta.url))
-const crear = async (cantidad = 2) => {
+const crear = async (cantidad = 2, presentador) => {
   const registro = await cargarJuegos(juegosEco)
   const salas = new Salas()
   const sala = salas.crear()
@@ -19,7 +19,7 @@ const crear = async (cantidad = 2) => {
   const eventos = []
   const partida = new Partida({
     sala, registro, partidaRapida: ['ausente', 'eco'], ahora: () => hora,
-    eventoHost: (tipo, datos) => eventos.push({ tipo, datos }),
+    eventoHost: (tipo, datos) => eventos.push({ tipo, datos }), presentador,
   })
   const avanzar = (ms) => { hora += ms; partida.tick() }
   const pulsar = (id, t = hora) => partida.onPlayerInput(id, { tipo: 'pulsar' }, t)
@@ -52,6 +52,20 @@ test('partida: lee el contenido desde los datos de BUZZI', async () => {
   partida.accion(ACCION.SIGUIENTE)
   partida.accion(ACCION.SALTAR)
   assert.deepEqual(partida.getHostState().juego.estado, { conContenido: true })
+})
+
+test('partida: reenvía al presentador solo las llamadas de la ronda vigente', async () => {
+  const llamadas = []
+  const { partida, jugadores: [uno] } = await crear(2, (tipo, opciones) => llamadas.push({ tipo, opciones }))
+  partida.accion(ACCION.EMPEZAR, { modo: 'rapida' })
+  partida.accion(ACCION.SIGUIENTE)
+  partida.accion(ACCION.SALTAR)
+  const { presentador } = partida.ronda.juego.ctx
+  const opciones = { jugadorId: uno, datos: { duracion: 1000 }, prioridad: 'silencio' }
+  presentador('tension', opciones)
+  partida.accion(ACCION.SALTAR)
+  presentador('tension', opciones)
+  assert.deepEqual(llamadas, [{ tipo: 'tension', opciones }])
 })
 
 test('partida: fases, entendidos, prueba sin puntos, explicación corta y ronda final x2', async () => {

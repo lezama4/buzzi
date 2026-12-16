@@ -1,7 +1,18 @@
+import { readFileSync } from 'node:fs'
 import { ACCION, FASE, MANDO } from '../compartido/eventos.js'
+import { crearPresentador } from '../presentador/index.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
 const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
+const config = JSON.parse(readFileSync(new URL('../../config.json', import.meta.url), 'utf8'))
+
+function ganadorDelPodio(marcador) {
+  const primeros = marcador.filter(({ puesto }) => puesto === 1)
+  if (primeros.length) return primeros.length === 1 ? primeros[0] : undefined
+  const [primero, segundo] = marcador.filter(({ puntos }) => Number.isFinite(puntos))
+    .sort((a, b) => b.puntos - a.puntos)
+  if (primero?.puntos !== segundo?.puntos) return primero
+}
 
 export class Sesion {
   constructor({ sala, apps, registro, partidaRapida, publicar = () => {}, liberar = () => {},
@@ -24,6 +35,11 @@ export class Sesion {
     this.numeroRonda = 0
     this.identidadRonda = null
     this.subronda = null
+    const codigo = /^[A-Z]{4}$/.test(sala.codigo) ? sala.codigo : 'sesion'
+    this.presentador = crearPresentador({
+      ahora, charla: config.presentador?.charla, perfilHistorial: `presentador-${codigo}`,
+      jugadores: () => this.jugadoresElegidos, eventoHost, eventoJugador,
+    })
   }
 
   get ronda() {
@@ -234,6 +250,7 @@ export class Sesion {
         actualizar: () => { if (vigente()) this.notificar() },
         eventoHost: (tipo, datos) => { if (vigente()) this.eventoHost(tipo, datos) },
         eventoJugador: (id, tipo, datos) => { if (vigente()) this.eventoJugador(id, tipo, datos) },
+        presentador: (tipo, opciones) => { if (vigente()) this.presentador.decir(tipo, opciones) },
         terminar: resultados => { if (vigente()) this.finalizar(resultados, true) },
       })
       this.juego = instancia
@@ -244,6 +261,10 @@ export class Sesion {
     const version = this.version
     this.llamar('init', juego => juego.init())
     if (version === this.version) this.notificar()
+    if (vigente()) {
+      const anfitrion = jugadores.find(({ id }) => id === this.sala.anfitrionId) ?? jugadores[0]
+      this.presentador.decir('inicio', { jugadorId: anfitrion?.id, prioridad: 'alta' })
+    }
   }
 
   llamar(metodo, operacion) {
@@ -269,9 +290,16 @@ export class Sesion {
     })).sort((a, b) => b.puntos - a.puntos)
     this.cerrar()
     this.cambiarFase(FASE.RESULTADOS)
+    if (completada) {
+      const ganador = ganadorDelPodio(this.marcador)
+      // El podio va primero por si el anfitrión vuelve al menú enseguida.
+      this.presentador.decir('podio', { jugadorId: ganador?.jugadorId, datos: { puntos: ganador?.puntos }, prioridad: 'alta' })
+      this.presentador.decir('final')
+    }
   }
 
   cerrar() {
+    this.presentador.limpiar()
     const juego = this.juego
     this.juego = null
     try {
@@ -294,6 +322,7 @@ export class Sesion {
 
   tick() {
     if (this.fase === FASE.JUGANDO) this.llamar('tick', juego => juego.tick(this.ahora()))
+    this.presentador.tick()
   }
 
   input(jugadorId, input, t) {
