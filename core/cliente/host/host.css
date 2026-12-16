@@ -46,7 +46,10 @@ body {
 .cabecera, .ajustes, footer { display: flex; align-items: center; gap: .6em; }
 .cabecera, footer { justify-content: space-between; }
 .cabecera { grid-row: 1; }
-#nombre-plataforma { display: block; color: var(--suave); font-size: var(--tam-pequeno); }
+/* Cabecera: plataforma (corta, pequeña, espaciada) sobre el nombre del juego (largo, oro, sin partirse) */
+#nombre-plataforma { display: block; color: var(--suave); font-size: var(--tam-pequeno); letter-spacing: .12em; text-transform: uppercase; }
+#nombre-juego { white-space: nowrap; letter-spacing: .01em; }
+.cabecera > div:first-child { min-width: 0; }
 #conexion { grid-row: 2; margin: 0; }
 #conexion:empty { display: none; }
 h1, h2 {
