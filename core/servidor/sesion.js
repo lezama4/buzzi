@@ -5,6 +5,7 @@ import { crearPresentador } from '../presentador/index.js'
 import { crearContenido } from './contenido/index.js'
 import { crearCpus } from './cpu.js'
 import { normalizarAccion } from '../entrada/acciones.js'
+import { esRegistro } from './seguridad.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
 const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
@@ -236,8 +237,10 @@ export class Sesion {
         else if (accion === ACCION.MENU_OK) this.preparar()
         break
       case FASE.PREPARAR:
-        if (accion === ACCION.ELEGIR_JUGADORES) this.elegirJugadores(datos)
-        else if (accion === ACCION.OPCIONES_APP) this.elegirOpciones(datos)
+        if (accion === ACCION.ELEGIR_JUGADORES) {
+          if (datos?.cambioCpu === undefined) this.elegirJugadores(datos)
+          else this.cambiarCpu(datos.cambioCpu)
+        } else if (accion === ACCION.OPCIONES_APP) this.elegirOpciones(datos)
         else if (aceptar) this.explicar()
         break
       case FASE.EXPLICACION:
@@ -292,6 +295,26 @@ export class Sesion {
     this.cpus = cpus
     this.errorPreparacion = null
     this.notificar()
+  }
+
+  cambiarCpu(cambio) {
+    if (!esRegistro(cambio)) return this.rechazarPreparacion('Cambio de CPU no válido.')
+    const { tipo, indice, dificultad } = cambio
+    // Los cambios se aplican a la selección actual, no a una lista anterior del cliente.
+    const cpu = this.cpus.map(({ dificultad }) => ({ dificultad }))
+    if (tipo === 'anadir' && indice === undefined) {
+      cpu.push({ dificultad: dificultad === undefined ? 'normal' : dificultad })
+    } else if (tipo === 'quitar' && indice === undefined && dificultad === undefined) {
+      cpu.pop()
+    } else if (tipo === 'dificultad' && Number.isInteger(indice) && indice >= 0 && indice < cpu.length) {
+      cpu[indice] = { dificultad }
+    } else {
+      return this.rechazarPreparacion('Cambio de CPU no válido.')
+    }
+
+    const perfiles = this.participantes.filter(id =>
+      this.sala.jugadores.some(jugador => jugador.id === id && jugador.conectado))
+    this.elegirJugadores({ perfiles, cpu })
   }
 
   rechazarPreparacion(error) {

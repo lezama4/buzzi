@@ -416,6 +416,8 @@ footer small { font-size: 1em; }
 .acciones-escena { display: flex; flex-wrap: wrap; gap: .45em; margin-top: .55em; }
 #lista-apps {
   display: grid;
+  max-block-size: 32vh;
+  overflow-y: auto;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
   gap: .45em;
   padding: .3em;
