@@ -69,3 +69,9 @@ los avisos y el contenido manualmente.
 - **Zoom extremo:** 60 imágenes (30 por nivel), distintas de las de ¿Qué es esto? y de las demos. Tres por partida, hasta 20 partidas sin repetir.
 - **Teléfono escacharrado:** 60 frases manuales y 81 combinaciones de sujeto, acción, lugar y giro. Cada jugador recibe una sugerencia de cada banco disponible. Con cinco jugadores hay 12 partidas completas con las dos fuentes. Las sugerencias consumen historial al mostrarse, no al elegirlas. Para regenerar las combinaciones, ejecutar `node apps/buzzi/minijuegos/telefono-escacharrado/plantillas.js > apps/buzzi/data/telefono-escacharrado/plantillas.json` y validar el resultado.
 - **¿Qué suena?:** 30 motivos de síntesis local en `que-suena/sonidos.json` más una demo independiente. Tres por partida, diez partidas sin repetir. Cada identificador corresponde a un motivo en la vista de tele. La pista se muestra desde la segunda escucha o desde el principio si la tele no tiene audio activo.
+
+## Bancos de F5
+
+- **Dibuja en equipo** comparte las 300 palabras y el historial de Dibuja y acierta. Usa su propio `demo.json`. La palabra secreta se marca al enviarla al dibujante y las opciones cuando se muestran por primera vez. La prueba no consume el banco. Un grupo de cinco juega hasta seis turnos de cuatro palabras.
+- **¿Cuál es más? y Ordénalos** generan en memoria 40 combinaciones distintas por juego desde `apps/buzzi/comparaciones.js`. Son tres rondas por partida, por lo que hay 13 partidas completas por banco. Se conserva el identificador de cada combinación aunque cambie el orden visual de sus cuatro tarjetas.
+- Cada valor se comprueba por multiplicación de grupos y cantidad por grupo, con la misma unidad y sin empates. Las figuras cuentan los lados por separado. Las pruebas contrastan las operaciones y el número de lados, y verifican que los bancos no se solapen. Al añadir ejemplos, conservar la fuente, el indicador de verificación y las demos independientes.

@@ -466,6 +466,15 @@ function crearPreparacionAnfitrion() {
   siguiente.setAttribute('aria-label', 'Control siguiente')
   navegacion.append(anterior, boton('OK', activar), siguiente)
   panel.append(titulo, lista, zonaCpu)
+  const porEquipos = document.createElement('input')
+  if (estado.app.id === 'buzzi') {
+    const etiqueta = document.createElement('label')
+    porEquipos.type = 'checkbox'
+    porEquipos.id = 'equipos-anfitrion'
+    porEquipos.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { porEquipos: porEquipos.checked }))
+    etiqueta.append(porEquipos, ' Jugar por equipos')
+    panel.append(etiqueta)
+  }
   const bolas = document.createElement('select')
   const partidas = document.createElement('select')
   if (estado.app.id === 'bingo') {
@@ -484,7 +493,7 @@ function crearPreparacionAnfitrion() {
     if (controles().includes(evento.target)) ultimoControl = evento.target
   })
 
-  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas, partidas: total }) {
+  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas, partidas: total, porEquipos: grupos }) {
     if (cantidadBolas) {
       bolas.value = cantidadBolas
       partidas.value = total
@@ -503,6 +512,8 @@ function crearPreparacionAnfitrion() {
       }))
     }
     const cantidad = perfiles.filter(({ id }) => participantes.includes(id)).length
+    porEquipos.checked = Boolean(grupos)
+    porEquipos.disabled = !grupos && cantidad + cpu.length < 2
     for (const casilla of lista.querySelectorAll('input')) {
       casilla.checked = participantes.includes(casilla.value)
       casilla.disabled = casilla.checked ? cantidad === 1 : cantidad + cpu.length >= 5
@@ -526,7 +537,7 @@ function crearPreparacionAnfitrion() {
       selector.value = dificultad
     })
     aviso.textContent = errorPreparacion ?? ''
-    empezar.disabled = !cantidad
+    empezar.disabled = !cantidad || (grupos && cantidad + cpu.length < 2)
   }
 
   return { panel, actualizar, mover }
@@ -831,7 +842,8 @@ socket.on(EV.JUGADOR_ESTADO, nuevo => {
   }[faseJuego ?? fase]
   const ronda = juego && juego.nombre + ' · ' + juego.numero + '/' + juego.total +
     (juego.prueba ? ' · Ronda de prueba' : '')
-  porId('ronda').textContent = [etiqueta, ronda || nuevo.app?.nombre].filter(Boolean).join(' · ') ||
+  const equipo = juego?.cooperativo ? 'En pareja' : juego?.sorteo ? '' : juego?.equipo
+  porId('ronda').textContent = [equipo, etiqueta, ronda || nuevo.app?.nombre].filter(Boolean).join(' · ') ||
     'Mira la tele para empezar.'
   pintarFoto()
   pintarAnfitrion()

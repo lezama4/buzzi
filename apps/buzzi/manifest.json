@@ -13,7 +13,7 @@
     "3-5": "normal"
   },
   "duracion_aprox": 90,
-  "admite_equipos": false,
+  "admite_equipos": true,
   "usa_contenido": false,
   "acciones": {
     "accion": { "normal": "boton", "sencillo": "boton", "movimiento": "boton" }

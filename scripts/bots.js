@@ -20,7 +20,7 @@ export function leerArgumentos(argv) {
   }
   for (let indice = 0; indice < argv.length; indice++) {
     const argumento = argv[indice]
-    if (argumento === '--prueba' || argumento === '--lento') {
+    if (argumento === '--prueba' || argumento === '--lento' || argumento === '--equipos') {
       opciones[argumento.slice(2)] = true
       continue
     }
@@ -33,7 +33,10 @@ export function leerArgumentos(argv) {
   return opciones
 }
 
-function validarOpciones({ jugadores, cpu, app, minijuego, semilla, bolas }) {
+function validarOpciones({ jugadores, cpu, app, minijuego, semilla, bolas, equipos }) {
+  if (equipos && (app !== 'buzzi' || jugadores + cpu < 2)) {
+    throw new Error('El modo por equipos necesita al menos dos participantes de KabiBuzzi')
+  }
   if (bolas !== undefined && (app !== 'bingo' || ![30, 60, 90].includes(bolas))) {
     throw new Error('Bingo admite 30, 60 o 90 bolas')
   }
@@ -178,6 +181,7 @@ export async function jugarPartida(opciones = {}) {
     function preparar(estado, cambioFase) {
       if (estado.errorPreparacion) return rechazar(new Error(estado.errorPreparacion))
       const manual = config.minijuego !== 'rapida'
+      if (cambioFase && config.equipos) dirigir(ACCION.OPCIONES_APP, { porEquipos: true })
       if (cambioFase && config.bolas) dirigir(ACCION.OPCIONES_APP, { bolas: config.bolas })
       if (cambioFase && manual) dirigir(ACCION.OPCIONES_APP, { modo: 'manual', juegos: [config.minijuego] })
       if (!config.cpu) {
@@ -224,6 +228,9 @@ export async function jugarPartida(opciones = {}) {
       }
 
       if (estado.fase === FASE.PREPARAR) preparar(estado, cambioFase)
+      if (config.equipos && estado.fase === FASE.EXPLICACION && !estado.opciones.porEquipos) {
+        return rechazar(new Error('El servidor no activó los equipos'))
+      }
       if (config.app === 'bingo' && cambioFase && estado.fase === FASE.JUGANDO) {
         if (estado.juego?.estado?.bolas !== (config.bolas ?? 30)) return rechazar(new Error('Formato de Bingo incorrecto'))
         dirigir(ACCION.OPCIONES_APP, { velocidad: 'rapida' })

@@ -36,6 +36,9 @@ function turnosEquilibrados(equipos, humanos, prueba) {
 }
 
 export default class DibujaEnEquipo extends JuegoBase {
+  // En cinco plazas hay hasta seis turnos de cuatro palabras cada uno.
+  static elementosPorPartida = 24
+
   init() {
     const jugadores = this.ctx.jugadores()
     this.humanos = new Set(jugadores.filter(({ cpu }) => !cpu).map(({ id }) => id))
@@ -87,9 +90,9 @@ export default class DibujaEnEquipo extends JuegoBase {
 
   palabras(jugadores) {
     const contenido = this.ctx.contenido
-    const hayNinos = jugadores.some(({ nivel, cpu }) => !cpu && nivel === NIVEL.NINO)
-    const opciones = contenido?.elegir('palabras', { n: 4, nivel: hayNinos ? 'facil' : 'normal' }) ?? []
-    return opciones.length < 2 && !hayNinos ? contenido?.elegir('palabras', { n: 4 }) ?? [] : opciones
+    const facil = jugadores.some(j => !j.cpu && (j.nivel === NIVEL.NINO || j.control === 'sencillo'))
+    const opciones = contenido?.elegir('palabras', { n: 4, nivel: facil ? 'facil' : 'normal' }) ?? []
+    return opciones.length < 4 ? contenido?.elegir('palabras', { n: 4 }) ?? [] : opciones
   }
 
   cambiarFase(fase, ahora, duracion) {

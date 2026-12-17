@@ -2,8 +2,11 @@ import { ACCION, FASE, INPUT, MANDO } from '../../core/compartido/eventos.js'
 import JuegoBase from '../../core/compartido/JuegoBase.js'
 import { normalizarAccion } from '../../core/entrada/acciones.js'
 import { acumularTrazos } from '../../core/entrada/dibujo.js'
+import { repartirEquipos } from './equipos.js'
 
 const CORTINILLA_MS = 2500
+const RULETA_MS = 6000
+const DIBUJO_EQUIPOS = 'pictionary-equipos'
 const modoDeJuego = cantidad => cantidad === 1 ? 'reto' : cantidad === 2 ? 'duelo' : 'normal'
 
 export default class Partida extends JuegoBase {
@@ -43,6 +46,34 @@ export default class Partida extends JuegoBase {
     return this.sala.jugadores.map(jugador => ({ ...jugador }))
   }
 
+  get cooperativo() {
+    return this.actual?.meta.id === DIBUJO_EQUIPOS && this.numJugadores === 2
+  }
+
+  get equiposActuales() {
+    if (this.cooperativo) return []
+    return this.porEquipos || this.actual?.meta.id === DIBUJO_EQUIPOS ? this.equipos ?? [] : []
+  }
+
+  clasificacionEquipos() {
+    const grupos = this.cooperativo
+      ? [{ id: 'pareja', nombre: 'En pareja', miembros: this.sala.jugadores.map(j => j.id) }]
+      : this.equiposActuales
+    const tabla = grupos.map(equipo => {
+      const miembros = this.sala.jugadores.filter(j => equipo.miembros.includes(j.id))
+      // En un grupo de cinco nadie gana por tener una persona más.
+      const suma = miembros.reduce((total, j) => total + j.puntos, 0)
+      const inicio = this.porEquipos && !this.cooperativo
+        ? 0 : miembros.reduce((total, j) => total + this.puntosAntes.get(j.id), 0)
+      return { ...equipo, media: (suma - inicio) / miembros.length }
+    })
+    if (tabla.length === 2) {
+      tabla[0].lider = tabla[0].media > tabla[1].media
+      tabla[1].lider = tabla[1].media > tabla[0].media
+    }
+    return tabla
+  }
+
   getHostState() {
     // El getter puede cerrar la ronda; compón la instantánea después de llamarlo.
     const ronda = this.ronda
@@ -57,6 +88,7 @@ export default class Partida extends JuegoBase {
       fase: this.fase, marcador,
       juego: this.actual ? {
         id: this.actual.meta.id, meta: this.actual.meta, numero: this.indice + 1,
+        sorteo: this.sorteo, cooperativo: this.cooperativo, equipos: this.clasificacionEquipos(),
         total: this.secuencia.length, rondaFinal: this.final,
         prueba: this.ronda?.prueba ?? false, yaJugado: this.corta,
         entendidos: [...this.entendidos], estado: this.ronda === ronda ? estado ?? {} : {},
@@ -71,10 +103,18 @@ export default class Partida extends JuegoBase {
     const ronda = this.ronda
     const estadoJuego = ronda && this.llamarJuego('getPlayerState', () => ronda.juego.getPlayerState(jugadorId))
     const { mando = { modo: MANDO.ESPERA }, ...estado } = (this.ronda === ronda ? estadoJuego : null) ?? {}
+    const equipo = this.equiposActuales.find(e => e.miembros.includes(jugadorId))
+    if (this.sorteo && equipo) {
+      const pares = this.sala.jugadores.filter(j => j.id !== jugadorId && equipo.miembros.includes(j.id))
+      mando.titulo = (equipo.id === 'sol' ? '☀ ' : '☾ ') + equipo.nombre
+      mando.texto = pares.length ? 'Juegas con ' + pares.map(j => j.nombre).join(' y ') : '¡Representas a tu equipo!'
+    }
     return {
       yo: { ...yo }, fase: this.fase, estado,
       juego: meta ? {
         id: meta.id, nombre: meta.nombre, numero: this.indice + 1, mandoPropio: this.actual.mandoPropio,
+        equipo: equipo?.nombre,
+        cooperativo: this.cooperativo, sorteo: this.sorteo,
         total: this.secuencia.length, prueba: this.ronda?.prueba ?? false,
       } : null,
       mando: this.fase === FASE.EXPLICACION ? {
@@ -118,16 +158,18 @@ export default class Partida extends JuegoBase {
     }
   }
 
-  static admiteCpu(registro, partidaRapida, cantidad, datos) {
-    return this.elegirMinijuegos(registro, partidaRapida, cantidad, datos, true).length > 0
+  static admiteCpu(registro, partidaRapida, cantidad, datos, numCpu = 1) {
+    return this.elegirMinijuegos(registro, partidaRapida, cantidad, datos, numCpu).length > 0
   }
 
-  static elegirMinijuegos(registro, partidaRapida, cantidad, datos, conCpu = false) {
+  static elegirMinijuegos(registro, partidaRapida, cantidad, datos, numCpu = 0) {
     if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 5) return []
     const ids = datos?.modo === 'rapida' ? partidaRapida
       : datos?.modo === 'manual' && Array.isArray(datos.juegos) ? datos.juegos : []
     return ids.map(id => registro.get(id)).filter(disponible => {
-      if (!disponible || (conCpu && disponible.meta.admite_cpu !== true)) return false
+      if (!disponible || (numCpu && disponible.meta.admite_cpu !== true)) return false
+      if (datos.porEquipos && (cantidad < 2 || !disponible.meta.admite_equipos)) return false
+      if (cantidad - numCpu < (disponible.meta.humanos_min ?? 1)) return false
       const { id, jugadores_min, jugadores_max } = disponible.meta
       // Semáforo ya funciona en modo reto sin CPU ni cambios en el minijuego.
       const minimo = id === 'semaforo' ? 1 : jugadores_min
@@ -135,8 +177,8 @@ export default class Partida extends JuegoBase {
     })
   }
 
-  static planificar(registro, partidaRapida, cantidad, datos, conCpu, contenido) {
-    const compatibles = this.elegirMinijuegos(registro, partidaRapida, cantidad, datos, conCpu)
+  static planificar(registro, partidaRapida, cantidad, datos, numCpu, contenido) {
+    const compatibles = this.elegirMinijuegos(registro, partidaRapida, cantidad, datos, numCpu)
     const avisos = []
     const juegos = compatibles.filter(({ meta, Clase }) => {
       if (meta.usa_contenido === false) return true
@@ -155,12 +197,14 @@ export default class Partida extends JuegoBase {
 
   empezar(datos) {
     const conectados = this.sala.jugadores.filter(({ conectado }) => conectado)
-    const conCpu = conectados.some(({ cpu }) => cpu)
-    const plan = Partida.planificar(this.registro, this.partidaRapida, conectados.length, datos, conCpu, this.ctx.contenido)
+    const numCpu = conectados.filter(j => j.cpu).length
+    const plan = Partida.planificar(this.registro, this.partidaRapida, conectados.length, datos, numCpu, this.ctx.contenido)
     if (!plan.juegos.length) return
     this.secuencia = plan.juegos
     this.modo = plan.modo
     this.numJugadores = conectados.length
+    this.porEquipos = datos.porEquipos === true
+    this.equipos = null
     this.cortinilla()
   }
 
@@ -172,16 +216,21 @@ export default class Partida extends JuegoBase {
 
   cortinilla() {
     this.indice++
+    // Un único sorteo por partida: ni reconectar ni repetir la explicación cambia el reparto.
+    const necesitaEquipos = this.porEquipos || this.actual.meta.id === DIBUJO_EQUIPOS
+    this.sorteo = necesitaEquipos && !this.cooperativo && !this.equipos
+    if (this.sorteo) this.equipos = repartirEquipos(this.jugadores(), this.aleatorio)
     this.yaJugado = this.jugados.has(this.actual.meta.id)
     this.explicacionLarga = false
     // El marcador anima la diferencia respecto al comienzo de la ronda.
     this.puntosAntes = new Map(this.sala.jugadores.map(jugador => [jugador.id, jugador.puntos]))
-    this.hastaCortinilla = this.ahora() + CORTINILLA_MS
+    this.hastaCortinilla = this.ahora() + (this.sorteo ? RULETA_MS : CORTINILLA_MS)
     this.cambiarFase(FASE.CORTINILLA)
     this.eventoHost('sonido', { nombre: 'fanfarria' })
   }
 
   explicar() {
+    this.sorteo = false
     this.entendidos.clear()
     this.cambiarFase(FASE.EXPLICACION)
   }
@@ -209,7 +258,10 @@ export default class Partida extends JuegoBase {
     // El ctx solo puede modificar la partida entre la construcción y el cierre.
     const vigente = () => this.ronda === ronda && ronda.juego
     const ctx = {
-      id: meta.id, meta, opciones: { prueba, rondaFinal, modo: this.modo, numJugadores: this.numJugadores },
+      id: meta.id, meta, opciones: {
+        prueba, rondaFinal, modo: this.modo, numJugadores: this.numJugadores,
+        equipos: this.equiposActuales, cooperativo: this.cooperativo,
+      },
       jugadores: () => this.jugadores(),
       contenido: this.ctx.contenido?.paraMinijuego(meta.id, prueba),
       sumarPuntos: (jugadorId, puntos, _motivo) => {

@@ -171,7 +171,31 @@ function validarSonidos(lista) {
   })
 }
 
+function validarComparaciones(lista) {
+  return validarLista(lista, 'id', (elemento, error) => {
+    validarCampo(elemento, 'pregunta', error)
+    validarCampo(elemento, 'fuente', error)
+    if (elemento.verificado !== true) error('falta verificar la combinación')
+    if (!Array.isArray(elemento.objetos) || elemento.objetos.length !== 4) return error('se necesitan cuatro objetos')
+    const valores = new Set()
+    for (const objeto of elemento.objetos) {
+      if (!esObjeto(objeto)) return error('objeto inválido')
+      validarCampo(objeto, 'etiqueta', error)
+      validarCampo(objeto, 'unidad', error)
+      const { grupos, porGrupo, valor } = objeto
+      if (![grupos, porGrupo, valor].every(n => Number.isSafeInteger(n) && n > 0) || grupos * porGrupo !== valor) {
+        error('cantidad incorrecta')
+      }
+      valores.add(valor)
+    }
+    if (valores.size !== 4) error('los valores deben ser distintos')
+  })
+}
+
 export const VALIDADORES = {
+  'pictionary-equipos/demo.json': validarPictionary,
+  'cual-es-mas/demo.json': validarComparaciones,
+  'ordenalos/demo.json': validarComparaciones,
   'que-suena/sonidos.json': validarSonidos,
   'que-suena/demo.json': validarSonidos,
   'zoom-extremo/elementos.json': validarQueEsEsto,
