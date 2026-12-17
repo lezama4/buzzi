@@ -5,7 +5,7 @@
 Ejecutores (Herdr App, CLI `hc`): **SOL = `t2n`** (Codex GPT-6.2-Sol) · **TERRA = `t2p`** (Codex GPT-6.1 Terra) · **DISEÑO = `t2q`** (Claude Code, Sonnet).
 Worktree de cada tarea: `worktrees/<tarea>`, rama `tarea/<tarea>`. Merge a `main` solo tras revisión del orquestador.
 
-**F5 en curso en desarrollo local** desde `fase-4` (`e17e140`). [Galería F4](../diseno/f4/galeria.html) · [Galería F3](../diseno/f3/galeria.html). Solo está aprobada la cabecera B de DISEÑO 2. El podio se mantiene fuera de `main` y en pausa.
+**F5 cerrada en desarrollo local** (`fase-5`). [Galería F5](../diseno/f5/galeria.html) · [Galería F4](../diseno/f4/galeria.html) · [Galería F3](../diseno/f3/galeria.html). Solo está aprobada la cabecera B de DISEÑO 2. El nuevo podio se mantiene fuera de `main` y en pausa. F6 no iniciada.
 
 Integración de AMPLIACION_01 v3 y AMPLIACION_02: contratos y R.1 hechos. Plan v2 aprobado; perfiles y DNS decididos. D+ integrada en documentación (D0) y plan de infraestructura aprobado.
 
@@ -155,13 +155,15 @@ Verificación por módulo y al cierre: `npm test`, `npm run validar`, bots segú
 
 | Id | Objetivo | Responsable | Estado | Rama |
 |---|---|---|---|---|
-| F5.1 | Reparto equilibrado y mixto, dibujo original por equipos y cooperativo de dos | SOL | en curso | tarea/f5-equipos |
-| F5.2 | ¿Cuál es más? y Ordénalos con combinaciones verificables sin repeticiones | TERRA | en curso | tarea/f5-comparar |
-| F5.3 | Ruleta de equipos, controles e integración en partida rápida | Astra | en curso | tarea/f5-integracion |
-| F5.4 | Contrastar el empate de 390 puntos con reglas y presentación, sin modificar el podio | Astra | pendiente | tarea/f5-integracion |
-| F5.5 | Comprobación conjunta y galería local para Koldo | Astra | pendiente | tarea/f5-integracion |
+| F5.1 | Reparto equilibrado y mixto, Dibuja en equipo y cooperativo de dos | SOL | hecha | tarea/f5-equipos (`37198d6`, `49fb073`) |
+| F5.2 | ¿Cuál es más? y Ordénalos con 40 combinaciones verificadas por juego | TERRA | hecha | tarea/f5-comparar (`c348c86`) |
+| F5.3 | Ruleta de equipos, controles e integración en partida rápida | Astra | hecha | tarea/f5-integracion (`b162cec`) |
+| F5.4 | Contrastar el empate de 390 puntos con reglas y presentación, sin modificar el podio | Astra | comprobado; corrección pendiente | tarea/f5-integracion |
+| F5.5 | Comprobación conjunta y galería local para Koldo | Astra | hecha | tarea/f5-integracion (`641e60f`) |
 
 Comprobar `npm test`, `npm run validar`, bots con 1, 2, 3, 4 y 5 participantes y CPU según compatibilidad. Verificar control sencillo y privacidad de cada turno. Capturas reales con perfiles ficticios de tele 1920×1080 y mando 412×915 en `diseno/f5/galeria.html`, sin fotos, códigos ni datos de conexión. El podio sigue pendiente en su propio worktree.
+
+**F5.4 — Empate individual reproducido.** Con A, B y C a 390 puntos, invertir la lista cambia el primer puesto de A a C. `Partida.getHostState` ordena solo por puntos; `ganadorDelPodio` en `core/servidor/sesion.js` no reconoce un ganador único, pero `pintarMarcador` en `core/cliente/host/plato.js` numera por índice. No existe un criterio documentado que justifique esos puestos. Fallo de presentación pendiente: se recomienda compartir puesto a igualdad de puntos. El nuevo marcador colectivo muestra el empate sin elegir ganador. Ni el podio ni los atriles se han modificado en F5.
 
 ## Infraestructura D+ (docs/AMPLIACION_03.md) — plan aprobado
 
@@ -233,3 +235,4 @@ Al cierre de F2: D0-D4 y D6 integradas. Quedan D5 (HTTPS, trasladado desde F3; p
 - 2026-12-16 — F4 cerrada en local. 236 pruebas superadas, ninguna fallida y una omitida (sin `pwsh`). Validación: 37 archivos, sin errores ni avisos. Partida rápida con bots 1/3/5 y 1 + 2 CPU hasta el menú; se repitieron los recorridos interrumpidos por señal 143. Dibuja y acierta: 2/3/5 humanos. Teléfono: 3/4/5 humanos. Zoom y sonido: 1/3/5 y 1 + 2 CPU. El juego por equipos y el modo cooperativo quedan para F5.
 - 2026-12-16 — Galería F4: 24 pares reales de Chromium con perfiles ficticios. Se corrigieron los recortes del lienzo, del selector manual y del botón «Otra opción». Verificados 30 motivos de audio y una demo con síntesis local. Queda valorar la experiencia en la tele y los móviles Android reales, sin dar por aprobadas las pantallas.
 - 2026-12-17 — F5 autorizada en local. SOL y TERRA trabajan en paralelo en ramas separadas. DISEÑO no interviene.
+- 2026-12-17 — Cierre técnico F5 desde `fase-4`: 252 pruebas superadas, 0 fallos y 1 omitida (sin `pwsh`). 42 archivos validados sin errores ni avisos. Partida rápida hasta el menú con 1/2/3/4/5 y 1 + 2 CPU; modo equipos con 2/3/4/5 y 1 + 2, 2 + 1 y 2 + 3 CPU. Chromium: 26 pares de capturas, incluidos mando sencillo, sorteo, robo y marcador cooperativo. No equivale a aprobación visual ni a prueba con dispositivos físicos. Sin publicación ni avance a F6.
