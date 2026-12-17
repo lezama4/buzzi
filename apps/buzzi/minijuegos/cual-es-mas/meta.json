@@ -1,0 +1,30 @@
+{
+  "id": "cual-es-mas",
+  "nombre": "¿Cuál es más?",
+  "tipo": "ver-oir",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "duracion_aprox": 90,
+  "admite_cpu": true,
+  "admite_equipos": true,
+  "admite_eliminacion": false,
+  "usa_contenido": true,
+  "icono": "⚖️",
+  "frase_mando": "Elige la cantidad mayor.",
+  "explicacion": [
+    "Compara las cuatro cantidades que aparecen en la tele.",
+    "Elige el color de la cantidad mayor."
+  ],
+  "explicacion_corta": "Elige la cantidad mayor.",
+  "consejo_nino": "Cuenta con calma: puedes hacerlo.",
+  "demo": {
+    "segundos": 8
+  },
+  "acciones": {
+    "color": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  }
+}

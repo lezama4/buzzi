@@ -5,6 +5,7 @@ import { crearPresentador } from '../presentador/index.js'
 import { crearContenido } from './contenido/index.js'
 import { crearCpus } from './cpu.js'
 import { normalizarAccion } from '../entrada/acciones.js'
+import { crearCombinaciones } from '../../apps/buzzi/comparaciones.js'
 import { acumularTrazos } from '../entrada/dibujo.js'
 import { esRegistro } from './seguridad.js'
 
@@ -33,6 +34,11 @@ function cargarBancos(raiz) {
       if (archivo.name === 'demo.json') demos.set(juego.name, elementos)
       else colecciones.set(`${juego.name}/${archivo.name.slice(0, -5)}`, elementos)
     }
+  }
+  // El generador produce ids estables; solo el servicio de contenido puede sortearlos.
+  for (const id of ['cual-es-mas', 'ordenalos']) {
+    const combinaciones = crearCombinaciones(id)
+    colecciones.set(id + '/combinaciones', combinaciones.filter(c => c.verificado === true && c.fuente?.trim()))
   }
   return { colecciones, demos }
 }
