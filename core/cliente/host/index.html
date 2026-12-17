@@ -6,6 +6,7 @@
   <title>Tele</title>
   <link rel="stylesheet" href="/core/cliente/comun/estilo.css">
   <link rel="stylesheet" href="/core/cliente/host/host.css">
+  <link rel="stylesheet" href="/apps/buzzi/host.css">
   <script src="/socket.io/socket.io.js" defer></script>
   <script type="module" src="/core/cliente/host/host.js"></script>
 </head>
@@ -54,6 +55,7 @@
         <fieldset>
           <legend>Quién juega</legend>
           <div id="participantes"></div>
+          <label id="opcion-equipos" hidden><input type="checkbox" id="por-equipos"> Jugar por equipos</label>
         </fieldset>
         <fieldset id="opciones-bingo" hidden>
           <legend>Formato de Bingo</legend>
@@ -99,6 +101,7 @@
       <p id="numero-ronda" class="rotulo"></p>
       <span id="icono-cortinilla" class="icono-cortinilla" aria-hidden="true"></span>
       <h2 id="titulo-cortinilla"></h2>
+      <div id="ruleta-equipos" class="app-buzzi" hidden></div>
     </section>
 
     <section id="vista-explicacion" class="escena explicacion" aria-labelledby="titulo-explicacion" hidden>
@@ -115,6 +118,7 @@
 
     <section id="vista-marcador" class="escena marcador" aria-labelledby="titulo-marcador" hidden>
       <h2 id="titulo-marcador">Marcador</h2>
+      <div id="marcador-equipos" class="app-buzzi" hidden></div>
       <ol id="clasificacion"></ol>
     </section>
 

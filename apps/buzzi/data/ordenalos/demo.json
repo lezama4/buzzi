@@ -1,0 +1,43 @@
+[
+  {
+    "id": "demo-ordenalos",
+    "pregunta": "Ordena de menos a más estrellas de papel",
+    "icono": "🌟",
+    "objetos": [
+      {
+        "id": "demo-1",
+        "etiqueta": "1 paquete de 2 estrellas",
+        "grupos": 1,
+        "porGrupo": 2,
+        "valor": 2,
+        "unidad": "estrellas"
+      },
+      {
+        "id": "demo-2",
+        "etiqueta": "2 paquetes de 2 estrellas",
+        "grupos": 2,
+        "porGrupo": 2,
+        "valor": 4,
+        "unidad": "estrellas"
+      },
+      {
+        "id": "demo-3",
+        "etiqueta": "3 paquetes de 2 estrellas",
+        "grupos": 3,
+        "porGrupo": 2,
+        "valor": 6,
+        "unidad": "estrellas"
+      },
+      {
+        "id": "demo-4",
+        "etiqueta": "4 paquetes de 2 estrellas",
+        "grupos": 4,
+        "porGrupo": 2,
+        "valor": 8,
+        "unidad": "estrellas"
+      }
+    ],
+    "fuente": "Cálculo aritmético: grupos por cantidad de cada grupo",
+    "verificado": true
+  }
+]

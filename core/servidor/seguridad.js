@@ -76,6 +76,7 @@ export function validaAccion(mensaje) {
       return datos.modo === 'rapida' || (datos.modo === 'manual' && identificadores(datos.juegos, 100))
     case ACCION.OPCIONES_APP:
       if (!datos) return false
+      if ('porEquipos' in datos) return Object.keys(datos).length === 1 && typeof datos.porEquipos === 'boolean'
       if ('bolas' in datos || 'partidas' in datos) {
         return Object.keys(datos).every(campo => campo === 'bolas' || campo === 'partidas') &&
           opcional(datos.bolas, n => [30, 60, 90].includes(n)) && opcional(datos.partidas, n => n === 1 || n === 3)

@@ -139,6 +139,16 @@ sala -> menu -> preparar (anfitrión elige jugadores, CPU, opciones de la app)
 
 **BUZZI** es una app contenedora: dentro de su fase `jugando` lleva su propia secuencia (lo que hoy hace `partida.js`): por cada minijuego cortinilla → `ctx.explicar(meta)` → minijuego → marcador; al final, podio de BUZZI. Partida rápida = secuencia recomendada filtrada por `jugadores_min`, `admite_cpu` y número de jugadores (1 = modo reto, 2 = duelo, 3-5 = normal). La última ronda da puntos dobles.
 
+### 6.1 Equipos de KabiBuzzi [F5]
+
+En preparación, la tele o el anfitrión pueden enviar `opciones-app { porEquipos: boolean }`. Se conserva la selección rápida o manual. El cliente no elige los integrantes. El modo por equipos requiere al menos dos participantes y filtra por `admite_equipos`. El servidor distingue el aforo total del mínimo de personas (`humanos_min`); una CPU nunca ocupa una plaza humana.
+
+La primera cortinilla que requiere equipos muestra la ruleta durante seis segundos. El servidor calcula una sola vez el reparto Sol/Luna con el azar de la partida. Los tamaños difieren como máximo en uno; se equilibran primero las personas, después las CPU y los niveles. Las instantáneas y las reconexiones no repiten el sorteo.
+
+- `juego.equipos` en la tele contiene los miembros y la media de puntos de cada equipo. El servidor marca al líder solo si la media es mayor. El mando recibe su equipo en `juego.equipo`. La puntuación por equipos no sustituye los puntos individuales de la noche.
+- En modo por equipos, la media es acumulada. En una partida clásica, Dibuja en equipo usa solo los puntos de su ronda para la comparación. Con dos personas sin CPU se alternan los roles y aparece un resultado cooperativo único.
+- El marcador colectivo y el podio individual son pantallas diferentes. El podio individual todavía numera por posición a quienes empatan; no hay una regla de desempate aprobada (véase F5.4).
+
 ## 7. Apps y minijuegos
 
 ### 7.1 apps/<id>/manifest.json
@@ -212,6 +222,8 @@ El trazo no se difunde por defecto. El autor recupera su estado en `mando.dibujo
 Dominio **`juegos.kbika.com`** (Cloudflare). Diseño en AMPLIACION_03 §B7: certificado Let's Encrypt DNS-01 en el portátil, entrada DNS local en el router + registro A público, vía HTTP por IP como recuperación automática (el QR usa la vía que funcione). La tele usa `http://localhost:3000/host`. El mando detecta capacidades (contexto seguro, sensores, vibración, Wake Lock) y degrada a táctil; la sala muestra "🔒 Movimiento disponible" / "⚠ Movimiento no disponible". Sin mkcert ni certificados manuales en los móviles.
 
 ## 12. Bots
+
+Para una partida rápida por equipos: `npm run bots -- --app buzzi --equipos --jugadores 4`. Con rivales automáticos: `--jugadores 2 --cpu 3`. Para probar el cooperativo de dos: `npm run bots -- --app buzzi --minijuego pictionary-equipos --jugadores 2`.
 
 `npm run bots -- --app <id> [--minijuego <id>] --jugadores 1..5 [--cpu N] [--semilla N] [--prueba] [--lento] [--url <url>]`. Hacen de tele y de mandos, juegan según `mando.modo` y verifican el regreso al menú desde resultados. Para Bingo, `--bolas 30`, `--bolas 60` o `--bolas 90`.
 

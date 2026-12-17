@@ -5,7 +5,8 @@
   "presentador": { "charla": "normal" },
   "partidaRapida": [
     "semaforo", "quien-es-mas-probable", "machaca-boton", "dibuja-y-acierta", "que-es-esto",
-    "simon-dice", "que-suena", "cazador", "zoom-extremo", "telefono-escacharrado",
+    "simon-dice", "cual-es-mas", "que-suena", "cazador", "pictionary-equipos", "zoom-extremo",
+    "telefono-escacharrado", "ordenalos",
     "pasa-la-bomba", "el-mentiroso", "isla-que-se-hunde"
   ]
 }

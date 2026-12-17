@@ -1,0 +1,67 @@
+.app-buzzi .reparto {
+  display: grid;
+  grid-template-columns: 1fr 34vh 1fr;
+  gap: 1.5vw;
+  align-items: center;
+  margin-top: 3vh;
+  text-align: center;
+}
+
+.app-buzzi .grupo {
+  --equipo: #ffce63;
+  padding: 2.5vh 1vw;
+  background: linear-gradient(145deg, #302441, #181a38);
+  border: .3vh solid var(--equipo);
+  border-radius: 2.2vh;
+  box-shadow: inset 0 0 3vh #0004, 0 1vh 2vh #07091c66;
+}
+
+.app-buzzi .luna {
+  --equipo: #abb6ff;
+  background: linear-gradient(145deg, #252468, #121933);
+}
+
+.app-buzzi .insignia { color: var(--equipo); font-size: 4.6vh; margin: 0; }
+.app-buzzi .integrantes { list-style: none; padding: 0; margin: 1.4vh 0 0; }
+.app-buzzi .integrantes li { padding: .6vh; font-size: 3.5vh; }
+.app-buzzi .rueda {
+  position: relative;
+  grid-area: 1 / 2;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: .9vh solid #ffe4a8;
+  box-shadow: 0 0 3vh #ffc96560, 0 1vh 0 #794e45;
+}
+
+.app-buzzi .disco { position: absolute; inset: 0; border-radius: 50%; }
+.app-buzzi .disco span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 5vh;
+  transform: rotate(var(--angulo)) translateY(-10.5vh) rotate(calc(-1 * var(--angulo)));
+}
+
+.app-buzzi .centro {
+  position: absolute;
+  inset: 36%;
+  display: grid;
+  place-items: center;
+  font-size: 5vh;
+  background: #191842;
+  color: #ffe4a8;
+  border: .4vh solid currentColor;
+  border-radius: 50%;
+}
+
+.app-buzzi .balance { grid-template-columns: 1fr 1fr; }
+.app-buzzi .pareja { grid-column: 1 / -1; width: min(100%, 22em); justify-self: center; }
+.app-buzzi .media { font-size: 5.5vh; color: var(--equipo); }
+.app-buzzi .ganador { text-align: center; margin: 2vh 0 0; color: var(--oro); }
+@media (prefers-reduced-motion: no-preference) {
+  .app-buzzi .disco { animation: buzzi-ruleta 2.35s cubic-bezier(.15,.55,.16,1) both; }
+  .app-buzzi .reparto:not(.balance) .integrantes { animation: buzzi-revelar .45s 1.9s both; }
+}
+@keyframes buzzi-ruleta { from { transform: rotate(-1080deg); } }
+@keyframes buzzi-revelar { from { opacity: 0; transform: translateY(2vh); } }

@@ -5,6 +5,7 @@ import { crearPresentador } from '../presentador/index.js'
 import { crearContenido } from './contenido/index.js'
 import { crearCpus } from './cpu.js'
 import { normalizarAccion } from '../entrada/acciones.js'
+import { crearCombinaciones } from '../../apps/buzzi/comparaciones.js'
 import { acumularTrazos } from '../entrada/dibujo.js'
 import { esRegistro } from './seguridad.js'
 
@@ -33,6 +34,11 @@ function cargarBancos(raiz) {
       if (archivo.name === 'demo.json') demos.set(juego.name, elementos)
       else colecciones.set(`${juego.name}/${archivo.name.slice(0, -5)}`, elementos)
     }
+  }
+  // El generador produce ids estables; solo el servicio de contenido puede sortearlos.
+  for (const id of ['cual-es-mas', 'ordenalos']) {
+    const combinaciones = crearCombinaciones(id)
+    colecciones.set(id + '/combinaciones', combinaciones.filter(c => c.verificado === true && c.fuente?.trim()))
   }
   return { colecciones, demos }
 }
@@ -78,7 +84,8 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
       if (id === 'telefono-escacharrado') return cantidades.reduce((total, n) => total + n, 0)
       const disponibles = Math.min(...cantidades)
       // Hacen falta tres alternativas además de la palabra que se va a dibujar.
-      return id === 'dibuja-y-acierta' ? Math.max(0, disponibles - 3) : disponibles
+      if (id === 'dibuja-y-acierta') return Math.max(0, disponibles - 3)
+      return id === 'pictionary-equipos' && disponibles < 2 ? 0 : disponibles
     },
     paraMinijuego(id, prueba) {
       // Las rondas de prueba solo leen la demo y no alteran el historial de la partida.
@@ -164,12 +171,12 @@ export class Sesion {
       !this.participantes.includes(jugadorId) && !this.cpus.some(({ id }) => id === jugadorId)
   }
 
-  admiteCpu(cantidad, opciones = this.opciones) {
+  admiteCpu(cantidad, opciones = this.opciones, numCpu = Math.max(1, this.cpus.length)) {
     if (!this.app || cantidad > this.app.manifest.jugadores_max) return false
     const { manifest, Clase } = this.app
     // KabiBuzzi decide por catálogo; las apps simples lo declaran en su manifiesto.
     return typeof Clase.admiteCpu === 'function'
-      ? Clase.admiteCpu(this.registro, this.partidaRapida, cantidad, opciones)
+      ? Clase.admiteCpu(this.registro, this.partidaRapida, cantidad, opciones, numCpu)
       : manifest.admite_cpu === true
   }
 
@@ -180,6 +187,7 @@ export class Sesion {
       perfiles: perfiles.map(perfil => ({ ...perfil })), participantes: [...this.participantes],
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
       ...(this.app?.manifest.id === 'bingo' ? this.opciones : {}),
+      ...(this.app?.manifest.id === 'buzzi' ? { porEquipos: Boolean(this.opciones.porEquipos) } : {}),
       admiteCpu: this.admiteCpu(Math.min(5, cantidad + Math.max(1, this.cpus.length))),
       errorPreparacion: this.errorPreparacion,
     }
@@ -195,7 +203,7 @@ export class Sesion {
   planBuzzi(cantidad) {
     if (this.app?.manifest.id !== 'buzzi' || typeof this.app.Clase.planificar !== 'function') return null
     return this.app.Clase.planificar(this.registro, this.partidaRapida, cantidad, this.opciones,
-      this.cpus.length > 0, this.contenido)
+      this.cpus.length, this.contenido)
   }
 
   estadoHost() {
@@ -211,7 +219,9 @@ export class Sesion {
       app: this.app?.manifest ?? null, apps: [...this.apps.values()].map(({ manifest }) => manifest),
       yaJugado: this.appsJugadas.has(this.app?.manifest.id),
       seleccion: this.seleccion, participantes: [...this.participantes], opciones: this.opciones,
-      ...(plan ? { planBuzzi: { modo: plan.modo, avisos: plan.avisos } } : {}),
+      ...(plan ? { planBuzzi: {
+        modo: plan.modo, avisos: plan.avisos, porEquipos: Boolean(this.opciones.porEquipos), cantidad: plan.juegos.length,
+      } } : {}),
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
       admiteCpu: this.fase === FASE.PREPARAR && this.preparacion().admiteCpu,
       perfilesOcupados: this.perfilesOcupados(),
@@ -321,7 +331,7 @@ export class Sesion {
     if (!cpus || perfiles.length + cpus.length > 5) {
       return this.rechazarPreparacion('Elige hasta cinco jugadores y una dificultad válida para cada CPU.')
     }
-    if (cpus.length && !this.admiteCpu(perfiles.length + cpus.length)) {
+    if (cpus.length && !this.admiteCpu(perfiles.length + cpus.length, this.opciones, cpus.length)) {
       return this.rechazarPreparacion('Esta selección no admite CPU.')
     }
     this.seleccionManual = true
@@ -362,10 +372,13 @@ export class Sesion {
       const { bolas = this.opciones.bolas, partidas = this.opciones.partidas } = datos ?? {}
       if (![30, 60, 90].includes(bolas) || ![1, 3].includes(partidas)) return
       opciones = { bolas, partidas }
+    } else if (this.app.manifest.id === 'buzzi' && typeof datos?.porEquipos === 'boolean') {
+      opciones = { ...this.opciones, porEquipos: datos.porEquipos }
     } else if (datos?.modo === 'rapida') opciones = opcionesIniciales()
     else if (datos?.modo === 'manual' && Array.isArray(datos.juegos) && datos.juegos.length <= this.registro.size) {
       opciones = { modo: 'manual', juegos: [...new Set(datos.juegos.filter(id => this.registro.has(id)))] }
     } else return
+    if (this.opciones.porEquipos && datos.porEquipos === undefined) opciones.porEquipos = true
     if (this.cpus.length && !this.admiteCpu(this.jugadoresElegidos.filter(({ conectado }) => conectado).length, opciones)) {
       return this.rechazarPreparacion('Quita las CPU antes de elegir esos minijuegos.')
     }
@@ -377,6 +390,7 @@ export class Sesion {
   validarPreparacion(humanos) {
     const { manifest, Clase } = this.app
     const cantidad = humanos + this.cpus.length
+    if (this.opciones.porEquipos && cantidad < 2) return 'Añade otro jugador o una CPU para formar equipos.'
     if (!humanos || cantidad < manifest.jugadores_min || cantidad > Math.min(5, manifest.jugadores_max)) {
       return 'Elige cuántos jugadores van a jugar.'
     }
@@ -384,7 +398,7 @@ export class Sesion {
     const plan = this.planBuzzi(cantidad)
     if (plan) return plan.error ?? (plan.juegos.length ? null : 'No hay minijuegos compatibles con esta selección.')
     if (Clase.elegirMinijuegos && !Clase.elegirMinijuegos(this.registro, this.partidaRapida, cantidad, this.opciones,
-      this.cpus.length > 0).length) {
+      this.cpus.length).length) {
       return 'No hay minijuegos compatibles con esta selección.'
     }
     return null
@@ -466,7 +480,8 @@ export class Sesion {
     const version = this.version
     this.llamar('init', juego => juego.init())
     if (version === this.version) this.notificar()
-    if (vigente()) {
+    // Durante la ruleta, el saludo taparía el reparto en la tele.
+    if (vigente() && !instancia.sorteo) {
       const anfitrion = jugadores.find(({ id }) => id === this.sala.anfitrionId) ?? jugadores[0]
       this.presentador.decir('inicio', { jugadorId: anfitrion?.id, prioridad: 'alta' })
     }

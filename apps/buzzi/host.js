@@ -28,11 +28,64 @@ export function animarPuntosMarcador(lista, marcador) {
 export function textoPlanBuzzi(plan, rapida) {
   if (!plan) return ''
   const etiquetas = { reto: 'Reto', duelo: 'Duelo', normal: 'Normal' }
-  const mensajes = ['Modo ' + etiquetas[plan.modo] + '.']
+  const mensajes = [plan.porEquipos ? 'Equipos · ' + plan.cantidad + (plan.cantidad === 1 ? ' juego' : ' juegos') : 'Modo ' + etiquetas[plan.modo] + '.']
   for (const { nombre, restante } of plan.avisos) {
     if (restante > 1) mensajes.push(nombre + ': quedan ' + restante + ' elementos nuevos, menos de dos partidas completas.')
     else if (restante === 1) mensajes.push(nombre + ': queda un solo elemento nuevo.')
     else mensajes.push(nombre + ': Sin contenido nuevo.' + (rapida ? ' Se omite en partida rápida.' : ' Elige otro minijuego.'))
   }
   return mensajes.join(' ')
+}
+
+function pieza(tipo, clase, texto) {
+  const nodo = document.createElement(tipo)
+  nodo.className = clase
+  if (texto !== undefined) nodo.textContent = texto
+  return nodo
+}
+
+export function pintarEquipos(contenedor, equipos, jugadores, sorteo) {
+  const escena = pieza('div', sorteo ? 'reparto' : 'reparto balance')
+  for (const equipo of equipos) {
+    const tarjeta = pieza('section', 'grupo ' + equipo.id)
+    const insignia = equipo.id === 'pareja' ? '★' : equipo.id === 'sol' ? '☀' : '☾'
+    tarjeta.append(pieza('h3', 'insignia', insignia + ' ' + equipo.nombre))
+    if (!sorteo) {
+      tarjeta.append(pieza('strong', 'media', equipo.media.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' pts'))
+    }
+    const lista = pieza('ul', 'integrantes')
+    for (const id of equipo.miembros) {
+      const jugador = jugadores.find(j => j.id === id)
+      if (!jugador) continue
+      lista.append(pieza('li', '', jugador.avatar + ' ' + jugador.nombre))
+    }
+    tarjeta.append(lista)
+    escena.append(tarjeta)
+  }
+  if (sorteo) {
+    const rueda = pieza('div', 'rueda')
+    rueda.setAttribute('aria-hidden', 'true')
+    const disco = pieza('div', 'disco')
+    // Los sectores muestran el reparto recibido; la animación nunca decide el resultado.
+    const miembros = equipos.flatMap(e => e.miembros.map(id => ({ id, equipo: e.id })))
+    const paso = 360 / miembros.length
+    const sectores = miembros.map(({ equipo }, i) => {
+      const color = equipo === 'sol' ? '#ffc04e' : '#8d94ff'
+      return color + ' ' + (i * paso) + 'deg ' + ((i + 1) * paso - 1) + 'deg, #191842 0 ' + (i + 1) * paso + 'deg'
+    })
+    disco.style.background = 'conic-gradient(' + sectores.join(',') + ')'
+    miembros.forEach(({ id }, i) => {
+      const avatar = pieza('span', '', jugadores.find(j => j.id === id)?.avatar ?? '★')
+      avatar.style.setProperty('--angulo', (i + 0.5) * paso + 'deg')
+      disco.append(avatar)
+    })
+    rueda.append(disco, pieza('span', 'centro', '★'))
+    escena.append(rueda)
+    contenedor.replaceChildren(escena)
+  } else {
+    const lider = equipos.find(e => e.lider)
+    const resultado = lider ? 'Gana el ' + lider.nombre : '¡Empate!'
+    const texto = equipos.length === 1 ? 'Puntos compartidos de esta ronda' : resultado + ' · Media por jugador'
+    contenedor.replaceChildren(escena, pieza('p', 'ganador', texto))
+  }
 }

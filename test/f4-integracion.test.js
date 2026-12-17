@@ -88,7 +88,7 @@ test('la rápida recorre cada minijuego compatible, pasa por su marcador y regre
       sesion.tick()
     }
     assert.equal(sesion.fase, FASE.RESULTADOS)
-    const esperados = Partida.elegirMinijuegos(registro, partidaRapida, humanos + robots, { modo: 'rapida' }, robots > 0)
+    const esperados = Partida.elegirMinijuegos(registro, partidaRapida, humanos + robots, { modo: 'rapida' }, robots)
     assert.deepEqual(marcadores, esperados.map(j => j.meta.id))
     assert.equal(sesion.estadoHost().marcador.length, humanos + robots)
     sesion.accion(ACCION.SIGUIENTE)

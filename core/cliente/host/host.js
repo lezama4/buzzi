@@ -1,5 +1,5 @@
 import { ACCION, EV, FASE } from '/core/compartido/eventos.js'
-import { animarPuntosMarcador, textoPlanBuzzi } from '/apps/buzzi/host.js'
+import { animarPuntosMarcador, pintarEquipos, textoPlanBuzzi } from '/apps/buzzi/host.js'
 import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 
@@ -218,7 +218,8 @@ function cambiarMinijuegos() {
   const modo = el('modo-app').value
   const juegos = seleccionadas(el('lista-minijuegos'))
   if (modo === 'manual' && !juegos.length && estado.opciones.modo !== 'manual' && minijuegos?.length) {
-    juegos.push(minijuegos[0].id)
+    const primera = el('lista-minijuegos').querySelector('input')
+    if (primera) juegos.push(primera.value)
   }
   enviarAccion(ACCION.OPCIONES_APP, { modo, juegos })
 }
@@ -255,6 +256,9 @@ function pintarPreparacion() {
   }
   editorCpu(cpu, admiteCpu, cantidad)
   const esBuzzi = app.id === 'buzzi'
+  el('opcion-equipos').hidden = !esBuzzi
+  el('por-equipos').checked = Boolean(opciones.porEquipos)
+  el('por-equipos').disabled = !opciones.porEquipos && cantidad + cpu.length < 2
   el('opciones-bingo').hidden = app.id !== 'bingo'
   if (app.id === 'bingo') {
     el('bolas-bingo').value = opciones.bolas
@@ -266,6 +270,7 @@ function pintarPreparacion() {
     el('modo-app').querySelector('[value="manual"]').disabled = !minijuegos?.length
     el('seleccion-minijuegos').hidden = opciones.modo !== 'manual'
     const disponibles = (minijuegos ?? []).filter(meta =>
+      (!opciones.porEquipos || meta.admite_equipos) && cantidad >= (meta.humanos_min ?? 1) &&
       (meta.id === 'semaforo' || meta.jugadores_min <= cantidad + cpu.length) &&
       meta.jugadores_max >= cantidad + cpu.length && (!cpu.length || meta.admite_cpu))
     pintarCasillas(el('lista-minijuegos'), disponibles, opciones.juegos ?? [], cambiarMinijuegos)
@@ -273,7 +278,8 @@ function pintarPreparacion() {
   pintarPerfilesOcupados(jugadores, perfilesOcupados)
   el('error-preparacion').textContent = errorPreparacion ?? ''
   el('preparar-empezar').disabled = !cantidad ||
-    (esBuzzi && opciones.modo === 'manual' && !opciones.juegos.length)
+    (opciones.porEquipos && cantidad + cpu.length < 2) ||
+    (esBuzzi && opciones.modo === 'manual' && !seleccionadas(el('lista-minijuegos')).length)
 }
 
 async function cargarMinijuegos() {
@@ -574,8 +580,11 @@ function cambiarVista(juego) {
       break
     case FASE.CORTINILLA:
       presentador('entrar')
+      el('icono-cortinilla').hidden = juego.sorteo
+      el('ruleta-equipos').hidden = !juego.sorteo
+      if (juego.sorteo) pintarEquipos(el('ruleta-equipos'), juego.equipos, estado.jugadores, true)
       el('icono-cortinilla').textContent = juego.meta.icono ?? ''
-      el('titulo-cortinilla').textContent = titulo
+      el('titulo-cortinilla').textContent = juego.sorteo ? 'Ruleta de equipos' : titulo
       el('numero-ronda').textContent = `Ronda ${juego.numero} de ${juego.total}${juego.rondaFinal ? ' · Final: puntos dobles' : ''}`
       break
     case FASE.EXPLICACION: {
@@ -605,7 +614,12 @@ function cambiarVista(juego) {
       break
     case FASE.MARCADOR:
       presentador('entrar')
-      pintarClasificacion(el('clasificacion'), false)
+      el('marcador-equipos').hidden = !juego?.equipos?.length
+      el('clasificacion').hidden = !el('marcador-equipos').hidden
+      el('titulo-marcador').textContent = juego?.cooperativo ? 'Marcador cooperativo'
+        : juego?.equipos?.length ? 'Marcador por equipos' : 'Marcador'
+      if (juego?.equipos?.length) pintarEquipos(el('marcador-equipos'), juego.equipos, estado.jugadores, false)
+      else pintarClasificacion(el('clasificacion'), false)
       break
     case FASE.PODIO:
       el('podio-volver').hidden = estado.fase !== FASE.RESULTADOS
@@ -740,6 +754,9 @@ el('menu-anterior').addEventListener('click', () => enviarAccion(ACCION.MENU_MOV
 el('menu-elegir').addEventListener('click', () => enviarAccion(ACCION.MENU_OK))
 el('menu-siguiente').addEventListener('click', () => enviarAccion(ACCION.MENU_MOVER, { dx: 1, dy: 0 }))
 el('modo-app').addEventListener('change', cambiarMinijuegos)
+el('por-equipos').addEventListener('change', evento => {
+  enviarAccion(ACCION.OPCIONES_APP, { porEquipos: evento.target.checked })
+})
 el('bolas-bingo').addEventListener('change', evento => {
   enviarAccion(ACCION.OPCIONES_APP, { bolas: Number(evento.target.value) })
 })
