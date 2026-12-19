@@ -9,7 +9,7 @@ Convenciones del proyecto: @AGENTS.md · Contratos: docs/ARQUITECTURA.md · Tabl
 - Enviar tarea: `hc send <t> "<prompt>"`. Esperar: `hc wait <t>`. Leer: `hc read <t>`. Estado: `hc ls`.
 - Worktrees dentro del repo, en `worktrees/<tarea>` (ignorado por git) para que el sandbox de Codex pueda escribir: `git worktree add worktrees/<tarea> -b tarea/<tarea>`.
 - Cada prompt es autocontenido: objetivo, archivos permitidos/prohibidos, contrato, criterios, cómo probar (con bots). Con TERRA, ejemplos y estructura exacta.
-- Cerrar tarea: revisar diff, `npm test`, `npm run validar`, bots con 1, 3 y 5 jugadores, navegador si toca interfaz, merge `--no-ff` a `main`, actualizar TAREAS.md.
+- Cerrar tarea: revisar diff, `npm test`, `npm run validar`, bots con 2, 3 y 5 jugadores, navegador si toca interfaz, merge `--no-ff` a `main`, actualizar TAREAS.md.
 - TERRA falla 2 veces → SOL con el contexto. SOL falla 2 veces → dividir la tarea o resolverla el orquestador.
 
 ## Infraestructura D+ (docs/AMPLIACION_03.md)

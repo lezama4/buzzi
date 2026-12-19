@@ -21,7 +21,7 @@ apps/<id>/   apps/buzzi/minijuegos/<id>/   apps/buzzi/data/<id>/   saves/   scri
 ## Reglas del proyecto
 
 - **Perfiles fijos** (Atxitxe, Leire, Belén, Amets, Koldobika): el `jugadorId` es el id del perfil. Nada de escribir nombres para unirse.
-- **1 a 5 jugadores** en todo juego principal, con **CPU** si hace falta. Prueba con 1, 3 y 5.
+- **2 a 5 jugadores** en todo juego principal (decisión de Koldo, 2026-12-19: siempre habrá mínimo 2), con **CPU** si hace falta. Prueba con 2, 3 y 5.
 - **Contenido sin repeticiones**: nunca elijas contenido con `Math.random` sobre un JSON; usa `ctx.contenido.elegir` y marca con `ctx.contenido.mostrado`.
 - **Presentador**: no escribas frases en el juego; envía eventos con `ctx.presentador(tipo, {...})`.
 - **Entrada abstracta**: el juego recibe acciones (§8 de ARQUITECTURA), nunca táctil ni sensores directamente. Todo juego se debe poder jugar con los 3 tipos de control (normal, sencillo, movimiento). No hay mandos físicos.
@@ -66,5 +66,5 @@ Pruebas en navegador: tele a 1920x1080 y móvil Android a 412x915 (Chromium).
 
 1. Trabaja en el worktree `worktrees/<tarea>` (rama `tarea/<tarea>`) que te da el orquestador. `cd` ahí y `npm install` la primera vez.
 2. Cumple los criterios de aceptación. Si algo del contrato no encaja, no lo inventes: dilo.
-3. Antes de cerrar: `npm test`, `npm run validar` y los bots que pida la tarea (por defecto 1, 3 y 5 jugadores) en verde.
+3. Antes de cerrar: `npm test`, `npm run validar` y los bots que pida la tarea (por defecto 2, 3 y 5 jugadores) en verde.
 4. **No hagas commit**: tu sandbox tiene `.git` en solo lectura. Deja los cambios sin confirmar en tu worktree y responde con **Resumen**, **Cómo probarlo**, **Pendiente / dudas** y el **mensaje de commit** propuesto (Conventional Commits en español). El orquestador revisa y confirma.
