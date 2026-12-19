@@ -219,7 +219,8 @@ function resumenTickets(visitantes) {
   return visitantes.map(({ nombre, tickets }) => nombre + ' ' + tickets).join(' · ')
 }
 
-function montarFeria(estado, api) {
+function montarFeria(estado, api, motor) {
+  const vista3d = motor?.recinto(estado)
   const panel = nodo('section', 'barracas-feria')
   const tarjetas = nodo('div', 'barracas-posters')
   const anteriores = boton('← Anterior', () => api.enviarAccion(ACCION.MENU_MOVER, { dx: -1 }))
@@ -242,6 +243,7 @@ function montarFeria(estado, api) {
     api.enviarAccion(ACCION.MENU_MOVER, { dx: evento.key === 'ArrowLeft' ? -1 : 1 })
   })
   return { panel, actualizar(dato) {
+    vista3d?.actualizar(dato)
     for (const [id, tarjeta] of tarjetasPorId) tarjeta.dataset.elegida = dato.seleccion === id
     const elegida = dato.atracciones.find(({ id }) => id === dato.seleccion)
     entrar.textContent = (elegida?.id === 'tombola' ? 'Ir a ' : 'Jugar · ') + (elegida?.nombre ?? '')
@@ -249,27 +251,33 @@ function montarFeria(estado, api) {
   } }
 }
 
-function montarDardos(estado) {
+function montarDardos(estado, api, motor) {
   const panel = nodo('section', 'barracas-puestos')
+  const huecos = new Map()
   const puestos = new Map(estado.jugadores.map(jugador => {
     const puesto = nodo('article', 'barracas-puesto')
     const tablero = crearTablero()
     const cuenta = nodo('p', 'barracas-cuenta')
-    puesto.append(nodo('strong', 'barracas-jugador', (jugador.avatar || '●') + ' ' + jugador.nombre), tablero.svg, cuenta)
+    // Con 3D el hueco vacío es donde el lienzo pinta el tablero.
+    const hueco = motor ? nodo('div', 'barracas-tablero3d') : tablero.svg
+    huecos.set(jugador.id, hueco)
+    puesto.append(nodo('strong', 'barracas-jugador', (jugador.avatar || '●') + ' ' + jugador.nombre), hueco, cuenta)
     panel.append(puesto)
     return [jugador.id, { tablero, cuenta }]
   }))
+  const vista3d = motor?.dardos(huecos, estado)
   return { panel, actualizar(dato) {
+    vista3d?.actualizar(dato)
     for (const jugador of dato.jugadores) {
       const puesto = puestos.get(jugador.id)
-      puesto.tablero.actualizar(dato.disposicion, jugador)
+      if (!vista3d) puesto.tablero.actualizar(dato.disposicion, jugador)
       const reloj = jugador.disparos < 3 ? ' · ' + jugador.segundos + ' s' : ''
       puesto.cuenta.textContent = jugador.puntos + ' pts · ' + jugador.disparos + '/3' + reloj
     }
   } }
 }
 
-function montarCamellos(estado) {
+function montarCamellos(estado, api, motor) {
   const panel = nodo('section', 'barracas-carrera')
   const tablero = crearTablero()
   tablero.actualizar(estado.disposicion)
@@ -284,9 +292,11 @@ function montarCamellos(estado) {
     zona.style.setProperty('--acento-calle', COLORES[i])
     zona.append(nodo('strong', 'barracas-jugador', jugador.nombre), avance, cuenta)
     circuito.append(zona)
-    return [jugador.id, { zona, camello, cuenta }]
+    return [jugador.id, { zona, camello, cuenta, avance }]
   }))
+  const vista3d = motor?.camellos(circuito, calles, estado)
   return { panel, actualizar(dato) {
+    vista3d?.actualizar(dato)
     for (const jugador of dato.jugadores) {
       const calle = calles.get(jugador.id)
       calle.camello.style.left = 100 * jugador.pasos / dato.disposicion.meta + '%'
@@ -298,7 +308,8 @@ function montarCamellos(estado) {
   } }
 }
 
-function montarTickets(estado, api) {
+function montarTickets(estado, api, motor) {
+  const vista3d = motor?.recinto(estado)
   const panel = nodo('section', 'barracas-resumen')
   const nombres = new Map(estado.jugadores.map(({ id, nombre }) => [id, nombre]))
   if (estado.atraccion === 'camellos') {
@@ -317,10 +328,10 @@ function montarTickets(estado, api) {
     return fila
   }))
   panel.append(lista, boton('Volver a la feria', () => api.enviarAccion(ACCION.SIGUIENTE)))
-  return { panel, actualizar() {} }
+  return { panel, actualizar(dato) { vista3d?.actualizar(dato) } }
 }
 
-function montarTombola(estado) {
+function montarTombola(estado, api, motor) {
   const panel = nodo('section', 'barracas-tombola')
   const premios = nodo('div', 'barracas-posters')
   for (const { icono, nombre, coste } of estado.premios) {
@@ -335,8 +346,12 @@ function montarTombola(estado) {
     jugadores.append(fila)
     return [id, { fila, nombre: (avatar || '●') + ' ' + nombre }]
   }))
-  panel.append(premios, jugadores)
+  // Con 3D, el hueco entre premios y jugadores es la estantería.
+  const estante = motor ? nodo('div', 'barracas-estante3d') : null
+  panel.append(premios, ...(estante ? [estante] : []), jugadores)
+  const vista3d = motor?.recinto(estado, estante)
   return { panel, actualizar(dato) {
+    vista3d?.actualizar(dato)
     for (const { id, tickets } of dato.visitantes) {
       const { fila, nombre } = filas.get(id)
       fila.textContent = nombre + ' · ' + tickets + ' tickets · ' + (dato.decididos.includes(id) ? '¡ya eligió!' : 'eligiendo…')
@@ -344,7 +359,8 @@ function montarTombola(estado) {
   } }
 }
 
-function montarCelebracion(estado) {
+function montarCelebracion(estado, api, motor) {
+  motor?.recinto(estado)
   const panel = nodo('section', 'barracas-resumen')
   const nombres = new Map(estado.visitantes.map(({ id, nombre }) => [id, nombre]))
   const lista = nodo('ol', 'barracas-tickets')
@@ -368,6 +384,19 @@ const ROTULOS = {
   celebracion: '¡Entrega de premios!',
 }
 
+const CLAVE_CALIDAD = 'kabi.tele3d.calidad'
+const CALIDADES = ['alta', 'media', 'baja', '2d']
+const NOMBRE_CALIDAD = { alta: 'Alta', media: 'Media', baja: 'Baja', '2d': '2D' }
+
+function leerCalidad() {
+  try {
+    const guardada = localStorage.getItem(CLAVE_CALIDAD)
+    return CALIDADES.includes(guardada) ? guardada : 'alta'
+  } catch {
+    return 'alta'
+  }
+}
+
 export function montar(contenedor, api) {
   const audio = crearAudioFeria(api.salidaAudio)
   const plato = nodo('section', 'barracas-plato')
@@ -375,15 +404,69 @@ export function montar(contenedor, api) {
   const titulo = nodo('strong', 'barracas-marca', 'Barracas')
   const rotulo = nodo('span', 'barracas-rotulo')
   const zona = nodo('div', 'barracas-zona')
-  cabecera.append(titulo, rotulo)
+  // Sin navegador (pruebas en Node) no hay WebGL ni selector: solo vista 2D.
+  const hay3d = typeof window !== 'undefined' && typeof localStorage !== 'undefined'
+  let calidad = hay3d ? leerCalidad() : '2d'
+  let motor = null
+  let modulo3d
+  let fallo = false
+  let ultimoEstado
+  let generacion = 0
+  const botonCalidad = hay3d ? boton('', () => cambiarCalidad(CALIDADES[(CALIDADES.indexOf(calidad) + 1) % CALIDADES.length])) : null
+  if (botonCalidad) botonCalidad.className = 'barracas-boton barracas-calidad'
+  cabecera.append(titulo, rotulo, ...(botonCalidad ? [botonCalidad] : []))
   plato.append(cabecera, zona)
   contenedor.replaceChildren(plato)
   let etapa
   let vista
   let pulsoAudio
-  return {
+
+  function etiquetaCalidad() {
+    if (botonCalidad) botonCalidad.textContent = 'Gráficos: ' + NOMBRE_CALIDAD[calidad] + (fallo ? ' (sin WebGL)' : '')
+  }
+  // Vuelve a montar la etapa actual sin tocar el estado del servidor.
+  function remontar() {
+    etiquetaCalidad()
+    plato.classList.toggle('barracas-3d', Boolean(motor))
+    etapa = undefined
+    if (ultimoEstado) api_actualizar(ultimoEstado)
+  }
+  async function arrancar3d() {
+    const mia = ++generacion
+    motor?.destruir()
+    motor = null
+    fallo = false
+    if (calidad !== '2d') {
+      try {
+        modulo3d ??= await import('./escena3d.js')
+        if (mia !== generacion) return
+        motor = modulo3d.crearMotor(plato, calidad, () => { fallo = true; motor?.destruir(); motor = null; remontar() })
+      } catch {
+        motor = null
+      }
+      fallo = !motor
+    }
+    remontar()
+  }
+  function cambiarCalidad(nueva) {
+    calidad = nueva
+    try { localStorage.setItem(CLAVE_CALIDAD, nueva) } catch { /* sin almacenamiento: no se recuerda */ }
+    arrancar3d()
+  }
+  const teclaCalidad = evento => {
+    if (evento.key.toLowerCase() === 'g' && !evento.repeat) botonCalidad.click()
+  }
+  if (hay3d) {
+    window.addEventListener('keydown', teclaCalidad)
+    etiquetaCalidad()
+    if (calidad !== '2d') arrancar3d()
+  }
+
+  const api_actualizar = estado => resultado.actualizar(estado)
+  const resultado = {
     actualizar(estado) {
       if (!estado) return
+      ultimoEstado = estado
       audio.actualizar(estado)
       rotulo.className = 'barracas-rotulo' + (estado.etapa === 'camellos' ? ' barracas-rotulo-camellos' : '')
       rotulo.textContent = ROTULOS[estado.etapa] ?? estado.nombreAtraccion +
@@ -393,19 +476,25 @@ export function montar(contenedor, api) {
         etapa = estado.etapa
         clearInterval(pulsoAudio)
         pulsoAudio = etapa === 'feria' ? setInterval(audio.sincronizar, 180) : undefined
-        vista = etapa === 'feria' ? montarFeria(estado, api) : etapa === 'dardos' ? montarDardos(estado)
-          : etapa === 'camellos' ? montarCamellos(estado) : etapa === 'tombola' ? montarTombola(estado)
-            : etapa === 'celebracion' ? montarCelebracion(estado) : montarTickets(estado, api)
+        motor?.limpiar()
+        vista = etapa === 'feria' ? montarFeria(estado, api, motor) : etapa === 'dardos' ? montarDardos(estado, api, motor)
+          : etapa === 'camellos' ? montarCamellos(estado, api, motor) : etapa === 'tombola' ? montarTombola(estado, api, motor)
+            : etapa === 'celebracion' ? montarCelebracion(estado, api, motor) : montarTickets(estado, api, motor)
         zona.replaceChildren(vista.panel)
       }
       vista.actualizar(estado)
     },
     desmontar() {
+      generacion++
+      if (hay3d) window.removeEventListener('keydown', teclaCalidad)
+      motor?.destruir()
+      motor = null
       clearInterval(pulsoAudio)
       audio.desmontar()
       contenedor.replaceChildren()
     },
   }
+  return resultado
 }
 
 export function demo(contenedor, api) {
