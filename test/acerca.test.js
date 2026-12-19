@@ -222,7 +222,7 @@ test('cada entero de los intervalos reales puede aparecer en un botón', () => {
 })
 
 test('mando sencillo puede obtener el bono exacto con una acción ofrecida', () => {
-  const dato = abrirJson('preguntas.json').find(pregunta => pregunta.id === 'porteria-alto')
+  const dato = abrirJson('preguntas.json').find(pregunta => pregunta.id === 'dientes-leche')
   const azar = azarParaValor(dato.minimo, dato.maximo, dato.respuesta)
   const p = preparar({ cantidad: 1, azar,
     contenido: { elegir: () => [dato], mostrado() {} }, controles: [{ control: 'sencillo' }] })
