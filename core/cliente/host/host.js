@@ -76,7 +76,7 @@ function escenaActual() {
 }
 
 // Red de seguridad: si la escena visible no cabe en la tele, se encoge hasta que quepa (nunca hay scroll).
-// Dentro de una misma vista solo reduce, para no bailar; al cambiar de vista o de ventana vuelve a 1.
+// Entre dos estados solo reduce, para no bailar; con cada estado nuevo o cambio de ventana se recalcula desde 1.
 function ajustarEscena() {
   const escena = vistas[escenaActual()]
   if (!escena || escena.hidden) return
@@ -94,6 +94,13 @@ function ajustarEscena() {
 
 function reiniciarAjuste() {
   for (const seccion of Object.values(vistas)) seccion.style.zoom = ''
+}
+
+let repasoAjuste = null
+
+function reajustarEscena() {
+  reiniciarAjuste()
+  ajustarEscena()
 }
 
 function pintarSala({ sala, urls, ips, ipElegida, jugadores }) {
@@ -735,14 +742,15 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
     if (avisoPlanBuzzi.textContent !== textoPlan) avisoPlanBuzzi.textContent = textoPlan
   }
   if (escenaActual() === FASE.JUGANDO && juego) vistaJuego?.modulo?.actualizar?.(juego.estado)
-  ajustarEscena()
+  // Se recalcula desde 1 con cada estado: un desborde pasajero no deja el juego encogido para siempre.
+  reajustarEscena()
+  // Segunda medida con la escena ya asentada (fuentes, imágenes y primer pintado del juego).
+  clearTimeout(repasoAjuste)
+  repasoAjuste = setTimeout(reajustarEscena, 400)
 })
 // El plató solo cambia de alto cuando algo desborda (mide 100vh como mínimo) o cambia la ventana.
 new ResizeObserver(ajustarEscena).observe(plato)
-window.addEventListener('resize', () => {
-  reiniciarAjuste()
-  ajustarEscena()
-})
+window.addEventListener('resize', reajustarEscena)
 
 socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
   switch (tipo) {
