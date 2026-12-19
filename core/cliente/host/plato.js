@@ -20,6 +20,13 @@ export function animar(elemento, efecto, ms = 0, alTerminar) {
   }, ms))
 }
 
+// Con los mismos puntos se comparte puesto (1.º, 1.º, 3.º): así el orden
+// de la lista no decide quién gana un empate.
+export function puestoDe(marcador, indice) {
+  const puntos = marcador[indice].puntos
+  return marcador.findIndex(entrada => entrada.puntos === puntos) + 1
+}
+
 export function pintarMarcador(lista, marcador, jugadores, final) {
   const maximo = Math.max(1, ...marcador.flatMap(({ puntos, puntosAntes }) => [puntos, puntosAntes]))
   const ordenAntes = [...marcador].sort((a, b) => b.puntosAntes - a.puntosAntes)
@@ -31,7 +38,7 @@ export function pintarMarcador(lista, marcador, jugadores, final) {
     const fila = nodo('li', final && indice < 3 ? 'escalon' : '')
     fila.style.setProperty('--color-jugador', jugador?.color ?? '#9f8afe')
     fila.append(
-      nodo('span', 'puesto', (indice + 1) + '.º'),
+      nodo('span', 'puesto', puestoDe(marcador, indice) + '.º'),
       nodo('span', 'avatar', jugador?.avatar ?? ''),
       nodo('strong', 'nombre', jugador?.nombre ?? 'Jugador'),
       nodo('strong', 'puntos', puntos + ' pts'),

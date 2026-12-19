@@ -158,7 +158,7 @@ Verificación por módulo y al cierre: `npm test`, `npm run validar`, bots segú
 | F5.1 | Reparto equilibrado y mixto, Dibuja en equipo y cooperativo de dos | SOL | hecha | tarea/f5-equipos (`37198d6`, `49fb073`) |
 | F5.2 | ¿Cuál es más? y Ordénalos con 40 combinaciones verificadas por juego | TERRA | hecha | tarea/f5-comparar (`c348c86`) |
 | F5.3 | Ruleta de equipos, controles e integración en partida rápida | Astra | hecha | tarea/f5-integracion (`b162cec`) |
-| F5.4 | Contrastar el empate de 390 puntos con reglas y presentación, sin modificar el podio | Astra | comprobado; corrección pendiente | tarea/f5-integracion |
+| F5.4 | Contrastar el empate de 390 puntos con reglas y presentación, sin modificar el podio | Astra | hecha (puesto compartido en el marcador) | main |
 | F5.5 | Comprobación conjunta y galería local para Koldo | Astra | hecha | tarea/f5-integracion (`641e60f`) |
 
 Comprobar `npm test`, `npm run validar`, bots con 1, 2, 3, 4 y 5 participantes y CPU según compatibilidad. Verificar control sencillo y privacidad de cada turno. Capturas reales con perfiles ficticios de tele 1920×1080 y mando 412×915 en `diseno/f5/galeria.html`, sin fotos, códigos ni datos de conexión. El podio sigue pendiente en su propio worktree.
@@ -185,7 +185,7 @@ Al cierre de F2: D0-D4 y D6 integradas. Quedan D5 (HTTPS, trasladado desde F3; p
 | Fase | SOL | TERRA |
 |---|---|---|
 | F2 Plataforma | Sesión + menú + registro de apps + BUZZI como app contenedora; perfiles fijos + tarjetas + reconexión por perfil; elegir jugadores + interfaz CPU; servicio de contenido + historial; motor del presentador; contrato de acciones (§8) | config/jugadores.json, manifests "próximamente", nueva-app/nuevo-minijuego + NUEVA_APP.md, banco inicial de frases del presentador, bots con --app y 1-5, docs/CONTENIDO.md |
-| F3 Buzzi 2 + Bingo | Marcador animado + partida rápida por nº de jugadores (reto/duelo/normal) + aviso de contenido bajo (el HTTPS pasa a D5) | "¿Qué es esto?" y "¿Quién es más probable…?" (bancos a mínimos); BINGO completo + cantes 1-90 + rimas | · **+ Machaca botón, Simón dice, Cazador, Pasa la bomba**
+| F3 Buzzi 2 y BINGO (app global, no minijuego de Buzzi) | Marcador animado + partida rápida por nº de jugadores (reto/duelo/normal) + aviso de contenido bajo (el HTTPS pasa a D5) | "¿Qué es esto?" y "¿Quién es más probable…?" (bancos a mínimos); BINGO completo + cantes 1-90 + rimas | · **+ Machaca botón, Simón dice, Cazador, Pasa la bomba**
 | F4 Dibujo | Motor de dibujo + Teléfono escacharrado + generador por plantillas | Pictionary a 300 palabras, galería | · **+ Zoom extremo, ¿Qué suena?**
 | F5 Equipos | Modo equipos + Pictionary por equipos + cooperativo de 2 | Ruleta de equipos, pruebas 1-5 con CPU | · **+ ¿Cuál es más?, Ordénalos, equipos mixtos**
 | F6 Eliminación | Modo fantasmas + Isla que se hunde | Sonidos, podio, Copa de la noche, premios de broma | · **+ La bomba, puntos dobles, ¿Quién es el bebé?**
@@ -236,3 +236,5 @@ Al cierre de F2: D0-D4 y D6 integradas. Quedan D5 (HTTPS, trasladado desde F3; p
 - 2026-12-16 — Galería F4: 24 pares reales de Chromium con perfiles ficticios. Se corrigieron los recortes del lienzo, del selector manual y del botón «Otra opción». Verificados 30 motivos de audio y una demo con síntesis local. Queda valorar la experiencia en la tele y los móviles Android reales, sin dar por aprobadas las pantallas.
 - 2026-12-17 — F5 autorizada en local. SOL y TERRA trabajan en paralelo en ramas separadas. DISEÑO no interviene.
 - 2026-12-17 — Cierre técnico F5 desde `fase-4`: 252 pruebas superadas, 0 fallos y 1 omitida (sin `pwsh`). 42 archivos validados sin errores ni avisos. Partida rápida hasta el menú con 1/2/3/4/5 y 1 + 2 CPU; modo equipos con 2/3/4/5 y 1 + 2, 2 + 1 y 2 + 3 CPU. Chromium: 26 pares de capturas, incluidos mando sencillo, sorteo, robo y marcador cooperativo. No equivale a aprobación visual ni a prueba con dispositivos físicos. Sin publicación ni avance a F6.
+- 2026-12-19 — Koldo recupera el control: orquesta Claude y no se usan modelos OpenAI de momento (t2n, t2p y t2r quedan sin uso). Roadmap por hitos H0-H5 aprobado; prioridad Bingo y Buzzi. BINGO es una app global, no un minijuego de Buzzi.
+- 2026-12-19 — H0: 14 worktrees limpios e integrados retirados (153 → 139; las ramas se conservan). Empate individual F5.4 corregido: los empatados comparten puesto en el marcador (`puestoDe`, test nuevo); el podio no se toca.
