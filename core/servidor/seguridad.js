@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { isIP } from 'node:net'
 import { ACCION } from '../compartido/eventos.js'
 import { normalizarLoteTrazos } from '../entrada/dibujo.js'
+import { esFotoDatos } from '../entrada/acciones.js'
 
 export const MAX_MENSAJE = 64 * 1024
 export const MAX_CONEXIONES = 10
@@ -99,6 +100,10 @@ export function validaInput(input) {
       return true
     case 'color':
       return Number.isInteger(input.valor) && input.valor >= 0 && input.valor <= 3
+    case 'foto':
+      return esFotoDatos(input.datos)
+    case 'saltar':
+      return true
     case 'texto':
       return typeof input.valor === 'string' && input.valor.length <= 2048
     case 'voto':

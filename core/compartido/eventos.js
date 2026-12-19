@@ -68,7 +68,11 @@ export const INPUT = {
   LANZAR: 'lanzar',
   CARGAR: 'cargar',
   ELEGIR: 'elegir',
+  FOTO: 'foto',     // { datos: 'data:image/jpeg;base64,...' } foto reducida del móvil (ver MAX_FOTO_DATOS)
 }
+
+// Tamaño máximo (en caracteres) del data URL de una foto: cabe holgado en MAX_MENSAJE (64 KB).
+export const MAX_FOTO_DATOS = 56 * 1024
 
 export const FASE_CARGA = { INICIO: 'inicio', FIN: 'fin' }
 
@@ -104,6 +108,7 @@ export const MANDO = {
   CARTON: 'carton',
   TABLERO: 'tablero',
   REACCIONES: 'reacciones',
+  FOTO: 'foto',             // cámara del móvil: botón "Hacer foto" (+ cámara frontal y saltar); envía INPUT.FOTO o INPUT.SALTAR
 }
 
 export const NIVEL = { NINO: 'nino', ADULTO: 'adulto' }

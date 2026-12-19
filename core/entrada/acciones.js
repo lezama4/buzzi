@@ -1,4 +1,4 @@
-import { FASE_CARGA, INPUT } from '../compartido/eventos.js'
+import { FASE_CARGA, INPUT, MAX_FOTO_DATOS } from '../compartido/eventos.js'
 
 const MAX_TEXTO = 2048
 const MAX_IDENTIFICADOR = 128
@@ -7,6 +7,15 @@ const recortar = (valor, minimo, maximo) => Math.min(maximo, Math.max(minimo, va
 function esIdentificador(valor) {
   return Number.isSafeInteger(valor) ||
     (typeof valor === 'string' && valor.length > 0 && valor.length <= MAX_IDENTIFICADOR)
+}
+
+// Foto como data URL JPEG o WebP: forma, tamaño y cabecera de archivo (JPEG "/9j/", WebP "UklG").
+const FOTO_DATOS = /^data:image\/(?:jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/
+
+export function esFotoDatos(valor) {
+  if (typeof valor !== 'string' || valor.length > MAX_FOTO_DATOS) return false
+  const partes = FOTO_DATOS.exec(valor)
+  return !!partes && partes[1].length % 4 === 0 && (partes[1].startsWith('/9j/') || partes[1].startsWith('UklG'))
 }
 
 // Devuelve solo la acción del juego: ronda, secuencia y tiempo son del transporte.
@@ -21,6 +30,8 @@ export function normalizarAccion(datos) {
     case INPUT.SECUNDARIA:
     case INPUT.SALTAR:
       return { tipo }
+    case INPUT.FOTO:
+      return esFotoDatos(datos.datos) ? { tipo, datos: datos.datos } : null
     case INPUT.COLOR:
       return Number.isInteger(valor) ? { tipo, valor: recortar(valor, 0, 3) } : null
     case INPUT.TEXTO:

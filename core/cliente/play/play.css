@@ -374,3 +374,8 @@ select {
 .mando .mando-sencillo .elegir-color { color: #0b1030; }
 .mando .mando-sencillo .elegir-color:disabled { color: #9aa3c7; }
 .posicion-opcion { margin: 0; color: #aab4d4; }
+
+/* Modo cámara: botón grande para hacer la foto, sin animaciones. */
+.mando-foto { display: grid; gap: 0.6rem; }
+.mando-foto .mando-foto-hacer { min-height: 8rem; font-size: 1.8rem; }
+.mando-foto-estado:empty { display: none; }
