@@ -87,3 +87,5 @@
 .app-bingo.bingo-demo .bingo-demo-carton { display: grid; grid-template-columns: repeat(3, 1fr); gap: .2rem; max-width: 13rem; }
 .app-bingo.bingo-demo .bingo-demo-carton span { text-align: center; background: #f7e8c5; color: #281c36; border-radius: .2rem; }
 .app-bingo.bingo-demo .bingo-demo-carton .marcado { background: #ffc965; }
+/* H16: nombre y «N marcados» de cada jugador se leían a 14-17 px. */
+.app-bingo:not(.bingo-demo) .bingo-jugador { font-size: clamp(.9rem, 2.2vh, 1.55rem); }
