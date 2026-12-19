@@ -19,7 +19,7 @@ test('la rápida de F4 reserva las cadenas y el dibujo para grupos humanos compa
     assert.ok(juegos.includes('zoom-extremo'))
     assert.ok(juegos.includes('que-suena'))
     assert.equal(juegos.includes('dibuja-y-acierta'), n >= 2)
-    assert.equal(juegos.includes('telefono-escacharrado'), n >= 3)
+    assert.equal(juegos.includes('telefono-escacharrado'), n >= 2)
     assert.equal(new Set(juegos).size, juegos.length)
   }
   assert.ok(!disponibles(3, true).includes('telefono-escacharrado'))

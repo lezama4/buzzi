@@ -130,6 +130,23 @@ test('votación secreta, mayoría y empate se validan en servidor', t => {
   assert.equal(p.registro.puntos.length, 5)
 })
 
+test('con 2 personas y una CPU, la CPU vota y puede ser votada', t => {
+  const grupo = [...humanos.slice(0, 2), { id: 'cpu', nombre: 'CPU', conectado: true, cpu: true }]
+  const p = crear(QuienEsMasProbable, 'quien-es-mas-probable', grupo)
+  t.after(p.limpiar)
+  assert.deepEqual(p.juego.getPlayerState('ana').mando.opciones.map(({ valor }) => valor), ['ana', 'bea', 'cpu'])
+  assert.equal(p.juego.turnoCpu('cpu'), null, 'la CPU espera como una persona')
+  p.avanzar(5000)
+  const voto = p.juego.turnoCpu('cpu')
+  assert.equal(voto.tipo, INPUT.VOTO)
+  p.juego.onPlayerInput('cpu', voto, p.ahora())
+  p.juego.onPlayerInput('ana', { tipo: INPUT.VOTO, valor: 'cpu' }, p.ahora())
+  assert.equal(p.juego.fase, 'votando', 'falta el voto de Bea')
+  p.juego.onPlayerInput('bea', { tipo: INPUT.VOTO, valor: 'cpu' }, p.ahora())
+  assert.equal(p.juego.fase, 'resultados')
+  assert.equal(p.juego.turnoCpu('cpu'), null)
+})
+
 test('votación termina por plazo y demo no consume contenido', t => {
   const p = crear(QuienEsMasProbable, 'quien-es-mas-probable', humanos, true)
   t.after(p.limpiar)

@@ -2,7 +2,7 @@
   "id": "telefono-escacharrado",
   "nombre": "Teléfono escacharrado",
   "tipo": "dibujo",
-  "jugadores_min": 3,
+  "jugadores_min": 2,
   "jugadores_max": 5,
   "duracion_aprox": 80,
   "admite_cpu": false,

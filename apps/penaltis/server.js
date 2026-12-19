@@ -10,6 +10,11 @@ const MAX_EFECTO = 0.12
 const ALTURA_PICADO = 0.22
 const FACTOR_ALCANCE_PICADO = 1.15
 const PUNTOS_REBOTE = 5
+const TIROS_TANDA = 5
+// Con 4 o 5 participantes la liguilla tiene 6 o 10 cruces: tandas más cortas y, si acaban igualadas,
+// empate (1 punto cada uno) en vez de muerte súbita, para que dure ≤ 4 min.
+const TIROS_TANDA_4 = 3
+const TIROS_TANDA_5 = 2
 export const FISICA_PREDETERMINADA = Object.freeze({ dispersionBase: 0.015, dispersionError: 0.12,
   dispersionPotencia: 0.06, alcanceMaximo: 0.22 })
 const recortar = (valor, min, max) => Math.min(max, Math.max(min, valor))
@@ -80,6 +85,8 @@ export default class Penaltis extends JuegoBase {
       const configurado = this.ctx.opciones.fisica?.[clave]
       return [clave, Number.isFinite(configurado) ? recortar(configurado, 0, 0.5) : valor]
     }))
+    this.empatePermitido = this.jugadores.length >= 4
+    this.tanda = this.jugadores.length >= 5 ? TIROS_TANDA_5 : this.jugadores.length === 4 ? TIROS_TANDA_4 : TIROS_TANDA
     this.parejas = []
     for (let a = 0; a < this.jugadores.length; a++) {
       for (let b = a + 1; b < this.jugadores.length; b++) this.parejas.push([a, b])
@@ -185,7 +192,8 @@ export default class Penaltis extends JuegoBase {
   }
 
   encuentroTerminado() {
-    return this.tiros[0] >= 5 && this.tiros[0] === this.tiros[1] && this.goles[0] !== this.goles[1]
+    return this.tiros[0] >= this.tanda && this.tiros[0] === this.tiros[1] &&
+      (this.empatePermitido || this.goles[0] !== this.goles[1])
   }
 
   cerrarEncuentro() {
@@ -194,6 +202,11 @@ export default class Penaltis extends JuegoBase {
     this.clasificacion[a].contra += this.goles[1]
     this.clasificacion[b].favor += this.goles[1]
     this.clasificacion[b].contra += this.goles[0]
+    if (this.goles[0] === this.goles[1]) {
+      this.clasificacion[a].puntos++
+      this.clasificacion[b].puntos++
+      return this.siguienteEncuentro()
+    }
     const ganador = this.goles[0] > this.goles[1] ? a : b
     this.clasificacion[ganador].puntos += 3
     this.clasificacion[ganador].victorias++
@@ -298,7 +311,7 @@ export default class Penaltis extends JuegoBase {
       jugadores: pareja.map(i => ({ id: this.jugadores[i].id, nombre: this.jugadores[i].nombre, color: this.jugadores[i].color })),
       tiradorId: this.jugadores[this.tirador]?.id ?? null, porteroId: this.jugadores[this.portero]?.id ?? null,
       goles: [...(this.goles ?? [])], tiros: [...(this.tiros ?? [])], historial: (this.historial ?? []).map(lista => [...lista]),
-      muerteSubita: Boolean(this.tiros && this.tiros[0] >= 5 && this.tiros[1] >= 5),
+      muerteSubita: Boolean(!this.empatePermitido && this.tiros && this.tiros[0] >= this.tanda && this.tiros[1] >= this.tanda),
       ultimo: this.fase === 'resultado' ? this.ultimo : null,
       ...(clasificacion ? { clasificacion } : {}),
     } } }

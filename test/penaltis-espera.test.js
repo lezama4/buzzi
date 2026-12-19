@@ -97,45 +97,34 @@ function ligaConMuerteSubita(alternativa) {
     assert.equal(estado.totalEncuentros, 10)
     observadas.push(estado.jugadores.map(jugador => jugador.id).join(''))
     assert.equal(observadas.at(-1), pareja)
-    // Primeros diez intentos activos: 0–0 real, no se caduca ni se fuerza el estado.
-    for (let intento = 0; intento < 10; intento++) {
+    // Con 5 participantes la tanda es de 2 tiros por lado: cuatro intentos activos y 0–0.
+    for (let intento = 0; intento < 4; intento++) {
       tiroActivo(partida, marcas, false, intento % 2 === 0 ? 400 : 1000)
       assert.deepEqual(clasificacion(partida), previa)
+      assert.equal(partida.estado().muerteSubita, false)
       partida.avanzar(PRESENTACION)
     }
-    assert.deepEqual(partida.estado().tiros, [5, 5])
-    assert.deepEqual(partida.estado().goles, [0, 0])
-    assert.equal(partida.estado().muerteSubita, true)
-    assert.equal(partida.estado().encuentro, indice + 1)
-    const ordenada = [...pareja].sort().join('')
-    const ganador = ordenada === 'BE' ? 'E' : ordenada[0]
-    for (let extra = 0; extra < 2; extra++) {
-      tiroActivo(partida, marcas, partida.estado().tiradorId === ganador, extra === 0 ? 400 : 1000)
-      assert.deepEqual(clasificacion(partida), previa)
-      partida.avanzar(PRESENTACION)
-      if (extra === 0) {
-        assert.deepEqual(partida.estado().tiros, [6, 5])
-        assert.equal(partida.estado().encuentro, indice + 1)
-        assert.equal(partida.fin, undefined)
-        assert.deepEqual(clasificacion(partida), previa)
-      }
-    }
-    assert.equal(clasificacion(partida).reduce((total, [, , puntos]) => total + puntos, 0), (indice + 1) * 3)
+    // Un 0–0 es empate (1 punto cada uno), no hay muerte súbita y empieza el siguiente cruce.
+    const porId = filas => filas.map(([id, , puntos, favor, contra]) => [id, puntos, favor, contra])
+      .sort(([a], [b]) => a.localeCompare(b))
+    const esperada = porId(previa).map(([id, puntos, favor, contra]) => [id, puntos + (pareja.includes(id) ? 1 : 0), favor, contra])
+    assert.deepEqual(porId(clasificacion(partida)), esperada)
+    assert.equal(clasificacion(partida).reduce((total, [, , puntos]) => total + puntos, 0), (indice + 1) * 2)
   }
   assert.equal(new Set(observadas.map(pareja => [...pareja].sort().join(''))).size, 10)
-  assert.equal(partida.estado().ronda, 120)
+  assert.equal(partida.estado().ronda, 40)
   assert.ok(partida.fin)
   return { partida, medidas: medidasDeEspera(partida, marcas) }
 }
 
-test('cinco participantes: reordenar el turno no cambia la muerte súbita, potencia ni clasificación', t => {
+test('cinco participantes: reordenar el turno no cambia los empates, la potencia ni la clasificación', t => {
   const actual = ligaConMuerteSubita(false)
   const alternativa = ligaConMuerteSubita(true)
-  assert.equal(actual.partida.hora, 408000)
+  assert.equal(actual.partida.hora, 136000)
   assert.equal(alternativa.partida.hora, actual.partida.hora)
   assert.deepEqual(actual.partida.fin, alternativa.partida.fin)
   const clasificada = [
-    ['A', 1, 12, 4, 0], ['B', 2, 6, 2, 2], ['C', 2, 6, 2, 2], ['D', 4, 3, 1, 3], ['E', 4, 3, 1, 3],
+    ['A', 1, 4, 0, 0], ['B', 1, 4, 0, 0], ['C', 1, 4, 0, 0], ['D', 1, 4, 0, 0], ['E', 1, 4, 0, 0],
   ]
   assert.deepEqual(clasificacion(actual.partida), clasificada)
   assert.deepEqual(clasificacion(alternativa.partida), clasificada)
@@ -143,23 +132,23 @@ test('cinco participantes: reordenar el turno no cambia la muerte súbita, poten
   // Tiempos desde el inicio de la liga, por separado del máximo sin actividad de juego.
   const primeras = medidas => medidas.map(({ id, tiro, accionPortero }) => [id, tiro, accionPortero])
   assert.deepEqual(primeras(actual.medidas), [
-    ['A', 600, 3200], ['B', 4300, 100], ['C', 45100, 40900], ['D', 85900, 81700], ['E', 126700, 122500],
+    ['A', 600, 3200], ['B', 4300, 100], ['C', 17900, 13700], ['D', 31500, 27300], ['E', 45100, 40900],
   ])
   assert.deepEqual(primeras(alternativa.medidas), [
-    ['A', 600, 3200], ['B', 4300, 100], ['C', 41400, 44000], ['D', 45100, 40900], ['E', 82200, 84800],
+    ['A', 600, 3200], ['B', 4300, 100], ['C', 14200, 16800], ['D', 17900, 13700], ['E', 27800, 30400],
   ])
   for (const [nombre, resultado] of [['actual', actual], ['AB, CD, EA', alternativa]]) {
     t.diagnostic(nombre + ' (ms): ' + JSON.stringify(resultado.medidas))
   }
 })
 
-test('falta un rol: el plazo puede resolver el tiro, pero no desempata un 0–0', t => {
+test('falta un rol: el plazo resuelve el tiro y una tanda 0–0 acaba en empate, sin muerte súbita infinita', t => {
   // No se repite el ensayo de ausencia total: alguien actúa en cada fase de preparar.
   for (const rol of ['portero', 'tirador']) {
     const partida = preparar()
     const tiros = []
-    // Cota: seis intentos por lado en la primera pareja. No se toca el criterio de cierre.
-    for (let intento = 0; intento < 12; intento++) {
+    // Con 5 participantes la tanda es de 2 tiros por lado: cuatro intentos cierran el primer cruce.
+    for (let intento = 0; intento < 4; intento++) {
       const { tiradorId, porteroId } = partida.estado()
       if (rol === 'portero') {
         partida.enviar(porteroId, { tipo: INPUT.CONFIRMAR })
@@ -181,15 +170,15 @@ test('falta un rol: el plazo puede resolver el tiro, pero no desempata un 0–0'
       partida.avanzar(PRESENTACION)
     }
     const cierre = partida.estado()
-    assert.deepEqual(tiros, Array(12).fill(rol === 'portero' ? 'tiempo' : 'parada'))
-    assert.equal(partida.hora, 270000)
-    assert.equal(cierre.encuentro, 1)
-    assert.deepEqual(cierre.tiros, [6, 6])
-    assert.deepEqual(cierre.goles, [0, 0])
-    assert.equal(cierre.muerteSubita, true)
+    assert.deepEqual(tiros, Array(4).fill(rol === 'portero' ? 'tiempo' : 'parada'))
+    assert.equal(partida.hora, 90000)
+    // El 0–0 no elige ganador: cada uno suma 1 punto y empieza el segundo cruce.
+    assert.equal(cierre.encuentro, 2)
+    assert.deepEqual(cierre.tiros, [0, 0])
+    assert.equal(cierre.muerteSubita, false)
     assert.equal(partida.fin, undefined)
-    assert.ok(cierre.clasificacion.every(({ puntos, puesto }) => puntos === 0 && puesto === 1))
+    assert.deepEqual(cierre.clasificacion.map(({ jugadorId, puntos }) => [jugadorId, puntos]),
+      [['A', 1], ['B', 1], ['C', 0], ['D', 0], ['E', 0]])
     assert.deepEqual(partida.registro.puntos, [])
-    t.diagnostic('Solo ' + rol + ': tras 270 s sigue AB 0–0 (6+6); si persiste el empate no hay fin natural.')
   }
 })

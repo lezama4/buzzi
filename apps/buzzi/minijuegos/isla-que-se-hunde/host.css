@@ -121,6 +121,8 @@
   font-weight: 800;
 }
 
+.juego-isla-que-se-hunde .isla-vidas { font-size: clamp(.9rem, 2vh, 1.4rem); letter-spacing: .1em; }
+
 .juego-isla-que-se-hunde .isla-tierra {
   position: relative;
   flex: 0 0 auto;

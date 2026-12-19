@@ -8,11 +8,15 @@ const TRAMPA_MS = 6000
 const GIRO_MS = 1500
 const CAIDA_MS = 3000
 const HUNDIR = 'hundir'
+// Con solo dos participantes una caída acabaría la partida: cada uno tiene dos vidas.
+const VIDAS_DUELO = 2
 
 export default class IslaQueSeHunde extends JuegoBase {
   init() {
+    const total = this.ctx.jugadores().length
+    const vidas = total === 2 ? VIDAS_DUELO : 1
     this.jugadores = this.ctx.jugadores().map(({ id, nombre, avatar, color }) => ({
-      id, nombre, avatar, color, plataforma: null, fantasma: false,
+      id, nombre, avatar, color, plataforma: null, fantasma: false, vidas, vidasMax: vidas,
     }))
     this.ronda = 0
     this.terminada = false
@@ -43,6 +47,11 @@ export default class IslaQueSeHunde extends JuegoBase {
     return this.jugadores.filter(jugador => !jugador.fantasma)
   }
 
+  // Fantasma, o herido en el duelo: quien ya ha caído una vez puede activar la trampa.
+  puedeSabotear(jugador) {
+    return jugador.fantasma || jugador.vidas < jugador.vidasMax
+  }
+
   elegir(lista) {
     return lista[Math.floor(this.ctx.aleatorio() * lista.length)]
   }
@@ -68,14 +77,15 @@ export default class IslaQueSeHunde extends JuegoBase {
     const empatados = candidatos.filter(({ id }) => this.elecciones.get(id) === ultimo)
     // Los empates de reloj (también al autoasignar) no dependen del orden de los mandos.
     const caido = empatados.length === 1 ? empatados[0] : this.elegir(empatados)
-    caido.fantasma = true
+    caido.vidas--
+    caido.fantasma = caido.vidas <= 0
     this.caida = this.objetivo
     this.eliminadoId = caido.id
     this.autorTrampaId = autorTrampaId
-    const siguen = this.vivos()
+    const siguen = this.vivos().filter(jugador => jugador !== caido)
     if (!this.ctx.opciones.prueba) {
       for (const { id } of siguen) this.ctx.sumarPuntos(id, 20, 'Sobrevivió a la caída')
-      if (siguen.length === 1) this.ctx.sumarPuntos(siguen[0].id, 60, 'Último en pie')
+      if (caido.fantasma && siguen.length === 1) this.ctx.sumarPuntos(siguen[0].id, 60, 'Último en pie')
       if (autorTrampaId) this.ctx.sumarPuntos(autorTrampaId, 5, 'Activó la trampa')
     }
     this.cambiarFase('caida', ahora, CAIDA_MS)
@@ -118,7 +128,7 @@ export default class IslaQueSeHunde extends JuegoBase {
       jugador.plataforma = input.valor
       this.elecciones.set(id, t)
       this.ctx.actualizar()
-    } else if (this.fase === 'trampa' && jugador.fantasma &&
+    } else if (this.fase === 'trampa' && this.puedeSabotear(jugador) &&
         input?.tipo === INPUT.SABOTAJE && input.valor === HUNDIR) {
       // Solo vale hundir el objetivo que ya se ve en la tele.
       this.hundir(t, id)
@@ -132,7 +142,7 @@ export default class IslaQueSeHunde extends JuegoBase {
     const jugador = this.jugadores.find(jugador => jugador.id === id)
     if (!jugador) return null
     const elige = this.fase === 'elegir' && !jugador.fantasma && jugador.plataforma === null
-    const sabotea = this.fase === 'trampa' && jugador.fantasma
+    const sabotea = this.fase === 'trampa' && this.puedeSabotear(jugador)
     if (!elige && !sabotea) return null
     let turno = this.turnosCpu.get(id)
     if (!turno) {
@@ -153,6 +163,11 @@ export default class IslaQueSeHunde extends JuegoBase {
     }
   }
 
+  textoElegir(jugador) {
+    if (jugador.vidasMax === 1) return 'Elige una plataforma.'
+    return `Elige una plataforma. Te ${jugador.vidas === 1 ? 'queda 1 vida' : 'quedan ' + jugador.vidas + ' vidas'}.`
+  }
+
   getPlayerState(id) {
     const jugador = this.jugadores.find(jugador => jugador.id === id)
     if (!jugador) return { mando: { modo: MANDO.ESPERA, texto: 'Mira la isla en la tele.' } }
@@ -167,6 +182,12 @@ export default class IslaQueSeHunde extends JuegoBase {
     if (this.fase === 'caida' && this.ctx.opciones.prueba) {
       return { mando: { modo: MANDO.ESPERA, texto: 'Fin de la ronda de ensayo. Mira la tele.' } }
     }
+    const herido = !jugador.fantasma && this.puedeSabotear(jugador)
+    if (herido && this.fase === 'trampa') return { mando: {
+      modo: MANDO.FANTASMA, titulo: 'Estás herido',
+      texto: 'Mira la plataforma iluminada y pulsa para hundirla.',
+      sabotajes: [{ valor: HUNDIR, etiqueta: 'Activar trampa' }],
+    } }
     if (jugador.fantasma) {
       if (this.fase === 'trampa') return { mando: {
         modo: MANDO.FANTASMA, titulo: 'Eres fantasma',
@@ -179,7 +200,7 @@ export default class IslaQueSeHunde extends JuegoBase {
       } }
     }
     if (this.fase === 'elegir') return { mando: {
-      modo: MANDO.COLORES, texto: 'Elige una plataforma.', etiquetas: COLORES, hecho: jugador.plataforma !== null,
+      modo: MANDO.COLORES, texto: this.textoElegir(jugador), etiquetas: COLORES, hecho: jugador.plataforma !== null,
     } }
     if (this.fase === 'trampa' && this.ronda === 1) {
       return { mando: { modo: MANDO.ESPERA, texto: 'Sorteo automático: mira qué plataforma se ilumina.' } }

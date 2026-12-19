@@ -75,19 +75,32 @@ test('liguilla de cinco incluye a quienes no juegan la tanda activa y mantiene p
   assert.doesNotMatch(JSON.stringify(preparando), /objetivo|parada|0.23|0.37|0.68|0.51/)
   assert.equal(Object.hasOwn(p.juego.getPlayerState('m0'), 'clasificacion'), false)
   p.avanzar(100)
-  for (let i = 0; i < 10; i++) {
+  // Con 5 participantes la tanda es de 2 tiros por lado: 4 tiros cierran el cruce.
+  for (let i = 0; i < 4; i++) {
     tiro(p, i % 2 === 0)
     assert.deepEqual(p.estado().clasificacion, inicial)
     p.avanzar(2500)
   }
   const cerrada = p.estado().clasificacion
   assert.deepEqual(cerrada.map(({ jugadorId, puesto, puntos, favor, contra }) => [jugadorId, puesto, puntos, favor, contra]), [
-    ['m0', 1, 3, 5, 0], ['m2', 2, 0, 0, 0], ['m3', 2, 0, 0, 0], ['m4', 2, 0, 0, 0], ['m1', 5, 0, 0, 5],
+    ['m0', 1, 3, 2, 0], ['m2', 2, 0, 0, 0], ['m3', 2, 0, 0, 0], ['m4', 2, 0, 0, 0], ['m1', 5, 0, 0, 2],
   ])
   assert.deepEqual(p.estado().jugadores.map(({ id }) => id), ['m0', 'm2'])
   tiro(p, true)
   assert.deepEqual(p.estado().clasificacion, cerrada)
   assert.deepEqual(p.estado().goles, [1, 0])
+})
+
+test('con 4 participantes una tanda igualada es empate y no hay muerte súbita', () => {
+  const p = preparar(4)
+  for (let i = 0; i < 6; i++) {
+    tiro(p, true)
+    assert.equal(p.estado().muerteSubita, false)
+    p.avanzar(2500)
+  }
+  const [m0, m1] = ['m0', 'm1'].map(id => p.estado().clasificacion.find(({ jugadorId }) => jugadorId === id))
+  assert.deepEqual([m0.puntos, m0.favor, m0.contra, m1.puntos], [1, 3, 3, 1])
+  assert.equal(p.estado().encuentro, 2)
 })
 
 test('el duelo conserva el contrato sin clasificación durante el tiro y después de resolverlo', () => {

@@ -35,7 +35,8 @@ body {
   isolation: isolate;
   position: relative;
   display: grid;
-  grid-template: auto auto 1fr auto auto / minmax(0, 1fr) clamp(7rem, 14vw, 17rem);
+  /* La columna derecha es solo del presentador: su globo cabe dentro y ningún juego queda tapado. */
+  grid-template: auto auto 1fr auto auto / minmax(0, 1fr) clamp(9rem, 19vw, 24rem);
   min-height: 100vh;
   max-width: 1920px;
   margin-inline: auto;
@@ -165,18 +166,20 @@ footer small { font-size: 1em; }
   grid-area: 3 / 2;
   align-self: end;
   position: relative;
-  justify-self: end;
   padding-block-end: 0.1em;
   width: 100%;
   pointer-events: none;
 }
-.micro { display: block; width: 100%; height: auto; overflow: visible; }
+/* El micro mide como antes (tope 17 rem; más pequeño jugando); el globo usa el ancho de la columna entera. */
+.micro { display: block; width: min(100%, 17rem); height: auto; margin-inline-start: auto; overflow: visible; }
+.plato[data-fase="jugando"] .micro { width: min(63%, 10.7rem); }
 .presentador .bocadillo {
   position: absolute;
   bottom: 94%;
   right: 0;
-  width: min(38vw, 16em);
-  font-size: var(--tam-texto);
+  width: 100%;
+  font-size: var(--tam-pequeno);
+  line-height: 1.12;
   overflow-wrap: anywhere;
 }
 .presentador .bocadillo::after {
@@ -186,12 +189,6 @@ footer small { font-size: 1em; }
   right: 16%;
   border: .35em solid transparent;
   border-top-color: #c9a96a;
-}
-.plato[data-fase="jugando"] .presentador { width: 63%; }
-.plato[data-fase="jugando"] .presentador .bocadillo { width: min(33vw, 12em); }
-.plato:is([data-fase="marcador"], [data-fase="podio"]) .presentador .bocadillo {
-  width: 100%;
-  font-size: var(--tam-pequeno);
 }
 .micro[data-efecto="entrar"] { animation: entrada-micro 680ms ease-out both; }
 .micro[data-efecto="hablar"] { animation: habla-micro 650ms ease-in-out infinite; }
