@@ -40,6 +40,8 @@ export function montar(contenedor, api) {
         elemento.setAttribute('aria-pressed', String(marcado))
         return elemento
       }))
+      // Con marcado automático solo se pulsa LÍNEA y BINGO: botones más grandes.
+      controles.className = mando.automatico ? 'bingo-controles sencillo' : 'bingo-controles'
       controles.replaceChildren(
         boton('¡LÍNEA!', 'linea', 'bingo-linea', parado || mando.bloqueo || mando.lineaCantada),
         boton('¡BINGO!', 'bingo', 'bingo-cantar', parado || mando.bloqueo),

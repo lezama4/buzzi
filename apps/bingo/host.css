@@ -1,7 +1,7 @@
 /* La escena deja espacio para los atriles y el presentador de la tele. */
 .app-bingo .bingo-escenario {
   box-sizing: border-box;
-  height: 44vh;
+  height: 46vh;
   display: flex;
   flex-direction: column;
   padding: .8vh 1vw;
@@ -73,9 +73,13 @@
 }
 .app-bingo .bingo-jugador h4 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-bingo .bingo-mini { display: grid; grid-template-columns: repeat(var(--columnas), 1fr); gap: 1px; }
-.app-bingo .bingo-mini span { min-height: 1.45vh; font-size: 1.35vh; background: #ffffff10; border-radius: 2px; }
+/* Números legibles desde el sofá: antes eran de unos 10 px. */
+.app-bingo .bingo-mini span { min-height: 2.3vh; font-size: 1.9vh; line-height: 1.2; background: #ffffff10; border-radius: 2px; }
 .app-bingo .bingo-mini .marcado { background: #ffc965; color: #302032; }
 .app-bingo .bingo-jugador small { color: #c8c0b9; }
+/* El globo del presentador se queda en la columna libre de la derecha:
+   así no tapa el tablero de números cuando alguien canta bingo. */
+.plato[data-fase="jugando"]:has(.app-bingo) .presentador .bocadillo { width: 14.5vw; font-size: 2.4vh; }
 .app-bingo.bingo-demo .bingo-demo-escena { display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem; border-radius: 1rem; background: #171d37; }
 .app-bingo.bingo-demo .bingo-bola { flex: 0 0 auto; width: 12vh; font-size: 5vh; }
 .app-bingo.bingo-demo .bingo-demo-contenido { min-width: 0; font-size: 2.2vh; }
