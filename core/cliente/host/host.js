@@ -257,6 +257,8 @@ function pintarPreparacion() {
   editorCpu(cpu, admiteCpu, cantidad)
   const esBuzzi = app.id === 'buzzi'
   el('opcion-equipos').hidden = !esBuzzi
+  el('opcion-bomba').hidden = !esBuzzi
+  el('usar-bomba').checked = Boolean(opciones.bomba)
   el('por-equipos').checked = Boolean(opciones.porEquipos)
   el('por-equipos').disabled = !opciones.porEquipos && cantidad + cpu.length < 2
   el('opciones-bingo').hidden = app.id !== 'bingo'
@@ -756,6 +758,9 @@ el('menu-siguiente').addEventListener('click', () => enviarAccion(ACCION.MENU_MO
 el('modo-app').addEventListener('change', cambiarMinijuegos)
 el('por-equipos').addEventListener('change', evento => {
   enviarAccion(ACCION.OPCIONES_APP, { porEquipos: evento.target.checked })
+})
+el('usar-bomba').addEventListener('change', evento => {
+  enviarAccion(ACCION.OPCIONES_APP, { bomba: evento.target.checked })
 })
 el('bolas-bingo').addEventListener('change', evento => {
   enviarAccion(ACCION.OPCIONES_APP, { bolas: Number(evento.target.value) })

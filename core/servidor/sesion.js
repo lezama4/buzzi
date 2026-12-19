@@ -187,7 +187,7 @@ export class Sesion {
       perfiles: perfiles.map(perfil => ({ ...perfil })), participantes: [...this.participantes],
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
       ...(this.app?.manifest.id === 'bingo' ? this.opciones : {}),
-      ...(this.app?.manifest.id === 'buzzi' ? { porEquipos: Boolean(this.opciones.porEquipos) } : {}),
+      ...(this.app?.manifest.id === 'buzzi' ? { porEquipos: Boolean(this.opciones.porEquipos), bomba: Boolean(this.opciones.bomba) } : {}),
       admiteCpu: this.admiteCpu(Math.min(5, cantidad + Math.max(1, this.cpus.length))),
       errorPreparacion: this.errorPreparacion,
     }
@@ -374,11 +374,16 @@ export class Sesion {
       opciones = { bolas, partidas }
     } else if (this.app.manifest.id === 'buzzi' && typeof datos?.porEquipos === 'boolean') {
       opciones = { ...this.opciones, porEquipos: datos.porEquipos }
+    } else if (this.app.manifest.id === 'buzzi' && typeof datos?.bomba === 'boolean') {
+      // La bomba solo existe en KabiBuzzi; el juego la lee de ctx.opciones.
+      opciones = { ...this.opciones, bomba: datos.bomba }
     } else if (datos?.modo === 'rapida') opciones = opcionesIniciales()
     else if (datos?.modo === 'manual' && Array.isArray(datos.juegos) && datos.juegos.length <= this.registro.size) {
       opciones = { modo: 'manual', juegos: [...new Set(datos.juegos.filter(id => this.registro.has(id)))] }
     } else return
     if (this.opciones.porEquipos && datos.porEquipos === undefined) opciones.porEquipos = true
+    // Elegir minijuegos no debe apagar la bomba ya activada.
+    if (this.opciones.bomba && opciones.bomba === undefined) opciones.bomba = true
     if (this.cpus.length && !this.admiteCpu(this.jugadoresElegidos.filter(({ conectado }) => conectado).length, opciones)) {
       return this.rechazarPreparacion('Quita las CPU antes de elegir esos minijuegos.')
     }
