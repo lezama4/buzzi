@@ -222,7 +222,7 @@ function pintarFoto(acciones, enviar) {
   acciones.append(archivo, hacer, frontal, saltar, estado)
 }
 
-export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos = () => {} }) {
+export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos = () => {}, crearGrabadora }) {
   let anterior
   let modoAnterior
   let titulo
@@ -233,20 +233,22 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
   let editor
   let visor
   let apagarSensores
+  let grabadora
 
   function cerrarDibujo() {
     apagarSensores?.()
     apagarSensores = undefined
     editor?.desmontar()
     visor?.desmontar()
-    editor = visor = undefined
+    grabadora?.desmontar()
+    editor = visor = grabadora = undefined
   }
 
   function pintar(mando, reiniciar = false, sencilloDibujo = false) {
     const sencillo = mando.sencillo
     const previo = Array.isArray(mando.dibujoPrevio)
     const clave = JSON.stringify([previo, ...(sencillo ? [mando.modo, sencillo]
-      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias, mando.sabotajes, mando.eje, mando.sensores, mando.boton])])
+      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias, mando.sabotajes, mando.eje, mando.sensores, mando.boton, mando.clave])])
     // Los cambios de texto conservan el input, su selección y el teclado abierto.
     if (reiniciar || anterior !== clave) {
       const borrador = !reiniciar && mando.modo === MANDO.ESCRIBIR
@@ -320,6 +322,10 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
           break
         case MANDO.INCLINAR:
           apagarSensores = pintarInclinar(acciones, mando, enviar)
+        case MANDO.GRABAR:
+          acciones.className = 'mando-grabar'
+          // La grabadora la inyecta play.js (usa micro y red); sin ella el botón de voto sigue valiendo.
+          grabadora = crearGrabadora?.(acciones, mando, enviar)
           break
         case MANDO.DIBUJAR:
           editor = crearEditorDibujo(acciones, { enviar: enviarTrazos, sencillo: sencilloDibujo })
@@ -367,6 +373,7 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
       case MANDO.VOTAR:
       case MANDO.DIBUJAR:
       case MANDO.INCLINAR:
+      case MANDO.GRABAR:
         break
       default:
         texto ||= '¡Espera!'

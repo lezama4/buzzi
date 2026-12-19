@@ -1,6 +1,7 @@
 import { ACCION, EV, FASE, INPUT, MANDO } from '/core/compartido/eventos.js'
 import { boton, crearPintorMando } from './mando.js'
 import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
+import { crearGrabadora } from './grabadora.js'
 
 const socket = window.io({ autoConnect: false })
 socket.on(EV.PING, (_datos, ack) => ack())
@@ -710,7 +711,26 @@ function desmontarVista() {
   controles.replaceChildren()
 }
 
+// Sube un clip de voz por HTTP (supera el límite de Socket.IO) con la identidad del dispositivo.
+async function subirAudio(blob, tipo) {
+  if (!identidad) return { ok: false }
+  const respuesta = await fetch('/api/audio', {
+    method: 'POST',
+    headers: {
+      'Content-Type': tipo,
+      'X-Sala': identidad.sala,
+      'X-Jugador': identidad.perfilId,
+      'X-Token': identidad.tokenDispositivo,
+    },
+    body: blob,
+  })
+  return { ok: respuesta.ok }
+}
+
+const grabadora = (contenedor, mando, enviar) => crearGrabadora(contenedor, mando, { subirAudio, enviar })
+
 const pintarMando = crearPintorMando(controles, {
+  crearGrabadora: grabadora,
   enviar: input => enviar(EV.JUGADOR_INPUT, input),
   entendido: () => enviar(EV.JUGADOR_ENTENDIDO, {}),
   enviarTrazos: trazos => enviar(EV.DIBUJO_TRAZOS, { trazos }),
@@ -737,7 +757,7 @@ async function cargarMandoPersonalizado(actual, id, esApp) {
   try {
     actual.modulo = modulo.montar(contenedor, {
       enviar: enviarInput,
-      mando: crearPintorMando(contenedor, { enviar: enviarInput, entendido: () => {} }),
+      mando: crearPintorMando(contenedor, { enviar: enviarInput, entendido: () => {}, crearGrabadora: grabadora }),
       vibrar,
     }) ?? {}
   } catch (error) {

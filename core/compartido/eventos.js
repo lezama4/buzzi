@@ -116,6 +116,9 @@ export const MANDO = {
   // sensores en el móvil) se pintan flechas que envían las mismas acciones. `boton` (texto)
   // añade un botón que envía INPUT.ACCION.
   INCLINAR: 'inclinar',
+  // Graba un clip con el micro (o con la grabadora del móvil) y lo sube por POST /api/audio.
+  // mando: { titulo, texto, maxSegundos, clave, hecho, sinMicro } ("sinMicro" es el valor del voto de quien no graba).
+  GRABAR: 'grabar',
 }
 
 export const NIVEL = { NINO: 'nino', ADULTO: 'adulto' }

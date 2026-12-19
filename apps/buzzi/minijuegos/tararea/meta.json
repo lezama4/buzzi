@@ -1,0 +1,26 @@
+{
+  "id": "tararea",
+  "nombre": "Tararea",
+  "tipo": "ver-oir",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "humanos_min": 2,
+  "duracion_aprox": 150,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "usa_contenido": true,
+  "icono": "🎤",
+  "frase_mando": "Tararea la canción secreta o adivina la que suena en la tele.",
+  "explicacion": [
+    "Por turnos, una persona recibe en secreto una canción en su móvil y la tararea, sin letra.",
+    "La tele reproduce el tarareo. Las demás personas eligen entre cuatro canciones.",
+    "Gana puntos quien acierta y también quien tararea por cada acierto."
+  ],
+  "explicacion_corta": "Tararea sin letra o adivina la canción en el mando de colores.",
+  "consejo_nino": "Haz «la la la» con el ritmo y sube y baja la voz como la canción.",
+  "demo": { "segundos": 8 },
+  "acciones": {
+    "color": { "normal": "boton", "sencillo": "boton", "movimiento": "boton" }
+  }
+}
