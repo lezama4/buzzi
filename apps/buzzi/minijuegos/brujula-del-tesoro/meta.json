@@ -1,0 +1,21 @@
+{
+  "id": "brujula-del-tesoro",
+  "nombre": "Brújula del tesoro",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 110,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🧭",
+  "frase_mando": "Gira un poco el móvil para apuntar tu flecha y pulsa ¡Cavar! para avanzar.",
+  "explicacion": [
+    "En la isla hay un tesoro escondido para cada uno.",
+    "Gira un poquito el móvil (o usa las flechas) para apuntar y pulsa ¡Cavar! para avanzar.",
+    "La tele te dice si vas frío o caliente. ¡Quien encuentre antes su tesoro, más puntos!"
+  ],
+  "explicacion_corta": "Encuentra tu tesoro: frío, tibio, caliente.",
+  "consejo_nino": "Si te dice que te alejas, date la vuelta y prueba hacia el otro lado.",
+  "demo": { "segundos": 8 }
+}

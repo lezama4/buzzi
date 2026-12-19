@@ -9,13 +9,13 @@
   "admite_equipos": false,
   "admite_eliminacion": false,
   "icono": "⚖️",
-  "frase_mando": "Inclina un poco el móvil para mantener la bolita en el centro.",
+  "frase_mando": "Lleva la bolita al centro con las flechas o inclinando un poco el móvil.",
   "explicacion": [
     "Cada uno tiene una bandeja con una bolita que quiere escaparse.",
-    "Inclina un poquito el móvil (o usa las flechas) para dejarla en el centro.",
+    "Usa las flechas (o inclina un poquito el móvil) para dejarla en el centro.",
     "Suma puntos por cada segundo que la bolita esté en el centro."
   ],
   "explicacion_corta": "Mantén la bolita en el centro de tu bandeja.",
-  "consejo_nino": "Mueve el móvil muy poco y con calma: si te pasas, la bolita se escapa.",
+  "consejo_nino": "Muévela muy poco y con calma: si te pasas, la bolita se escapa.",
   "demo": { "segundos": 8 }
 }

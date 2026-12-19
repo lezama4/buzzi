@@ -67,14 +67,15 @@ function pintarPulsador(contenedor, enviar, input) {
 }
 
 // Flechas que mantienen su dirección mientras se pulsan: envían lo mismo que los sensores.
-function crearFlechas(girar, enviar) {
+function crearFlechas(girar, enviar, vertical) {
   const caja = elemento('div')
-  caja.className = 'mando-flechas' + (girar ? ' flechas-giro' : '')
+  caja.className = 'mando-flechas' + (girar ? ' flechas-giro' : '') + (vertical ? ' flechas-vertical' : '')
   const direccion = { x: 0, y: 0 }
   const mandar = () => enviar(girar
     ? { tipo: INPUT.GIRAR, valor: direccion.x }
     : { tipo: INPUT.MOVER, x: direccion.x, y: direccion.y })
-  const flechas = [['←', 'x', -1, 'izquierda'], ['→', 'x', 1, 'derecha']]
+  // Con `vertical` el juego solo usa subir y bajar: sobran las flechas de los lados.
+  const flechas = vertical ? [] : [['←', 'x', -1, 'izquierda'], ['→', 'x', 1, 'derecha']]
   if (!girar) flechas.push(['↑', 'y', -1, 'arriba'], ['↓', 'y', 1, 'abajo'])
   for (const [texto, eje, signo, lado] of flechas) {
     const flecha = boton(texto, () => {})
@@ -104,7 +105,7 @@ function pintarInclinar(contenedor, mando, enviar) {
   const aviso = elemento('p')
   aviso.className = 'mando-aviso-sensores'
   aviso.setAttribute('role', 'status')
-  const flechas = crearFlechas(girar, enviar)
+  const flechas = crearFlechas(girar, enviar, !girar && mando.vertical === true)
   contenedor.append(aviso, flechas)
   if (mando.boton) {
     const accion = botonRapido(mando.boton, () => enviar({ tipo: INPUT.ACCION }))
@@ -329,7 +330,8 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
           grabadora = crearGrabadora?.(acciones, mando, enviar)
           break
         case MANDO.DIBUJAR:
-          editor = crearEditorDibujo(acciones, { enviar: enviarTrazos, sencillo: sencilloDibujo })
+          editor = crearEditorDibujo(acciones, { enviar: enviarTrazos, sencillo: sencilloDibujo,
+            ciego: mando.ciego === true, paso: mando.paso })
           break
       }
     }

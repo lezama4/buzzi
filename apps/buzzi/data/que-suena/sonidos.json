@@ -1,32 +1,332 @@
 [
-  { "id": "timbre", "respuesta": "Timbre", "pista": "¡Alguien está en la puerta!", "opciones": ["Timbre", "Tren", "Gallo", "Olas"] },
-  { "id": "sirena", "respuesta": "Ambulancia", "pista": "Los coches le dejan pasar.", "opciones": ["Ambulancia", "Gato", "Tambor", "Reloj"] },
-  { "id": "reloj", "respuesta": "Reloj", "pista": "Cuenta segundos sin descansar.", "opciones": ["Reloj", "Moto", "Fantasma", "Trompeta"] },
-  { "id": "tren", "respuesta": "Tren", "pista": "¡Próxima parada, la estación!", "opciones": ["Tren", "Mosquito", "Piano", "Gotas"] },
-  { "id": "pajaro", "respuesta": "Pájaro", "pista": "Canta en las ramas.", "opciones": ["Pájaro", "Motor", "Campana", "Pasos"] },
-  { "id": "telefono", "respuesta": "Teléfono", "pista": "¿Diga? ¿Quién llama?", "opciones": ["Teléfono", "Gato", "Trueno", "Tambor"] },
-  { "id": "campana", "respuesta": "Campana", "pista": "Suena desde una torre.", "opciones": ["Campana", "Lluvia", "Tren", "Cohete"] },
-  { "id": "mosquito", "respuesta": "Mosquito", "pista": "¡Que no te pique!", "opciones": ["Mosquito", "Pasos", "Reloj", "Burbujas"] },
-  { "id": "motor", "respuesta": "Motor", "pista": "Acelera al pisar el pedal.", "opciones": ["Motor", "Pájaro", "Gotas", "Timbre"] },
-  { "id": "fantasma", "respuesta": "Fantasma", "pista": "Lleva una sábana y dice «buuu».", "opciones": ["Fantasma", "Tambor", "Chasquido", "Reloj"] },
-  { "id": "tambor", "respuesta": "Tambor", "pista": "Necesitas dos baquetas.", "opciones": ["Tambor", "Búho", "Silbato", "Ascensor"] },
-  { "id": "burbuja", "respuesta": "Burbujas", "pista": "Suben desde el fondo de la pecera.", "opciones": ["Burbujas", "Motor", "Gallo", "Teléfono"] },
-  { "id": "cohete", "respuesta": "Cohete", "pista": "Tres, dos, uno… ¡al espacio!", "opciones": ["Cohete", "Reloj", "Gato", "Timbre"] },
-  { "id": "buho", "respuesta": "Búho", "pista": "Sale por la noche y gira la cabeza.", "opciones": ["Búho", "Lluvia", "Tren", "Despertador"] },
-  { "id": "gato", "respuesta": "Gato", "pista": "Le gusta perseguir ovillos.", "opciones": ["Gato", "Olas", "Timbre", "Pasos"] },
-  { "id": "muelle", "respuesta": "Muelle", "pista": "Se encoge y rebota, ¡boing!", "opciones": ["Muelle", "Gotas", "Lluvia", "Motor"] },
-  { "id": "silbato", "respuesta": "Silbato", "pista": "El árbitro marca una falta.", "opciones": ["Silbato", "Búho", "Motor", "Tambor"] },
-  { "id": "latido", "respuesta": "Corazón", "pista": "Lo notas en el pecho al correr.", "opciones": ["Corazón", "Timbre", "Gato", "Avión"] },
-  { "id": "gotas", "respuesta": "Gotas", "pista": "¡Cierra bien el grifo!", "opciones": ["Gotas", "Motor", "Gallo", "Teléfono"] },
-  { "id": "gallo", "respuesta": "Gallo", "pista": "Despierta a la granja.", "opciones": ["Gallo", "Timbre", "Pasos", "Avión"] },
-  { "id": "claxon", "respuesta": "Bocina", "pista": "La encuentras en el volante.", "opciones": ["Bocina", "Gotas", "Gato", "Reloj"] },
-  { "id": "robot", "respuesta": "Robot", "pista": "Habla con pitidos y tiene circuitos.", "opciones": ["Robot", "Viento", "Pasos", "Tambor"] },
-  { "id": "escalera", "respuesta": "Notas que suben", "pista": "Cada nota suena más aguda.", "opciones": ["Notas que suben", "Notas que bajan", "Una sola nota", "Dos golpes"] },
-  { "id": "bajada", "respuesta": "Notas que bajan", "pista": "La última nota es la más grave.", "opciones": ["Notas que suben", "Notas que bajan", "Una sola nota", "Dos golpes"] },
-  { "id": "sonar", "respuesta": "Submarino", "pista": "Busca el eco bajo el mar.", "opciones": ["Submarino", "Gato", "Tambor", "Moto"] },
-  { "id": "pasos", "respuesta": "Pasos", "pista": "Alguien cruza el pasillo.", "opciones": ["Pasos", "Pájaro", "Avión", "Sirena"] },
-  { "id": "moneda", "respuesta": "Moneda", "pista": "Cae en la hucha y brilla.", "opciones": ["Moneda", "Tren", "Gato", "Corazón"] },
-  { "id": "rebote", "respuesta": "Pelota", "pista": "Cada bote llega un poco más bajo.", "opciones": ["Pelota", "Búho", "Timbre", "Gallo"] },
-  { "id": "ovni", "respuesta": "Platillo volante", "pista": "¡Nos visitan desde otro planeta!", "opciones": ["Platillo volante", "Gotas", "Pasos", "Tambor"] },
-  { "id": "sos", "respuesta": "Código morse", "pista": "Una señal con puntos y rayas.", "opciones": ["Código morse", "Perro", "Motor", "Corazón"] }
+  {
+    "id": "timbre",
+    "respuesta": "Timbre",
+    "pista": "¡Alguien está en la puerta!",
+    "opciones": [
+      "Timbre",
+      "Tren",
+      "Gallo",
+      "Olas"
+    ]
+  },
+  {
+    "id": "sirena",
+    "respuesta": "Ambulancia",
+    "pista": "Los coches le dejan pasar.",
+    "opciones": [
+      "Ambulancia",
+      "Gato",
+      "Tambor",
+      "Reloj"
+    ]
+  },
+  {
+    "id": "reloj",
+    "respuesta": "Reloj",
+    "pista": "Cuenta segundos sin descansar.",
+    "opciones": [
+      "Reloj",
+      "Moto",
+      "Fantasma",
+      "Trompeta"
+    ]
+  },
+  {
+    "id": "tren",
+    "respuesta": "Tren",
+    "pista": "¡Próxima parada, la estación!",
+    "opciones": [
+      "Tren",
+      "Mosquito",
+      "Piano",
+      "Gotas"
+    ]
+  },
+  {
+    "id": "pajaro",
+    "respuesta": "Pájaro",
+    "pista": "Canta en las ramas.",
+    "opciones": [
+      "Pájaro",
+      "Motor",
+      "Campana",
+      "Pasos"
+    ]
+  },
+  {
+    "id": "telefono",
+    "respuesta": "Teléfono",
+    "pista": "¿Diga? ¿Quién llama?",
+    "opciones": [
+      "Teléfono",
+      "Gato",
+      "Trueno",
+      "Tambor"
+    ]
+  },
+  {
+    "id": "campana",
+    "respuesta": "Campana",
+    "pista": "Suena desde una torre.",
+    "opciones": [
+      "Campana",
+      "Lluvia",
+      "Tren",
+      "Cohete"
+    ]
+  },
+  {
+    "id": "mosquito",
+    "respuesta": "Mosquito",
+    "pista": "¡Que no te pique!",
+    "opciones": [
+      "Mosquito",
+      "Pasos",
+      "Reloj",
+      "Burbujas"
+    ]
+  },
+  {
+    "id": "motor",
+    "respuesta": "Motor",
+    "pista": "Acelera al pisar el pedal.",
+    "opciones": [
+      "Motor",
+      "Pájaro",
+      "Gotas",
+      "Timbre"
+    ]
+  },
+  {
+    "id": "fantasma",
+    "respuesta": "Fantasma",
+    "pista": "Lleva una sábana y dice «buuu».",
+    "opciones": [
+      "Fantasma",
+      "Tambor",
+      "Chasquido",
+      "Reloj"
+    ]
+  },
+  {
+    "id": "tambor",
+    "respuesta": "Tambor",
+    "pista": "Necesitas dos baquetas.",
+    "opciones": [
+      "Tambor",
+      "Búho",
+      "Silbato",
+      "Ascensor"
+    ]
+  },
+  {
+    "id": "burbuja",
+    "respuesta": "Burbujas",
+    "pista": "Suben desde el fondo de la pecera.",
+    "opciones": [
+      "Burbujas",
+      "Motor",
+      "Gallo",
+      "Teléfono"
+    ]
+  },
+  {
+    "id": "cohete",
+    "respuesta": "Cohete",
+    "pista": "Tres, dos, uno… ¡al espacio!",
+    "opciones": [
+      "Cohete",
+      "Reloj",
+      "Gato",
+      "Timbre"
+    ]
+  },
+  {
+    "id": "buho",
+    "respuesta": "Búho",
+    "pista": "Sale por la noche y gira la cabeza.",
+    "opciones": [
+      "Búho",
+      "Lluvia",
+      "Tren",
+      "Despertador"
+    ]
+  },
+  {
+    "id": "gato",
+    "respuesta": "Gato",
+    "pista": "Le gusta perseguir ovillos.",
+    "opciones": [
+      "Gato",
+      "Olas",
+      "Timbre",
+      "Pasos"
+    ]
+  },
+  {
+    "id": "muelle",
+    "respuesta": "Muelle",
+    "pista": "Se encoge y rebota, ¡boing!",
+    "opciones": [
+      "Muelle",
+      "Gotas",
+      "Lluvia",
+      "Motor"
+    ]
+  },
+  {
+    "id": "silbato",
+    "respuesta": "Silbato",
+    "pista": "El árbitro marca una falta.",
+    "opciones": [
+      "Silbato",
+      "Búho",
+      "Motor",
+      "Tambor"
+    ]
+  },
+  {
+    "id": "latido",
+    "respuesta": "Corazón",
+    "pista": "Lo notas en el pecho al correr.",
+    "opciones": [
+      "Corazón",
+      "Timbre",
+      "Gato",
+      "Avión"
+    ]
+  },
+  {
+    "id": "gotas",
+    "respuesta": "Gotas",
+    "pista": "¡Cierra bien el grifo!",
+    "opciones": [
+      "Gotas",
+      "Motor",
+      "Gallo",
+      "Teléfono"
+    ]
+  },
+  {
+    "id": "gallo",
+    "respuesta": "Gallo",
+    "pista": "Despierta a la granja.",
+    "opciones": [
+      "Gallo",
+      "Timbre",
+      "Pasos",
+      "Avión"
+    ]
+  },
+  {
+    "id": "claxon",
+    "respuesta": "Bocina",
+    "pista": "La encuentras en el volante.",
+    "opciones": [
+      "Bocina",
+      "Gotas",
+      "Gato",
+      "Reloj"
+    ]
+  },
+  {
+    "id": "robot",
+    "respuesta": "Robot",
+    "pista": "Habla con pitidos y tiene circuitos.",
+    "opciones": [
+      "Robot",
+      "Viento",
+      "Pasos",
+      "Tambor"
+    ]
+  },
+  {
+    "id": "escalera",
+    "respuesta": "Notas que suben",
+    "pista": "Cada nota suena más aguda.",
+    "opciones": [
+      "Notas que suben",
+      "Notas que bajan",
+      "Una sola nota",
+      "Dos golpes"
+    ]
+  },
+  {
+    "id": "bajada",
+    "respuesta": "Notas que bajan",
+    "pista": "La última nota es la más grave.",
+    "opciones": [
+      "Notas que suben",
+      "Notas que bajan",
+      "Una sola nota",
+      "Dos golpes"
+    ]
+  },
+  {
+    "id": "sonar",
+    "respuesta": "Submarino",
+    "pista": "Busca el eco bajo el mar.",
+    "opciones": [
+      "Submarino",
+      "Gato",
+      "Tambor",
+      "Moto"
+    ]
+  },
+  {
+    "id": "pasos",
+    "respuesta": "Pasos",
+    "pista": "Alguien cruza el pasillo.",
+    "opciones": [
+      "Pasos",
+      "Pájaro",
+      "Avión",
+      "Sirena"
+    ]
+  },
+  {
+    "id": "moneda",
+    "respuesta": "Moneda",
+    "pista": "Cae en la hucha y brilla.",
+    "opciones": [
+      "Moneda",
+      "Tren",
+      "Gato",
+      "Corazón"
+    ]
+  },
+  {
+    "id": "rebote",
+    "respuesta": "Pelota",
+    "pista": "Cada bote llega un poco más bajo.",
+    "opciones": [
+      "Pelota",
+      "Búho",
+      "Timbre",
+      "Gallo"
+    ]
+  },
+  {
+    "id": "ovni",
+    "respuesta": "Platillo volante",
+    "pista": "¡Nos visitan desde otro planeta!",
+    "opciones": [
+      "Platillo volante",
+      "Gotas",
+      "Pasos",
+      "Tambor"
+    ]
+  },
+  {
+    "id": "sos",
+    "respuesta": "Mensaje de pitidos",
+    "pista": "Pitidos cortos y largos, como un mensaje secreto.",
+    "opciones": [
+      "Mensaje de pitidos",
+      "Perro",
+      "Motor",
+      "Corazón"
+    ]
+  }
 ]

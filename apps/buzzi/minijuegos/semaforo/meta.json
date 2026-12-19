@@ -3,7 +3,7 @@
   "nombre": "Semáforo",
   "tipo": "reflejos",
   "jugadores_min": 2,
-  "jugadores_max": 8,
+  "jugadores_max": 5,
   "duracion_aprox": 90,
   "admite_cpu": true,
   "admite_equipos": false,

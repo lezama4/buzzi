@@ -246,6 +246,36 @@ export function validarGarabato(lista) {
   })
 }
 
+// Cosas sencillas para dibujar en Dibujo a ciegas.
+export function validarCosasDibujo(lista) {
+  return validarLista(lista, 'texto', (elemento, error) => {
+    validarCampo(elemento, 'id', error)
+    if (esTexto(elemento.texto) && elemento.texto.length > 40) error('la cosa a dibujar debe ser corta (40 caracteres)')
+  })
+}
+
+// Siluetas de Calca la forma: trazos normalizados 0..1 con dificultad 1 (fácil) a 3 (difícil).
+export function validarFormas(lista) {
+  return validarLista(lista, 'id', (elemento, error) => {
+    validarCampo(elemento, 'nombre', error)
+    if (![1, 2, 3].includes(elemento.dificultad)) error('dificultad debe ser 1, 2 o 3')
+    const { trazos } = elemento
+    if (!Array.isArray(trazos) || !trazos.length || trazos.length > 3) return error('trazos: de 1 a 3 trazos')
+    let puntos = 0
+    let largo = 0
+    for (const trazo of trazos) {
+      const valido = Array.isArray(trazo) && trazo.length >= 2 && trazo.every(p => esObjeto(p) &&
+        [p.x, p.y].every(n => Number.isFinite(n) && n >= 0 && n <= 1))
+      if (!valido) return error('trazo con puntos fuera de 0..1')
+      puntos += trazo.length
+      for (let i = 1; i < trazo.length; i++) largo += Math.hypot(trazo[i].x - trazo[i - 1].x, trazo[i].y - trazo[i - 1].y)
+    }
+    // El lienzo admite 256 puntos entre la silueta y el calco: la silueta debe dejar sitio para repasarla entera.
+    if (puntos > 40) error('la silueta tiene demasiados puntos (máximo 40)')
+    if (largo > 2.8) error('la silueta es demasiado larga para repasarla (máximo 2.8)')
+  })
+}
+
 // Canciones de Tararea: título conocido más tres falsas del mismo estilo.
 export function validarCanciones(lista) {
   return validarLista(lista, 'titulo', (elemento, error) => {
@@ -273,6 +303,10 @@ export function validarFrasesVoces(lista) {
 }
 
 export const VALIDADORES = {
+  'dibujo-a-ciegas/cosas.json': validarCosasDibujo,
+  'dibujo-a-ciegas/demo.json': validarCosasDibujo,
+  'calca-la-forma/formas.json': validarFormas,
+  'calca-la-forma/demo.json': validarFormas,
   'garabato/garabatos.json': validarGarabato,
   'garabato/titulos.json': validarGarabato,
   'garabato/demo.json': validarGarabato,

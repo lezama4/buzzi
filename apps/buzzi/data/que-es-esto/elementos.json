@@ -116,7 +116,7 @@
       "Delfín",
       "Pez",
       "Pulpo",
-      "Medusa"
+      "Caracola"
     ]
   },
   {
@@ -488,7 +488,7 @@
       "Balón de baloncesto",
       "Balón de fútbol americano",
       "Balón de voleibol",
-      "Golf"
+      "Hoyo de golf"
     ]
   },
   {
@@ -498,7 +498,7 @@
     "respuesta": "Balón de fútbol americano",
     "opciones": [
       "Pelota de tenis",
-      "Mesa de ping-pong",
+      "Pala de ping-pong",
       "Guante de boxeo",
       "Balón de fútbol americano"
     ]
@@ -509,7 +509,7 @@
     "emoji": "🎾",
     "respuesta": "Pelota de tenis",
     "opciones": [
-      "Golf",
+      "Hoyo de golf",
       "Bolos",
       "Pelota de tenis",
       "Balón de voleibol"
@@ -523,17 +523,17 @@
     "opciones": [
       "Monopatín",
       "Balón de voleibol",
-      "Mesa de ping-pong",
-      "Golf"
+      "Pala de ping-pong",
+      "Hoyo de golf"
     ]
   },
   {
-    "id": "mesa-de-ping-pong",
+    "id": "pala-de-ping-pong",
     "nivel": "facil",
     "emoji": "🏓",
-    "respuesta": "Mesa de ping-pong",
+    "respuesta": "Pala de ping-pong",
     "opciones": [
-      "Mesa de ping-pong",
+      "Pala de ping-pong",
       "Bolos",
       "Guante de boxeo",
       "Balón de baloncesto"
@@ -543,23 +543,23 @@
     "id": "badminton",
     "nivel": "facil",
     "emoji": "🏸",
-    "respuesta": "Bádminton",
+    "respuesta": "Raqueta de bádminton",
     "opciones": [
-      "Golf",
+      "Hoyo de golf",
       "Bolos",
       "Balón de fútbol americano",
-      "Bádminton"
+      "Raqueta de bádminton"
     ]
   },
   {
     "id": "golf",
     "nivel": "facil",
     "emoji": "⛳",
-    "respuesta": "Golf",
+    "respuesta": "Hoyo de golf",
     "opciones": [
       "Monopatín",
       "Pelota de tenis",
-      "Golf",
+      "Hoyo de golf",
       "Guante de boxeo"
     ]
   },
@@ -584,7 +584,7 @@
       "Bolos",
       "Monopatín",
       "Balón de fútbol americano",
-      "Mesa de ping-pong"
+      "Pala de ping-pong"
     ]
   },
   {
@@ -595,7 +595,7 @@
     "opciones": [
       "Balón de baloncesto",
       "Pelota de tenis",
-      "Bádminton",
+      "Raqueta de bádminton",
       "Monopatín"
     ]
   },
@@ -990,7 +990,7 @@
     "respuesta": "Tiburón",
     "opciones": [
       "Calamar",
-      "Medusa",
+      "Caracola",
       "Tiburón",
       "Delfín"
     ]
@@ -1026,7 +1026,7 @@
     "respuesta": "Calamar",
     "opciones": [
       "Gamba",
-      "Medusa",
+      "Caracola",
       "Cangrejo",
       "Calamar"
     ]
@@ -1051,17 +1051,17 @@
     "opciones": [
       "Delfín",
       "Foca",
-      "Medusa",
+      "Caracola",
       "Pulpo"
     ]
   },
   {
-    "id": "medusa",
+    "id": "caracola",
     "nivel": "normal",
-    "emoji": "🪼",
-    "respuesta": "Medusa",
+    "emoji": "🐚",
+    "respuesta": "Caracola",
     "opciones": [
-      "Medusa",
+      "Caracola",
       "Tortuga",
       "Cangrejo",
       "Ballena"
@@ -1099,7 +1099,7 @@
     "opciones": [
       "Tambor",
       "Acordeón",
-      "Flauta",
+      "Auriculares",
       "Violín"
     ]
   },
@@ -1110,7 +1110,7 @@
     "respuesta": "Tambor",
     "opciones": [
       "Banjo",
-      "Maracas",
+      "Campana",
       "Tambor",
       "Piano"
     ]
@@ -1135,7 +1135,7 @@
     "opciones": [
       "Acordeón",
       "Banjo",
-      "Flauta",
+      "Auriculares",
       "Guitarra"
     ]
   },
@@ -1146,7 +1146,7 @@
     "respuesta": "Banjo",
     "opciones": [
       "Saxofón",
-      "Maracas",
+      "Campana",
       "Violín",
       "Banjo"
     ]
@@ -1160,28 +1160,28 @@
       "Micrófono",
       "Tambor",
       "Saxofón",
-      "Flauta"
+      "Auriculares"
     ]
   },
   {
-    "id": "flauta",
+    "id": "auriculares",
     "nivel": "normal",
-    "emoji": "🪈",
-    "respuesta": "Flauta",
+    "emoji": "🎧",
+    "respuesta": "Auriculares",
     "opciones": [
       "Piano",
-      "Flauta",
-      "Maracas",
+      "Auriculares",
+      "Campana",
       "Guitarra"
     ]
   },
   {
-    "id": "maracas",
+    "id": "campana",
     "nivel": "normal",
-    "emoji": "🪇",
-    "respuesta": "Maracas",
+    "emoji": "🔔",
+    "respuesta": "Campana",
     "opciones": [
-      "Maracas",
+      "Campana",
       "Micrófono",
       "Violín",
       "Acordeón"

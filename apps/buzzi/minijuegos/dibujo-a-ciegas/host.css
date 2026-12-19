@@ -1,0 +1,15 @@
+.juego-dibujo-a-ciegas .ciegas-escena { display: flex; flex-direction: column; align-items: center; gap: .6vh; text-align: center; color: #fff9ef; }
+.juego-dibujo-a-ciegas .ciegas-cabecera { margin: 0; color: var(--oro); font-size: clamp(1.7rem, 4.4vh, 3.2rem); }
+.juego-dibujo-a-ciegas .ciegas-estado { margin: 0; font-size: clamp(1.2rem, 3vh, 2.2rem); }
+/* Siempre en una fila: de 2 a 5 dibujos caben sin scroll y se comparan de un vistazo. */
+.juego-dibujo-a-ciegas .ciegas-cuerpo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1vw; width: 100%; justify-items: center; }
+.juego-dibujo-a-ciegas .ciegas-tarjeta { position: relative; display: flex; flex-direction: column; align-items: center; gap: .2vh; padding: .8vh .8vw; border-radius: 1rem; background: #192450; border: 3px solid #6c7ec5; font-size: clamp(1rem, 2.6vh, 2rem); width: 100%; max-width: calc(30vh + 1.6vw + 6px); box-sizing: border-box; }
+.juego-dibujo-a-ciegas .ciegas-tarjeta[data-ganador="true"] { background: #ffe091; color: #141733; border-color: #ffe091; }
+.juego-dibujo-a-ciegas .ciegas-letra { position: absolute; top: 1vh; left: 1vw; z-index: 1; font-size: 1.6em; line-height: 1; color: #d6336c; }
+.juego-dibujo-a-ciegas .ciegas-tarjeta .dibujo-superficie { width: 100%; }
+.juego-dibujo-a-ciegas .ciegas-tarjeta canvas { width: min(100%, 30vh); }
+.juego-dibujo-a-ciegas .ciegas-votos { font-weight: 800; }
+.juego-dibujo-a-ciegas.ciegas-demo .ciegas-cabecera { font-size: 1em; }
+.juego-dibujo-a-ciegas.ciegas-demo .ciegas-estado { font-size: .8em; }
+.juego-dibujo-a-ciegas.ciegas-demo .ciegas-tarjeta { font-size: .7em; }
+.juego-dibujo-a-ciegas.ciegas-demo .ciegas-tarjeta canvas { width: min(100%, 9rem); }
