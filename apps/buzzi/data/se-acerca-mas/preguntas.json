@@ -1,44 +1,5 @@
 [
   {
-    "id": "porteria-ancho",
-    "nivel": "normal",
-    "pregunta": "Una portería de fútbol de las grandes, ¿cuántos centímetros mide de ancho entre los postes?",
-    "unidad": "cm",
-    "respuesta": 732,
-    "minimo": 400,
-    "maximo": 1000,
-    "escena": "futbol",
-    "nota": "Mide 7,32 metros de poste a poste.",
-    "fuente": "IFAB, Reglas de Juego, Regla 1: 7,32 m.",
-    "verificado": true
-  },
-  {
-    "id": "porteria-alto",
-    "nivel": "facil",
-    "pregunta": "¿Cuántos centímetros mide de alto una portería de fútbol, desde el suelo al larguero?",
-    "unidad": "cm",
-    "respuesta": 244,
-    "minimo": 150,
-    "maximo": 400,
-    "escena": "futbol",
-    "nota": "Mide 2,44 metros de alto.",
-    "fuente": "IFAB, Reglas de Juego, Regla 1: 2,44 m.",
-    "verificado": true
-  },
-  {
-    "id": "campo-largo",
-    "nivel": "facil",
-    "pregunta": "En un estadio grande, ¿cuántos metros mide de largo el campo de fútbol?",
-    "unidad": "m",
-    "respuesta": 105,
-    "minimo": 50,
-    "maximo": 200,
-    "escena": "futbol",
-    "nota": "Los estadios grandes usan 105 × 68 metros.",
-    "fuente": "UEFA, reglamento de infraestructura de estadios: 105 × 68 m.",
-    "verificado": true
-  },
-  {
     "id": "mundial-goles",
     "nivel": "normal",
     "pregunta": "¿Cuántos goles se marcaron en total en los 64 partidos del Mundial de Qatar 2022?",
@@ -62,19 +23,6 @@
     "escena": "futbol",
     "nota": "Mide 28 × 15 metros.",
     "fuente": "FIBA, reglas oficiales de baloncesto: 28 × 15 m.",
-    "verificado": true
-  },
-  {
-    "id": "hogwarts-escaleras",
-    "nivel": "facil",
-    "pregunta": "En el primer libro de Harry Potter se cuenta que el castillo de Hogwarts tiene muchísimas escaleras. ¿Cuántas?",
-    "unidad": "escaleras",
-    "respuesta": 142,
-    "minimo": 40,
-    "maximo": 400,
-    "escena": "mago",
-    "nota": "Hogwarts tiene 142 escaleras, y algunas cambian de sitio.",
-    "fuente": "J. K. Rowling, Harry Potter y la piedra filosofal, cap. 7.",
     "verificado": true
   },
   {
@@ -166,6 +114,32 @@
     "escena": "luces",
     "nota": "52 blancas y 36 negras.",
     "fuente": "Piano moderno estándar: 88 teclas (52 blancas y 36 negras).",
+    "verificado": true
+  },
+  {
+    "id": "dientes-leche",
+    "nivel": "facil",
+    "pregunta": "Antes de que salgan los dientes de mayor, ¿cuántos dientes de leche tiene un niño?",
+    "unidad": "dientes",
+    "respuesta": 20,
+    "minimo": 5,
+    "maximo": 50,
+    "escena": "fichas",
+    "nota": "Diez arriba y diez abajo. Luego se caen y salen los definitivos.",
+    "fuente": "Odontología infantil: la dentición temporal tiene 20 piezas.",
+    "verificado": true
+  },
+  {
+    "id": "ajedrez-casillas",
+    "nivel": "facil",
+    "pregunta": "Un tablero de ajedrez, ¿cuántas casillas tiene entre blancas y negras?",
+    "unidad": "casillas",
+    "respuesta": 64,
+    "minimo": 10,
+    "maximo": 150,
+    "escena": "fichas",
+    "nota": "Ocho filas de ocho casillas: 8 × 8 = 64.",
+    "fuente": "Reglamento de ajedrez de la FIDE: tablero de 8 × 8 casillas.",
     "verificado": true
   }
 ]
