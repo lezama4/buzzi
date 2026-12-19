@@ -3,6 +3,8 @@ const RESULTADOS_CON_TIRO = new Set(['gol', 'poste', 'larguero', 'parada', 'fuer
 const VUELO_MS = 850
 const REBOTE_MS = 360
 const RESULTADOS_CON_REBOTE = new Set(['poste', 'larguero', 'parada'])
+const CLAVE_CALIDAD = 'kabigames.penaltis.calidad'
+const VISTAS = [['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja'], ['2d', '2D']]
 
 function crearRuido(contexto) {
   const longitud = Math.round(contexto.sampleRate * 2.4)
@@ -219,7 +221,25 @@ function tablaLiguilla() {
   }
 }
 
-export function montar(contenedor, { salidaAudio } = {}) {
+function calidadGuardada() {
+  try {
+    const guardada = globalThis.localStorage?.getItem(CLAVE_CALIDAD)
+    return VISTAS.some(([clave]) => clave === guardada) ? guardada : 'media'
+  } catch {
+    return 'media'
+  }
+}
+
+// WebGL solo se intenta si el navegador tiene canvas; en pruebas sin DOM real se queda en 2D.
+function hayCanvas() {
+  try {
+    return typeof globalThis.document?.createElement('canvas').getContext === 'function'
+  } catch {
+    return false
+  }
+}
+
+export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   contenedor.classList.add('app-penaltis')
   const escena = nodo('section', 'penal-escena')
   const cabecera = nodo('header', 'penal-cabecera')
@@ -238,6 +258,84 @@ export function montar(contenedor, { salidaAudio } = {}) {
   const mensaje = nodo('p', 'penal-mensaje')
   escena.append(cabecera, marcador, campo, mensaje)
   contenedor.replaceChildren(escena)
+  // --- vista 3D (opcional): si algo falla se vuelve a la vista 2D sin tocar la partida ---
+  let vista3d = null
+  let calidad = calidadGuardada()
+  let ultimoEstado = null
+  let desmontado = false
+  let rotulo = null
+  let chips = null
+  // La demo del menú es pequeña: se queda en 2D para no abrir un contexto WebGL de adorno.
+  const selector = !sin3d && hayCanvas() ? nodo('select', 'penal-calidad') : null
+  selector?.setAttribute('aria-label', 'Calidad de la vista')
+  for (const [clave, texto] of VISTAS) {
+    const opcion = nodo('option', '', texto)
+    opcion.value = clave
+    selector?.append(opcion)
+  }
+  if (selector) {
+    selector.value = calidad
+    cabecera.append(selector)
+  }
+
+  function quitar3d() {
+    vista3d?.desmontar()
+    vista3d = null
+    rotulo?.remove()
+    chips?.remove()
+    rotulo = chips = null
+    if (escena.dataset) delete escena.dataset.vista
+  }
+
+  async function activar3d() {
+    quitar3d()
+    if (selector) selector.value = calidad
+    if (calidad === '2d' || !selector) return
+    try {
+      const { crearEscena3d } = await import('/core/cliente/comun/penaltis-3d.js')
+      if (desmontado || calidad === '2d') return
+      vista3d = crearEscena3d(campo, calidad, { alFallar: () => { calidad = '2d'; activar3d() } })
+      rotulo = nodo('div', 'penal-rotulo')
+      chips = nodo('div', 'penal-chips')
+      campo.append(rotulo, chips)
+      escena.dataset.vista = '3d'
+      if (ultimoEstado) refrescar3d(ultimoEstado)
+    } catch (error) {
+      console.warn('Penaltis: sin 3D, se usa la vista 2D.', error)
+      quitar3d()
+      calidad = '2d'
+      if (selector) selector.value = '2d'
+    }
+  }
+
+  function refrescar3d(estado) {
+    if (!vista3d) return
+    vista3d.actualizar(estado)
+    const jugadores = estado.jugadores || []
+    const tirador = jugadores.find(j => j.id === estado.tiradorId)
+    const porteroActual = jugadores.find(j => j.id === estado.porteroId)
+    chips.replaceChildren(...[['⚽', tirador], ['🧤', porteroActual]].map(([icono, jugador]) => {
+      const chip = nodo('span', 'penal-chip', `${icono} ${jugador?.nombre || 'Jugador'}`)
+      chip.style.background = jugador?.color || '#445'
+      return chip
+    }))
+    const tiro = estado.fase === 'resultado' ? estado.ultimo : null
+    const textos = { gol: '¡GOOOL!', parada: '¡PARADA!', fuera: '¡FUERA!', poste: '¡AL POSTE!', larguero: '¡AL LARGUERO!', tiempo: '¡TIEMPO!' }
+    const texto = tiro ? textos[tiro.resultado] || '' : ''
+    if (rotulo.dataset.clave !== `${estado.ronda}-${texto}`) {
+      rotulo.dataset.clave = `${estado.ronda}-${texto}`
+      rotulo.textContent = texto
+      rotulo.dataset.resultado = tiro?.resultado || ''
+    }
+  }
+
+  selector?.addEventListener('change', () => {
+    calidad = selector.value
+    try { globalThis.localStorage?.setItem(CLAVE_CALIDAD, calidad) } catch { /* sin almacenamiento: no pasa nada */ }
+    activar3d()
+  })
+  activar3d()
+
   const audio = salidaAudio && crearAudioEstadio(salidaAudio)
   const sondeo = audio ? setInterval(audio.sincronizar, PAUSA_AUDIO_MS) : null
   let ultimaAnimada
@@ -246,6 +344,7 @@ export function montar(contenedor, { salidaAudio } = {}) {
   return {
     actualizar(estado) {
       if (!estado) return
+      ultimoEstado = estado
       audio?.actualizar(estado)
       if (estado.clasificacion?.length) {
         if (!liguilla) {
@@ -279,8 +378,13 @@ export function montar(contenedor, { salidaAudio } = {}) {
         if (tiro.tipoTiro === 'picado') mensaje.textContent += ' · Tiro picado'
       } else mensaje.textContent = `${tirador?.nombre || 'Jugador'} lanza · ${porteroActual?.nombre || 'Jugador'} defiende`
       directo.textContent = estado.muerteSubita ? '⚽ MUERTE SÚBITA' : `⚽ TANDA ${estado.encuentro || 1} / ${estado.totalEncuentros || 1}`
+      refrescar3d(estado)
       balon.hidden = !tiro || tiro.resultado === 'tiempo'
-      if (!balon.hidden) {
+      if (vista3d) {
+        // En 3D el balón y el portero los dibuja la escena.
+        animacionBalon?.cancel()
+        animacionBalon = null
+      } else if (!balon.hidden) {
         const rebote = RESULTADOS_CON_REBOTE.has(tiro.resultado) && Array.isArray(tiro.rebote) && tiro.rebote.length > 1
           ? tiro.rebote : null
         const contacto = rebote?.[0] ?? tiro
@@ -307,6 +411,8 @@ export function montar(contenedor, { salidaAudio } = {}) {
       }
     },
     desmontar() {
+      desmontado = true
+      quitar3d()
       if (sondeo !== null) clearInterval(sondeo)
       audio?.desmontar()
       animacionBalon?.cancel()
@@ -317,7 +423,7 @@ export function montar(contenedor, { salidaAudio } = {}) {
 
 export function demo(contenedor) {
   contenedor.classList.add('penal-demo')
-  const vista = montar(contenedor)
+  const vista = montar(contenedor, { sin3d: true })
   vista.actualizar({ fase: 'preparar', encuentro: 1, totalEncuentros: 1,
     jugadores: [{ id: 'a', nombre: 'Jugador' }, { id: 'b', nombre: 'Rival' }], tiradorId: 'a', porteroId: 'b',
     goles: [0, 0], historial: [[], []], ultimo: null })
