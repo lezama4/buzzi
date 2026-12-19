@@ -197,7 +197,8 @@ export async function jugarPartida(opciones = {}) {
       if (preparacionCompleta) return
       const perfiles = bots.map(({ perfilId }) => perfilId)
       if (!cpuSolicitadas) {
-        if (!estado.admiteCpu) return rechazar(new Error('La selección no admite CPU'))
+        // El indicador solo anticipa una CPU. Isla necesita dos si hay un solo humano.
+        if (config.cpu === 1 && !estado.admiteCpu) return rechazar(new Error('La selección no admite CPU'))
         cpuSolicitadas = true
         dirigir(ACCION.ELEGIR_JUGADORES, { perfiles, cpu: Array.from({ length: config.cpu }, () => ({ dificultad: 'normal' })) })
         return
