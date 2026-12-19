@@ -31,7 +31,7 @@ const cliente = join(raiz, 'core', 'cliente')
 const directorioApps = join(raiz, 'apps')
 const buzzi = join(directorioApps, 'buzzi')
 const config = JSON.parse(readFileSync(join(raiz, 'config.json'), 'utf8'))
-const archivosApp = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'manifest.json'])
+const archivosApp = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'manifest.json', 'escena3d.js'])
 const archivosJuego = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'meta.json'])
 const HOST_LOCAL = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
 

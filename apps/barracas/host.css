@@ -198,3 +198,34 @@
 /* Los nombres de premio son largos: tarjetas más compactas para que no aparezca scroll. */
 .app-barracas .barracas-tombola .barracas-cartel { font-size: clamp(.8rem, 2vh, 1.35rem); }
 .app-barracas .barracas-tombola .barracas-gran-icono { font-size: clamp(2rem, 6vh, 4rem); }
+
+/* ── Vista 3D: un lienzo WebGL detrás de los rótulos HTML (escena3d.js) ── */
+.app-barracas .barracas-plato { position: relative; }
+.app-barracas .barracas-lienzo3d {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.app-barracas .barracas-plato > :is(.barracas-cabecera, .barracas-zona) { position: relative; z-index: 1; }
+.app-barracas .barracas-calidad { min-height: 0; margin-left: .8rem; font-size: clamp(.7rem, 1.6vh, 1.1rem); opacity: .85; }
+.app-barracas .barracas-tablero3d { width: min(100%, 31vh); aspect-ratio: 1; border-radius: .65rem; }
+.app-barracas.barracas-demo .barracas-tablero3d { width: min(100%, 12vh); }
+
+.app-barracas .barracas-3d .barracas-feria { min-height: 40vh; display: grid; align-content: end; }
+.app-barracas .barracas-3d .barracas-feria .barracas-posters { transform: scale(.82); transform-origin: bottom center; }
+.app-barracas .barracas-3d .barracas-poster { background: #1d1f3acc; }
+.app-barracas .barracas-3d .barracas-puesto { background: transparent; border-color: #ffdc9b40; }
+.app-barracas .barracas-3d .barracas-poster[data-elegida="true"] { background: #b45c5ed0; }
+.app-barracas .barracas-estante3d { height: 30vh; }
+.app-barracas .barracas-3d .barracas-calles { position: relative; }
+.app-barracas .barracas-3d .barracas-calle { background: transparent; border-color: transparent; }
+.app-barracas .barracas-3d .barracas-avance { background: none; border-right-color: transparent; }
+.app-barracas .barracas-3d .barracas-camello { display: none; }
+.app-barracas .barracas-3d .barracas-calle .barracas-jugador,
+.app-barracas .barracas-3d .barracas-calle .barracas-cuenta { text-shadow: 0 0 .4em #000, 0 0 .2em #000; }
+.app-barracas .barracas-3d .barracas-ticket { background: #304161e6; }
+
+.app-barracas .barracas-3d .barracas-avance { height: clamp(2.6rem, 7.4vh, 5rem); }
+.app-barracas .barracas-3d .barracas-ticket { background: #304161b0; }
