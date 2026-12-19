@@ -66,7 +66,7 @@ for (const cantidad of [3, 5]) {
     if (cantidad === 3) {
       const apps = await (await fetch(origen + '/api/apps')).json()
       assert.deepEqual(apps.map(({ id }) => id), [
-        'buzzi', 'bingo', 'quien-es-quien', 'parchis', 'barracas', 'penaltis', 'obstaculos', 'carriles', 'karts',
+        'buzzi', 'bingo', 'quien-es-quien', 'penaltis', 'parchis', 'barracas', 'obstaculos', 'carriles', 'karts',
       ])
       assert.equal((await fetch(origen + '/apps/buzzi/server.js')).status, 404)
       assert.equal((await fetch(origen + '/apps/buzzi/manifest.json')).status, 200)

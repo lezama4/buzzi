@@ -1,0 +1,76 @@
+.app-penaltis .penal-escena { box-sizing: border-box; height: 45vh; display: flex; flex-direction: column; padding: 1vh 1vw; overflow: hidden; color: #fff; border: 1px solid #8cc8e755; border-radius: 1rem; background: linear-gradient(#151d34 0 42%, #124135 42%); }
+.app-penaltis .penal-cabecera { display: flex; justify-content: space-between; gap: .5rem; font-size: clamp(.8rem, 1.8vh, 1.3rem); color: #d7edff; }
+.app-penaltis .penal-prototipo { color: #ffdd89; font-size: .75em; }
+.app-penaltis .penal-marcador { display: flex; justify-content: center; gap: 2vw; min-height: 5vh; }
+.app-penaltis .penal-equipo { min-width: 13vw; display: flex; align-items: center; justify-content: center; gap: .7vw; font-size: 2vh; }
+.app-penaltis .penal-goles { font-size: 3.2vh; color: #ffe083; }
+.app-penaltis .penal-intentos { color: #b7d4ee; font-size: 1.5vh; }
+.app-penaltis .penal-campo { flex: 1; position: relative; min-height: 0; overflow: hidden; background: repeating-linear-gradient(90deg, #287750 0 12%, #206645 12% 24%); border: 2px solid #b9f4d0; }
+.app-penaltis .penal-area { position: absolute; inset: 45% 20% -25%; border: .25vh solid #e8fff0aa; }
+.app-penaltis .penal-porteria { position: absolute; left: 25%; right: 25%; top: 7%; height: 48%; border: .6vh solid #f4ffff; border-bottom-width: .35vh; background: repeating-linear-gradient(90deg, transparent 0 1.4vw, #ffffff35 1.5vw 1.6vw), repeating-linear-gradient(0deg, #a5d8d022 0 1.2vh, #ffffff35 1.3vh 1.4vh); }
+.app-penaltis .penal-portero, .app-penaltis .penal-balon { position: absolute; transform: translate(-50%, -50%); font-size: 4.5vh; }
+.app-penaltis .penal-portero { top: 75%; }
+.app-penaltis .penal-balon { z-index: 1; }
+.app-penaltis .penal-mensaje { margin: .5vh 0 0; min-height: 3vh; text-align: center; font-size: 2.2vh; font-weight: 800; }
+.app-penaltis.penal-demo .penal-escena { height: 23vh; padding: .5rem; }
+.app-penaltis.penal-demo .penal-equipo { font-size: 1.3vh; }
+.app-penaltis.penal-demo .penal-goles { font-size: 2vh; }
+.app-penaltis.penal-demo .penal-mensaje { font-size: 1.3vh; }
+
+.app-penaltis .penal-escena[data-liguilla="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 34%, 31rem);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: .45vh 1vw;
+  /* Deja libre la esquina derecha, donde el globo del presentador taparía la tabla. */
+  max-width: 68vw;
+}
+.app-penaltis .penal-escena[data-liguilla="true"] .penal-cabecera { grid-column: 1 / -1; }
+.app-penaltis .penal-escena[data-liguilla="true"] :is(.penal-marcador, .penal-campo, .penal-mensaje) { grid-column: 1; }
+.app-penaltis .penal-escena[data-liguilla="true"] .penal-equipo { min-width: 0; flex-wrap: wrap; }
+.app-penaltis .penal-liguilla {
+  grid-column: 2;
+  grid-row: 2 / 5;
+  min-width: 0;
+  align-self: start;
+  padding: .45em;
+  border: 1px solid #8cc8e76e;
+  border-radius: .65rem;
+  background: #182b47;
+  font-size: clamp(1rem, 2.25vh, 1.6rem);
+}
+.app-penaltis .penal-clasificacion {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.app-penaltis .penal-clasificacion-titulo {
+  padding: .2em .25em .45em;
+  color: #ffe083;
+  text-align: left;
+  font-weight: 750;
+}
+.app-penaltis .penal-clasificacion :is(th, td) {
+  padding: .3em .16em;
+  text-align: center;
+  border-bottom: 1px solid #8cc8e745;
+}
+.app-penaltis .penal-clasificacion thead th { width: 2.2em; color: #d7edff; }
+.app-penaltis .penal-clasificacion :is(thead th:nth-child(2), .penal-clasificacion-nombre) {
+  width: auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.app-penaltis .penal-clasificacion-puntos { color: #ffe083; font-weight: 800; }
+.app-penaltis .penal-clasificacion tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.app-penaltis .penal-clasificacion tbody tr:nth-child(odd) { background: #8cc8e712; }
+
+@media (max-width: 720px) {
+  .app-penaltis .penal-escena[data-liguilla="true"] {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(12rem, 35vh) auto auto;
+  }
+  .app-penaltis .penal-liguilla { grid-column: 1; grid-row: 5; }
+}
