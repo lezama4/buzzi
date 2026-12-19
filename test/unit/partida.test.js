@@ -106,7 +106,8 @@ test('partida: reenvía al presentador solo las llamadas de la ronda vigente', a
   presentador('tension', opciones)
   partida.accion(ACCION.SALTAR)
   presentador('tension', opciones)
-  assert.deepEqual(llamadas, [{ tipo: 'tension', opciones }])
+  // El anuncio de puntos dobles de la cortinilla final no es de ningún minijuego.
+  assert.deepEqual(llamadas.filter(({ tipo }) => tipo !== 'puntos-dobles'), [{ tipo: 'tension', opciones }])
 })
 
 test('partida: fases, entendidos, prueba sin puntos, explicación corta y ronda final x2', async () => {
@@ -161,7 +162,7 @@ test('partida: fases, entendidos, prueba sin puntos, explicación corta y ronda 
   assert.equal(host().fase, FASE.MARCADOR)
   assert.equal(yo().yo.puntos, 80)
   assert.deepEqual(host().marcador.find(({ jugadorId }) => jugadorId === uno), {
-    jugadorId: uno, puntos: 80, puntosAntes: 20,
+    jugadorId: uno, puntos: 80, puntosAntes: 20, doble: true,
   })
   partida.accion(ACCION.SIGUIENTE)
   assert.equal(host().fase, FASE.PODIO)

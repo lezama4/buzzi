@@ -7,6 +7,8 @@ import { repartirEquipos } from './equipos.js'
 const CORTINILLA_MS = 2500
 const RULETA_MS = 6000
 const DIBUJO_EQUIPOS = 'pictionary-equipos'
+// Premio de La bomba: pequeño, para que nadie se hunda ni se escape de golpe.
+const PUNTOS_BOMBA = 15
 const modoDeJuego = cantidad => cantidad === 1 ? 'reto' : cantidad === 2 ? 'duelo' : 'normal'
 
 export default class Partida extends JuegoBase {
@@ -23,6 +25,9 @@ export default class Partida extends JuegoBase {
     this.entendidos = new Set()
     this.puntosAntes = new Map()
     this.ronda = null
+    this.bomba = null
+    this.puntosDobles = true
+    this.usarBomba = false
   }
 
   init() {
@@ -40,6 +45,8 @@ export default class Partida extends JuegoBase {
   get fase() { return this.sala.fase }
   get actual() { return this.secuencia[this.indice] }
   get final() { return this.indice === this.secuencia.length - 1 }
+  // La última ronda vale el doble si la opción está activa (por defecto, sí).
+  get dobles() { return this.final && this.puntosDobles }
   get corta() { return !this.explicacionLarga && this.yaJugado }
 
   jugadores() {
@@ -80,8 +87,10 @@ export default class Partida extends JuegoBase {
     let estado = ronda && this.llamarJuego('getHostState', () => ronda.juego.getHostState())
     if (estado?.dibujo !== undefined) estado = { ...estado, dibujo: acumularTrazos(estado.dibujo) }
     const marcador = [FASE.MARCADOR, FASE.PODIO].includes(this.fase)
-      ? this.sala.jugadores.map(({ id, puntos }) => ({
+      ? this.sala.jugadores.map(({ id, puntos, nombre }) => ({
         jugadorId: id, puntos, puntosAntes: this.puntosAntes.get(id) ?? puntos,
+        ...(this.dobles ? { doble: true } : {}),
+        ...(this.bomba?.jugadorId === id ? { bomba: this.bomba.puntos, bombaNombre: nombre } : {}),
       })).sort((a, b) => b.puntos - a.puntos)
       : []
     return {
@@ -89,7 +98,7 @@ export default class Partida extends JuegoBase {
       juego: this.actual ? {
         id: this.actual.meta.id, meta: this.actual.meta, numero: this.indice + 1,
         sorteo: this.sorteo, cooperativo: this.cooperativo, equipos: this.clasificacionEquipos(),
-        total: this.secuencia.length, rondaFinal: this.final,
+        total: this.secuencia.length, rondaFinal: this.dobles, bomba: this.bomba,
         prueba: this.ronda?.prueba ?? false, yaJugado: this.corta,
         entendidos: [...this.entendidos], estado: this.ronda === ronda ? estado ?? {} : {},
       } : null,
@@ -109,6 +118,7 @@ export default class Partida extends JuegoBase {
       mando.titulo = (equipo.id === 'sol' ? '☀ ' : '☾ ') + equipo.nombre
       mando.texto = pares.length ? 'Juegas con ' + pares.map(j => j.nombre).join(' y ') : '¡Representas a tu equipo!'
     }
+    this.avisoFinal(mando, yo)
     return {
       yo: { ...yo }, fase: this.fase, estado,
       juego: meta ? {
@@ -121,6 +131,23 @@ export default class Partida extends JuegoBase {
         modo: MANDO.ENTENDIDO, texto: meta.frase_mando, icono: meta.icono,
         hecho: this.entendidos.has(jugadorId),
       } : mando,
+    }
+  }
+
+  // Textos del mando para los finales con suerte (solo cuando el mando espera).
+  avisoFinal(mando, yo) {
+    if (mando.modo !== MANDO.ESPERA || mando.titulo) return
+    if (this.fase === FASE.CORTINILLA && this.dobles) {
+      mando.titulo = '✨ Puntos dobles'
+      mando.texto = 'Esta última ronda vale el doble.'
+    }
+    if (this.fase === FASE.MARCADOR && this.bomba) {
+      const toca = this.bomba.jugadorId === yo.id
+      const elegido = this.sala.jugadores.find(j => j.id === this.bomba.jugadorId)
+      mando.titulo = '💣 La bomba'
+      mando.texto = toca
+        ? `¡Ha estallado sobre ti en confeti! +${this.bomba.puntos} puntos.`
+        : `Ha estallado sobre ${elegido?.nombre ?? 'alguien'}: +${this.bomba.puntos} puntos.`
     }
   }
 
@@ -204,8 +231,29 @@ export default class Partida extends JuegoBase {
     this.modo = plan.modo
     this.numJugadores = conectados.length
     this.porEquipos = datos.porEquipos === true
+    this.puntosDobles = this.opcionFinal('puntosDobles', datos, true)
+    this.usarBomba = this.opcionFinal('bomba', datos, false)
+    this.bomba = null
     this.equipos = null
     this.cortinilla()
+  }
+
+  // Orden: lo que pide la partida, las opciones de la sala, el manifest y, al final, el valor por defecto.
+  opcionFinal(nombre, datos, porDefecto) {
+    const fuentes = [datos, this.ctx.opciones, this.ctx.meta?.finales]
+    const valor = fuentes.map(fuente => fuente?.[nombre]).find(v => typeof v === 'boolean')
+    return valor ?? porDefecto
+  }
+
+  // La bomba cae sobre alguien al azar (decide el servidor) y estalla en puntos.
+  soltarBomba() {
+    const candidatos = this.sala.jugadores
+    if (!this.usarBomba || this.bomba || candidatos.length < 2) return
+    const sorteado = candidatos[Math.floor((this.aleatorio?.() ?? 0) * candidatos.length)]
+    sorteado.puntos += PUNTOS_BOMBA
+    this.bomba = { jugadorId: sorteado.id, puntos: PUNTOS_BOMBA }
+    this.ctx.presentador?.('bomba', { jugadorId: sorteado.id, prioridad: 'alta' })
+    this.eventoHost('sonido', { nombre: 'fanfarria' })
   }
 
   cambiarFase(fase) {
@@ -232,6 +280,9 @@ export default class Partida extends JuegoBase {
   explicar() {
     this.sorteo = false
     this.entendidos.clear()
+    // Se anuncia una sola vez, ya con la cortinilla pasada (así no tapa el saludo inicial).
+    if (this.dobles && !this.anunciadoDobles) this.ctx.presentador?.('puntos-dobles', { prioridad: 'alta' })
+    if (this.dobles) this.anunciadoDobles = true
     this.cambiarFase(FASE.EXPLICACION)
   }
 
@@ -254,7 +305,7 @@ export default class Partida extends JuegoBase {
   jugar(prueba = false) {
     const { meta, Clase } = this.actual
     const ronda = { prueba }
-    const rondaFinal = this.final
+    const rondaFinal = this.dobles
     // El ctx solo puede modificar la partida entre la construcción y el cierre.
     const vigente = () => this.ronda === ronda && ronda.juego
     const ctx = {
@@ -317,6 +368,8 @@ export default class Partida extends JuegoBase {
   salirRonda(prueba) {
     if (prueba) return this.explicar()
     this.jugados.add(this.actual.meta.id)
+    // La bomba se suelta con el último marcador: la animación suma ronda y bomba juntas.
+    if (this.final) this.soltarBomba()
     this.cambiarFase(FASE.MARCADOR)
   }
 

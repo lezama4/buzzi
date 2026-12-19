@@ -1,0 +1,8 @@
+[
+  { "texto": "¡La bomba ha caído sobre {nombre}! Y estalla en confeti de puntos.", "tono": "animo" },
+  { "texto": "¡Bum! {nombre} recibe un chaparrón de confeti y puntos.", "tono": "animo" },
+  { "texto": "Cuidado, bomba de confeti: {nombre} se lleva el premio de la suerte.", "tono": "chiste" },
+  { "texto": "{nombre} ha tenido suerte: la bomba solo trae puntos y confeti.", "tono": "animo" },
+  { "texto": "La suerte ha hablado y ha dicho {nombre}. ¡Menudo estallido de puntos!", "tono": "chiste" },
+  { "texto": "¡Pum! La bomba no daña a nadie: reparte puntos a {nombre}.", "tono": "chiste" }
+]

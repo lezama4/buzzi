@@ -15,6 +15,7 @@
   "duracion_aprox": 90,
   "admite_equipos": true,
   "usa_contenido": false,
+  "finales": { "puntosDobles": true, "bomba": false },
   "acciones": {
     "accion": { "normal": "boton", "sencillo": "boton", "movimiento": "boton" }
   },
