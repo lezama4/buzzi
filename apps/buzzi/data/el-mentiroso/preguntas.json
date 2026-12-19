@@ -1,145 +1,106 @@
 [
   {
-    "pregunta": "¿Cuántos corazones tiene un pulpo?",
-    "respuesta": "Tres",
-    "sugerencias_nino": [
-      "Uno",
-      "Dos",
-      "Cinco"
-    ],
-    "fuente": "Smithsonian Ocean, cefalópodos"
-  },
-  {
-    "pregunta": "¿De qué color es la sangre oxigenada de un pulpo?",
+    "id": "mentiroso-01",
+    "pregunta": "¿De qué color es la sangre de un pulpo?",
     "respuesta": "Azul",
     "sugerencias_nino": [
       "Verde",
+      "Morada",
+      "Transparente"
+    ],
+    "falsas_cpu": [
+      "Verde",
+      "Morada",
+      "Transparente",
       "Amarilla",
+      "Negra",
       "Naranja"
     ],
-    "fuente": "Smithsonian Ocean, cefalópodos"
+    "fuente": "Smithsonian Ocean: la hemocianina vuelve azul su sangre",
+    "verificado": true
   },
   {
-    "pregunta": "¿Con qué parte del cuerpo pueden saborear las mariposas?",
+    "id": "mentiroso-02",
+    "pregunta": "¿Con qué parte del cuerpo prueban el sabor las mariposas?",
     "respuesta": "Las patas",
     "sugerencias_nino": [
-      "Las antenas",
       "Las alas",
-      "Los ojos"
+      "Los ojos",
+      "La cola"
     ],
-    "fuente": "National Geographic, sentidos de los insectos"
+    "falsas_cpu": [
+      "Las alas",
+      "Los ojos",
+      "La cola",
+      "La barriga",
+      "El lomo",
+      "Las rodillas"
+    ],
+    "fuente": "Smithsonian: las mariposas tienen receptores del gusto en las patas",
+    "verificado": true
   },
   {
-    "pregunta": "¿Quién lleva los huevos en una bolsa en los caballitos de mar?",
-    "respuesta": "El macho",
+    "id": "mentiroso-03",
+    "pregunta": "En los caballitos de mar, ¿quién lleva los bebés en una bolsa de la barriga hasta que nacen?",
+    "respuesta": "El papá",
     "sugerencias_nino": [
-      "La hembra",
-      "La abuela",
-      "La hermana"
+      "La mamá",
+      "El abuelo",
+      "Los dos por turnos"
     ],
-    "fuente": "National Geographic, caballitos de mar"
+    "falsas_cpu": [
+      "La mamá",
+      "El abuelo",
+      "Los dos por turnos",
+      "Un pez ayudante",
+      "Nadie, flotan solos",
+      "Un cangrejo cuidador"
+    ],
+    "fuente": "National Geographic: el macho incuba las crías",
+    "verificado": true
   },
   {
-    "pregunta": "¿Cómo se llama el hueso más pequeño del cuerpo humano?",
-    "respuesta": "Estribo",
-    "sugerencias_nino": [
-      "Yunque",
-      "Martillo",
-      "Rótula"
-    ],
-    "fuente": "Cleveland Clinic, huesos"
-  },
-  {
-    "pregunta": "¿Qué animal australiano tiene huellas dactilares parecidas a las humanas?",
+    "id": "mentiroso-04",
+    "pregunta": "¿Qué animal australiano tiene huellas dactilares casi iguales a las de las personas?",
     "respuesta": "El koala",
     "sugerencias_nino": [
       "El canguro",
       "El ornitorrinco",
-      "El wombat"
+      "El demonio de Tasmania"
     ],
-    "fuente": "Universidad McGill, huellas de los koalas"
+    "falsas_cpu": [
+      "El canguro",
+      "El ornitorrinco",
+      "El demonio de Tasmania",
+      "El emú",
+      "El dingo",
+      "El loro"
+    ],
+    "fuente": "Museo Australiano: huellas dactilares del koala",
+    "verificado": true
   },
   {
-    "pregunta": "¿Qué intentaban inventar los creadores del plástico de burbujas?",
+    "id": "mentiroso-05",
+    "pregunta": "¿Qué querían fabricar al principio con lo que luego fue el plástico de burbujas?",
     "respuesta": "Papel pintado",
     "sugerencias_nino": [
-      "Una cortina",
-      "Una alfombra",
-      "Un mantel"
+      "Cortinas de ducha",
+      "Gafas de sol",
+      "Pañales"
     ],
-    "fuente": "Smithsonian Magazine, invención del plástico de burbujas"
+    "falsas_cpu": [
+      "Cortinas de ducha",
+      "Gafas de sol",
+      "Pañales",
+      "Bolsas de merienda",
+      "Globos",
+      "Paraguas"
+    ],
+    "fuente": "Sealed Air, historia del plástico de burbujas (1957)",
+    "verificado": true
   },
   {
-    "pregunta": "¿Qué tarda más en Venus: una vuelta sobre sí mismo o una vuelta alrededor del Sol?",
-    "respuesta": "Sobre sí mismo",
-    "sugerencias_nino": [
-      "Alrededor del Sol",
-      "Las dos igual",
-      "Ninguna de las dos"
-    ],
-    "fuente": "NASA, ficha de Venus: órbita y rotación"
-  },
-  {
-    "pregunta": "¿Qué planeta tiene una gran tormenta llamada Gran Mancha Roja?",
-    "respuesta": "Júpiter",
-    "sugerencias_nino": [
-      "Marte",
-      "Venus",
-      "Mercurio"
-    ],
-    "fuente": "NASA, ficha de Júpiter"
-  },
-  {
-    "pregunta": "¿Qué planeta gira casi de lado alrededor del Sol?",
-    "respuesta": "Urano",
-    "sugerencias_nino": [
-      "Marte",
-      "Mercurio",
-      "Saturno"
-    ],
-    "fuente": "NASA, ficha de Urano"
-  },
-  {
-    "pregunta": "¿En qué planeta está el volcán Monte Olimpo?",
-    "respuesta": "Marte",
-    "sugerencias_nino": [
-      "Venus",
-      "Mercurio",
-      "La Tierra"
-    ],
-    "fuente": "NASA, ficha de Marte"
-  },
-  {
-    "pregunta": "¿Qué planeta es el más caliente del sistema solar?",
-    "respuesta": "Venus",
-    "sugerencias_nino": [
-      "Mercurio",
-      "Marte",
-      "Júpiter"
-    ],
-    "fuente": "NASA, ficha de Venus"
-  },
-  {
-    "pregunta": "¿Por dónde sale el Sol visto desde Venus?",
-    "respuesta": "El oeste",
-    "sugerencias_nino": [
-      "El este",
-      "El norte",
-      "El sur"
-    ],
-    "fuente": "NASA Space Place, Venus"
-  },
-  {
-    "pregunta": "En la Luna, ¿qué llegó antes al suelo cuando un astronauta soltó a la vez un martillo y una pluma?",
-    "respuesta": "Llegaron a la vez",
-    "sugerencias_nino": [
-      "El martillo",
-      "La pluma",
-      "No cayó ninguno"
-    ],
-    "fuente": "NASA, experimento del martillo y la pluma del Apolo 15"
-  },
-  {
+    "id": "mentiroso-06",
     "pregunta": "Cuando un cometa se acerca al Sol, ¿cuántas colas puede formar?",
     "respuesta": "Dos",
     "sugerencias_nino": [
@@ -147,56 +108,215 @@
       "Tres",
       "Cuatro"
     ],
-    "fuente": "NASA, datos sobre los cometas"
-  },
-  {
-    "pregunta": "¿Cuántos años tenía Frank Epperson cuando dejó fuera la bebida que se congeló con un palito?",
-    "respuesta": "Once",
-    "sugerencias_nino": [
+    "falsas_cpu": [
+      "Una",
+      "Tres",
+      "Cuatro",
+      "Ninguna",
       "Siete",
-      "Catorce",
-      "Dieciocho"
+      "Cien"
     ],
-    "fuente": "Smithsonian Lemelson Center, historia del polo helado"
+    "fuente": "NASA: cola de polvo y cola de iones",
+    "verificado": true
   },
   {
-    "pregunta": "¿Qué alimento se utilizó en el primer experimento de cocina con microondas de Percy Spencer?",
-    "respuesta": "Maíz",
+    "id": "mentiroso-07",
+    "pregunta": "¿Qué edad tenía el niño que inventó por casualidad el polo de hielo al dejar su bebida fuera de casa una noche fría?",
+    "respuesta": "11 años",
     "sugerencias_nino": [
-      "Arroz",
-      "Patata",
-      "Zanahoria"
+      "7 años",
+      "9 años",
+      "13 años"
     ],
-    "fuente": "Smithsonian, Cook Today Tomorrow’s Way"
+    "falsas_cpu": [
+      "7 años",
+      "9 años",
+      "13 años",
+      "15 años",
+      "6 años",
+      "16 años"
+    ],
+    "fuente": "Historia de Frank Epperson, 1905",
+    "verificado": true
   },
   {
-    "pregunta": "¿Qué material de los volcanes usaban los antiguos romanos para fabricar hormigón?",
-    "respuesta": "Ceniza volcánica",
+    "id": "mentiroso-08",
+    "pregunta": "¿Qué comida probó primero Percy Spencer cuando descubrió que las ondas podían calentar alimentos?",
+    "respuesta": "Palomitas de maíz",
     "sugerencias_nino": [
-      "Lava líquida",
-      "Piedra pómez",
-      "Obsidiana"
+      "Una patata",
+      "Un trozo de pan",
+      "Una salchicha"
     ],
-    "fuente": "Smithsonian Magazine, edificios de la antigua Roma"
+    "falsas_cpu": [
+      "Una patata",
+      "Un trozo de pan",
+      "Una salchicha",
+      "Una galleta",
+      "Un bombón",
+      "Un bocadillo"
+    ],
+    "fuente": "Raytheon: historia del horno microondas",
+    "verificado": true
   },
   {
-    "pregunta": "¿Qué es más antiguo: la Universidad de Oxford o el Imperio azteca?",
-    "respuesta": "La Universidad de Oxford",
+    "id": "mentiroso-09",
+    "pregunta": "¿Qué forma tienen las cacas del wombat?",
+    "respuesta": "De cubo",
     "sugerencias_nino": [
-      "El Imperio azteca",
-      "Son de la misma época",
-      "Se fundaron el mismo año"
+      "De bola",
+      "De estrella",
+      "De espiral"
     ],
-    "fuente": "Smithsonian Magazine, Oxford y el Imperio azteca"
+    "falsas_cpu": [
+      "De bola",
+      "De estrella",
+      "De espiral",
+      "De triángulo",
+      "De corazón",
+      "De rosquilla"
+    ],
+    "fuente": "Soft Matter, 2018: estudio sobre las heces cúbicas del wombat",
+    "verificado": true
   },
   {
-    "pregunta": "¿Para qué faraón se construyó la Gran Pirámide de Guiza?",
-    "respuesta": "Keops",
+    "id": "mentiroso-10",
+    "pregunta": "¿Qué hacen las nutrias marinas mientras duermen para no separarse de su pareja o su cría?",
+    "respuesta": "Se agarran de las patas",
     "sugerencias_nino": [
-      "Tutankamón",
-      "Ramsés II",
-      "Akenatón"
+      "Se suben a una roca",
+      "Se turnan para vigilar",
+      "Duermen pegadas a una ballena"
     ],
-    "fuente": "HISTORY, Gran Pirámide de Guiza"
+    "falsas_cpu": [
+      "Se suben a una roca",
+      "Se turnan para vigilar",
+      "Duermen pegadas a una ballena",
+      "Se abrazan a un cangrejo gigante",
+      "Duermen colgadas boca abajo",
+      "Se tapan con hojas de palmera"
+    ],
+    "fuente": "Monterey Bay Aquarium: nutrias marinas",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-11",
+    "pregunta": "¿Qué alimento se ha encontrado todavía comestible en tumbas egipcias de más de 3.000 años?",
+    "respuesta": "Miel",
+    "sugerencias_nino": [
+      "Pan",
+      "Queso",
+      "Dátiles"
+    ],
+    "falsas_cpu": [
+      "Pan",
+      "Queso",
+      "Dátiles",
+      "Higos",
+      "Pasas",
+      "Aceitunas"
+    ],
+    "fuente": "Smithsonian Magazine: la miel casi no se estropea",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-12",
+    "pregunta": "¿Cuántos cerebros tiene una estrella de mar?",
+    "respuesta": "Ninguno",
+    "sugerencias_nino": [
+      "Uno",
+      "Dos",
+      "Cinco"
+    ],
+    "falsas_cpu": [
+      "Uno",
+      "Dos",
+      "Cinco",
+      "Diez",
+      "Mil",
+      "Tres"
+    ],
+    "fuente": "Smithsonian Ocean: las estrellas de mar no tienen cerebro",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-13",
+    "pregunta": "¿Qué sabor no pueden notar los gatos?",
+    "respuesta": "El dulce",
+    "sugerencias_nino": [
+      "El salado",
+      "El amargo",
+      "El ácido"
+    ],
+    "falsas_cpu": [
+      "El salado",
+      "El amargo",
+      "El ácido",
+      "El picante",
+      "El de pescado",
+      "El de leche"
+    ],
+    "fuente": "Monell Chemical Senses Center: gatos y sabor dulce",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-14",
+    "pregunta": "¿De qué color es la lengua de una jirafa?",
+    "respuesta": "Negra azulada",
+    "sugerencias_nino": [
+      "Rosa clarito",
+      "Amarilla",
+      "Verde"
+    ],
+    "falsas_cpu": [
+      "Rosa clarito",
+      "Amarilla",
+      "Verde",
+      "Naranja",
+      "Blanca",
+      "Roja brillante"
+    ],
+    "fuente": "Smithsonian National Zoo: lengua de la jirafa",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-16",
+    "pregunta": "Para los científicos, ¿qué fruta es una baya de verdad?",
+    "respuesta": "El plátano",
+    "sugerencias_nino": [
+      "La fresa",
+      "La frambuesa",
+      "La mora"
+    ],
+    "falsas_cpu": [
+      "La fresa",
+      "La frambuesa",
+      "La mora",
+      "La cereza",
+      "La manzana",
+      "El melocotón"
+    ],
+    "fuente": "Royal Botanic Gardens, Kew: definición botánica de baya",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-17",
+    "pregunta": "¿Por qué lado del horizonte sale el Sol visto desde Venus?",
+    "respuesta": "Por el oeste",
+    "sugerencias_nino": [
+      "Por el este",
+      "Por el norte",
+      "Por el sur"
+    ],
+    "falsas_cpu": [
+      "Por el este",
+      "Por el norte",
+      "Por el sur",
+      "Sale dos veces al día",
+      "No se ve nunca",
+      "Desde abajo"
+    ],
+    "fuente": "NASA: Venus gira al revés que la Tierra",
+    "verificado": true
   }
 ]
