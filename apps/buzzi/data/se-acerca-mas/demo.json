@@ -1,0 +1,15 @@
+[
+  {
+    "id": "demo-se-acerca-mas",
+    "nivel": "facil",
+    "pregunta": "El cofre de ensayo se ha cerrado. ¿Cuántas fichas dirías que guarda?",
+    "unidad": "fichas",
+    "respuesta": 36,
+    "minimo": 10,
+    "maximo": 60,
+    "escena": "fichas",
+    "nota": "Eran 36 fichas.",
+    "fuente": "Escena de ensayo, solo para la demostración.",
+    "verificado": true
+  }
+]

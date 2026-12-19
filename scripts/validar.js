@@ -192,7 +192,21 @@ function validarComparaciones(lista) {
   })
 }
 
+function validarEstimaciones(lista) {
+  return validarLista(lista, 'id', (elemento, error) => {
+    for (const campo of ['pregunta', 'unidad', 'escena', 'fuente']) validarCampo(elemento, campo, error)
+    if (!['facil', 'normal'].includes(elemento.nivel)) error('nivel desconocido')
+    if (elemento.verificado !== true) error('estimación sin verificar')
+    const { minimo, maximo, respuesta } = elemento
+    if (![minimo, maximo, respuesta].every(Number.isSafeInteger) ||
+        minimo < 0 || minimo >= maximo || respuesta < minimo || respuesta > maximo) error('intervalo inválido')
+    validarCampo(elemento, 'nota', error)
+  })
+}
+
 export const VALIDADORES = {
+  'se-acerca-mas/preguntas.json': validarEstimaciones,
+  'se-acerca-mas/demo.json': validarEstimaciones,
   'pictionary-equipos/demo.json': validarPictionary,
   'cual-es-mas/demo.json': validarComparaciones,
   'ordenalos/demo.json': validarComparaciones,
