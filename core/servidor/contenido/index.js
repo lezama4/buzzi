@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, renameSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { directorioDatos, escribirJsonAtomico } from '../datos.js'
+import { esRegistro } from '../seguridad.js'
 
 // Normaliza los textos para reconocer contenido equivalente.
 export function normalizar(texto) {
@@ -15,6 +16,19 @@ export function normalizar(texto) {
 // Un identificador estable permite reconocer el contenido entre sesiones.
 export function idDeContenido(texto) {
   return createHash('sha1').update(normalizar(texto)).digest('hex').slice(0, 12)
+}
+
+// El presentador guarda un historial de frases por sala (por noche): los de otras noches ya no sirven
+// y sin esta limpieza se acumularía un archivo nuevo cada noche en el directorio de datos.
+export function borrarHistorialesDePresentador(dirSaves, conservar) {
+  try {
+    for (const nombre of readdirSync(dirSaves)) {
+      if (!/^historial-presentador-[A-Z]{4}\.json$/.test(nombre) || nombre === `historial-${conservar}.json`) continue
+      rmSync(join(dirSaves, nombre), { force: true })
+    }
+  } catch {
+    // Limpiar es opcional: si el directorio no se puede leer, se juega igual.
+  }
 }
 
 // Mantiene las colecciones en memoria y el historial de cada perfil en disco.
@@ -42,20 +56,31 @@ export function crearContenido({ dirSaves = directorioDatos(), perfilHistorial =
       if (error.code === 'ENOENT') return {}
       throw error
     }
+    let datos
     try {
-      const datos = JSON.parse(contenido)
-      // Los historiales de F2.T1 no tienen formato; siguen siendo legibles.
-      return datos?.formato === 1 ? datos.historial ?? {} : datos
+      datos = JSON.parse(contenido)
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error
-      renameSync(archivo, `${archivo}.roto-${Date.now()}`)
-      console.warn(`Historial corrupto conservado: ${archivo}`)
-      return {}
     }
+    // Los historiales de F2.T1 no tienen formato; siguen siendo legibles.
+    const leido = datos?.formato === 1 ? datos.historial : datos
+    // Cada colección debe ser un objeto { id: fecha }: otra forma rompería los juegos al marcar contenido.
+    if (esRegistro(leido) && Object.values(leido).every(esRegistro)) return leido
+    renameSync(archivo, `${archivo}.roto-${Date.now()}`)
+    console.warn(`Historial corrupto conservado: ${archivo}`)
+    return {}
   }
 
+  let avisoDisco = false
   function guardar() {
-    escribirJsonAtomico(archivoPerfil(perfilActual), { historial })
+    try {
+      escribirJsonAtomico(archivoPerfil(perfilActual), { historial })
+      avisoDisco = false
+    } catch (error) {
+      // Disco lleno o protegido: la partida sigue y el historial vale en memoria hasta que se pueda escribir.
+      if (!avisoDisco) console.warn(`No se pudo guardar el historial de contenido (${error.code}).`)
+      avisoDisco = true
+    }
   }
 
   // Comparte los criterios entre el recuento y la selección.

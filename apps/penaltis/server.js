@@ -2,6 +2,7 @@ import JuegoBase from '../../core/compartido/JuegoBase.js'
 import { FASE, FASE_CARGA, INPUT, MANDO } from '../../core/compartido/eventos.js'
 
 const LIMITE_MS = 20000
+const AUSENTE_MS = 6000
 const RESULTADO_MS = 2500
 const MAX_CARGA_MS = 1600
 const TIEMPO_COMPOSTURA_MS = 700
@@ -213,8 +214,26 @@ export default class Penaltis extends JuegoBase {
     this.siguienteEncuentro()
   }
 
+  // ¿Sigue este jugador en la sala? Las CPU siempre están.
+  presente(indice) {
+    const id = this.jugadores[indice].id
+    return this.ctx.jugadores().some(jugador => jugador.id === id && (jugador.conectado || jugador.cpu))
+  }
+
   tick(ahora) {
-    if (this.finalizada || this.fase === 'esperando-rival' || ahora < this.hasta) return
+    if (this.finalizada || this.fase === 'esperando-rival') return
+    if (ahora < this.hasta) {
+      // Un mando sin batería no puede tener a todos esperando 20 s en cada tiro: pasado un margen
+      // para volver, el portero ausente se queda en el centro y el turno del tirador ausente se agota.
+      if (this.fase !== 'preparar' || ahora < this.inicio + AUSENTE_MS) return
+      if (!this.parada.confirmado && !this.presente(this.portero)) {
+        this.parada.confirmado = true
+        this.parada.momento = ahora
+        if (this.tiro.bloqueado) return this.resolver(ahora)
+        this.ctx.actualizar()
+      }
+      if (this.tiro.bloqueado || this.presente(this.tirador)) return
+    }
     if (this.fase === 'resultado') {
       if (this.encuentroTerminado()) this.cerrarEncuentro()
       else this.siguienteTiro(1 - this.lado)

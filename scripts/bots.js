@@ -211,6 +211,77 @@ export function comprobarEstadoJugador(estado) {
   return errores
 }
 
+// Cerebro de un mando simulado: con cada estado decide qué enviar y cuándo.
+// Lo comparten `jugarPartida` y el simulacro de la noche (scripts/simulacro.js).
+// `app` es una función porque en una noche completa la app cambia sin cambiar de bot.
+export function crearBot({ indice, semilla, azar, lento = false, app, atraccion, programar, cancelar, emitir, subirAudio, fallo }) {
+  const bot = { pendiente: null, estado: null, recibirEstado, olvidar }
+  const reaccion = crearReaccion(semilla, indice)
+  let secuencia = 0
+  let dibujoEnviado
+  let audioEnviado
+
+  // Al perder la conexión se suelta lo programado: el estado nuevo decidirá otra vez.
+  function olvidar() {
+    if (!bot.pendiente) return
+    cancelar(bot.pendiente)
+    bot.pendiente = null
+  }
+
+  function recibirEstado(estado) {
+    const errores = comprobarEstadoJugador(estado)
+    if (errores.length) return fallo(new Error(errores.join(', ')))
+    const anterior = bot.estado
+    bot.estado = estado
+    // El barrido y la barra de potencia se redibujan sin cambiar de acción.
+    const feria = app() === 'barracas' && anterior?.mando.apuntado === estado.mando.apuntado &&
+      anterior?.mando.cargando === estado.mando.cargando && anterior?.mando.barrido === estado.mando.barrido &&
+      anterior?.mando.disparos === estado.mando.disparos && estado.mando.puedeTirar === true
+    const continuo = [MANDO.PULSADOR, MANDO.DIBUJAR, MANDO.INCLINAR, MANDO.CRUCETA, MANDO.FANTASMA].includes(estado.mando.modo)
+      || (app() === 'karts' && estado.mando.modo === MANDO.VOTAR)
+    // Los cambios de otros mandos no reinician un pulso o un dibujo ya programado.
+    if (bot.pendiente && anterior.fase === estado.fase && anterior.faseJuego === estado.faseJuego &&
+        anterior.ronda === estado.ronda &&
+        anterior.mando.modo === estado.mando.modo && (feria || continuo) &&
+        !estado.mando.hecho) return
+    olvidar()
+    evaluar()
+  }
+
+  function evaluar(reintento = false) {
+    const { mando, ronda } = bot.estado
+    if (mando.hecho) return
+    const pulsador = mando.modo === MANDO.PULSADOR
+    const entendido = mando.modo === MANDO.ENTENDIDO
+    // Un minijuego con varios dibujos en la misma ronda de sesión los distingue con mando.clave.
+    const marcaDibujo = ronda + ':' + (mando.clave ?? '')
+    const dibujo = mando.modo === MANDO.DIBUJAR && Number.isSafeInteger(ronda) && dibujoEnviado !== marcaDibujo
+    const grabacion = mando.modo === MANDO.GRABAR && audioEnviado !== mando.clave
+    let input = elegirInput(mando, azar)
+    if (app() === 'quien-es-quien' && mando.modo === MANDO.VOTAR) input = elegirCara(bot.estado, azar)
+    if (app() === 'barracas') input = entradaBarracas(mando, azar, atraccion, bot.estado.estado?.visitas)
+    if (!entendido && !dibujo && !grabacion && !input) return
+    const espera = input?.tipo === INPUT.CARGAR && input.fase === FASE_CARGA.FIN ? 400 + Math.floor(azar() * 800)
+      : pulsador ? reaccion(reintento) + (lento ? 200 : 0)
+      : lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
+    bot.pendiente = programar(() => {
+      bot.pendiente = null
+      if (entendido) emitir(EV.JUGADOR_ENTENDIDO, {})
+      else if (grabacion) {
+        audioEnviado = mando.clave
+        subirAudio(wavDePrueba(300 + 80 * indice))
+      } else if (dibujo) {
+        dibujoEnviado = marcaDibujo
+        emitir(EV.DIBUJO_TRAZOS, { trazos: trazoDePrueba(indice, ronda), ronda, seq: ++secuencia })
+      }
+      else emitir(EV.JUGADOR_INPUT, { ...input, ronda, seq: ++secuencia })
+      // Algunos juegos aceptan varias pulsaciones sin cambiar el modo del mando.
+      if (pulsador || mando.modo === MANDO.INCLINAR) evaluar(true)
+    }, espera)
+  }
+  return bot
+}
+
 // Ejecuta la partida y cierra conexiones y servidor incluso si falla.
 export async function jugarPartida(opciones = {}) {
   const config = { ...OPCIONES_PREDETERMINADAS, ...opciones }
@@ -360,75 +431,23 @@ export async function jugarPartida(opciones = {}) {
       const tarjetas = await socket.timeout(5000).emitWithAck(EV.JUGADOR_PERFILES, { sala: sala.sala })
       const perfil = tarjetas.ok && tarjetas.perfiles.find(({ ocupado }) => !ocupado)
       if (!perfil) throw new Error('No quedan perfiles libres en la sala')
-      const bot = { socket, perfilId: perfil.id, pendiente: null, estado: null }
-      const reaccion = crearReaccion(config.semilla, indice)
-      let secuencia = 0
-      let dibujoEnviado
-      let audioEnviado
       let token
+      const bot = crearBot({
+        indice, semilla: config.semilla, azar, lento: config.lento, app: () => config.app, atraccion: config.atraccion,
+        programar, cancelar: timer => { clearTimeout(timer); temporizadores.delete(timer) },
+        emitir: (evento, datos) => socket.emit(evento, datos),
+        // Los clips van por HTTP, no por Socket.IO: igual que el móvil real.
+        subirAudio: clip => fetch(origen + '/api/audio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'audio/wav', 'X-Sala': sala.sala, 'X-Jugador': perfil.id, 'X-Token': token },
+          body: clip,
+        }).catch(() => {}),
+        fallo: rechazar,
+      })
+      bot.socket = socket
+      bot.perfilId = perfil.id
       bots.push(bot)
-
-      function recibirEstado(estado) {
-        const errores = comprobarEstadoJugador(estado)
-        if (errores.length) return rechazar(new Error(errores.join(', ')))
-        const anterior = bot.estado
-        bot.estado = estado
-        // El barrido y la barra de potencia se redibujan sin cambiar de acción.
-        const feria = config.app === 'barracas' && anterior?.mando.apuntado === estado.mando.apuntado &&
-          anterior?.mando.cargando === estado.mando.cargando && anterior?.mando.barrido === estado.mando.barrido &&
-          anterior?.mando.disparos === estado.mando.disparos && estado.mando.puedeTirar === true
-        const continuo = [MANDO.PULSADOR, MANDO.DIBUJAR, MANDO.INCLINAR, MANDO.CRUCETA, MANDO.FANTASMA].includes(estado.mando.modo)
-          || (config.app === 'karts' && estado.mando.modo === MANDO.VOTAR)
-        // Los cambios de otros mandos no reinician un pulso o un dibujo ya programado.
-        if (bot.pendiente && anterior.fase === estado.fase && anterior.faseJuego === estado.faseJuego &&
-            anterior.ronda === estado.ronda &&
-            anterior.mando.modo === estado.mando.modo && (feria || continuo) &&
-            !estado.mando.hecho) return
-        if (bot.pendiente) {
-          clearTimeout(bot.pendiente)
-          temporizadores.delete(bot.pendiente)
-          bot.pendiente = null
-        }
-        evaluar()
-      }
-
-      function evaluar(reintento = false) {
-        const { mando, ronda } = bot.estado
-        if (mando.hecho) return
-        const pulsador = mando.modo === MANDO.PULSADOR
-        const entendido = mando.modo === MANDO.ENTENDIDO
-        // Un minijuego con varios dibujos en la misma ronda de sesión los distingue con mando.clave.
-        const marcaDibujo = ronda + ':' + (mando.clave ?? '')
-        const dibujo = mando.modo === MANDO.DIBUJAR && Number.isSafeInteger(ronda) && dibujoEnviado !== marcaDibujo
-        const grabacion = mando.modo === MANDO.GRABAR && audioEnviado !== mando.clave
-        let input = elegirInput(mando, azar)
-        if (config.app === 'quien-es-quien' && mando.modo === MANDO.VOTAR) input = elegirCara(bot.estado, azar)
-        if (config.app === 'barracas') input = entradaBarracas(mando, azar, config.atraccion, bot.estado.estado?.visitas)
-        if (!entendido && !dibujo && !grabacion && !input) return
-        const espera = input?.tipo === INPUT.CARGAR && input.fase === FASE_CARGA.FIN ? 400 + Math.floor(azar() * 800)
-          : pulsador ? reaccion(reintento) + (config.lento ? 200 : 0)
-          : config.lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
-        bot.pendiente = programar(() => {
-          bot.pendiente = null
-          if (entendido) socket.emit(EV.JUGADOR_ENTENDIDO, {})
-          else if (grabacion) {
-            audioEnviado = mando.clave
-            // Los clips van por HTTP, no por Socket.IO: igual que el móvil real.
-            fetch(origen + '/api/audio', {
-              method: 'POST',
-              headers: { 'Content-Type': 'audio/wav', 'X-Sala': sala.sala, 'X-Jugador': perfil.id, 'X-Token': token },
-              body: wavDePrueba(300 + 80 * indice),
-            }).catch(() => {})
-          } else if (dibujo) {
-            dibujoEnviado = marcaDibujo
-            socket.emit(EV.DIBUJO_TRAZOS, { trazos: trazoDePrueba(indice, ronda), ronda, seq: ++secuencia })
-          }
-          else socket.emit(EV.JUGADOR_INPUT, { ...input, ronda, seq: ++secuencia })
-          // Algunos juegos aceptan varias pulsaciones sin cambiar el modo del mando.
-          if (pulsador || mando.modo === MANDO.INCLINAR) evaluar(true)
-        }, espera)
-      }
-      socket.on(EV.JUGADOR_ESTADO, recibirEstado)
+      socket.on(EV.JUGADOR_ESTADO, bot.recibirEstado)
       const ack = await socket.timeout(5000).emitWithAck(EV.JUGADOR_UNIRSE, {
         sala: sala.sala, perfilId: perfil.id,
       })

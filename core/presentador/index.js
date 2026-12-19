@@ -32,7 +32,7 @@ function animacion(tipo, tono) {
 
 export function crearPresentador({
   contenido, banco, cantes = [], ahora = () => performance.now(), aleatorio = Math.random,
-  charla = 'normal', jugadores = () => [], perfilHistorial = 'presentador',
+  charla = 'normal', jugadores = () => [], perfilHistorial = 'presentador', dirDatos,
   eventoHost = () => {}, eventoJugador = () => {},
 } = {}) {
   const cola = []
@@ -61,7 +61,8 @@ export function crearPresentador({
     if (cargado) return true
     return usarDatos(() => {
       const { rimas = {}, ...frases } = banco ?? cargarBanco()
-      contenido ??= crearContenido({ perfilHistorial, aleatorio })
+      // Sin directorio explícito se usa el de datos del servidor (BUZZI_DATOS o saves/).
+      contenido ??= crearContenido({ perfilHistorial, aleatorio, dirSaves: dirDatos })
       for (const [tipo, elementos] of Object.entries(frases)) cargar(tipo, elementos)
       cargar('numero', cantes.map((texto, indice) => ({ texto, numero: indice + 1 })))
       for (const [id, textos] of Object.entries(rimas)) {
