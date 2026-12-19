@@ -2,8 +2,9 @@
 // fallos inyectados (cortes de mandos, anfitrión y tele, basura, reinicio y caída del servidor)
 // y medidas (duración, memoria, temporizadores, carga de red y esperas de más de 30 s).
 //
-// Uso: node scripts/simulacro.js [--solo buzzi-1,bingo,reinicio] [--sin-fallos] [--semilla 42]
+// Uso: node scripts/simulacro.js [--solo buzzi-1,bingo,reinicio] [--sin-fallos] [--ausente] [--semilla 42]
 //                                [--puerto 5204] [--informe ruta.md]
+// --ausente: en cada juego un mando se queda sin batería a los 8 s y no vuelve hasta el final.
 // El servidor se lanza como en producción: un proceso hijo con IPC (igual que el supervisor)
 // y BUZZI_DATOS en un directorio temporal. Tarda unos 35 minutos con la noche entera.
 import { fork } from 'node:child_process'
@@ -42,11 +43,15 @@ const ahora = () => performance.now()
 const dormir = ms => new Promise(ok => setTimeout(ok, ms))
 
 export function leerOpciones(argv) {
-  const opciones = { solo: null, fallos: true, semilla: 42, puerto: Number(process.env.PORT ?? 5204), informe: null }
+  const opciones = { solo: null, fallos: true, ausente: false, semilla: 42, puerto: Number(process.env.PORT ?? 5204), informe: null }
   for (let i = 0; i < argv.length; i++) {
     const argumento = argv[i]
     if (argumento === '--sin-fallos') {
       opciones.fallos = false
+      continue
+    }
+    if (argumento === '--ausente') {
+      opciones.ausente = true
       continue
     }
     const valor = argv[++i]
@@ -639,6 +644,18 @@ export async function simular(opciones) {
     await reconectar(mando)
   }
 
+  // La wifi se cae un momento: todos los mandos se van a la vez y vuelven juntos.
+  async function apagonDeWifi(etapa) {
+    etapa.fallos.cortes += conectados().length
+    const afectados = conectados()
+    for (const mando of afectados) cortar(mando)
+    const vacia = await esperar(() => tele.estado.jugadores.every(jugador => jugador.cpu || !jugador.conectado), 2000)
+    if (!vacia) incidencia('fallo', 'La tele no vio que se fueron todos los mandos')
+    await dormir(2000)
+    for (const mando of afectados) await reconectar(mando)
+    if (!await esperar(() => conectados().some(esAnfitrion), 2000)) incidencia('fallo', 'Tras el apagón de wifi no hay anfitrión')
+  }
+
   async function recargarTele(etapa) {
     etapa.fallos.teles++
     tele.corte = true
@@ -708,6 +725,14 @@ export async function simular(opciones) {
       if (await pausa(5000)) await caidaDelServidor(etapa)
       return
     }
+    // Sin batería: se va a los 8 s y jugarEtapa lo devuelve cuando el juego ha terminado.
+    let ausente
+    if (opciones.ausente) {
+      if (!await pausa(8000)) return
+      ausente = conectados().filter(mando => !esAnfitrion(mando)).at(-1)
+      if (ausente) cortar(ausente)
+      etapa.fallos.ausente = ausente?.perfilId
+    }
     for (let vuelta = 0; await pausa(vuelta ? 20_000 : 3000); vuelta++) {
       const invitados = conectados().filter(mando => !esAnfitrion(mando))
       if (invitados.length) await corteDeMando(etapa, invitados[vuelta % invitados.length])
@@ -720,6 +745,9 @@ export async function simular(opciones) {
       if (anfitrion) await corteDeMando(etapa, anfitrion)
       if (!await pausa(2000)) break
       await recargarTele(etapa)
+      if (!await pausa(2000)) break
+      // Con un ausente el apagón lo devolvería: se deja para las noches sin ausente.
+      if (!ausente) await apagonDeWifi(etapa)
     }
   }
 
