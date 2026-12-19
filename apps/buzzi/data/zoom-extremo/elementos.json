@@ -41,7 +41,7 @@
     "emoji": "🧀",
     "respuesta": "Queso",
     "opciones": [
-      "Pretzel",
+      "Gofre",
       "Queso",
       "Pizza",
       "Patatas fritas"
@@ -77,7 +77,7 @@
     "emoji": "🍟",
     "respuesta": "Patatas fritas",
     "opciones": [
-      "Pretzel",
+      "Gofre",
       "Pan de molde",
       "Patatas fritas",
       "Perrito caliente"
@@ -102,21 +102,21 @@
     "respuesta": "Palomitas",
     "opciones": [
       "Palomitas",
-      "Pretzel",
+      "Gofre",
       "Barra de pan",
       "Pizza"
     ]
   },
   {
-    "id": "zoom-pretzel",
+    "id": "zoom-gofre",
     "nivel": "facil",
-    "emoji": "🥨",
-    "respuesta": "Pretzel",
+    "emoji": "🧇",
+    "respuesta": "Gofre",
     "opciones": [
       "Cruasán",
       "Pan de molde",
       "Hamburguesa",
-      "Pretzel"
+      "Gofre"
     ]
   },
   {
@@ -270,7 +270,7 @@
     "respuesta": "Muñecas encajables",
     "opciones": [
       "Bumerán",
-      "Tobogán",
+      "Tiovivo",
       "Muñecas encajables",
       "Piñata"
     ]
@@ -306,7 +306,7 @@
     "respuesta": "Bumerán",
     "opciones": [
       "Pieza de puzle",
-      "Tobogán",
+      "Tiovivo",
       "Yoyó",
       "Bumerán"
     ]
@@ -331,17 +331,17 @@
     "opciones": [
       "Piñata",
       "Trineo",
-      "Tobogán",
+      "Tiovivo",
       "Osito de peluche"
     ]
   },
   {
-    "id": "zoom-tobogan",
+    "id": "zoom-tiovivo",
     "nivel": "facil",
-    "emoji": "🛝",
-    "respuesta": "Tobogán",
+    "emoji": "🎠",
+    "respuesta": "Tiovivo",
     "opciones": [
-      "Tobogán",
+      "Tiovivo",
       "Paracaídas",
       "Yoyó",
       "Varita mágica"
@@ -486,21 +486,21 @@
     "respuesta": "Tornado",
     "opciones": [
       "Tornado",
-      "Niebla",
+      "Carpa de circo",
       "Playa con sombrilla",
-      "Museo"
+      "Templo con columnas"
     ]
   },
   {
-    "id": "zoom-niebla",
+    "id": "zoom-carpa-de-circo",
     "nivel": "normal",
-    "emoji": "🌫️",
-    "respuesta": "Niebla",
+    "emoji": "🎪",
+    "respuesta": "Carpa de circo",
     "opciones": [
       "Campamento",
       "Ciudad de noche",
       "Fábrica",
-      "Niebla"
+      "Carpa de circo"
     ]
   },
   {
@@ -524,7 +524,7 @@
       "Autopista",
       "Playa con sombrilla",
       "Ciudad de noche",
-      "Museo"
+      "Templo con columnas"
     ]
   },
   {
@@ -545,21 +545,21 @@
     "emoji": "🌆",
     "respuesta": "Ciudad al atardecer",
     "opciones": [
-      "Museo",
+      "Templo con columnas",
       "Vía de tren",
-      "Niebla",
+      "Carpa de circo",
       "Ciudad al atardecer"
     ]
   },
   {
-    "id": "zoom-museo",
+    "id": "zoom-templo-con-columnas",
     "nivel": "normal",
     "emoji": "🏛️",
-    "respuesta": "Museo",
+    "respuesta": "Templo con columnas",
     "opciones": [
       "Autopista",
       "Campamento",
-      "Museo",
+      "Templo con columnas",
       "Fábrica"
     ]
   },
@@ -583,7 +583,7 @@
     "opciones": [
       "Vía de tren",
       "Autopista",
-      "Niebla",
+      "Carpa de circo",
       "Ciudad de noche"
     ]
   },
@@ -630,7 +630,7 @@
     "respuesta": "Brújula",
     "opciones": [
       "Escalera de mano",
-      "Matraz",
+      "Llave inglesa",
       "Brújula",
       "Balanza"
     ]
@@ -666,7 +666,7 @@
     "respuesta": "Escalera de mano",
     "opciones": [
       "Sierra",
-      "Matraz",
+      "Llave inglesa",
       "Microscopio",
       "Escalera de mano"
     ]
@@ -691,17 +691,17 @@
     "opciones": [
       "Balanza",
       "Telescopio",
-      "Matraz",
+      "Llave inglesa",
       "Tubo de ensayo"
     ]
   },
   {
-    "id": "zoom-matraz",
+    "id": "zoom-llave-inglesa",
     "nivel": "normal",
-    "emoji": "⚗️",
-    "respuesta": "Matraz",
+    "emoji": "🔧",
+    "respuesta": "Llave inglesa",
     "opciones": [
-      "Matraz",
+      "Llave inglesa",
       "Caja de herramientas",
       "Microscopio",
       "Extintor"

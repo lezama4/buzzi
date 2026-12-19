@@ -18,7 +18,7 @@ const lugares = [
 const giros = [
   ['pato', 'con un pato'],
   ['globos', 'con globos'],
-  ['estrellas', 'bajo estrellas'],
+  ['estrellas', 'de noche'],
 ]
 
 export const MAX_PLANTILLA = 60
