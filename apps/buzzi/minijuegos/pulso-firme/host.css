@@ -23,7 +23,7 @@
   font-size: clamp(1rem, 2.4vh, 1.7rem);
 }
 
-.juego-pulso-firme .pulso-nombre { align-self: end; color: var(--color-jugador); }
+.juego-pulso-firme .pulso-nombre { align-self: end; }
 .juego-pulso-firme .pulso-marcador { align-self: start; color: #d3d9fa; font-variant-numeric: tabular-nums; }
 
 .juego-pulso-firme .pulso-carril svg {
