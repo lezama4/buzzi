@@ -262,3 +262,38 @@ test('la CPU puede elegir picado usando la misma entrada normalizada', () => {
   p.juego.onPlayerInput(jugador, accion, p.ahora())
   assert.equal(p.juego.tiro.tipoTiro, 'picado')
 })
+
+test('un mando ausente no tiene a todos esperando 20 s en cada penalti', () => {
+  // Tirador sin batería: su turno se da por agotado tras un margen corto para volver.
+  const p = crear(2)
+  const { juego, jugadores } = p
+  p.ctx.jugadores = () => jugadores
+  jugadores[0].conectado = false
+  p.avanzar(5900)
+  assert.equal(juego.fase, 'preparar')
+  p.avanzar(200)
+  assert.equal(juego.fase, 'resultado')
+  assert.equal(juego.ultimo.resultado, 'tiempo')
+
+  // Portero sin batería: se queda en el centro y el tirador conserva sus 20 s.
+  p.avanzar(2500)
+  assert.equal(juego.fase, 'preparar')
+  assert.equal(juego.jugadores[juego.portero].id, 'j0')
+  p.avanzar(6100)
+  assert.equal(juego.fase, 'preparar')
+  assert.equal(juego.parada.confirmado, true)
+  const entrada = dato => juego.onPlayerInput('j1', dato, p.ahora())
+  entrada({ tipo: INPUT.APUNTAR, x: 0.9, y: 0.5 })
+  entrada({ tipo: INPUT.CARGAR, fase: FASE_CARGA.INICIO })
+  p.avanzar(700)
+  entrada({ tipo: INPUT.CARGAR, fase: FASE_CARGA.FIN })
+  assert.equal(juego.fase, 'resultado')
+  assert.equal(juego.ultimo.resultado, 'gol')
+
+  // Si vuelve a tiempo, juega su turno con normalidad.
+  p.avanzar(2500)
+  jugadores[0].conectado = true
+  p.avanzar(10_000)
+  assert.equal(juego.fase, 'preparar')
+  assert.equal(juego.jugadores[juego.tirador].id, 'j0')
+})
