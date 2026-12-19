@@ -1,0 +1,25 @@
+{
+  "id": "dibujo-a-ciegas",
+  "nombre": "Dibujo a ciegas",
+  "tipo": "dibujo",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 80,
+  "admite_cpu": true,
+  "usa_contenido": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🙈",
+  "frase_mando": "Dibuja sin ver lo que haces. ¡La tele lo enseña todo!",
+  "explicacion": [
+    "Todos dibujáis lo mismo, pero el móvil no enseña el dibujo. ¡Sin mirar!",
+    "La tele muestra los dibujos en directo, sin decir de quién son.",
+    "Al final votad el más gracioso. ¡El vuestro no vale!"
+  ],
+  "explicacion_corta": "Dibujad sin ver y votad el más gracioso.",
+  "consejo_nino": "Haz el dibujo grande y sin levantar mucho el dedo.",
+  "demo": { "segundos": 8 },
+  "acciones": {
+    "voto": { "normal": "boton", "sencillo": "boton", "movimiento": "boton" }
+  }
+}

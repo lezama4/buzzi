@@ -1,0 +1,16 @@
+.juego-calca-la-forma .calca-escena { display: flex; flex-direction: column; align-items: center; gap: .6vh; text-align: center; color: #fff9ef; }
+.juego-calca-la-forma .calca-cabecera { margin: 0; color: var(--oro); font-size: clamp(1.7rem, 4.4vh, 3.2rem); }
+.juego-calca-la-forma .calca-estado { margin: 0; font-size: clamp(1.2rem, 3vh, 2.2rem); }
+/* Siempre en una fila: de 2 a 5 calcos caben sin scroll. */
+.juego-calca-la-forma .calca-cuerpo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1vw; width: 100%; justify-items: center; }
+.juego-calca-la-forma .calca-cuerpo > .dibujo-superficie canvas { width: min(100%, 40vh); }
+.juego-calca-la-forma .calca-tarjeta { display: flex; flex-direction: column; align-items: center; gap: .2vh; padding: .8vh .8vw; border-radius: 1rem; background: #192450; border: 3px solid #6c7ec5; font-size: clamp(1rem, 2.6vh, 2rem); width: 100%; max-width: calc(29vh + 1.6vw + 6px); box-sizing: border-box; }
+.juego-calca-la-forma .calca-tarjeta[data-ganador="true"] { background: #ffe091; color: #141733; border-color: #ffe091; }
+.juego-calca-la-forma .calca-tarjeta .dibujo-superficie { width: 100%; }
+.juego-calca-la-forma .calca-tarjeta canvas { width: min(100%, 29vh); }
+.juego-calca-la-forma .calca-nota { font-size: 1.7em; line-height: 1.1; }
+.juego-calca-la-forma.calca-demo .calca-cabecera { font-size: 1em; }
+.juego-calca-la-forma.calca-demo .calca-estado { font-size: .8em; }
+.juego-calca-la-forma.calca-demo .calca-tarjeta { font-size: .7em; }
+.juego-calca-la-forma.calca-demo .calca-cuerpo > .dibujo-superficie canvas,
+.juego-calca-la-forma.calca-demo .calca-tarjeta canvas { width: min(100%, 9rem); }

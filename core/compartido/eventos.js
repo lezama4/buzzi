@@ -98,7 +98,10 @@ export const MANDO = {
   COLORES: 'colores',       // 4 botones: azul, naranja, verde, amarillo (valor 0..3)
   ESCRIBIR: 'escribir',     // caja de texto + enviar
   VOTAR: 'votar',           // lista de opciones (jugadores u otras)
-  DIBUJAR: 'dibujar',       // lienzo (fase 3)
+  // lienzo (fase 3). Campos opcionales: `dibujo` (trazos ya hechos; los de id "g..." son el fondo rosa),
+  // `ciego: true` (el mando no pinta los trazos, solo un punto bajo el dedo; se envían igual) y
+  // `paso` (distancia mínima entre puntos, 0.008..0.05: más paso = trazos más largos con los 256 puntos)
+  DIBUJAR: 'dibujar',
   BLOQUEADO: 'bloqueado',   // "Bloqueado"
   FANTASMA: 'fantasma',     // "Eliminado: modo fantasma 👻" (fase 5)
   ENTENDIDO: 'entendido',   // frase_mando + icono + botón "¡Entendido!"

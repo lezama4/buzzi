@@ -330,7 +330,8 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
           grabadora = crearGrabadora?.(acciones, mando, enviar)
           break
         case MANDO.DIBUJAR:
-          editor = crearEditorDibujo(acciones, { enviar: enviarTrazos, sencillo: sencilloDibujo })
+          editor = crearEditorDibujo(acciones, { enviar: enviarTrazos, sencillo: sencilloDibujo,
+            ciego: mando.ciego === true, paso: mando.paso })
           break
       }
     }
