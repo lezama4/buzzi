@@ -28,6 +28,11 @@
     linear-gradient(90deg, transparent 49.8%, #dcdff0 50%, transparent 50.2%),
     linear-gradient(transparent 49.8%, #dcdff0 50%, transparent 50.2%);
 }
+/* Dibujo a ciegas: lienzo oscuro, sin cuadrícula, para que no se vea nada de lo dibujado. */
+.dibujo-superficie[data-ciego] canvas {
+  background-color: #141733;
+  background-image: none;
+}
 .dibujo-superficie .dibujo-ayuda {
   margin: .4rem 0 0;
   text-align: center;

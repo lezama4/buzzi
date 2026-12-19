@@ -397,7 +397,9 @@ export async function jugarPartida(opciones = {}) {
         if (mando.hecho) return
         const pulsador = mando.modo === MANDO.PULSADOR
         const entendido = mando.modo === MANDO.ENTENDIDO
-        const dibujo = mando.modo === MANDO.DIBUJAR && Number.isSafeInteger(ronda) && dibujoEnviado !== ronda
+        // Un minijuego con varios dibujos en la misma ronda de sesión los distingue con mando.clave.
+        const marcaDibujo = ronda + ':' + (mando.clave ?? '')
+        const dibujo = mando.modo === MANDO.DIBUJAR && Number.isSafeInteger(ronda) && dibujoEnviado !== marcaDibujo
         const grabacion = mando.modo === MANDO.GRABAR && audioEnviado !== mando.clave
         let input = elegirInput(mando, azar)
         if (config.app === 'quien-es-quien' && mando.modo === MANDO.VOTAR) input = elegirCara(bot.estado, azar)
@@ -418,7 +420,7 @@ export async function jugarPartida(opciones = {}) {
               body: wavDePrueba(300 + 80 * indice),
             }).catch(() => {})
           } else if (dibujo) {
-            dibujoEnviado = ronda
+            dibujoEnviado = marcaDibujo
             socket.emit(EV.DIBUJO_TRAZOS, { trazos: trazoDePrueba(indice, ronda), ronda, seq: ++secuencia })
           }
           else socket.emit(EV.JUGADOR_INPUT, { ...input, ronda, seq: ++secuencia })
