@@ -216,8 +216,20 @@ select {
 .mando-modo[data-modo="bloqueado"] .mando-mensaje::before { content: "🔒 "; }
 
 .mando-modo[data-modo="fantasma"] .mando-mensaje {
-  background: #1a2033;
-  color: #aab4d4;
+  background: #28224a;
+  color: #eeeaff;
+}
+
+.mando-modo[data-modo="fantasma"] .mando-pulsador {
+  --plastico: #86f3db;
+  min-height: clamp(11rem, 32svh, 19rem);
+  border-bottom-color: #358e90;
+}
+
+.mando-modo[data-modo="fantasma"] .mando-pulsador::before {
+  content: "👻" / "";
+  display: block;
+  font-size: 1.7em;
 }
 
 .mando-modo[data-modo="entendido"] .mando-mensaje {

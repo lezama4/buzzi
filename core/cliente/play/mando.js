@@ -119,7 +119,7 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
     const sencillo = mando.sencillo
     const previo = Array.isArray(mando.dibujoPrevio)
     const clave = JSON.stringify([previo, ...(sencillo ? [mando.modo, sencillo]
-      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias])])
+      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias, mando.sabotajes])])
     // Los cambios de texto conservan el input, su selección y el teclado abierto.
     if (reiniciar || anterior !== clave) {
       const borrador = !reiniciar && mando.modo === MANDO.ESCRIBIR
@@ -156,6 +156,15 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
         case MANDO.PULSADOR:
           pintarPulsador(acciones, enviar, { tipo: INPUT.PULSAR })
           break
+        case MANDO.FANTASMA: {
+          // La plataforma la decide el servidor en el instante de la pulsación.
+          const trampa = mando.sabotajes?.[0]
+          if (!trampa) break
+          const activar = botonRapido(trampa.etiqueta, () => enviar({ tipo: INPUT.SABOTAJE, valor: trampa.valor }))
+          activar.className = 'mando-pulsador'
+          acciones.append(activar)
+          break
+        }
         case MANDO.COLORES: {
           acciones.className = 'mando-opciones mando-colores'
           COLORES.forEach((color, valor) => {
