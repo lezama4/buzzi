@@ -37,6 +37,10 @@ function opcionesTexto(mando) {
 }
 
 export function adaptarMando(mando, control) {
+  if (mando?.modo === MANDO.INCLINAR) {
+    // Los sensores solo se encienden para quien eligió el control movimiento.
+    return control === 'movimiento' ? { ...mando, sensores: mando.eje } : mando
+  }
   if (control !== 'sencillo') return mando
   switch (mando?.modo) {
     case MANDO.PULSADOR:

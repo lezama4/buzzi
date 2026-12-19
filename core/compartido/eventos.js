@@ -111,6 +111,11 @@ export const MANDO = {
   TABLERO: 'tablero',
   REACCIONES: 'reacciones',
   FOTO: 'foto',             // cámara del móvil: botón "Hacer foto" (+ cámara frontal y saltar); envía INPUT.FOTO o INPUT.SALTAR
+  // Mando de movimiento: `eje` = 'mover' (inclinar: INPUT.MOVER {x,y}) o 'girar' (INPUT.GIRAR {valor}).
+  // El servidor añade `sensores` solo si el jugador usa el control movimiento; sin él (o sin
+  // sensores en el móvil) se pintan flechas que envían las mismas acciones. `boton` (texto)
+  // añade un botón que envía INPUT.ACCION.
+  INCLINAR: 'inclinar',
 }
 
 export const NIVEL = { NINO: 'nino', ADULTO: 'adulto' }

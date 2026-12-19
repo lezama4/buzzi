@@ -1,4 +1,4 @@
-import { ACCION, EV, FASE, MANDO } from '/core/compartido/eventos.js'
+import { ACCION, EV, FASE, INPUT, MANDO } from '/core/compartido/eventos.js'
 import { boton, crearPintorMando } from './mando.js'
 import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
 
@@ -331,7 +331,9 @@ function enviar(evento, datos) {
     datos = { ...datos, ronda: estado.ronda, seq: ++secuencia }
   }
   socket.emit(evento, datos)
-  if (evento === EV.JUGADOR_INPUT || evento === EV.JUGADOR_ENTENDIDO) vibrar()
+  // Mover y girar se envían muchas veces por segundo: sin vibración, para cuidar la batería.
+  const continuo = [INPUT.MOVER, INPUT.GIRAR].includes(datos.tipo)
+  if ((evento === EV.JUGADOR_INPUT && !continuo) || evento === EV.JUGADOR_ENTENDIDO) vibrar()
 }
 
 function accionAnfitrion(accion, datos) {

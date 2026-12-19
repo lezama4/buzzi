@@ -14,6 +14,7 @@ async function comprobarMandoRecuperado(t, mando) {
   const fuente = readFileSync(ruta('cliente/play/mando.js'), 'utf8')
     .replace('/core/compartido/eventos.js', ruta('compartido/eventos.js').href)
     .replace('../comun/dibujo.js', ruta('cliente/comun/dibujo.js').href)
+    .replace('./sensores.js', ruta('cliente/play/sensores.js').href)
   const { crearPintorMando } = await import('data:text/javascript;base64,' + Buffer.from(fuente).toString('base64'))
   const previo = globalThis.document
   function nodo(tipo) {

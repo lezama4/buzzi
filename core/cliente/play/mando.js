@@ -1,5 +1,6 @@
 import { COLORES, INPUT, MANDO, MAX_FOTO_DATOS } from '/core/compartido/eventos.js'
 import { crearEditorDibujo, crearVisorDibujo } from '../comun/dibujo.js'
+import { activarSensores } from './sensores.js'
 
 function elemento(tipo, texto) {
   const nodo = document.createElement(tipo)
@@ -63,6 +64,68 @@ function pintarPulsador(contenedor, enviar, input) {
   const pulsar = botonRapido('', () => enviar(input))
   pulsar.className = 'mando-pulsador'
   contenedor.append(pulsar)
+}
+
+// Flechas que mantienen su dirección mientras se pulsan: envían lo mismo que los sensores.
+function crearFlechas(girar, enviar) {
+  const caja = elemento('div')
+  caja.className = 'mando-flechas' + (girar ? ' flechas-giro' : '')
+  const direccion = { x: 0, y: 0 }
+  const mandar = () => enviar(girar
+    ? { tipo: INPUT.GIRAR, valor: direccion.x }
+    : { tipo: INPUT.MOVER, x: direccion.x, y: direccion.y })
+  const flechas = [['←', 'x', -1, 'izquierda'], ['→', 'x', 1, 'derecha']]
+  if (!girar) flechas.push(['↑', 'y', -1, 'arriba'], ['↓', 'y', 1, 'abajo'])
+  for (const [texto, eje, signo, lado] of flechas) {
+    const flecha = boton(texto, () => {})
+    flecha.classList.add('flecha-' + lado)
+    flecha.setAttribute('aria-label', lado)
+    flecha.addEventListener('pointerdown', evento => {
+      if (evento.button !== 0 || flecha.disabled) return
+      direccion[eje] = signo
+      mandar()
+    })
+    for (const tipo of ['pointerup', 'pointercancel', 'pointerleave']) {
+      flecha.addEventListener(tipo, () => {
+        if (direccion[eje] !== signo) return
+        direccion[eje] = 0
+        mandar()
+      })
+    }
+    flecha.addEventListener('contextmenu', evento => evento.preventDefault())
+    caja.append(flecha)
+  }
+  return caja
+}
+
+// Mando de movimiento: sensores si el jugador usa ese control y el móvil los da; si no, flechas.
+function pintarInclinar(contenedor, mando, enviar) {
+  const girar = mando.eje === 'girar'
+  const aviso = elemento('p')
+  aviso.className = 'mando-aviso-sensores'
+  aviso.setAttribute('role', 'status')
+  const flechas = crearFlechas(girar, enviar)
+  contenedor.append(aviso, flechas)
+  if (mando.boton) {
+    const accion = botonRapido(mando.boton, () => enviar({ tipo: INPUT.ACCION }))
+    accion.className = 'mando-accion-grande'
+    contenedor.append(accion)
+  }
+  if (!mando.sensores) {
+    aviso.hidden = true
+    return () => {}
+  }
+  flechas.hidden = true
+  aviso.textContent = girar ? 'Gira el móvil un poco' : 'Inclina el móvil un poco'
+  const sensores = activarSensores({
+    eje: girar ? 'girar' : 'mover',
+    enviar,
+    alFallar() {
+      flechas.hidden = false
+      aviso.textContent = 'Sin sensores: usa las flechas'
+    },
+  })
+  return () => sensores.parar()
 }
 
 function pintarSencillo(contenedor, sencillo, enviar, entendido, omitir) {
@@ -169,8 +232,11 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
   let omitido = false
   let editor
   let visor
+  let apagarSensores
 
   function cerrarDibujo() {
+    apagarSensores?.()
+    apagarSensores = undefined
     editor?.desmontar()
     visor?.desmontar()
     editor = visor = undefined
@@ -180,7 +246,7 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
     const sencillo = mando.sencillo
     const previo = Array.isArray(mando.dibujoPrevio)
     const clave = JSON.stringify([previo, ...(sencillo ? [mando.modo, sencillo]
-      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias, mando.sabotajes])])
+      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias, mando.sabotajes, mando.eje, mando.sensores, mando.boton])])
     // Los cambios de texto conservan el input, su selección y el teclado abierto.
     if (reiniciar || anterior !== clave) {
       const borrador = !reiniciar && mando.modo === MANDO.ESCRIBIR
@@ -252,6 +318,9 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
         case MANDO.ENTENDIDO:
           acciones.append(boton('¡Entendido!', entendido))
           break
+        case MANDO.INCLINAR:
+          apagarSensores = pintarInclinar(acciones, mando, enviar)
+          break
         case MANDO.DIBUJAR:
           editor = crearEditorDibujo(acciones, { enviar: enviarTrazos, sencillo: sencilloDibujo })
           break
@@ -297,6 +366,7 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
         break
       case MANDO.VOTAR:
       case MANDO.DIBUJAR:
+      case MANDO.INCLINAR:
         break
       default:
         texto ||= '¡Espera!'

@@ -151,6 +151,7 @@ test('mando sencillo conserva la opción mostrada al recibir una instantánea ig
   const dibujo = new URL('../core/cliente/comun/dibujo.js', import.meta.url).href
   const codigo = readFileSync(ruta, 'utf8').replace("'/core/compartido/eventos.js'", `'${eventos}'`)
     .replace("'../comun/dibujo.js'", `'${dibujo}'`)
+    .replace("'./sensores.js'", `'${new URL('../core/cliente/play/sensores.js', import.meta.url).href}'`)
   const { crearPintorMando } = await import('data:text/javascript;base64,' + Buffer.from(codigo).toString('base64'))
   const contenedor = new ElementoFalso('div')
   const pintar = crearPintorMando(contenedor, { enviar() {}, entendido() {} })

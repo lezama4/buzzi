@@ -379,3 +379,34 @@ select {
 .mando-foto { display: grid; gap: 0.6rem; }
 .mando-foto .mando-foto-hacer { min-height: 8rem; font-size: 1.8rem; }
 .mando-foto-estado:empty { display: none; }
+
+/* Mando de movimiento: flechas grandes (sin sensores) y botón de acción. Sin animaciones. */
+.mando-aviso-sensores:not([hidden]) {
+  margin: 0 0 0.8rem;
+  color: #ffd35c;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.mando-flechas:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas: ". arriba ." "izquierda . derecha" ". abajo .";
+  gap: 0.6rem;
+  margin: 0 auto 0.8rem;
+  max-width: 22rem;
+}
+
+.mando-flechas.flechas-giro { grid-template-areas: "izquierda . derecha"; }
+.mando-flechas button { min-height: clamp(5rem, 20vw, 7rem); font-size: 2.6rem; touch-action: none; }
+.flecha-arriba { grid-area: arriba; }
+.flecha-abajo { grid-area: abajo; }
+.flecha-izquierda { grid-area: izquierda; }
+.flecha-derecha { grid-area: derecha; }
+
+.mando .mando-accion-grande {
+  --plastico: #43a047;
+  width: 100%;
+  min-height: 6rem;
+  font-size: 2rem;
+}
