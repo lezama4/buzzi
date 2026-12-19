@@ -207,6 +207,7 @@ export const VALIDADORES = {
   'quien-es-mas-probable/demo.json': validarQuienEsMasProbable,
   'quien-es-mas-probable/frases.json': validarQuienEsMasProbable,
   'el-mentiroso/preguntas.json': validarMentiroso,
+  'el-mentiroso/demo.json': validarMentiroso,
   'telefono-escacharrado/frases.json': validarTelefono,
   'pictionary-equipos/palabras.json': validarPictionary,
   'dibuja-y-acierta/demo.json': validarPictionary,

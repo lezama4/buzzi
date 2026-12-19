@@ -1,0 +1,243 @@
+.juego-el-mentiroso .mentiroso-plato {
+  --mentiroso-oro: #ffda84;
+  --mentiroso-tinta: #fff3da;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(.5rem, 1.4vh, 1.2rem);
+  min-height: 43vh;
+  padding: clamp(.75rem, 1.6vh, 1.4rem) clamp(.9rem, 2vw, 2.4rem);
+  color: var(--mentiroso-tinta);
+  border: 1px solid #dcb87590;
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(ellipse at 12% 25%, #85613890, transparent 37%),
+    radial-gradient(ellipse at 90% 50%, #30464c80, transparent 54%),
+    repeating-linear-gradient(90deg, transparent 0 42px, #c0a37612 43px 44px),
+    linear-gradient(155deg, #342f35, #151d27 64%);
+  box-shadow: inset 0 0 3rem #0008, 0 1rem 2rem #0004;
+  box-sizing: border-box;
+}
+
+.juego-el-mentiroso .mentiroso-cabecera {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: clamp(.55rem, 2vw, 2rem);
+  padding-bottom: .35rem;
+  border-bottom: 1px solid #dcb87555;
+}
+
+.juego-el-mentiroso .mentiroso-marca {
+  color: var(--mentiroso-oro);
+  font-size: clamp(1.3rem, 3.6vh, 2.7rem);
+  line-height: 1;
+}
+
+.juego-el-mentiroso :is(.mentiroso-ronda, .mentiroso-reloj, .mentiroso-fase, .mentiroso-folio) {
+  font-size: clamp(.8rem, 1.8vh, 1.35rem);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.juego-el-mentiroso .mentiroso-reloj {
+  min-width: 3.6ch;
+  padding: .18em .5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #281b16;
+  background: var(--mentiroso-oro);
+  border-radius: .4rem;
+}
+
+.juego-el-mentiroso .mentiroso-escena {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 22%) minmax(0, 1fr);
+  gap: clamp(.75rem, 2vw, 2rem);
+  align-items: center;
+}
+
+.juego-el-mentiroso .mentiroso-protagonista {
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: center;
+  margin: 0;
+  min-width: 0;
+  padding: .35rem;
+  border-radius: .8rem;
+  border: 1px solid #dcb87555;
+  background: radial-gradient(ellipse at 45% 45%, #e0b26c35, #131921b0 75%);
+}
+
+.juego-el-mentiroso .mentiroso-protagonista::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 8% 12%;
+  height: 14%;
+  border-radius: 50%;
+  background: #070d15a0;
+  filter: blur(.3rem);
+}
+
+.juego-el-mentiroso .mentiroso-micro {
+  width: min(94%, 14rem);
+  height: clamp(6.5rem, 21vh, 14rem);
+  object-fit: contain;
+  filter: drop-shadow(.2rem .4rem .4rem #0008);
+}
+
+.juego-el-mentiroso .mentiroso-avatar {
+  width: 1.5em;
+  height: 1.5em;
+  display: grid;
+  place-items: center;
+  font-size: clamp(2.4rem, 9vh, 6.2rem);
+  background: radial-gradient(circle, #c79748, #494047);
+  border: .055em solid var(--mentiroso-oro);
+  border-radius: 50%;
+  box-shadow: 0 0 1.5rem #dba96463;
+}
+
+.juego-el-mentiroso :is(.mentiroso-avatar, .mentiroso-micro, .mentiroso-opciones)[hidden] {
+  display: none;
+}
+
+.juego-el-mentiroso .mentiroso-lupa {
+  position: absolute;
+  z-index: -1;
+  right: 12%;
+  bottom: 20%;
+  width: clamp(2.2rem, 6vw, 5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: .22rem solid #f6d63c72;
+  background: #ffe6a81a;
+  transform: rotate(-33deg);
+}
+
+.juego-el-mentiroso .mentiroso-lupa::after {
+  content: "";
+  position: absolute;
+  top: 96%;
+  left: 44%;
+  width: 12%;
+  height: 55%;
+  border-radius: 0 0 .22rem .22rem;
+  background: #f6d63c72;
+}
+
+.juego-el-mentiroso .mentiroso-figura-pie {
+  justify-self: stretch;
+  min-width: 0;
+  padding: .22rem;
+  text-align: center;
+  background: #15141c;
+  border-radius: .35rem;
+  color: var(--mentiroso-oro);
+  overflow-wrap: anywhere;
+}
+
+.juego-el-mentiroso .mentiroso-panel { min-width: 0; }
+.juego-el-mentiroso .mentiroso-fase { color: var(--mentiroso-oro); }
+.juego-el-mentiroso .mentiroso-pregunta {
+  margin: .25em 0;
+  font-size: clamp(1.45rem, 4.1vh, 3.1rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.juego-el-mentiroso .mentiroso-pista {
+  font-size: clamp(.9rem, 2.15vh, 1.55rem);
+  color: #f1dcb8;
+}
+
+.juego-el-mentiroso :is(.mentiroso-opciones, .mentiroso-concursantes) {
+  list-style: none;
+  padding: 0;
+  margin: .35em 0 0;
+}
+
+.juego-el-mentiroso .mentiroso-opciones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.3rem, .8vw, .75rem);
+}
+
+.juego-el-mentiroso .mentiroso-carta {
+  display: flex;
+  gap: .45em;
+  align-items: start;
+  min-width: 0;
+  padding: .42em .55em;
+  color: #241a1c;
+  background: linear-gradient(155deg, #fff4d8, #e6cc9a);
+  border: 1px solid #8a653d;
+  border-radius: .6rem;
+  box-shadow: 0 .17em 0 #120f16;
+  font-size: clamp(.95rem, 2.5vh, 1.75rem);
+  overflow-wrap: anywhere;
+}
+
+.juego-el-mentiroso .mentiroso-letra {
+  flex: 0 0 auto;
+  min-width: 1.45em;
+  border-radius: .3em;
+  text-align: center;
+  color: #fff4d8;
+  background: #473449;
+}
+
+.juego-el-mentiroso .mentiroso-autor {
+  display: block;
+  margin-top: .18em;
+  font-size: .73em;
+  line-height: 1.15;
+}
+
+.juego-el-mentiroso .mentiroso-carta.mentiroso-verdad {
+  color: #102b20;
+  background: linear-gradient(145deg, #deffce, #abdfac);
+  border-color: #e6ffbd;
+}
+
+.juego-el-mentiroso .mentiroso-concursantes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4em;
+  font-size: clamp(.85rem, 1.95vh, 1.45rem);
+}
+
+.juego-el-mentiroso .mentiroso-concursante {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4em;
+  padding: .26em .55em;
+  border: 1px solid #dcb87555;
+  border-radius: .55rem;
+  background: #171e28;
+  overflow-wrap: anywhere;
+}
+
+.juego-el-mentiroso .mentiroso-enviado { color: #ead9bd; }
+.juego-el-mentiroso .mentiroso-concursante[data-listo="true"] .mentiroso-enviado { color: #aff2b7; }
+
+.juego-el-mentiroso.mentiroso-demo .mentiroso-plato {
+  min-height: 0;
+  padding: .4rem .6rem;
+  gap: .2rem;
+}
+.juego-el-mentiroso.mentiroso-demo :is(.mentiroso-pregunta, .mentiroso-marca) { font-size: clamp(.95rem, 2.25vh, 1.45rem); }
+.juego-el-mentiroso.mentiroso-demo :is(.mentiroso-carta, .mentiroso-concursantes, .mentiroso-pista,
+  .mentiroso-ronda, .mentiroso-reloj, .mentiroso-fase, .mentiroso-folio) { font-size: clamp(.65rem, 1.4vh, .95rem); }
+.juego-el-mentiroso.mentiroso-demo .mentiroso-micro { height: min(10vh, 6rem); }
+.juego-el-mentiroso.mentiroso-demo .mentiroso-avatar { font-size: 4vh; }
+
+@media (max-width: 800px) {
+  .juego-el-mentiroso .mentiroso-escena { grid-template-columns: minmax(5rem, 18%) minmax(0, 1fr); }
+  .juego-el-mentiroso .mentiroso-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
