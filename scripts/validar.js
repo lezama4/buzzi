@@ -209,7 +209,29 @@ function validarEstimaciones(lista) {
   })
 }
 
+// Comprueba los garabatos iniciales (trazos simples) y los títulos sugeridos de Garabato.
+export function validarGarabato(lista) {
+  return validarLista(lista, 'id', (elemento, error) => {
+    if ('texto' in elemento) return validarCampo(elemento, 'texto', error)
+    validarCampo(elemento, 'nombre', error)
+    const { trazos } = elemento
+    if (!Array.isArray(trazos) || !trazos.length || trazos.length > 3) return error('trazos: de 1 a 3 trazos')
+    let puntos = 0
+    for (const trazo of trazos) {
+      const valido = Array.isArray(trazo) && trazo.length >= 2 && trazo.every(p => esObjeto(p) &&
+        [p.x, p.y].every(n => Number.isFinite(n) && n >= 0 && n <= 1))
+      if (!valido) return error('trazo con puntos fuera de 0..1')
+      puntos += trazo.length
+    }
+    // Deja sitio al dibujo del jugador: el lienzo admite 256 puntos.
+    if (puntos > 48) error('el garabato tiene demasiados puntos')
+  })
+}
+
 export const VALIDADORES = {
+  'garabato/garabatos.json': validarGarabato,
+  'garabato/titulos.json': validarGarabato,
+  'garabato/demo.json': validarGarabato,
   'se-acerca-mas/preguntas.json': validarEstimaciones,
   'se-acerca-mas/demo.json': validarEstimaciones,
   'pictionary-equipos/demo.json': validarPictionary,

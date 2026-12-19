@@ -31,8 +31,10 @@ function superficie(contenedor, etiqueta, sencillo = false) {
     ctx.strokeStyle = ctx.fillStyle = '#202857'
     ctx.lineWidth = sencillo ? 8 : 5
     ctx.lineCap = ctx.lineJoin = 'round'
-    for (const { puntos } of trazos) {
+    for (const { id, puntos } of trazos) {
       if (!puntos.length) continue
+      // El garabato inicial de Garabato (ids "g0"...) va en rosa; los ids de los mandos son hexadecimales.
+      ctx.strokeStyle = ctx.fillStyle = id.startsWith('g') ? '#d6336c' : '#202857'
       const [primero, ...resto] = puntos
       ctx.beginPath()
       if (!resto.length) {
