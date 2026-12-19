@@ -581,7 +581,8 @@ export async function simular(opciones) {
     const eraAnfitrion = esAnfitrion(mando)
     const participaba = tele.estado.participantes.includes(mando.perfilId)
     cortar(mando)
-    const visto = await esperar(() => tele.estado.jugadores.find(({ id }) => id === mando.perfilId)?.conectado === false, 2000)
+    // Con los atriles llenos (5 entre jugadores y CPU) la tele no muestra a los espectadores.
+    const visto = await esperar(() => tele.estado.jugadores.find(({ id }) => id === mando.perfilId)?.conectado !== true, 2000)
     if (!visto) incidencia('fallo', `La tele no marcó como desconectado a ${mando.perfilId}`)
     if (eraAnfitrion && conectados().length) {
       const heredado = await esperar(() => tele.estado.anfitrionId && tele.estado.anfitrionId !== mando.perfilId, 2000)
