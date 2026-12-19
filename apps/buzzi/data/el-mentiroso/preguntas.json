@@ -280,26 +280,6 @@
     "verificado": true
   },
   {
-    "id": "mentiroso-15",
-    "pregunta": "¿Cuánto tiempo seguido puede llegar a dormir un caracol?",
-    "respuesta": "Hasta tres años",
-    "sugerencias_nino": [
-      "Una semana",
-      "Un día entero",
-      "Un mes"
-    ],
-    "falsas_cpu": [
-      "Una semana",
-      "Un día entero",
-      "Un mes",
-      "Seis meses",
-      "Diez años",
-      "Veinte minutos"
-    ],
-    "fuente": "National Geographic: letargo de los caracoles",
-    "verificado": true
-  },
-  {
     "id": "mentiroso-16",
     "pregunta": "Para los científicos, ¿qué fruta es una baya de verdad?",
     "respuesta": "El plátano",
