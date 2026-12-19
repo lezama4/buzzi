@@ -3,12 +3,14 @@
   grid-template-columns: 32% 1fr;
   gap: 1.5vh 2vw;
   padding: 2vh 2vw;
+  /* Deja libre la zona derecha donde sale el globo del presentador. */
+  max-width: 68vw;
   border: 2px solid #8277b0;
   border-radius: 2rem;
   background: radial-gradient(circle at 17% 50%, #623063, #171a39 45%, #10112c);
 }
 .juego-que-suena .oido-estudio { display: grid; justify-items: center; gap: 1vh; }
-.juego-que-suena .oido-ronda { font-size: 2vh; color: #ffda84; letter-spacing: .12em; }
+.juego-que-suena .oido-ronda { font-size: 2.8vh; color: #ffda84; letter-spacing: .12em; }
 .juego-que-suena .oido-disco {
   display: grid;
   place-items: center;
@@ -21,13 +23,13 @@
   box-shadow: 0 0 0 .4vh #9086bd, 0 1vh 3vh #0007;
 }
 .juego-que-suena .oido-opciones { display:grid; grid-template-columns: repeat(2, 1fr); gap: 1.3vh; }
-.juego-que-suena .oido-color { display:grid; place-items:center; padding: .3em; border-radius: .55em; font-size: 3.2vh; color: #121633; }
+.juego-que-suena .oido-color { display:grid; place-items:center; padding: .3em; border-radius: .55em; font-size: 3.8vh; color: #121633; }
 .juego-que-suena [data-color="0"] { background: #79baff; }
 .juego-que-suena [data-color="1"] { background: #ffb267; }
 .juego-que-suena [data-color="2"] { background: #68e495; }
 .juego-que-suena [data-color="3"] { background: #ffdf58; }
 .juego-que-suena .acierto { outline: .45vh solid white; box-shadow: 0 0 2vh #fff9; }
-.juego-que-suena .oido-pista { grid-column: 1/-1; margin: 0; color: #ffdf94; font-size: 3.2vh; }
+.juego-que-suena .oido-pista { grid-column: 1/-1; margin: 0; color: #ffdf94; font-size: 3.6vh; }
 .juego-que-suena.oido-demo .oido-escena { padding: .8vh; gap: .6vh; }
 .juego-que-suena.oido-demo .oido-disco { width: 9vh; font-size: 3vh; }
 .juego-que-suena.oido-demo :is(.oido-color, .oido-ronda, .oido-pista) { font-size: 1.6vh; }

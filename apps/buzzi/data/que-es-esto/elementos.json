@@ -509,7 +509,7 @@
     "emoji": "🎾",
     "respuesta": "Pelota de tenis",
     "opciones": [
-      "Bádminton",
+      "Golf",
       "Bolos",
       "Pelota de tenis",
       "Balón de voleibol"
@@ -534,7 +534,7 @@
     "respuesta": "Mesa de ping-pong",
     "opciones": [
       "Mesa de ping-pong",
-      "Bádminton",
+      "Bolos",
       "Guante de boxeo",
       "Balón de baloncesto"
     ]
@@ -1352,7 +1352,7 @@
       "Noria",
       "Puente",
       "Isla",
-      "Desierto"
+      "Estadio"
     ]
   },
   {
