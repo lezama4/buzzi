@@ -143,7 +143,7 @@ function crono(ms) {
   return Math.floor(segundos / 60) + ':' + String(segundos % 60).padStart(2, '0')
 }
 
-export function montar(contenedor) {
+function montar2d(contenedor) {
   const plato = nodo('section', 'karts-plato')
   const cabecera = nodo('header', 'karts-cabecera')
   const titulo = nodo('strong', 'karts-titulo', 'Karts')
@@ -238,9 +238,36 @@ export function montar(contenedor) {
   }
 }
 
+// Vista 3D con selector de calidad y caída a 2D (core/cliente/comun/carreras-vista.js). En Node
+// (pruebas) solo existe la vista 2D. Si el módulo no carga, se queda la 2D: la partida no se corta.
+export function montar(contenedor, api) {
+  if (typeof window === 'undefined') return montar2d(contenedor, api)
+  let vista
+  let ultimo
+  let cerrado = false
+  import('/core/cliente/comun/carreras-vista.js').then((comun) => {
+    if (cerrado) return
+    vista = comun.montarCarrera(contenedor, api, {
+      nombre: 'Karts', montar2d,
+      cargar3d: () => import('/core/cliente/comun/karts3d.js').then(modulo =>
+        (caja, apiJuego, calidad, alPerder) => modulo.default(caja, apiJuego, calidad, alPerder, posicionEnPista)),
+    })
+    if (ultimo) vista.actualizar(ultimo)
+  }).catch(() => {
+    if (cerrado) return
+    vista = montar2d(contenedor, api)
+    if (ultimo) vista.actualizar(ultimo)
+  })
+  return {
+    actualizar(estado) { ultimo = estado; vista?.actualizar(estado) },
+    evento(tipo, datos) { vista?.evento?.(tipo, datos) },
+    desmontar() { cerrado = true; vista?.desmontar() },
+  }
+}
+
 export function demo(contenedor) {
   contenedor.classList.add('karts-demo')
-  const vista = montar(contenedor)
+  const vista = montar2d(contenedor)
   const puntos = [
     { x: 700, y: 300 }, { x: 620, y: 440 }, { x: 415, y: 480 }, { x: 220, y: 420 },
     { x: 155, y: 290 }, { x: 235, y: 150 }, { x: 445, y: 110 }, { x: 640, y: 160 },
