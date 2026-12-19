@@ -467,6 +467,7 @@ function crearPreparacionAnfitrion() {
   navegacion.append(anterior, boton('OK', activar), siguiente)
   panel.append(titulo, lista, zonaCpu)
   const porEquipos = document.createElement('input')
+  const usarBomba = document.createElement('input')
   if (estado.app.id === 'buzzi') {
     const etiqueta = document.createElement('label')
     porEquipos.type = 'checkbox'
@@ -474,6 +475,12 @@ function crearPreparacionAnfitrion() {
     porEquipos.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { porEquipos: porEquipos.checked }))
     etiqueta.append(porEquipos, ' Jugar por equipos')
     panel.append(etiqueta)
+    const etiquetaBomba = document.createElement('label')
+    usarBomba.type = 'checkbox'
+    usarBomba.id = 'bomba-anfitrion'
+    usarBomba.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { bomba: usarBomba.checked }))
+    etiquetaBomba.append(usarBomba, ' 💣 La bomba (sorpresa final)')
+    panel.append(etiquetaBomba)
   }
   const bolas = document.createElement('select')
   const partidas = document.createElement('select')
@@ -493,7 +500,7 @@ function crearPreparacionAnfitrion() {
     if (controles().includes(evento.target)) ultimoControl = evento.target
   })
 
-  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas, partidas: total, porEquipos: grupos }) {
+  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas, partidas: total, porEquipos: grupos, bomba }) {
     if (cantidadBolas) {
       bolas.value = cantidadBolas
       partidas.value = total
@@ -513,6 +520,7 @@ function crearPreparacionAnfitrion() {
     }
     const cantidad = perfiles.filter(({ id }) => participantes.includes(id)).length
     porEquipos.checked = Boolean(grupos)
+    usarBomba.checked = Boolean(bomba)
     porEquipos.disabled = !grupos && cantidad + cpu.length < 2
     for (const casilla of lista.querySelectorAll('input')) {
       casilla.checked = participantes.includes(casilla.value)
