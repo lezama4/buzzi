@@ -40,7 +40,7 @@ function agruparCorredores(corredores, meta, ancho) {
   return grupos
 }
 
-export function montar(contenedor) {
+function montar2d(contenedor) {
   contenedor.classList.add('app-obstaculos')
   const escena = nodo('section', 'obstaculos-escena')
   const cabecera = nodo('header', 'obstaculos-cabecera')
@@ -159,9 +159,35 @@ export function montar(contenedor) {
   }
 }
 
+// Vista 3D con selector de calidad y caída a 2D (core/cliente/comun/carreras-vista.js). En Node
+// (pruebas) solo existe la vista 2D. Si el módulo no carga, se queda la 2D: la partida no se corta.
+export function montar(contenedor, api) {
+  if (typeof window === 'undefined') return montar2d(contenedor, api)
+  let vista
+  let ultimo
+  let cerrado = false
+  import('/core/cliente/comun/carreras-vista.js').then((comun) => {
+    if (cerrado) return
+    vista = comun.montarCarrera(contenedor, api, {
+      nombre: 'Obstáculos', montar2d,
+      cargar3d: () => import('/core/cliente/comun/obstaculos3d.js').then(modulo => modulo.default),
+    })
+    if (ultimo) vista.actualizar(ultimo)
+  }).catch(() => {
+    if (cerrado) return
+    vista = montar2d(contenedor, api)
+    if (ultimo) vista.actualizar(ultimo)
+  })
+  return {
+    actualizar(estado) { ultimo = estado; vista?.actualizar(estado) },
+    evento(tipo, datos) { vista?.evento?.(tipo, datos) },
+    desmontar() { cerrado = true; vista?.desmontar() },
+  }
+}
+
 export function demo(contenedor) {
   contenedor.classList.add('obstaculos-demo')
-  const vista = montar(contenedor)
+  const vista = montar2d(contenedor)
   vista.actualizar({ fase: 'corriendo', ronda: 1, totalRondas: 4, eliminadoId: null,
     pista: { tipo: 'carrera', meta: 180, obstaculos: [{ distancia: 65, carril: 0, tipo: 'martillo' }, { distancia: 110, carril: 1, tipo: 'puerta' }] },
     corredores: [{ id: 'a', nombre: 'Jugador', avatar: '⭐', color: '#ffc965', carril: 1, distancia: 40, fantasma: false }] })
