@@ -17,3 +17,9 @@
 .app-parchis.parchis-demo .parchis-etiqueta,.app-parchis.parchis-demo .parchis-mensaje,.app-parchis.parchis-demo .parchis-jugador { font-size: 1.2vh; }
 .app-parchis:not(.parchis-demo) .parchis-escena { height: 55vh; }
 .app-parchis:not(.parchis-demo) .parchis-tablero { flex-basis: 54vh; }
+/* H16: el panel lateral tiene sitio de sobra; su texto estaba a 17-18 px. */
+.app-parchis:not(.parchis-demo) .parchis-etiqueta { font-size: 2.1vh; }
+.app-parchis:not(.parchis-demo) .parchis-turno { font-size: 4.4vh; }
+.app-parchis:not(.parchis-demo) .parchis-mensaje { font-size: 2.8vh; }
+.app-parchis:not(.parchis-demo) .parchis-jugadores { width: min(100%, 36rem); }
+.app-parchis:not(.parchis-demo) .parchis-jugador { font-size: 2.6vh; }

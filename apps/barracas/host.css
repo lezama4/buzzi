@@ -229,3 +229,40 @@
 
 .app-barracas .barracas-3d .barracas-avance { height: clamp(2.6rem, 7.4vh, 5rem); }
 .app-barracas .barracas-3d .barracas-ticket { background: #304161b0; }
+
+/* ── H16: aprovechar la tele y caber con 5 jugadores, sin scroll ── */
+/* El plató ya trae su rótulo «Barracas»: el título grande de la partida repetía y quitaba alto. */
+.partida:has(.app-barracas:not(.barracas-demo)) #titulo-partida { display: none; }
+/* El presentador tiene su propia columna: el margen derecho de reserva ya no hace falta. */
+.app-barracas .barracas-plato { padding-right: clamp(.9rem, 2.2vw, 2rem); }
+/* El puesto («1º») compartía clase con las tarjetas de atracción y heredaba su caja: filas el doble de altas. */
+.app-barracas .barracas-ticket .barracas-puesto {
+  display: inline;
+  min-width: 2.2ch;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: clamp(1rem, 2.6vh, 1.8rem);
+}
+/* Texto legible desde el sofá (antes 20-24 px a 1080). */
+.app-barracas:not(.barracas-demo) .barracas-rotulo { font-size: clamp(1rem, 2.8vh, 2rem); }
+.app-barracas:not(.barracas-demo) .barracas-jugador { font-size: clamp(1.05rem, 2.8vh, 1.95rem); }
+.app-barracas:not(.barracas-demo) .barracas-cuenta { font-size: clamp(.95rem, 2.4vh, 1.7rem); }
+.app-barracas:not(.barracas-demo) .barracas-cartel { font-size: clamp(1.05rem, 2.9vh, 2rem); }
+.app-barracas:not(.barracas-demo) .barracas-boton { font-size: clamp(.95rem, 2.4vh, 1.7rem); }
+.app-barracas:not(.barracas-demo) .barracas-visitantes { font-size: clamp(.95rem, 2.4vh, 1.7rem); }
+.app-barracas:not(.barracas-demo) .barracas-calidad { font-size: clamp(.9rem, 1.8vh, 1.25rem); }
+.app-barracas:not(.barracas-demo) .barracas-tombola .barracas-cartel { font-size: clamp(.95rem, 2.3vh, 1.6rem); }
+.app-barracas:not(.barracas-demo) .barracas-tombola .barracas-cuenta { color: #ffe091; }
+/* Los dardos ocupan el ancho libre: cinco tableros grandes en vez de cinco sellos. */
+.app-barracas:not(.barracas-demo) .barracas-puestos { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.app-barracas:not(.barracas-demo) :is(.barracas-tablero, .barracas-tablero3d) { width: min(100%, 38vh); }
+/* Tickets y premios: filas opacas (detrás se veía la feria 3D) y compactas para 5 jugadores. */
+.app-barracas .barracas-3d .barracas-ticket { background: #263654f2; }
+.app-barracas .barracas-tickets { gap: clamp(.25rem, .7vh, .5rem); }
+.app-barracas .barracas-ticket { padding: clamp(.3rem, .9vh, .6rem) .9rem; }
+.app-barracas .barracas-resumen { display: grid; justify-items: center; }
+.app-barracas .barracas-resumen .barracas-tickets { width: 100%; }
+/* La estantería cede alto a los premios y a la lista de jugadores. */
+.app-barracas .barracas-estante3d { height: 23vh; }

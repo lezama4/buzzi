@@ -149,17 +149,17 @@ export function crearFichas(caja) {
 const ESTILO = `
 .v3d-contenedor { position: relative; }
 .v3d-caja { display: contents; }
-.v3d-escena { position: relative; box-sizing: border-box; height: 41vh; overflow: hidden; color: #fff; border: 1px solid #ffffff44; border-radius: 1rem; background: #101a33; }
+.v3d-escena { position: relative; box-sizing: border-box; height: 50vh; overflow: hidden; color: #fff; border: 1px solid #ffffff44; border-radius: 1rem; background: #101a33; }
 .v3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .v3d-cabecera { position: absolute; inset: 0 0 auto 0; display: flex; justify-content: space-between; gap: .6rem; padding: 1vh 1vw; padding-right: 14rem; font-size: clamp(1rem, 2.7vh, 2rem); font-weight: 900; text-shadow: 0 .1em .3em #000d; pointer-events: none; }
 .v3d-cabecera span { color: #fff3bb; }
 .v3d-mensaje { position: absolute; left: 0; right: 0; bottom: 9vh; margin: 0; text-align: center; font-size: clamp(.9rem, 2.3vh, 1.6rem); font-weight: 900; text-shadow: 0 .1em .3em #000; pointer-events: none; }
 .v3d-etiquetas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.v3d-etiqueta { position: absolute; left: 0; top: 0; padding: .05em .45em; border: .3vh solid var(--c); border-radius: .7em; background: #0a1326d9; font-size: clamp(.85rem, 2.1vh, 1.5rem); font-weight: 900; white-space: nowrap; will-change: transform; }
+.v3d-etiqueta { position: absolute; left: 0; top: 0; padding: .05em .45em; border: .3vh solid var(--c); border-radius: .7em; background: #0a1326d9; font-size: clamp(.9rem, 2.4vh, 1.7rem); font-weight: 900; white-space: nowrap; will-change: transform; }
 .v3d-etiqueta[hidden] { display: none; }
 .v3d-fichas { position: absolute; inset: auto 0 0 0; display: flex; gap: .5vw; padding: 0 1vw 1vh; pointer-events: none; }
-.v3d-ficha { min-width: 0; flex: 1; display: flex; flex-direction: column; padding: .4vh .6vw; border-top: .5vh solid var(--c); border-radius: .4rem; background: #0a1326cc; font-size: clamp(.75rem, 1.8vh, 1.3rem); overflow-wrap: anywhere; }
-.v3d-ficha strong { color: var(--c); font-size: 1.15em; }
+.v3d-ficha { min-width: 0; flex: 1; display: flex; flex-direction: column; padding: .4vh .6vw; border-top: .5vh solid var(--c); border-radius: .4rem; background: #0a1326cc; font-size: clamp(.85rem, 2.2vh, 1.55rem); overflow-wrap: anywhere; }
+.v3d-ficha strong { font-size: 1.15em; }
 .v3d-ficha-fantasma { opacity: .65; }
 .v3d-progreso { position: absolute; left: 3vw; right: 3vw; top: 6.4vh; height: 1.1vh; border-radius: 1vh; background: #ffffff33; pointer-events: none; }
 .v3d-punto { position: absolute; top: 50%; width: 2.2vh; height: 2.2vh; border-radius: 50%; border: .3vh solid #fff; background: var(--c); transform: translate(-50%, -50%); }

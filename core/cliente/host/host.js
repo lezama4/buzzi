@@ -75,6 +75,34 @@ function escenaActual() {
   return estado?.fase
 }
 
+// Red de seguridad: si la escena visible no cabe en la tele, se encoge hasta que quepa (nunca hay scroll).
+// Entre dos estados solo reduce, para no bailar; con cada estado nuevo o cambio de ventana se recalcula desde 1.
+function ajustarEscena() {
+  const escena = vistas[escenaActual()]
+  if (!escena || escena.hidden) return
+  for (let intento = 0; intento < 4; intento++) {
+    const sobra = document.documentElement.scrollHeight - window.innerHeight
+    if (sobra <= 1) return
+    const alto = escena.getBoundingClientRect().height
+    const actual = Number(escena.style.zoom) || 1
+    // Por debajo de 0,55 el texto ya no se leería desde el sofá: mejor recortar que encoger más.
+    const nuevo = Math.max(.55, actual * (alto - sobra - 2) / alto)
+    if (nuevo >= actual) return
+    escena.style.zoom = nuevo.toFixed(3)
+  }
+}
+
+function reiniciarAjuste() {
+  for (const seccion of Object.values(vistas)) seccion.style.zoom = ''
+}
+
+let repasoAjuste = null
+
+function reajustarEscena() {
+  reiniciarAjuste()
+  ajustarEscena()
+}
+
 function pintarSala({ sala, urls, ips, ipElegida, jugadores }) {
   el('codigo-sala').textContent = sala
   el('url-sala').textContent = urls.play
@@ -571,6 +599,7 @@ function cambiarVista(juego) {
   const escena = escenaActual()
   if ([FASE.SALA, FASE.MENU, FASE.PREPARAR].includes(escena)) ocultarMensajePresentador()
   else if (!mensajePresentador.hidden) animar(micro, 'hablar')
+  reiniciarAjuste()
   for (const [fase, seccion] of Object.entries(vistas)) seccion.hidden = fase !== escena
   plato.dataset.fase = escena
   el('ayuda-teclado').textContent = [FASE.MENU, FASE.PREPARAR].includes(escena)
@@ -713,7 +742,15 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
     if (avisoPlanBuzzi.textContent !== textoPlan) avisoPlanBuzzi.textContent = textoPlan
   }
   if (escenaActual() === FASE.JUGANDO && juego) vistaJuego?.modulo?.actualizar?.(juego.estado)
+  // Se recalcula desde 1 con cada estado: un desborde pasajero no deja el juego encogido para siempre.
+  reajustarEscena()
+  // Segunda medida con la escena ya asentada (fuentes, imágenes y primer pintado del juego).
+  clearTimeout(repasoAjuste)
+  repasoAjuste = setTimeout(reajustarEscena, 400)
 })
+// El plató solo cambia de alto cuando algo desborda (mide 100vh como mínimo) o cambia la ventana.
+new ResizeObserver(ajustarEscena).observe(plato)
+window.addEventListener('resize', reajustarEscena)
 
 socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
   switch (tipo) {

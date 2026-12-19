@@ -168,6 +168,27 @@ export function crearEtiquetas(caja, escena) {
   caja.append(capa)
   const etiquetas = new Map()
   const vector = new THREE.Vector3()
+  // Posición proyectada de cada rótulo visible en este fotograma: separar() los recoloca sin solapes.
+  const puestos = new Map()
+  // Corredores pegados: cada rótulo sube por encima de los ya colocados que pisaría (orden fijo, sin bailes).
+  function separar() {
+    const colocados = []
+    for (const [id, puesto] of puestos) {
+      const etiqueta = etiquetas.get(id)
+      if (!etiqueta) continue
+      const ancho = etiqueta.offsetWidth
+      const alto = etiqueta.offsetHeight
+      let y = puesto.y
+      for (let vuelta = 0; vuelta < colocados.length; vuelta++) {
+        const choque = colocados.find(otro => Math.abs(otro.x - puesto.x) < (otro.ancho + ancho) / 2 && Math.abs(otro.y - y) < alto)
+        if (!choque) break
+        y = choque.y - alto - 2
+      }
+      colocados.push({ x: puesto.x, y, ancho })
+      etiqueta.style.transform = `translate(${puesto.x.toFixed(1)}px, ${Math.max(alto, y).toFixed(1)}px) translate(-50%, -100%)`
+    }
+    puestos.clear()
+  }
   return {
     poner(id, texto, color, posicion, visible = true) {
       let etiqueta = etiquetas.get(id)
@@ -185,10 +206,11 @@ export function crearEtiquetas(caja, escena) {
       if (dentro) {
         const x = (vector.x * .5 + .5) * caja.clientWidth
         const y = (-vector.y * .5 + .5) * caja.clientHeight
-        etiqueta.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`
+        puestos.set(id, { x, y })
       }
     },
     conservar(ids) {
+      separar()
       for (const [id, etiqueta] of etiquetas) {
         if (ids.has(id)) continue
         etiqueta.remove()
