@@ -1,0 +1,342 @@
+[
+  {
+    "id": "contestado-01",
+    "pregunta": "¿Qué superpoder elegiría?",
+    "opciones": [
+      "Volar",
+      "Invisibilidad",
+      "Super fuerza",
+      "Leer mentes"
+    ]
+  },
+  {
+    "id": "contestado-02",
+    "pregunta": "¿Qué comida no compartiría nunca?",
+    "opciones": [
+      "Patatas fritas",
+      "Pizza",
+      "Helado",
+      "Chocolate"
+    ]
+  },
+  {
+    "id": "contestado-03",
+    "pregunta": "¿Qué animal sería?",
+    "opciones": [
+      "Delfín",
+      "León",
+      "Águila",
+      "Gato"
+    ]
+  },
+  {
+    "id": "contestado-04",
+    "pregunta": "¿Dónde pasaría unas vacaciones?",
+    "opciones": [
+      "En la playa",
+      "En la montaña",
+      "En un parque de atracciones",
+      "En una ciudad grande"
+    ]
+  },
+  {
+    "id": "contestado-05",
+    "pregunta": "¿Qué mascota querría tener?",
+    "opciones": [
+      "Un perro",
+      "Un gato",
+      "Un dragón",
+      "Un loro"
+    ]
+  },
+  {
+    "id": "contestado-06",
+    "pregunta": "¿Qué postre elegiría?",
+    "opciones": [
+      "Tarta de chocolate",
+      "Helado",
+      "Flan",
+      "Galletas"
+    ]
+  },
+  {
+    "id": "contestado-07",
+    "pregunta": "¿Qué haría un día de lluvia?",
+    "opciones": [
+      "Ver una peli",
+      "Jugar a un juego",
+      "Leer un libro",
+      "Dormir la siesta"
+    ]
+  },
+  {
+    "id": "contestado-08",
+    "pregunta": "¿Qué casa de Hogwarts sería?",
+    "opciones": [
+      "Gryffindor",
+      "Slytherin",
+      "Ravenclaw",
+      "Hufflepuff"
+    ]
+  },
+  {
+    "id": "contestado-09",
+    "pregunta": "¿Qué haría con una varita mágica?",
+    "opciones": [
+      "Volar en escoba",
+      "Hacerse invisible",
+      "Llenar la nevera",
+      "Hablar con animales"
+    ]
+  },
+  {
+    "id": "contestado-10",
+    "pregunta": "¿Qué criatura mágica querría tener?",
+    "opciones": [
+      "Un hipogrifo",
+      "Un fénix",
+      "Un gato mágico",
+      "Una lechuza"
+    ]
+  },
+  {
+    "id": "contestado-11",
+    "pregunta": "¿Qué personaje de Dragon Ball sería?",
+    "opciones": [
+      "Goku",
+      "Vegeta",
+      "Piccolo",
+      "Krilin"
+    ]
+  },
+  {
+    "id": "contestado-12",
+    "pregunta": "¿Qué transformación elegiría?",
+    "opciones": [
+      "Super Saiyan",
+      "Gran Mono",
+      "Fusión",
+      "Ninguna, comer"
+    ]
+  },
+  {
+    "id": "contestado-13",
+    "pregunta": "¿Qué bola de dragón buscaría primero?",
+    "opciones": [
+      "La de una estrella",
+      "La de dos estrellas",
+      "La de cuatro estrellas",
+      "La de siete estrellas"
+    ]
+  },
+  {
+    "id": "contestado-14",
+    "pregunta": "¿Qué deseo le pediría a Shenron?",
+    "opciones": [
+      "Un millón de helados",
+      "Volar",
+      "Ser el más fuerte",
+      "Un viaje por el mundo"
+    ]
+  },
+  {
+    "id": "contestado-15",
+    "pregunta": "¿Qué posición de fútbol jugaría?",
+    "opciones": [
+      "Portero",
+      "Defensa",
+      "Centrocampista",
+      "Delantero"
+    ]
+  },
+  {
+    "id": "contestado-16",
+    "pregunta": "¿Con qué futbolista jugaría un partido?",
+    "opciones": [
+      "Messi",
+      "Lamine Yamal",
+      "Cristiano Ronaldo",
+      "Mbappé"
+    ]
+  },
+  {
+    "id": "contestado-17",
+    "pregunta": "¿Qué haría tras marcar un gol?",
+    "opciones": [
+      "Un baile",
+      "Un salto mortal",
+      "Abrazar a todos",
+      "Celebrarlo como Cristiano"
+    ]
+  },
+  {
+    "id": "contestado-18",
+    "pregunta": "¿Qué estadio visitaría?",
+    "opciones": [
+      "El Camp Nou",
+      "El Bernabéu",
+      "San Mamés",
+      "Wembley"
+    ]
+  },
+  {
+    "id": "contestado-19",
+    "pregunta": "¿Qué asignatura elegiría?",
+    "opciones": [
+      "Educación física",
+      "Dibujo",
+      "Música",
+      "Ciencias"
+    ]
+  },
+  {
+    "id": "contestado-20",
+    "pregunta": "¿Qué ropa se pondría para una fiesta?",
+    "opciones": [
+      "Un disfraz",
+      "Ropa de deporte",
+      "Ropa elegante",
+      "Pijama"
+    ]
+  },
+  {
+    "id": "contestado-21",
+    "pregunta": "¿Qué sabor de helado pediría?",
+    "opciones": [
+      "Chocolate",
+      "Fresa",
+      "Vainilla",
+      "Limón"
+    ]
+  },
+  {
+    "id": "contestado-22",
+    "pregunta": "¿Qué haría con un día libre?",
+    "opciones": [
+      "Jugar a videojuegos",
+      "Ir al parque",
+      "Ver una serie",
+      "Cocinar algo rico"
+    ]
+  },
+  {
+    "id": "contestado-23",
+    "pregunta": "¿Qué planeta visitaría?",
+    "opciones": [
+      "Marte",
+      "Saturno",
+      "La Luna",
+      "Júpiter"
+    ]
+  },
+  {
+    "id": "contestado-24",
+    "pregunta": "¿Qué película vería otra vez?",
+    "opciones": [
+      "De dibujos animados",
+      "De superhéroes",
+      "De magos",
+      "De risa"
+    ]
+  },
+  {
+    "id": "contestado-25",
+    "pregunta": "¿Qué bebida pediría en una fiesta?",
+    "opciones": [
+      "Zumo de naranja",
+      "Batido",
+      "Agua con burbujas",
+      "Chocolate caliente"
+    ]
+  },
+  {
+    "id": "contestado-26",
+    "pregunta": "¿Qué tesoro buscaría?",
+    "opciones": [
+      "Un cofre de monedas",
+      "Un mapa secreto",
+      "Una espada mágica",
+      "Un huevo de dragón"
+    ]
+  },
+  {
+    "id": "contestado-27",
+    "pregunta": "¿Qué instrumento tocaría?",
+    "opciones": [
+      "La guitarra",
+      "La batería",
+      "El piano",
+      "La flauta"
+    ]
+  },
+  {
+    "id": "contestado-28",
+    "pregunta": "¿Qué plan elegiría para un domingo?",
+    "opciones": [
+      "Excursión",
+      "Pizza en casa",
+      "Cine",
+      "Piscina"
+    ]
+  },
+  {
+    "id": "contestado-29",
+    "pregunta": "¿Qué estación del año elegiría?",
+    "opciones": [
+      "Primavera",
+      "Verano",
+      "Otoño",
+      "Invierno"
+    ]
+  },
+  {
+    "id": "contestado-30",
+    "pregunta": "¿Qué le daría más miedo?",
+    "opciones": [
+      "Las arañas",
+      "La oscuridad",
+      "Las tormentas",
+      "Quedarse sin batería"
+    ]
+  },
+  {
+    "id": "contestado-31",
+    "pregunta": "¿Qué desayunaría un domingo?",
+    "opciones": [
+      "Tostadas",
+      "Cereales",
+      "Tortitas",
+      "Bollería"
+    ]
+  },
+  {
+    "id": "contestado-32",
+    "pregunta": "¿Qué haría si fuera invisible un día?",
+    "opciones": [
+      "Gastar bromas",
+      "Entrar al estadio",
+      "Espiar a la familia",
+      "Echarse una siesta"
+    ]
+  },
+  {
+    "id": "contestado-33",
+    "pregunta": "¿Qué vehículo elegiría?",
+    "opciones": [
+      "Un cohete",
+      "Un barco pirata",
+      "Una moto",
+      "Una nube voladora"
+    ]
+  },
+  {
+    "id": "contestado-34",
+    "pregunta": "¿Qué juguete se llevaría a una isla?",
+    "opciones": [
+      "Un balón",
+      "Un videojuego",
+      "Un libro",
+      "Una cometa"
+    ]
+  }
+]

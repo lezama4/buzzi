@@ -143,6 +143,13 @@ export function validarRetosFoto(lista) {
   return validarLista(lista, 'texto', () => {})
 }
 
+// Comprueba las preguntas de gustos de "¿Qué ha contestado…?": cuatro opciones distintas.
+export function validarQueHaContestado(lista) {
+  return validarLista(lista, 'pregunta', (elemento, error) => {
+    validarTextos(elemento.opciones, 4, 'opciones', error)
+  })
+}
+
 // Comprueba las frases del teléfono escacharrado.
 export function validarTelefono(lista) {
   return validarLista(lista, 'texto', () => {})
@@ -247,6 +254,8 @@ export const VALIDADORES = {
   'que-es-esto/demo.json': validarQueEsEsto,
   'quien-es-mas-probable/demo.json': validarQuienEsMasProbable,
   'quien-es-mas-probable/frases.json': validarQuienEsMasProbable,
+  'que-ha-contestado/preguntas.json': validarQueHaContestado,
+  'que-ha-contestado/demo.json': validarQueHaContestado,
   'el-mentiroso/preguntas.json': validarMentiroso,
   'el-mentiroso/demo.json': validarMentiroso,
   'telefono-escacharrado/frases.json': validarTelefono,
