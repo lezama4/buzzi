@@ -1,0 +1,36 @@
+{
+  "id": "foto-reto",
+  "nombre": "Foto reto",
+  "tipo": "risas",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 150,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "usa_contenido": true,
+  "icono": "📷",
+  "frase_mando": "Haz la foto del reto y vota la que más te guste.",
+  "explicacion": [
+    "La tele dice un reto y haces una foto con el móvil, sentado.",
+    "Después se ven todas las fotos sin nombre: ¡vota la que más te guste!",
+    "Cada voto suma puntos, y por hacer la foto a tiempo también."
+  ],
+  "explicacion_corta": "Haced la foto del reto y votad la mejor.",
+  "consejo_nino": "Mira a tu alrededor: seguro que hay algo cerca.",
+  "demo": {
+    "segundos": 8
+  },
+  "acciones": {
+    "foto": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    },
+    "voto": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  }
+}

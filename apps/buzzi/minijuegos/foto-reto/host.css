@@ -1,0 +1,12 @@
+.juego-foto-reto .fr-escena { box-sizing: border-box; height: 43vh; display: flex; flex-direction: column; gap: .6vh; padding: 1vh 1vw; color: #fff8ed; border: 1px solid #ffc96a66; border-radius: 1rem; background: radial-gradient(circle at 30% 0, #3d4a66, #131a32 72%); }
+.juego-foto-reto .fr-cabecera { display: flex; justify-content: space-between; color: #ffd688; font-size: clamp(.85rem, 1.7vh, 1.2rem); font-weight: 800; letter-spacing: .08em; }
+.juego-foto-reto .fr-reto { margin: 0; text-align: center; font-size: clamp(1.4rem, 4vh, 2.6rem); }
+.juego-foto-reto .fr-estado { margin: 0; text-align: center; color: #e6dcef; font-size: clamp(.9rem, 2vh, 1.4rem); }
+.juego-foto-reto .fr-zona { flex: 1; min-height: 0; display: flex; justify-content: center; gap: .8vw; }
+.juego-foto-reto .fr-ficha { flex: 1; max-width: 18rem; display: flex; flex-direction: column; justify-content: center; gap: .5vh; padding: 1vh .6vw; text-align: center; border-radius: .7rem; background: #ffffff1a; font-size: clamp(.9rem, 2.2vh, 1.5rem); }
+.juego-foto-reto .fr-ficha span { color: #e4d7bf; }
+.juego-foto-reto .fr-tarjeta { position: relative; margin: 0; min-width: 0; flex: 1; max-width: 22rem; display: flex; flex-direction: column; gap: .3vh; text-align: center; font-size: clamp(.8rem, 1.9vh, 1.3rem); }
+.juego-foto-reto .fr-tarjeta img { flex: 1; min-height: 0; width: 100%; object-fit: cover; border: .2rem solid #deb75e; border-radius: .5rem; background: #000; }
+.juego-foto-reto .fr-letra { position: absolute; top: .4rem; left: .4rem; padding: .1rem .6rem; border-radius: .5rem; background: #ffca70; color: #261b34; font-size: clamp(1.1rem, 2.8vh, 2rem); }
+.juego-foto-reto.fr-demo .fr-escena { height: 24vh; padding: .5rem; }
+.juego-foto-reto.fr-demo .fr-reto { font-size: 1.2rem; }

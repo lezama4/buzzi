@@ -1,4 +1,4 @@
-import { COLORES, INPUT, MANDO } from '/core/compartido/eventos.js'
+import { COLORES, INPUT, MANDO, MAX_FOTO_DATOS } from '/core/compartido/eventos.js'
 import { crearEditorDibujo, crearVisorDibujo } from '../comun/dibujo.js'
 
 function elemento(tipo, texto) {
@@ -98,6 +98,67 @@ function pintarSencillo(contenedor, sencillo, enviar, entendido, omitir) {
   if (opciones.length > 1) contenedor.append(siguiente)
 }
 
+// Reduce la foto a 480 px y JPEG para que quepa holgada en un mensaje (< 56 KB).
+// Devuelve un data URL o null si no se puede leer o sigue siendo demasiado grande.
+async function reducirFoto(archivo) {
+  const imagen = await createImageBitmap(archivo)
+  try {
+    for (const lado of [480, 360, 240]) {
+      const escala = Math.min(1, lado / Math.max(imagen.width, imagen.height))
+      const lienzo = document.createElement('canvas')
+      lienzo.width = Math.max(1, Math.round(imagen.width * escala))
+      lienzo.height = Math.max(1, Math.round(imagen.height * escala))
+      lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height)
+      for (const calidad of [0.6, 0.45, 0.3]) {
+        const datos = lienzo.toDataURL('image/jpeg', calidad)
+        if (datos.length <= MAX_FOTO_DATOS) return datos
+      }
+    }
+  } finally {
+    imagen.close()
+  }
+  return null
+}
+
+// Cámara por HTTP: <input type="file" capture> abre la cámara sin getUserMedia (que exige HTTPS).
+function pintarFoto(acciones, enviar) {
+  acciones.className = 'mando-foto'
+  const archivo = document.createElement('input')
+  archivo.type = 'file'
+  archivo.accept = 'image/*'
+  archivo.hidden = true
+  const estado = elemento('p')
+  estado.className = 'mando-foto-estado'
+  estado.setAttribute('role', 'status')
+  let ocupado = false
+  const abrir = camara => {
+    if (ocupado) return
+    archivo.setAttribute('capture', camara)
+    archivo.click()
+  }
+  archivo.addEventListener('change', async () => {
+    const elegido = archivo.files[0]
+    archivo.value = ''
+    if (!elegido || ocupado) return
+    ocupado = true
+    estado.textContent = 'Preparando foto…'
+    try {
+      const datos = await reducirFoto(elegido)
+      if (datos) enviar({ tipo: INPUT.FOTO, datos })
+      else estado.textContent = 'No se pudo usar esa foto. Prueba otra vez.'
+    } catch {
+      estado.textContent = 'No se pudo leer la foto. Prueba otra vez.'
+    } finally {
+      ocupado = false
+    }
+  })
+  const hacer = boton('📷 Hacer foto', () => abrir('environment'))
+  hacer.className = 'mando-foto-hacer'
+  const frontal = boton('🤳 Cámara frontal', () => abrir('user'))
+  const saltar = boton('Saltar la foto', () => enviar({ tipo: INPUT.SALTAR }))
+  acciones.append(archivo, hacer, frontal, saltar, estado)
+}
+
 export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos = () => {} }) {
   let anterior
   let modoAnterior
@@ -184,6 +245,9 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
           for (const { valor, etiqueta, avatar } of mando.opciones ?? []) {
             acciones.append(boton(avatar ? avatar + ' ' + etiqueta : etiqueta, () => enviar({ tipo: 'voto', valor })))
           }
+          break
+        case MANDO.FOTO:
+          pintarFoto(acciones, enviar)
           break
         case MANDO.ENTENDIDO:
           acciones.append(boton('¡Entendido!', entendido))

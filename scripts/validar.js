@@ -138,6 +138,11 @@ export function validarQuienEsMasProbable(lista) {
   return validarLista(lista, 'texto', () => {})
 }
 
+// Comprueba los retos de Foto reto.
+export function validarRetosFoto(lista) {
+  return validarLista(lista, 'texto', () => {})
+}
+
 // Comprueba las frases del teléfono escacharrado.
 export function validarTelefono(lista) {
   return validarLista(lista, 'texto', () => {})
@@ -225,6 +230,8 @@ export const VALIDADORES = {
   'telefono-escacharrado/frases.json': validarTelefono,
   'pictionary-equipos/palabras.json': validarPictionary,
   'dibuja-y-acierta/demo.json': validarPictionary,
+  'foto-reto/retos.json': validarRetosFoto,
+  'foto-reto/demo.json': validarRetosFoto,
 }
 
 // Comprueba los recursos SVG y avisa si faltan elementos por nivel.
