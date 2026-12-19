@@ -80,7 +80,9 @@ export default class PasaLaBomba extends JuegoBase {
 
   getHostState() {
     return { casilla: this.casilla, estrella: this.estrella, turno: this.ronda, totalTurnos: this.totalTurnos,
-      titular: this.ctx.jugadores().find(({ id }) => id === this.titular)?.nombre, ultimo: this.ultimo }
+      titular: this.ctx.jugadores().find(({ id }) => id === this.titular)?.nombre, ultimo: this.ultimo,
+      // La tele resalta las casillas a las que se puede pasar la patata.
+      vecinas: this.vecinas() }
   }
 
   getPlayerState(id) {
@@ -88,6 +90,13 @@ export default class PasaLaBomba extends JuegoBase {
     return { mando: esTurno
       ? { modo: MANDO.COLORES, etiquetas: COLORES, texto: '¡Tu turno! Elige una casilla vecina.',
         deshabilitados: [0, 1, 2, 3].filter(color => !this.vecinas().includes(color)) }
-      : { modo: MANDO.ESPERA, texto: 'Sigue la patata en la tele. Espera tu turno.' } }
+      : { modo: MANDO.ESPERA, texto: this.textoEspera() } }
+  }
+
+  // Quien espera ve de quién es el turno para no quedarse sin nada que mirar.
+  textoEspera() {
+    const titular = this.ctx.jugadores().find(({ id }) => id === this.titular)
+    if (this.finalizada || !titular) return 'Sigue la patata en la tele.'
+    return 'Ahora juega ' + titular.nombre + '. Sigue la patata en la tele y espera tu turno.'
   }
 }

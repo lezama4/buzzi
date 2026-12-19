@@ -1,9 +1,10 @@
-.juego-quien-es-mas-probable .qp-escena { box-sizing: border-box; min-height: 30vh; max-height: 43vh; padding: 2vh 2vw; text-align: center; color: #fff9ef; border-radius: 1rem; border: 1px solid #ffcc7166; background: radial-gradient(circle at 50% 20%, #5a3860, #151932 75%); }
-.juego-quien-es-mas-probable .qp-ronda { color: #ffcf79; font-size: clamp(.8rem, 1.6vh, 1rem); letter-spacing: .12em; font-weight: 800; }
-.juego-quien-es-mas-probable .qp-titulo { margin: 1vh 0; color: #ffda92; font-size: clamp(1rem, 2.7vh, 1.8rem); }
-.juego-quien-es-mas-probable .qp-frase { margin: 2vh auto; max-width: 55rem; font-size: clamp(1.4rem, 4vh, 2.7rem); font-weight: 800; }
-.juego-quien-es-mas-probable .qp-estado { margin: 1vh 0; font-size: clamp(.8rem, 1.8vh, 1.2rem); color: #e6dcef; }
-.juego-quien-es-mas-probable .qp-resultados { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
-.juego-quien-es-mas-probable .qp-resultado { padding: .35rem .7rem; border-radius: 1rem; background: #ffca70; color: #261b34; font-size: clamp(.8rem, 1.6vh, 1.1rem); font-weight: 800; }
+.juego-quien-es-mas-probable .qp-escena { box-sizing: border-box; min-height: 36vh; max-height: 48vh; padding: 3vh 2vw; text-align: center; color: #fff9ef; border-radius: 1rem; border: 1px solid #ffcc7166; background: radial-gradient(circle at 50% 20%, #5a3860, #151932 75%); display: flex; flex-direction: column; justify-content: center; gap: 1.2vh; }
+.juego-quien-es-mas-probable .qp-ronda { color: #ffcf79; font-size: clamp(1rem, 2.2vh, 1.4rem); letter-spacing: .12em; font-weight: 800; }
+.juego-quien-es-mas-probable .qp-frase { margin: 0 auto; max-width: 60rem; font-size: clamp(1.6rem, 5vh, 3.4rem); line-height: 1.15; font-weight: 800; }
+.juego-quien-es-mas-probable .qp-estado { margin: 0; font-size: clamp(1.1rem, 2.6vh, 1.8rem); color: #e6dcef; }
+.juego-quien-es-mas-probable .qp-resultados { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.juego-quien-es-mas-probable .qp-resultado { padding: .4rem .9rem; border-radius: 1rem; background: #6b5a85; color: #fff9ef; font-size: clamp(1.1rem, 2.6vh, 1.8rem); font-weight: 800; }
+/* Los más votados se ven de lejos: son quienes suman puntos. */
+.juego-quien-es-mas-probable .qp-resultado[data-mayoria="true"] { background: #ffca70; color: #261b34; }
 .juego-quien-es-mas-probable.qp-demo .qp-escena { min-height: 0; padding: .5rem; }
-.juego-quien-es-mas-probable.qp-demo .qp-titulo, .juego-quien-es-mas-probable.qp-demo .qp-frase, .juego-quien-es-mas-probable.qp-demo .qp-estado { font-size: 1rem; margin: .4rem; }
+.juego-quien-es-mas-probable.qp-demo .qp-frase, .juego-quien-es-mas-probable.qp-demo .qp-estado { font-size: 1rem; margin: .4rem; }

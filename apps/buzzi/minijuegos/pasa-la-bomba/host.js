@@ -29,18 +29,21 @@ export function montar(contenedor) {
     const marco = campo.getBoundingClientRect()
     const casilla = casillas[posicion].getBoundingClientRect()
     objeto.style.setProperty('--dx', (casilla.left + casilla.width / 2 - marco.left) + 'px')
-    objeto.style.setProperty('--dy', (casilla.top + casilla.height / 2 - marco.top) + 'px')
+    // La patata se posa en la parte baja de la casilla para no tapar el nombre.
+    objeto.style.setProperty('--dy', (casilla.top + casilla.height * 0.68 - marco.top) + 'px')
   }
   const resize = new ResizeObserver(colocarObjeto)
   resize.observe(campo)
 
   return {
-    actualizar({ casilla, estrella, turno, totalTurnos, titular, ultimo: pase }) {
+    actualizar({ casilla, estrella, turno, totalTurnos, titular, ultimo: pase, vecinas = [] }) {
       posicion = casilla
       aviso.textContent = 'Turno ' + turno + '/' + totalTurnos + ' · ' + (titular ?? 'Jugador') +
         ', pásala desde ' + COLORES[casilla].toLowerCase()
       for (const [i, nodo] of casillas.entries()) {
         nodo.dataset.estrella = i === estrella
+        nodo.dataset.actual = i === casilla
+        nodo.dataset.vecina = vecinas.includes(i)
         nodo.textContent = COLORES[i] + (i === estrella ? ' ★' : '')
       }
       ultimo.textContent = !pase ? 'La estrella vale más puntos.' : pase.sinPase
@@ -57,9 +60,9 @@ export function montar(contenedor) {
 
 export function demo(contenedor) {
   const vista = montar(contenedor)
-  const ejemplo = { casilla: 0, estrella: 1, turno: 1, totalTurnos: 2, titular: 'Ejemplo' }
+  const ejemplo = { casilla: 0, estrella: 1, turno: 1, totalTurnos: 2, titular: 'Ejemplo', vecinas: [1, 3] }
   vista.actualizar(ejemplo)
-  const tarea = setTimeout(() => vista.actualizar({ ...ejemplo, casilla: 1, estrella: 2, turno: 2,
+  const tarea = setTimeout(() => vista.actualizar({ ...ejemplo, casilla: 1, estrella: 2, turno: 2, vecinas: [0, 2],
     ultimo: { nombre: 'Ejemplo', puntos: 60 } }), 1900)
   return {
     desmontar() {
