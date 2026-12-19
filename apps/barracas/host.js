@@ -215,6 +215,10 @@ export function crearTablero() {
   }
 }
 
+function resumenTickets(visitantes) {
+  return visitantes.map(({ nombre, tickets }) => nombre + ' ' + tickets).join(' · ')
+}
+
 function montarFeria(estado, api) {
   const panel = nodo('section', 'barracas-feria')
   const tarjetas = nodo('div', 'barracas-posters')
@@ -222,7 +226,8 @@ function montarFeria(estado, api) {
   const siguientes = boton('Siguiente →', () => api.enviarAccion(ACCION.MENU_MOVER, { dx: 1 }))
   const entrar = boton('Jugar esta atracción', () => api.enviarAccion(ACCION.MENU_OK))
   const controles = nodo('div', 'barracas-controles-feria')
-  panel.append(tarjetas, controles)
+  const visita = nodo('p', 'barracas-cuenta barracas-visita')
+  panel.append(tarjetas, controles, visita)
   controles.append(anteriores, entrar, siguientes)
   const tarjetasPorId = new Map()
   for (const atraccion of estado.atracciones) {
@@ -238,7 +243,9 @@ function montarFeria(estado, api) {
   })
   return { panel, actualizar(dato) {
     for (const [id, tarjeta] of tarjetasPorId) tarjeta.dataset.elegida = dato.seleccion === id
-    entrar.textContent = 'Jugar · ' + (dato.atracciones.find(({ id }) => id === dato.seleccion)?.nombre ?? '')
+    const elegida = dato.atracciones.find(({ id }) => id === dato.seleccion)
+    entrar.textContent = (elegida?.id === 'tombola' ? 'Ir a ' : 'Jugar · ') + (elegida?.nombre ?? '')
+    visita.textContent = dato.visitantes?.length ? 'Tickets: ' + resumenTickets(dato.visitantes) : ''
   } }
 }
 
@@ -302,13 +309,63 @@ function montarTickets(estado, api) {
   const lista = nodo('ol', 'barracas-tickets')
   lista.append(...estado.tickets.map(({ jugadorId, tickets, puesto, victoriaCarrera }) => {
     const fila = nodo('li', 'barracas-ticket')
-    const cuenta = tickets + ' tickets' + (victoriaCarrera ? ' · Victoria en carrera' : '')
+    const total = estado.visitantes?.find(({ id }) => id === jugadorId)?.tickets
+    const cuenta = tickets + ' tickets' + (victoriaCarrera ? ' · Victoria en carrera' : '') +
+      (estado.visitas > 1 && total !== undefined ? ' · Llevas ' + total : '')
     fila.append(nodo('span', 'barracas-puesto', puesto + 'º'),
       nodo('strong', 'barracas-jugador', nombres.get(jugadorId)), nodo('span', 'barracas-cuenta', cuenta))
     return fila
   }))
-  panel.append(lista, boton('Cerrar la visita', () => api.enviarAccion(ACCION.SIGUIENTE)))
+  panel.append(lista, boton('Volver a la feria', () => api.enviarAccion(ACCION.SIGUIENTE)))
   return { panel, actualizar() {} }
+}
+
+function montarTombola(estado) {
+  const panel = nodo('section', 'barracas-tombola')
+  const premios = nodo('div', 'barracas-posters')
+  for (const { icono, nombre, coste } of estado.premios) {
+    const tarjeta = nodo('article', 'barracas-poster')
+    tarjeta.append(nodo('span', 'barracas-gran-icono', icono), nodo('strong', 'barracas-cartel', nombre),
+      nodo('span', 'barracas-cuenta', coste + ' tickets'))
+    premios.append(tarjeta)
+  }
+  const jugadores = nodo('ul', 'barracas-visitantes')
+  const filas = new Map(estado.visitantes.map(({ id, nombre, avatar }) => {
+    const fila = nodo('li', 'barracas-visitante')
+    jugadores.append(fila)
+    return [id, { fila, nombre: (avatar || '●') + ' ' + nombre }]
+  }))
+  panel.append(premios, jugadores)
+  return { panel, actualizar(dato) {
+    for (const { id, tickets } of dato.visitantes) {
+      const { fila, nombre } = filas.get(id)
+      fila.textContent = nombre + ' · ' + tickets + ' tickets · ' + (dato.decididos.includes(id) ? '¡ya eligió!' : 'eligiendo…')
+    }
+  } }
+}
+
+function montarCelebracion(estado) {
+  const panel = nodo('section', 'barracas-resumen')
+  const nombres = new Map(estado.visitantes.map(({ id, nombre }) => [id, nombre]))
+  const lista = nodo('ol', 'barracas-tickets')
+  lista.append(...estado.entregas.map(({ jugadorId, puesto, tickets, premio, premioIcono }) => {
+    const fila = nodo('li', 'barracas-ticket barracas-entrega')
+    fila.dataset.ganador = puesto === 1
+    fila.append(nodo('span', 'barracas-puesto', puesto + 'º'),
+      nodo('strong', 'barracas-jugador', nombres.get(jugadorId)),
+      nodo('span', 'barracas-cuenta', premio ? premioIcono + ' ' + premio : 'Guarda sus tickets'),
+      nodo('span', 'barracas-cuenta', tickets + ' tickets' + (puesto === 1 ? ' · ¡Gana la noche!' : '')))
+    return fila
+  }))
+  panel.append(lista)
+  return { panel, actualizar() {} }
+}
+
+const ROTULOS = {
+  feria: 'Feria 2D · La selección de la tele no cambia la del móvil',
+  tickets: 'Tu visita en tickets',
+  tombola: 'La tómbola',
+  celebracion: '¡Entrega de premios!',
 }
 
 export function montar(contenedor, api) {
@@ -329,14 +386,16 @@ export function montar(contenedor, api) {
       if (!estado) return
       audio.actualizar(estado)
       rotulo.className = 'barracas-rotulo' + (estado.etapa === 'camellos' ? ' barracas-rotulo-camellos' : '')
-      rotulo.textContent = estado.etapa === 'feria' ? 'Feria 2D · La selección de la tele no cambia la del móvil' : estado.etapa === 'tickets' ? 'Tu visita en tickets'
-        : estado.nombreAtraccion + (estado.etapa === 'camellos' ? ' · ' + estado.segundos + ' s restantes' : '')
+      rotulo.textContent = ROTULOS[estado.etapa] ?? estado.nombreAtraccion +
+        (estado.etapa === 'camellos' ? ' · ' + estado.segundos + ' s restantes' : '')
+      if (estado.etapa === 'tombola') rotulo.textContent += ' · ' + estado.segundos + ' s'
       if (etapa !== estado.etapa) {
         etapa = estado.etapa
         clearInterval(pulsoAudio)
         pulsoAudio = etapa === 'feria' ? setInterval(audio.sincronizar, 180) : undefined
         vista = etapa === 'feria' ? montarFeria(estado, api) : etapa === 'dardos' ? montarDardos(estado)
-          : etapa === 'camellos' ? montarCamellos(estado) : montarTickets(estado, api)
+          : etapa === 'camellos' ? montarCamellos(estado) : etapa === 'tombola' ? montarTombola(estado)
+            : etapa === 'celebracion' ? montarCelebracion(estado) : montarTickets(estado, api)
         zona.replaceChildren(vista.panel)
       }
       vista.actualizar(estado)

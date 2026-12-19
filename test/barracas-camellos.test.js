@@ -119,7 +119,8 @@ test('una visita a Camellos con CPU registra disposición, ganador, tickets y ci
   assert.equal(cierres.length, 0)
   ahora += 7000
   juego.tick(ahora)
-  juego.tick(ahora + 1000)
+  assert.equal(estado().etapa, 'feria')
+  juego.onPlayerInput('m0', { tipo: INPUT.VOTO, valor: 'terminar' }, ahora)
   assert.equal(cierres.length, 1)
   assert.equal(cierres[0].length, 5)
 })

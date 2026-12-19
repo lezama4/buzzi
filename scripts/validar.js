@@ -138,6 +138,17 @@ export function validarQuienEsMasProbable(lista) {
   return validarLista(lista, 'texto', () => {})
 }
 
+// Comprueba los premios de broma de la tómbola de Barracas.
+export function validarPremios(lista) {
+  const errores = validarLista(lista, 'id', (elemento, error) => {
+    validarCampo(elemento, 'nombre', error)
+    validarCampo(elemento, 'icono', error)
+    if (!Number.isInteger(elemento.coste) || elemento.coste < 1 || elemento.coste > 40) error('coste debe ser un entero de 1 a 40')
+  })
+  if (Array.isArray(lista) && lista.length < 30) errores.push('hacen falta al menos 30 premios')
+  return errores
+}
+
 // Comprueba los retos de Foto reto.
 export function validarRetosFoto(lista) {
   return validarLista(lista, 'texto', () => {})
@@ -292,6 +303,7 @@ export const VALIDADORES = {
   'pictionary-equipos/palabras.json': validarPictionary,
   'dibuja-y-acierta/demo.json': validarPictionary,
   'foto-reto/retos.json': validarRetosFoto,
+  'barracas/premios.json': validarPremios,
   'foto-reto/demo.json': validarRetosFoto,
 }
 

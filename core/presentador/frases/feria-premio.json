@@ -1,0 +1,12 @@
+[
+  {"texto": "¡Premio para {nombre}! La envidia de toda la feria.", "tono": "animo"},
+  {"texto": "¡{nombre} se lleva un premio de los que no se olvidan! Aunque no se vea.", "tono": "chiste"},
+  {"texto": "¡Qué buena elección! Ese premio brilla más que las bombillas.", "tono": "animo"},
+  {"texto": "¡Aplausos para los premiados! Hoy la tómbola ha estado generosa.", "tono": "animo"},
+  {"texto": "¡{nombre} ya tiene premio y cara de felicidad! Vaya dos cosas buenas.", "tono": "animo"},
+  {"texto": "¡Premios entregados! Y sin hacer cola, que eso también es un lujo.", "tono": "chiste"},
+  {"texto": "¡Qué manera de gastar tickets, {nombre}! Con mucho estilo.", "tono": "animo"},
+  {"texto": "¡Ya están todos los premios en su sitio, que es el aire!", "tono": "chiste"},
+  {"texto": "¡Gran noche de feria! Hay premios para todos y risas de sobra.", "tono": "animo"},
+  {"texto": "¡Se acabó la feria! Mañana habrá otros premios disparatados.", "tono": "animo"}
+]

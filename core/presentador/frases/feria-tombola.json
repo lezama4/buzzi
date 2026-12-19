@@ -1,0 +1,12 @@
+[
+  {"texto": "¡La tómbola está abierta! Cambien sus tickets por premios de los buenos.", "tono": "animo"},
+  {"texto": "¡Pasen a la tómbola! Todos los premios son de mentira, pero la ilusión es de verdad.", "tono": "chiste"},
+  {"texto": "¡Atención, atención! Elijan premio con calma, que no se acaba el mundo.", "tono": "animo"},
+  {"texto": "¡Tómbola, tómbola! Aquí los premios no pesan nada y caben en cualquier bolsillo.", "tono": "chiste"},
+  {"texto": "¡Es la hora de gastar tickets! Gastar tickets es el mejor deporte del mundo.", "tono": "chiste"},
+  {"texto": "¡Pasen y vean la tómbola! Hoy hay premios que ni yo sé para qué sirven.", "tono": "chiste"},
+  {"texto": "¡Último puesto de la feria! Elige tu premio y guárdate un poco de suerte.", "tono": "animo"},
+  {"texto": "¡La tómbola gira que gira! Que cada cual elija lo que más le guste.", "tono": "animo"},
+  {"texto": "¡Cambio de tickets por tesoros inventados! Hagan cola, o no, que hay sitio.", "tono": "chiste"},
+  {"texto": "¡Bombo, platillo y premios! Elijan el que mejor les pegue.", "tono": "animo"}
+]

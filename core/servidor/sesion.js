@@ -73,6 +73,11 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
         const clave = clavePara(coleccion)
         if (guardar && colecciones.has(clave)) obtenerServicio().mostrado(clave, id)
       },
+      // Cuando un banco se agota (p. ej. los premios de la tómbola) se vuelve a empezar.
+      reiniciar(coleccion) {
+        const clave = clavePara(coleccion)
+        if (guardar && colecciones.has(clave)) obtenerServicio().reiniciar(clave)
+      },
       restante(coleccion, filtros) {
         const clave = clavePara(coleccion)
         return colecciones.has(clave) ? obtenerServicio().restante(guardar ? clave : `demo:${clave}`, filtros) : 0

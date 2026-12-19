@@ -251,7 +251,8 @@ export function montar(contenedor, { enviar }) {
       menu.hidden = enJuego
       taller.hidden = !enJuego
       const opciones = mando.opciones ?? []
-      if (etapa === 'feria' && estado.dirige && nuevo.yo?.control === 'sencillo' && opciones.length) {
+      if (((etapa === 'feria' && estado.dirige) || (etapa === 'tombola' && mando.modo === 'votar')) &&
+          nuevo.yo?.control === 'sencillo' && opciones.length) {
         if (!menuSencillo) menuSencillo = montarMenuSencillo(menu, enviar)
         anteriorMenu = null
         menuSencillo(opciones)
