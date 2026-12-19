@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { ACCION, FASE, MANDO } from '../compartido/eventos.js'
 import { adaptarMando } from '../entrada/mandos.js'
 import { crearPresentador } from '../presentador/index.js'
@@ -6,6 +7,7 @@ import { crearContenido } from './contenido/index.js'
 import { crearCpus } from './cpu.js'
 import { normalizarAccion } from '../entrada/acciones.js'
 import { crearCombinaciones } from '../../apps/buzzi/comparaciones.js'
+import { crearBancoPersonajes } from '../../apps/quien-es-quien/personajes.js'
 import { acumularTrazos } from '../entrada/dibujo.js'
 import { esRegistro } from './seguridad.js'
 
@@ -40,6 +42,8 @@ function cargarBancos(raiz) {
     const combinaciones = crearCombinaciones(id)
     colecciones.set(id + '/combinaciones', combinaciones.filter(c => c.verificado === true && c.fuente?.trim()))
   }
+  // Los personajes (dibujos SVG, nunca fotos) se sortean sin repetir entre sesiones.
+  colecciones.set('quien-es-quien/personajes', crearBancoPersonajes())
   return { colecciones, demos }
 }
 
@@ -75,6 +79,20 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
 
   return {
     ...adaptar(coleccion => coleccion, bancos.colecciones, true),
+    // Genera un tablero que no se haya jugado antes; la firma exacta queda en el historial.
+    recorrido(id, crear) {
+      const servicio = obtenerServicio()
+      const clave = 'recorridos/' + id
+      for (let intento = 0; intento < 16; intento++) {
+        const pista = crear()
+        const firma = createHash('sha256').update(JSON.stringify(pista)).digest('hex')
+        servicio.cargar(clave, [{ id: firma }])
+        if (!servicio.elegir(clave, 1).length) continue
+        servicio.mostrado(clave, firma)
+        return pista
+      }
+      throw new Error('No se pudo generar un recorrido nuevo')
+    },
     restanteMinijuego(id) {
       const colecciones = [...bancos.colecciones.keys()].filter(clave => clave.startsWith(bancoDe(id) + '/'))
       // Si un banco necesario se agota, el minijuego no debe arrancar sin contenido.
@@ -104,12 +122,12 @@ function ganadorDelPodio(marcador) {
 }
 
 export class Sesion {
-  constructor({ sala, apps, registro, partidaRapida, publicar = () => {}, liberar = () => {},
+  constructor({ sala, apps, registro, partidaRapida, dirDatos, publicar = () => {}, liberar = () => {},
     perfilesOcupados = () => [...sala.dispositivos.keys()],
     eventoHost = () => {}, eventoJugador = () => {}, ahora = () => performance.now(), aleatorio = Math.random, contenido }) {
     Object.assign(this, { sala, apps, registro, partidaRapida, publicar, liberar, eventoHost, eventoJugador, ahora, aleatorio })
     this.perfilesOcupados = perfilesOcupados
-    this.contenido = contenido ?? crearContenidoDeSesion({ aleatorio })
+    this.contenido = contenido ?? crearContenidoDeSesion({ aleatorio, dirSaves: dirDatos })
     this.fase = FASE.SALA
     this.seleccion = apps.keys().next().value ?? null
     this.app = null
@@ -400,6 +418,9 @@ export class Sesion {
       return 'Elige cuántos jugadores van a jugar.'
     }
     if (this.cpus.length && !this.admiteCpu(cantidad)) return 'Esta selección no admite CPU.'
+    if (manifest.id === 'quien-es-quien' && (this.contenido.restante?.('quien-es-quien/personajes') ?? 0) < 2) {
+      return 'No quedan dos personajes secretos nuevos. Reinicia el historial para volver a jugar.'
+    }
     const plan = this.planBuzzi(cantidad)
     if (plan) return plan.error ?? (plan.juegos.length ? null : 'No hay minijuegos compatibles con esta selección.')
     if (Clase.elegirMinijuegos && !Clase.elegirMinijuegos(this.registro, this.partidaRapida, cantidad, this.opciones,
@@ -444,7 +465,7 @@ export class Sesion {
   jugar() {
     const humanos = this.humanosElegidos.filter(jugador => jugador.conectado)
     // Si alguien se desconecta durante la explicación, tampoco se juega en solitario.
-    if (this.app.manifest.id === 'bingo' && humanos.length === 1 && !this.cpus.length) {
+    if (['bingo', 'quien-es-quien'].includes(this.app.manifest.id) && humanos.length === 1 && !this.cpus.length) {
       this.cpus = crearCpus([{ dificultad: 'normal' }])
     }
     this.errorPreparacion = this.validarPreparacion(humanos.length)
@@ -465,6 +486,7 @@ export class Sesion {
         sala: { jugadores, fase: FASE.SALA }, registro: this.registro, partidaRapida: this.partidaRapida,
         jugadores: () => jugadores.map(jugador => ({ ...jugador })),
         contenido: this.contenido,
+        recorrido: crear => this.contenido.recorrido(manifest.id, crear),
         sumarPuntos: (id, puntos) => {
           const jugador = jugadores.find(jugador => jugador.id === id)
           if (vigente() && jugador && Number.isFinite(puntos)) jugador.puntos += puntos

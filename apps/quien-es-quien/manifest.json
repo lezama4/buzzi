@@ -3,28 +3,31 @@
   "nombre": "Quién es quién",
   "icono": "🕵️",
   "descripcion_corta": "Adivina el personaje con preguntas de sí o no.",
-  "estado": "proximamente",
+  "estado": "disponible",
   "jugadores_min": 1,
   "jugadores_max": 5,
   "admite_cpu": true,
   "modos_por_numero_de_jugadores": {
     "1": "con CPU",
-    "2-5": "normal"
+    "2": "duelo",
+    "3-5": "dos equipos"
   },
-  "duracion_aprox": 90,
-  "admite_equipos": false,
+  "duracion_aprox": 180,
+  "admite_equipos": true,
   "usa_contenido": false,
   "acciones": {
-    "accion": {
-      "normal": "boton",
+    "voto": {
+      "normal": "tablero",
       "sencillo": "boton",
-      "movimiento": "boton"
+      "movimiento": "tablero"
     }
   },
   "explicacion": [
-    "Mira la tele para descubrir cómo jugar.",
-    "Usa tu mando para participar."
+    "Tu personaje secreto solo aparece en tu mando. Pregunta por el del rival y escucha si la respuesta es sí o no.",
+    "Toca las caras de tu tablero para bajar o restaurar descartes.",
+    "Si crees saber la respuesta, elige una cara para adivinar. Si fallas, gana el otro lado."
   ],
-  "explicacion_corta": "Mira la tele y prepara tu mando.",
-  "frase_mando": "Mira la tele y pulsa «Entendido» para empezar."
+  "explicacion_corta": "Pregunta, descarta y adivina al personaje del rival.",
+  "frase_mando": "Prepara tu tablero y pulsa «Entendido».",
+  "demo": { "segundos": 8 }
 }

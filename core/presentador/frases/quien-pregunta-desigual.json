@@ -1,0 +1,10 @@
+[
+  { "texto": "Ese rasgo reparte las caras de forma desigual. Probad otra comparación en el próximo turno.", "tono": "animo" },
+  { "texto": "Hay preguntas que dividen el tablero en grupos más parecidos. ¡Podéis probar otra!", "tono": "animo" },
+  { "texto": "Con otro rasgo quizá se formen dos grupos de tamaño parecido. ¡Seguid buscando!", "tono": "animo" },
+  { "texto": "Esta vez un grupo es más grande. Buscad otra manera de separar las caras.", "tono": "animo" },
+  { "texto": "Cada pregunta ayuda a practicar. En la próxima, intentad repartir mejor el tablero.", "tono": "animo" },
+  { "texto": "Mirad el tablero completo: un rasgo más repartido puede dar una pregunta útil.", "tono": "animo" },
+  { "texto": "¡Ánimo! Comparad rasgos hasta encontrar uno que divida mejor a los personajes.", "tono": "animo" },
+  { "texto": "A veces se aprende mucho cambiando la pregunta. Probad con otra forma de agrupar las caras.", "tono": "animo" }
+]
