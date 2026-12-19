@@ -13,6 +13,8 @@
   --tam-pequeno: clamp(1.2rem, 1.67vw, 2.1rem);    /* 32 px: nunca menos */
 }
 
+/* La tele nunca hace scroll: lo que no quepa lo encoge ajustarEscena() (host.js). */
+html { overflow: hidden; }
 body {
   margin: 0;
   background: var(--noche);
@@ -416,11 +418,10 @@ footer small { font-size: 1em; }
 }
 .boton-escena:disabled { opacity: .5; cursor: default; box-shadow: none; }
 .acciones-escena { display: flex; flex-wrap: wrap; gap: .45em; margin-top: .55em; }
+/* Todas las apps a la vista en dos filas: una lista con scroll no se puede manejar desde el sofá. */
 #lista-apps {
   display: grid;
-  max-block-size: 32vh;
-  overflow-y: auto;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: .45em;
   padding: .3em;
   margin: .55em 0;
@@ -429,8 +430,9 @@ footer small { font-size: 1em; }
 .tarjeta-app {
   display: grid;
   gap: .1em;
-  min-height: 6em;
-  padding: .6em .8em;
+  min-height: 4.6em;
+  padding: .35em .6em;
+  overflow-wrap: anywhere;
   border: 3px solid #323d8c;
   border-radius: .8em;
   background: var(--panel);
@@ -442,7 +444,7 @@ footer small { font-size: 1em; }
   transform: scale(1.04);
 }
 .tarjeta-app[aria-disabled="true"] { opacity: .55; }
-.icono-app { font-size: 2.6em; line-height: 1.1; }
+.icono-app { font-size: 2.2em; line-height: 1.1; }
 .tarjeta-app small, #aviso-minijuegos { color: var(--suave); }
 .preparacion {
   display: grid;
@@ -462,17 +464,16 @@ footer small { font-size: 1em; }
 .preparacion label { display: block; min-height: 1.35em; }
 /* Con once minijuegos, una sola columna dejaba el botón Continuar fuera de la tele. */
 .preparar:has(#seleccion-minijuegos:not([hidden])) {
-  font-size: clamp(1.25rem, 2.45vh, 1.75rem);
+  font-size: clamp(1.25rem, 3.1vh, 2.1rem);
 }
 .preparar:has(#seleccion-minijuegos:not([hidden])) h2 { font-size: 5.5vh; }
 .preparar:has(#seleccion-minijuegos:not([hidden])) .boton-escena { font-size: 1.15em; }
-.preparacion:has(#seleccion-minijuegos:not([hidden])) { grid-template-columns: 1fr 2fr; }
+.preparacion:has(#seleccion-minijuegos:not([hidden])) { grid-template-columns: 1fr 3fr; }
+/* Los 24 minijuegos a la vista en tres columnas: sin lista con scroll. */
 #lista-minijuegos {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .16em .5em;
-  max-height: 26vh;
-  overflow: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .1em .5em;
   padding: .25em;
 }
 /* Casilla grande: a 3 m la nativa (14 px) no se ve */

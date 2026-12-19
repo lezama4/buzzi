@@ -75,6 +75,27 @@ function escenaActual() {
   return estado?.fase
 }
 
+// Red de seguridad: si la escena visible no cabe en la tele, se encoge hasta que quepa (nunca hay scroll).
+// Dentro de una misma vista solo reduce, para no bailar; al cambiar de vista o de ventana vuelve a 1.
+function ajustarEscena() {
+  const escena = vistas[escenaActual()]
+  if (!escena || escena.hidden) return
+  for (let intento = 0; intento < 4; intento++) {
+    const sobra = document.documentElement.scrollHeight - window.innerHeight
+    if (sobra <= 1) return
+    const alto = escena.getBoundingClientRect().height
+    const actual = Number(escena.style.zoom) || 1
+    // Por debajo de 0,55 el texto ya no se leería desde el sofá: mejor recortar que encoger más.
+    const nuevo = Math.max(.55, actual * (alto - sobra - 2) / alto)
+    if (nuevo >= actual) return
+    escena.style.zoom = nuevo.toFixed(3)
+  }
+}
+
+function reiniciarAjuste() {
+  for (const seccion of Object.values(vistas)) seccion.style.zoom = ''
+}
+
 function pintarSala({ sala, urls, ips, ipElegida, jugadores }) {
   el('codigo-sala').textContent = sala
   el('url-sala').textContent = urls.play
@@ -571,6 +592,7 @@ function cambiarVista(juego) {
   const escena = escenaActual()
   if ([FASE.SALA, FASE.MENU, FASE.PREPARAR].includes(escena)) ocultarMensajePresentador()
   else if (!mensajePresentador.hidden) animar(micro, 'hablar')
+  reiniciarAjuste()
   for (const [fase, seccion] of Object.entries(vistas)) seccion.hidden = fase !== escena
   plato.dataset.fase = escena
   el('ayuda-teclado').textContent = [FASE.MENU, FASE.PREPARAR].includes(escena)
@@ -713,6 +735,13 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
     if (avisoPlanBuzzi.textContent !== textoPlan) avisoPlanBuzzi.textContent = textoPlan
   }
   if (escenaActual() === FASE.JUGANDO && juego) vistaJuego?.modulo?.actualizar?.(juego.estado)
+  ajustarEscena()
+})
+// El plató solo cambia de alto cuando algo desborda (mide 100vh como mínimo) o cambia la ventana.
+new ResizeObserver(ajustarEscena).observe(plato)
+window.addEventListener('resize', () => {
+  reiniciarAjuste()
+  ajustarEscena()
 })
 
 socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
