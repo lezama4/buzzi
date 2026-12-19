@@ -93,3 +93,9 @@
 .juego-semaforo.semaforo-demo .resultados-semaforo {
   columns: 1;
 }
+
+/* Con 3 o más atriles el semáforo grande del shell provocaba barra de desplazamiento en la tele. */
+.plato .juego-semaforo.juego-semaforo .luces-semaforo:not([hidden]) {
+  width: clamp(3.5rem, 8vh, 5.5rem);
+  margin: 0.3rem auto;
+}

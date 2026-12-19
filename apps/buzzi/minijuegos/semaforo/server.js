@@ -93,7 +93,8 @@ export default class Semaforo extends JuegoBase {
     } else {
       if (t >= this.hasta) return
       const ventaja = jugador.nivel === NIVEL.NINO ? VENTAJA_NINO_MS : 0
-      const ms = Math.max(0, t - this.verdeDesde - ventaja)
+      // Se redondea a milisegundos enteros: la tele los muestra tal cual.
+      const ms = Math.max(0, Math.round(t - this.verdeDesde - ventaja))
       this.pulsaciones.set(jugadorId, { jugadorId, t, ms, enRojo: false })
       this.ctx.eventoHost('sonido', { nombre: 'pulsar' })
       this.ctx.eventoHost('atril', { jugadorId, efecto: 'iluminar' })

@@ -4,7 +4,7 @@ function elemento(tag, texto = '') {
   return nodo
 }
 
-function crearVista(contenedor, nombre) {
+function crearVista(contenedor, nombre, todos = () => []) {
   const ronda = elemento('h3')
   ronda.className = 'ronda-semaforo'
   const indicacion = elemento('p')
@@ -38,7 +38,9 @@ function crearVista(contenedor, nombre) {
       semaforo.hidden = mostrarResultados
       semaforo.dataset.luz = luz
       lista.hidden = !mostrarResultados
-      lista.replaceChildren(...(mostrarResultados ? resultados.map(({ jugadorId, ms, puntos, enRojo, empate }) => {
+      // Quien no pulsó en toda la ronda también sale, para que nadie piense que falla algo.
+      const sinPulsar = mostrarResultados ? todos().filter(id => !resultados.some(({ jugadorId }) => jugadorId === id)) : []
+      lista.replaceChildren(...(mostrarResultados ? [...resultados.map(({ jugadorId, ms, puntos, enRojo, empate }) => {
         const tiempo = enRojo ? 'Pulsó en rojo' : empate ? '¡Empate técnico! · ' + ms + ' ms' : ms + ' ms'
         const fila = elemento('li')
         fila.append(
@@ -47,7 +49,11 @@ function crearVista(contenedor, nombre) {
           elemento('strong', (puntos > 0 ? '+' : '') + puntos + ' pts'),
         )
         return fila
-      }) : []))
+      }), ...sinPulsar.map(id => {
+        const fila = elemento('li')
+        fila.append(elemento('span', nombre(id)), elemento('span', 'No pulsó'), elemento('strong', '0 pts'))
+        return fila
+      })] : []))
     },
     desmontar() {
       contenedor.replaceChildren()
@@ -60,7 +66,7 @@ export function montar(contenedor, api = {}) {
   // shortcut: los atriles solo exponen texto, usar datos de jugador si el shell los expone.
   const nombre = id => atriles?.get(id)?.textContent
     .replace(/ · -?\d+(?:\.\d+)? pts(?: · Anfitrión)?(?: · Sin conexión)?$/, '') || 'Jugador'
-  const vista = crearVista(contenedor, nombre)
+  const vista = crearVista(contenedor, nombre, () => [...(atriles?.keys() ?? [])])
   let ronda
   function limpiarAtriles() {
     for (const atril of atriles?.values() ?? []) delete atril.dataset.efecto

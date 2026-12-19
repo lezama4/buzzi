@@ -22,6 +22,8 @@
   border: 2px solid #5363ad;
   border-radius: .6em;
   background: #192450;
+  /* Legible desde el sofá: los toques son lo que miran los jugadores. */
+  font-size: clamp(1.3rem, 2.2vw, 2.2rem);
 }
 .juego-machaca-boton .machaca-toques strong {
   display: block;
