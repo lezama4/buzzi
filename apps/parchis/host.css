@@ -1,0 +1,19 @@
+.app-parchis .parchis-escena { box-sizing: border-box; height: 44vh; display: flex; gap: 1.2vw; padding: 1vh 1vw; border: 1px solid #ffc96566; border-radius: 1rem; color: #fff8eb; background: radial-gradient(circle at 20% 5%, #523960, #101a33 75%); }
+.app-parchis .parchis-tablero { flex: 0 1 43vh; min-width: 0; height: 100%; }
+.app-parchis .parchis-tablero svg { display: block; width: 100%; height: 100%; }
+.app-parchis .parchis-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4vh; }
+.app-parchis .parchis-etiqueta { margin: 0; color: #d3c8b7; font-size: 1.6vh; letter-spacing: .12em; }
+.app-parchis .parchis-turno { margin: 0; font-size: 3.2vh; }
+.app-parchis .parchis-dado { display: grid; place-items: center; width: 7vh; height: 7vh; border-radius: 1rem; color: #22213a; background: #fff5d9; font-size: 4vh; font-weight: 900; box-shadow: 0 .4rem #aa927c; }
+.app-parchis .parchis-mensaje { margin: .4vh 0; font-size: 2vh; text-align: center; }
+.app-parchis .parchis-jugadores { width: min(100%, 30rem); display: grid; gap: .3vh; }
+.app-parchis .parchis-jugador { display: flex; gap: .5rem; justify-content: space-between; padding: .3vh .6vw; border-radius: .4rem; background: #ffffff10; font-size: 1.7vh; }
+.app-parchis .parchis-color { display: block; width: 1.3em; height: 1.3em; flex: none; }
+.app-parchis.parchis-demo .parchis-escena { height: 23vh; padding: .3rem; }
+.app-parchis.parchis-demo .parchis-tablero { flex-basis: 21vh; }
+.app-parchis.parchis-demo .parchis-panel { gap: .1vh; }
+.app-parchis.parchis-demo .parchis-dado { width: 4vh; height: 4vh; font-size: 2.4vh; }
+.app-parchis.parchis-demo .parchis-turno { font-size: 1.8vh; }
+.app-parchis.parchis-demo .parchis-etiqueta,.app-parchis.parchis-demo .parchis-mensaje,.app-parchis.parchis-demo .parchis-jugador { font-size: 1.2vh; }
+.app-parchis:not(.parchis-demo) .parchis-escena { height: 55vh; }
+.app-parchis:not(.parchis-demo) .parchis-tablero { flex-basis: 54vh; }

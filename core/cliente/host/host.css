@@ -158,6 +158,8 @@ footer small { font-size: 1em; }
 .explicacion:has(.demo-juego[hidden]) .bocadillo { grid-column: 1 / -1; }
 .partida { text-align: center; }
 .partida h2 { margin-bottom: .15em; }
+.partida:has(.app-parchis) #titulo-partida { font-size: 4vh; }
+.preparar:has(#opciones-parchis:not([hidden])) { font-size: clamp(1.25rem, 2.8vh, 2rem); }
 
 .presentador {
   grid-area: 3 / 2;
