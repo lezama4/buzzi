@@ -14,6 +14,7 @@ import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint
 import { directorioDatos } from './datos.js'
 import { crearFotos } from './fotos.js'
 import { montarAdmin } from './admin.js'
+import { montarAudio } from './audio.js'
 import { Sesion } from './sesion.js'
 import { crearMedidor } from './latencia.js'
 import { ipsLan } from './red.js'
@@ -73,6 +74,7 @@ export async function arrancar({
   })
 
   montarAdmin(app, { dirDatos, version, obtenerEstado: () => estadoSupervisor, obtenerSala: () => salaActiva, supervisor: () => enviarIPC({ tipo: 'estado-supervisor' }), enviar: { disponible: () => typeof process.send === 'function' && process.connected, rollback: () => enviarIPC({ tipo: 'rollback' }) } })
+  montarAudio(app, { obtenerSala: () => salaActiva })
   for (const vista of ['host', 'play']) {
     app.get(`/${vista}`, (_req, res) => res.sendFile(join(cliente, vista, 'index.html')))
   }

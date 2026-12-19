@@ -374,3 +374,22 @@ select {
 .mando .mando-sencillo .elegir-color { color: #0b1030; }
 .mando .mando-sencillo .elegir-color:disabled { color: #9aa3c7; }
 .posicion-opcion { margin: 0; color: #aab4d4; }
+
+/* Mando de grabación (micrófono o grabadora del móvil) */
+.mando-grabar { display: grid; gap: 0.9rem; }
+.mando-grabar .grab-estado { margin: 0; min-height: 1.6em; color: #c9d1ff; font-size: 1.15rem; font-weight: 600; }
+.mando-grabar .grab-boton {
+  display: grid;
+  place-items: center;
+  min-height: 7rem;
+  padding: 0.65rem 0.85rem;
+  border: 0;
+  border-bottom: 0.4rem solid #8b1f1a;
+  border-radius: 1.4rem;
+  background: var(--rojo);
+  color: #fff;
+  font-size: 1.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mando-grabar .grab-sin { min-height: 3.2rem; font-size: 1.05rem; background: #2a3166; }

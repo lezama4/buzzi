@@ -10,6 +10,7 @@ import { crearCombinaciones } from '../../apps/buzzi/comparaciones.js'
 import { crearBancoPersonajes } from '../../apps/quien-es-quien/personajes.js'
 import { acumularTrazos } from '../entrada/dibujo.js'
 import { esRegistro } from './seguridad.js'
+import { crearAudio } from './audio.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
 const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
@@ -137,6 +138,8 @@ export class Sesion {
     this.seleccionManual = false
     this.opciones = opcionesIniciales()
     this.entendidos = new Set()
+    // Clips de micrófono de la partida en curso: solo en memoria y se borran al cerrar.
+    this.audio = crearAudio()
     this.appsJugadas = new Set()
     this.memoriaApps = new Map()
     this.marcador = []
@@ -486,6 +489,7 @@ export class Sesion {
         sala: { jugadores, fase: FASE.SALA }, registro: this.registro, partidaRapida: this.partidaRapida,
         jugadores: () => jugadores.map(jugador => ({ ...jugador })),
         contenido: this.contenido,
+        audio: this.audio,
         recorrido: crear => this.contenido.recorrido(manifest.id, crear),
         sumarPuntos: (id, puntos) => {
           const jugador = jugadores.find(jugador => jugador.id === id)
@@ -546,6 +550,7 @@ export class Sesion {
   }
 
   cerrar() {
+    this.audio.limpiar()
     this.presentador.limpiar()
     const juego = this.juego
     this.juego = null
@@ -592,6 +597,16 @@ export class Sesion {
   input(jugadorId, input, t) {
     if (this.fase !== FASE.JUGANDO || this.espectador(jugadorId)) return
     this.llamar('onPlayerInput', juego => juego.onPlayerInput(jugadorId, input, t))
+  }
+
+  // El minijuego decide si ahora quiere el clip de este jugador (por ejemplo, solo mientras graba).
+  aceptaAudio(jugadorId) {
+    return this.fase === FASE.JUGANDO && !this.espectador(jugadorId) &&
+      this.llamar('aceptaAudio', juego => juego.aceptaAudio?.(jugadorId)) === true
+  }
+
+  recibirAudio(jugadorId, clip) {
+    this.llamar('audio', juego => juego.audio?.(jugadorId, clip))
   }
 
   trazos(jugadorId, trazos, t, ronda) {

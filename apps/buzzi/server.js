@@ -315,6 +315,7 @@ export default class Partida extends JuegoBase {
       },
       jugadores: () => this.jugadores(),
       contenido: this.ctx.contenido?.paraMinijuego(meta.id, prueba),
+      audio: this.ctx.audio,
       sumarPuntos: (jugadorId, puntos, _motivo) => {
         if (!vigente() || prueba || !Number.isFinite(puntos)) return
         const jugador = this.sala.jugadores.find(jugador => jugador.id === jugadorId)
@@ -352,6 +353,8 @@ export default class Partida extends JuegoBase {
     const ronda = this.ronda
     // Invalida el ctx antes de end() para impedir un cierre recursivo.
     this.ronda = null
+    // Los clips de voz no sobreviven al minijuego que los pidió.
+    this.ctx.audio?.limpiar()
     if (!ronda?.juego) return true
     return this.llamarJuego('end', () => {
       ronda.juego.end()
@@ -397,6 +400,14 @@ export default class Partida extends JuegoBase {
       limpio.valor = limpio.valor.slice(0, maxLength)
     }
     this.llamarJuego('onPlayerInput', () => juego.onPlayerInput(jugadorId, limpio, t))
+  }
+
+  aceptaAudio(jugadorId) {
+    return this.fase === FASE.JUGANDO && this.ronda?.juego?.aceptaAudio?.(jugadorId) === true
+  }
+
+  audio(jugadorId, clip) {
+    if (this.fase === FASE.JUGANDO) this.ronda?.juego?.onAudio?.(jugadorId, clip)
   }
 
   trazos(jugadorId, trazos, t) {

@@ -204,7 +204,37 @@ function validarEstimaciones(lista) {
   })
 }
 
+// Canciones de Tararea: título conocido más tres falsas del mismo estilo.
+export function validarCanciones(lista) {
+  return validarLista(lista, 'titulo', (elemento, error) => {
+    validarCampo(elemento, 'id', error)
+    validarCampo(elemento, 'estilo', error)
+    if (validarTextos(elemento.falsas, 3, 'falsas', error) && esTexto(elemento.titulo) &&
+        elemento.falsas.some(falsa => normalizar(falsa) === normalizar(elemento.titulo))) {
+      error('las falsas deben ser distintas del título')
+    }
+  })
+}
+
+// Voces de Voces locas (viven en voces.js, no en un JSON de contenido) y sus frases.
+export function validarVoces(lista) {
+  return validarLista(lista, 'id', (elemento, error) => {
+    for (const campo of ['nombre', 'icono', 'consejo']) validarCampo(elemento, campo, error)
+  })
+}
+
+export function validarFrasesVoces(lista) {
+  return validarLista(lista, 'texto', (elemento, error) => {
+    validarCampo(elemento, 'id', error)
+    if (esTexto(elemento.texto) && elemento.texto.length > 90) error('la frase debe ser corta (90 caracteres)')
+  })
+}
+
 export const VALIDADORES = {
+  'tararea/canciones.json': validarCanciones,
+  'tararea/demo.json': validarCanciones,
+  'voces-locas/frases.json': validarFrasesVoces,
+  'voces-locas/demo.json': validarFrasesVoces,
   'se-acerca-mas/preguntas.json': validarEstimaciones,
   'se-acerca-mas/demo.json': validarEstimaciones,
   'pictionary-equipos/demo.json': validarPictionary,

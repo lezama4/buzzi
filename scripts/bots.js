@@ -107,6 +107,26 @@ export function elegirInput(mando, azar) {
   return null
 }
 
+// WAV mono de 0,1 s (un tono suave): el clip más pequeño que acepta POST /api/audio.
+export function wavDePrueba(frecuencia = 440) {
+  const muestras = 800
+  const datos = Buffer.alloc(44 + muestras)
+  datos.write('RIFF', 0)
+  datos.writeUInt32LE(36 + muestras, 4)
+  datos.write('WAVEfmt ', 8)
+  datos.writeUInt32LE(16, 16)
+  datos.writeUInt16LE(1, 20)
+  datos.writeUInt16LE(1, 22)
+  datos.writeUInt32LE(8000, 24)
+  datos.writeUInt32LE(8000, 28)
+  datos.writeUInt16LE(1, 32)
+  datos.writeUInt16LE(8, 34)
+  datos.write('data', 36)
+  datos.writeUInt32LE(muestras, 40)
+  for (let i = 0; i < muestras; i++) datos[44 + i] = 128 + Math.round(40 * Math.sin(2 * Math.PI * frecuencia * i / 8000))
+  return datos
+}
+
 function trazoDePrueba(indice, ronda) {
   return [{
     id: 'bot-' + indice + '-' + ronda.toString(36),
@@ -292,6 +312,8 @@ export async function jugarPartida(opciones = {}) {
       const reaccion = crearReaccion(config.semilla, indice)
       let secuencia = 0
       let dibujoEnviado
+      let audioEnviado
+      let token
       bots.push(bot)
 
       function recibirEstado(estado) {
@@ -318,16 +340,25 @@ export async function jugarPartida(opciones = {}) {
         const pulsador = mando.modo === MANDO.PULSADOR
         const entendido = mando.modo === MANDO.ENTENDIDO
         const dibujo = mando.modo === MANDO.DIBUJAR && Number.isSafeInteger(ronda) && dibujoEnviado !== ronda
+        const grabacion = mando.modo === MANDO.GRABAR && audioEnviado !== mando.clave
         const input = config.app === 'quien-es-quien' && mando.modo === MANDO.VOTAR
           ? elegirCara(bot.estado, azar)
           : elegirInput(mando, azar)
-        if (!entendido && !dibujo && !input) return
+        if (!entendido && !dibujo && !grabacion && !input) return
         const espera = pulsador ? reaccion(reintento) + (config.lento ? 200 : 0)
           : config.lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
         bot.pendiente = programar(() => {
           bot.pendiente = null
           if (entendido) socket.emit(EV.JUGADOR_ENTENDIDO, {})
-          else if (dibujo) {
+          else if (grabacion) {
+            audioEnviado = mando.clave
+            // Los clips van por HTTP, no por Socket.IO: igual que el móvil real.
+            fetch(origen + '/api/audio', {
+              method: 'POST',
+              headers: { 'Content-Type': 'audio/wav', 'X-Sala': sala.sala, 'X-Jugador': perfil.id, 'X-Token': token },
+              body: wavDePrueba(300 + 80 * indice),
+            }).catch(() => {})
+          } else if (dibujo) {
             dibujoEnviado = ronda
             socket.emit(EV.DIBUJO_TRAZOS, { trazos: trazoDePrueba(indice, ronda), ronda, seq: ++secuencia })
           }
@@ -341,6 +372,7 @@ export async function jugarPartida(opciones = {}) {
         sala: sala.sala, perfilId: perfil.id,
       })
       if (!ack.ok) throw new Error(`No se pudo unir ${perfil.nombre}: ${ack.error}`)
+      token = ack.tokenDispositivo
       empezar()
     }
     const vigilancia = setInterval(() => {

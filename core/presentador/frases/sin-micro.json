@@ -1,0 +1,10 @@
+[
+  { "texto": "El micro de {nombre} se ha puesto tímido. Pasamos al siguiente turno sin drama.", "tono": "chiste" },
+  { "texto": "Sin audio no hay concierto. {nombre}, la próxima vez te escuchamos.", "tono": "animo" },
+  { "texto": "Parece que el micro de {nombre} se ha ido a dar un paseo. Seguimos.", "tono": "chiste" },
+  { "texto": "Hoy no nos llega tu voz, {nombre}. Nos llevamos la ilusión y seguimos.", "tono": "animo" },
+  { "texto": "El silencio de {nombre} ha sido digno de un museo. Siguiente ronda.", "tono": "chiste" },
+  { "texto": "Un turno sin música. {nombre}, tú ganas por discreción.", "tono": "chiste" },
+  { "texto": "Los micrófonos también necesitan descanso. Vamos a lo siguiente.", "tono": "chiste" },
+  { "texto": "Sin problema, {nombre}: votar también es un arte. Adelante.", "tono": "animo" }
+]

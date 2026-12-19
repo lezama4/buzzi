@@ -1,0 +1,432 @@
+[
+  {
+    "id": "cumpleanos-feliz",
+    "titulo": "Cumpleaños feliz",
+    "estilo": "infantil",
+    "falsas": [
+      "Un elefante se balanceaba",
+      "Antón Pirulero",
+      "Que llueva, que llueva"
+    ]
+  },
+  {
+    "id": "los-pollitos-dicen",
+    "titulo": "Los pollitos dicen",
+    "estilo": "infantil",
+    "falsas": [
+      "Estrellita, ¿dónde estás?",
+      "Susanita tiene un ratón",
+      "Pimpón"
+    ]
+  },
+  {
+    "id": "debajo-de-un-boton",
+    "titulo": "Debajo de un botón",
+    "estilo": "infantil",
+    "falsas": [
+      "Cucú, cantaba la rana",
+      "Cinco lobitos",
+      "El cocherito leré"
+    ]
+  },
+  {
+    "id": "un-elefante-se-balanceaba",
+    "titulo": "Un elefante se balanceaba",
+    "estilo": "infantil",
+    "falsas": [
+      "El patio de mi casa",
+      "Sobre el puente de Aviñón",
+      "La araña pequeñita"
+    ]
+  },
+  {
+    "id": "estrellita-donde-estas",
+    "titulo": "Estrellita, ¿dónde estás?",
+    "estilo": "infantil",
+    "falsas": [
+      "Antón Pirulero",
+      "Que llueva, que llueva",
+      "En la granja de mi tío"
+    ]
+  },
+  {
+    "id": "cucu-cantaba-la-rana",
+    "titulo": "Cucú, cantaba la rana",
+    "estilo": "infantil",
+    "falsas": [
+      "Susanita tiene un ratón",
+      "Pimpón",
+      "Baby Shark"
+    ]
+  },
+  {
+    "id": "el-patio-de-mi-casa",
+    "titulo": "El patio de mi casa",
+    "estilo": "infantil",
+    "falsas": [
+      "Cinco lobitos",
+      "El cocherito leré",
+      "Al pasar la barca"
+    ]
+  },
+  {
+    "id": "anton-pirulero",
+    "titulo": "Antón Pirulero",
+    "estilo": "infantil",
+    "falsas": [
+      "Sobre el puente de Aviñón",
+      "La araña pequeñita",
+      "Cumpleaños feliz"
+    ]
+  },
+  {
+    "id": "susanita-tiene-un-raton",
+    "titulo": "Susanita tiene un ratón",
+    "estilo": "infantil",
+    "falsas": [
+      "Que llueva, que llueva",
+      "En la granja de mi tío",
+      "Los pollitos dicen"
+    ]
+  },
+  {
+    "id": "cinco-lobitos",
+    "titulo": "Cinco lobitos",
+    "estilo": "infantil",
+    "falsas": [
+      "Pimpón",
+      "Baby Shark",
+      "Debajo de un botón"
+    ]
+  },
+  {
+    "id": "sobre-el-puente-de-avinon",
+    "titulo": "Sobre el puente de Aviñón",
+    "estilo": "infantil",
+    "falsas": [
+      "El cocherito leré",
+      "Al pasar la barca",
+      "Un elefante se balanceaba"
+    ]
+  },
+  {
+    "id": "que-llueva-que-llueva",
+    "titulo": "Que llueva, que llueva",
+    "estilo": "infantil",
+    "falsas": [
+      "La araña pequeñita",
+      "Cumpleaños feliz",
+      "Estrellita, ¿dónde estás?"
+    ]
+  },
+  {
+    "id": "pimpon",
+    "titulo": "Pimpón",
+    "estilo": "infantil",
+    "falsas": [
+      "En la granja de mi tío",
+      "Los pollitos dicen",
+      "Cucú, cantaba la rana"
+    ]
+  },
+  {
+    "id": "el-cocherito-lere",
+    "titulo": "El cocherito leré",
+    "estilo": "infantil",
+    "falsas": [
+      "Baby Shark",
+      "Debajo de un botón",
+      "El patio de mi casa"
+    ]
+  },
+  {
+    "id": "la-arana-pequenita",
+    "titulo": "La araña pequeñita",
+    "estilo": "infantil",
+    "falsas": [
+      "Al pasar la barca",
+      "Un elefante se balanceaba",
+      "Antón Pirulero"
+    ]
+  },
+  {
+    "id": "en-la-granja-de-mi-tio",
+    "titulo": "En la granja de mi tío",
+    "estilo": "infantil",
+    "falsas": [
+      "Cumpleaños feliz",
+      "Estrellita, ¿dónde estás?",
+      "Susanita tiene un ratón"
+    ]
+  },
+  {
+    "id": "baby-shark",
+    "titulo": "Baby Shark",
+    "estilo": "infantil",
+    "falsas": [
+      "Los pollitos dicen",
+      "Cucú, cantaba la rana",
+      "Cinco lobitos"
+    ]
+  },
+  {
+    "id": "al-pasar-la-barca",
+    "titulo": "Al pasar la barca",
+    "estilo": "infantil",
+    "falsas": [
+      "Debajo de un botón",
+      "El patio de mi casa",
+      "Sobre el puente de Aviñón"
+    ]
+  },
+  {
+    "id": "campana-sobre-campana",
+    "titulo": "Campana sobre campana",
+    "estilo": "navidad",
+    "falsas": [
+      "Noche de paz",
+      "Jingle Bells",
+      "El tamborilero"
+    ]
+  },
+  {
+    "id": "noche-de-paz",
+    "titulo": "Noche de paz",
+    "estilo": "navidad",
+    "falsas": [
+      "Los peces en el río",
+      "Arre, borriquito",
+      "Blanca Navidad"
+    ]
+  },
+  {
+    "id": "los-peces-en-el-rio",
+    "titulo": "Los peces en el río",
+    "estilo": "navidad",
+    "falsas": [
+      "Jingle Bells",
+      "El tamborilero",
+      "Campana sobre campana"
+    ]
+  },
+  {
+    "id": "jingle-bells",
+    "titulo": "Jingle Bells",
+    "estilo": "navidad",
+    "falsas": [
+      "Arre, borriquito",
+      "Blanca Navidad",
+      "Noche de paz"
+    ]
+  },
+  {
+    "id": "arre-borriquito",
+    "titulo": "Arre, borriquito",
+    "estilo": "navidad",
+    "falsas": [
+      "El tamborilero",
+      "Campana sobre campana",
+      "Los peces en el río"
+    ]
+  },
+  {
+    "id": "el-tamborilero",
+    "titulo": "El tamborilero",
+    "estilo": "navidad",
+    "falsas": [
+      "Blanca Navidad",
+      "Noche de paz",
+      "Jingle Bells"
+    ]
+  },
+  {
+    "id": "blanca-navidad",
+    "titulo": "Blanca Navidad",
+    "estilo": "navidad",
+    "falsas": [
+      "Campana sobre campana",
+      "Los peces en el río",
+      "Arre, borriquito"
+    ]
+  },
+  {
+    "id": "himno-de-la-champions",
+    "titulo": "Himno de la Champions",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Los Simpson",
+      "La Pantera Rosa",
+      "Pokémon"
+    ]
+  },
+  {
+    "id": "tema-de-harry-potter",
+    "titulo": "Tema de Harry Potter",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Super Mario",
+      "Dragon Ball: Cha-La Head-Cha-La",
+      "Tetris"
+    ]
+  },
+  {
+    "id": "tema-de-star-wars",
+    "titulo": "Tema de Star Wars",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Tiburón",
+      "El ciclo sin fin",
+      "We Will Rock You"
+    ]
+  },
+  {
+    "id": "tema-de-los-simpson",
+    "titulo": "Tema de Los Simpson",
+    "estilo": "tema",
+    "falsas": [
+      "Misión imposible",
+      "Suéltalo (Frozen)",
+      "Para Elisa"
+    ]
+  },
+  {
+    "id": "tema-de-super-mario",
+    "titulo": "Tema de Super Mario",
+    "estilo": "tema",
+    "falsas": [
+      "La Pantera Rosa",
+      "Pokémon",
+      "La Macarena"
+    ]
+  },
+  {
+    "id": "tema-de-tiburon",
+    "titulo": "Tema de Tiburón",
+    "estilo": "tema",
+    "falsas": [
+      "Dragon Ball: Cha-La Head-Cha-La",
+      "Tetris",
+      "Waka Waka"
+    ]
+  },
+  {
+    "id": "mision-imposible",
+    "titulo": "Misión imposible",
+    "estilo": "tema",
+    "falsas": [
+      "El ciclo sin fin",
+      "We Will Rock You",
+      "Seven Nation Army"
+    ]
+  },
+  {
+    "id": "la-pantera-rosa",
+    "titulo": "La Pantera Rosa",
+    "estilo": "tema",
+    "falsas": [
+      "Suéltalo (Frozen)",
+      "Para Elisa",
+      "Himno de la Champions"
+    ]
+  },
+  {
+    "id": "dragon-ball-cha-la-head-cha-la",
+    "titulo": "Dragon Ball: Cha-La Head-Cha-La",
+    "estilo": "tema",
+    "falsas": [
+      "Pokémon",
+      "La Macarena",
+      "Tema de Harry Potter"
+    ]
+  },
+  {
+    "id": "el-ciclo-sin-fin",
+    "titulo": "El ciclo sin fin",
+    "estilo": "tema",
+    "falsas": [
+      "Tetris",
+      "Waka Waka",
+      "Tema de Star Wars"
+    ]
+  },
+  {
+    "id": "sueltalo-frozen",
+    "titulo": "Suéltalo (Frozen)",
+    "estilo": "tema",
+    "falsas": [
+      "We Will Rock You",
+      "Seven Nation Army",
+      "Tema de Los Simpson"
+    ]
+  },
+  {
+    "id": "pokemon",
+    "titulo": "Pokémon",
+    "estilo": "tema",
+    "falsas": [
+      "Para Elisa",
+      "Himno de la Champions",
+      "Tema de Super Mario"
+    ]
+  },
+  {
+    "id": "tetris",
+    "titulo": "Tetris",
+    "estilo": "tema",
+    "falsas": [
+      "La Macarena",
+      "Tema de Harry Potter",
+      "Tema de Tiburón"
+    ]
+  },
+  {
+    "id": "we-will-rock-you",
+    "titulo": "We Will Rock You",
+    "estilo": "tema",
+    "falsas": [
+      "Waka Waka",
+      "Tema de Star Wars",
+      "Misión imposible"
+    ]
+  },
+  {
+    "id": "para-elisa",
+    "titulo": "Para Elisa",
+    "estilo": "tema",
+    "falsas": [
+      "Seven Nation Army",
+      "Tema de Los Simpson",
+      "La Pantera Rosa"
+    ]
+  },
+  {
+    "id": "la-macarena",
+    "titulo": "La Macarena",
+    "estilo": "tema",
+    "falsas": [
+      "Himno de la Champions",
+      "Tema de Super Mario",
+      "Dragon Ball: Cha-La Head-Cha-La"
+    ]
+  },
+  {
+    "id": "waka-waka",
+    "titulo": "Waka Waka",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Harry Potter",
+      "Tema de Tiburón",
+      "El ciclo sin fin"
+    ]
+  },
+  {
+    "id": "seven-nation-army",
+    "titulo": "Seven Nation Army",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Star Wars",
+      "Misión imposible",
+      "Suéltalo (Frozen)"
+    ]
+  }
+]

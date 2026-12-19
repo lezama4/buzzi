@@ -98,7 +98,7 @@ function pintarSencillo(contenedor, sencillo, enviar, entendido, omitir) {
   if (opciones.length > 1) contenedor.append(siguiente)
 }
 
-export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos = () => {} }) {
+export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos = () => {}, crearGrabadora }) {
   let anterior
   let modoAnterior
   let titulo
@@ -108,18 +108,20 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
   let omitido = false
   let editor
   let visor
+  let grabadora
 
   function cerrarDibujo() {
     editor?.desmontar()
     visor?.desmontar()
-    editor = visor = undefined
+    grabadora?.desmontar()
+    editor = visor = grabadora = undefined
   }
 
   function pintar(mando, reiniciar = false, sencilloDibujo = false) {
     const sencillo = mando.sencillo
     const previo = Array.isArray(mando.dibujoPrevio)
     const clave = JSON.stringify([previo, ...(sencillo ? [mando.modo, sencillo]
-      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias, mando.sabotajes])])
+      : [mando.modo, mando.etiquetas, mando.opciones, mando.sugerencias, mando.sabotajes, mando.clave])])
     // Los cambios de texto conservan el input, su selección y el teclado abierto.
     if (reiniciar || anterior !== clave) {
       const borrador = !reiniciar && mando.modo === MANDO.ESCRIBIR
@@ -188,6 +190,11 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
         case MANDO.ENTENDIDO:
           acciones.append(boton('¡Entendido!', entendido))
           break
+        case MANDO.GRABAR:
+          acciones.className = 'mando-grabar'
+          // La grabadora la inyecta play.js (usa micro y red); sin ella el botón de voto sigue valiendo.
+          grabadora = crearGrabadora?.(acciones, mando, enviar)
+          break
         case MANDO.DIBUJAR:
           editor = crearEditorDibujo(acciones, { enviar: enviarTrazos, sencillo: sencilloDibujo })
           break
@@ -233,6 +240,7 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
         break
       case MANDO.VOTAR:
       case MANDO.DIBUJAR:
+      case MANDO.GRABAR:
         break
       default:
         texto ||= '¡Espera!'
