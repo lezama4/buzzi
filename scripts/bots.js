@@ -99,6 +99,12 @@ export function elegirInput(mando, azar) {
     const tipo = mando.modo === MANDO.VOTAR ? INPUT.VOTO : INPUT.ELEGIR
     return normalizarAccion({ tipo, valor: elegir(mando.opciones)?.valor })
   }
+  if (mando.modo === MANDO.INCLINAR) {
+    // Los bots mandan directamente MOVER/GIRAR; con botón, de vez en cuando lo pulsan.
+    if (mando.boton && azar() < 0.15) return { tipo: INPUT.ACCION }
+    const eje = () => Math.round((azar() * 2 - 1) * 100) / 100
+    return mando.eje === 'girar' ? { tipo: INPUT.GIRAR, valor: eje() } : { tipo: INPUT.MOVER, x: eje(), y: eje() }
+  }
   if (mando.modo === MANDO.FANTASMA) {
     return normalizarAccion({ tipo: INPUT.SABOTAJE, valor: elegir(mando.sabotajes)?.valor })
   }
@@ -285,7 +291,7 @@ export async function jugarPartida(opciones = {}) {
         // Los cambios de otros mandos no reinician un pulso o un dibujo ya programado.
         if (bot.pendiente && anterior.fase === estado.fase && anterior.faseJuego === estado.faseJuego &&
             anterior.ronda === estado.ronda &&
-            anterior.mando.modo === estado.mando.modo && [MANDO.PULSADOR, MANDO.DIBUJAR].includes(estado.mando.modo) &&
+            anterior.mando.modo === estado.mando.modo && [MANDO.PULSADOR, MANDO.DIBUJAR, MANDO.INCLINAR].includes(estado.mando.modo) &&
             !estado.mando.hecho) return
         if (bot.pendiente) {
           clearTimeout(bot.pendiente)
@@ -314,7 +320,7 @@ export async function jugarPartida(opciones = {}) {
           }
           else socket.emit(EV.JUGADOR_INPUT, { ...input, ronda, seq: ++secuencia })
           // Algunos juegos aceptan varias pulsaciones sin cambiar el modo del mando.
-          if (pulsador) evaluar(true)
+          if (pulsador || mando.modo === MANDO.INCLINAR) evaluar(true)
         }, espera)
       }
       socket.on(EV.JUGADOR_ESTADO, recibirEstado)

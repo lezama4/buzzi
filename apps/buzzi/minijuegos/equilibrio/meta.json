@@ -1,0 +1,21 @@
+{
+  "id": "equilibrio",
+  "nombre": "Equilibrio",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 45,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "⚖️",
+  "frase_mando": "Inclina un poco el móvil para mantener la bolita en el centro.",
+  "explicacion": [
+    "Cada uno tiene una bandeja con una bolita que quiere escaparse.",
+    "Inclina un poquito el móvil (o usa las flechas) para dejarla en el centro.",
+    "Suma puntos por cada segundo que la bolita esté en el centro."
+  ],
+  "explicacion_corta": "Mantén la bolita en el centro de tu bandeja.",
+  "consejo_nino": "Mueve el móvil muy poco y con calma: si te pasas, la bolita se escapa.",
+  "demo": { "segundos": 8 }
+}

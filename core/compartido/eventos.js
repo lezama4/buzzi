@@ -104,6 +104,11 @@ export const MANDO = {
   CARTON: 'carton',
   TABLERO: 'tablero',
   REACCIONES: 'reacciones',
+  // Mando de movimiento: `eje` = 'mover' (inclinar: INPUT.MOVER {x,y}) o 'girar' (INPUT.GIRAR {valor}).
+  // El servidor añade `sensores` solo si el jugador usa el control movimiento; sin él (o sin
+  // sensores en el móvil) se pintan flechas que envían las mismas acciones. `boton` (texto)
+  // añade un botón que envía INPUT.ACCION.
+  INCLINAR: 'inclinar',
 }
 
 export const NIVEL = { NINO: 'nino', ADULTO: 'adulto' }

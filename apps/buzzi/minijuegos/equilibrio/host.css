@@ -1,0 +1,77 @@
+.juego-equilibrio { text-align: center; }
+
+.juego-equilibrio .equilibrio-aviso {
+  margin: 0.2em 0 0.4em;
+  font-size: clamp(1.6rem, 4.6vh, 3.2rem);
+  font-weight: 700;
+  text-shadow: 0 0.07em #13132e;
+}
+
+.juego-equilibrio .equilibrio-mesa:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.5rem, 2vh, 1.5rem) clamp(1rem, 3vw, 3rem);
+}
+
+.juego-equilibrio .equilibrio-bandeja {
+  --color-jugador: #73b9ff;
+  display: grid;
+  justify-items: center;
+  gap: 0.15em;
+  font-size: clamp(1.05rem, 2.6vh, 1.8rem);
+}
+
+.juego-equilibrio .equilibrio-plato {
+  position: relative;
+  width: clamp(7rem, 17vh, 13rem);
+  aspect-ratio: 1;
+  border: 0.35em solid var(--color-jugador);
+  border-radius: 50%;
+  background: radial-gradient(circle, #2b3a7c 0%, #192450 70%, #101a3d 100%);
+  box-shadow: inset 0 0.3em 1em #0008, 0 0 1.2em color-mix(in srgb, var(--color-jugador) 40%, transparent);
+}
+
+/* Zona que puntúa: el 30 % del radio. */
+.juego-equilibrio .equilibrio-diana {
+  position: absolute;
+  inset: 35%;
+  border: 0.2em dashed #ffffffaa;
+  border-radius: 50%;
+  background: #43a04733;
+}
+
+.juego-equilibrio .equilibrio-bolita {
+  --x: 0;
+  --y: 0;
+  position: absolute;
+  inset: 41% auto auto 41%;
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--color-jugador) 55%, #0b1030);
+  transform: translate(calc(var(--x) * 228%), calc(var(--y) * 228%));
+  transition: transform 100ms linear;
+}
+
+.juego-equilibrio .equilibrio-bandeja[data-caido="true"] .equilibrio-bolita { opacity: 0.25; }
+.juego-equilibrio .equilibrio-bandeja[data-caido="true"] .equilibrio-plato { border-color: #e53935; }
+
+.juego-equilibrio .equilibrio-nombre { font-size: 1.1em; }
+.juego-equilibrio .equilibrio-tiempo { color: #d3d9fa; font-variant-numeric: tabular-nums; }
+
+.juego-equilibrio .equilibrio-resultados:not([hidden]) {
+  max-width: 50rem;
+  margin: 0.5em auto;
+  padding-inline-start: 1.7em;
+  text-align: start;
+  font-size: clamp(1.3rem, 3.6vh, 2.4rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.juego-equilibrio .equilibrio-resultados li { padding: 0.12em 0; border-bottom: 1px solid #aebafa40; }
+.juego-equilibrio .equilibrio-resultados li span + span,
+.juego-equilibrio .equilibrio-resultados li strong { margin-inline-start: 0.6em; white-space: nowrap; }
+
+.juego-equilibrio.equilibrio-demo .equilibrio-plato { width: clamp(5rem, 16vh, 8rem); }
+.juego-equilibrio.equilibrio-demo .equilibrio-aviso { font-size: 1.1em; }
