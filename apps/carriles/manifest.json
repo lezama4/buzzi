@@ -2,29 +2,39 @@
   "id": "carriles",
   "nombre": "Huida por carriles",
   "icono": "🛤️",
-  "descripcion_corta": "Esquiva lo que venga cambiando de carril.",
-  "estado": "proximamente",
+  "descripcion_corta": "Corre por tres carriles, esquiva y recoge monedas.",
+  "estado": "disponible",
   "jugadores_min": 1,
   "jugadores_max": 5,
   "admite_cpu": true,
   "modos_por_numero_de_jugadores": {
-    "1": "con CPU",
-    "2-5": "normal"
+    "1": "contra CPU",
+    "2": "duelo",
+    "3-5": "carrera"
   },
-  "duracion_aprox": 90,
+  "duracion_aprox": 75,
   "admite_equipos": false,
   "usa_contenido": false,
   "acciones": {
-    "accion": {
+    "mover": {
+      "normal": "botones",
+      "sencillo": "dos-mitades",
+      "movimiento": "botones"
+    },
+    "saltar": {
       "normal": "boton",
-      "sencillo": "boton",
+      "sencillo": "automatico",
       "movimiento": "boton"
     }
   },
   "explicacion": [
-    "Mira la tele para descubrir cómo jugar.",
-    "Usa tu mando para participar."
+    "Corres automáticamente por tres carriles.",
+    "Cambia de carril para esquivar los obstáculos y recoger monedas.",
+    "¡Salta las vallas y llega a la meta!"
   ],
-  "explicacion_corta": "Mira la tele y prepara tu mando.",
-  "frase_mando": "Mira la tele y pulsa «Entendido» para empezar."
+  "explicacion_corta": "Cambia de carril, esquiva y corre hasta la meta.",
+  "frase_mando": "Toca izquierda o derecha para cambiar de carril.",
+  "demo": {
+    "segundos": 8
+  }
 }

@@ -1,0 +1,20 @@
+.app-carriles .carriles-escena { box-sizing: border-box; height: 45vh; display: flex; flex-direction: column; padding: 1vh 1vw; overflow: hidden; color: #fff; border: 1px solid #8cc8e755; border-radius: 1rem; background: linear-gradient(#1b2944, #10192f); }
+.app-carriles .carriles-cabecera { display: flex; justify-content: space-between; gap: .5rem; color: #ffe083; font-size: clamp(.85rem, 2vh, 1.5rem); }
+.app-carriles .carriles-objetivo { color: #fff3bb; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; }
+.app-carriles .carriles-objetivo[hidden] { display: none; }
+.app-carriles .carriles-prototipo { color: #c9d6ec; font-size: .75em; }
+.app-carriles .carriles-pista { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, 1fr); margin: .8vh 0; border: .35vh solid #d5dfeb; border-radius: .6rem; overflow: hidden; background: #39475c; }
+.app-carriles .carriles-via { position: relative; min-height: 0; border-bottom: .2vh dashed #c4d2e999; background: linear-gradient(90deg, #455a6b, #657382); }
+.app-carriles .carriles-via:last-child { border-bottom: 0; }
+.app-carriles .carriles-obstaculo, .app-carriles .carriles-moneda, .app-carriles .carriles-corredor { position: absolute; transform: translate(-50%, -50%); }
+.app-carriles .carriles-obstaculo { top: 50%; font-size: clamp(1.2rem, 3.5vh, 2.7rem); }
+.app-carriles .carriles-moneda { top: 30%; color: #ffda64; font-size: clamp(.8rem, 2vh, 1.5rem); text-shadow: 0 0 .4rem #fff4aa; }
+.app-carriles .carriles-corredor { z-index: 1; display: grid; place-items: center; width: clamp(1.7rem, 3.5vh, 2.8rem); aspect-ratio: 1; border: .25vh solid var(--color-corredor); border-radius: 50%; background: #12223e; font-size: clamp(1rem, 2.3vh, 1.8rem); transition: left .1s linear; }
+.app-carriles .carriles-saltando { box-shadow: 0 0 .8rem #fff4b7; }
+.app-carriles .carriles-participantes { display: flex; gap: .5vw; }
+.app-carriles .carriles-participante { min-width: 0; flex: 1; display: flex; flex-direction: column; padding: .3vh .4vw; border-top: .3vh solid var(--color-corredor); border-radius: .3rem; background: #ffffff10; font-size: clamp(.7rem, 1.5vh, 1.1rem); overflow-wrap: anywhere; }
+.app-carriles.carriles-demo .carriles-escena { height: 23vh; padding: .4rem; }
+.app-carriles.carriles-demo .carriles-cabecera, .app-carriles.carriles-demo .carriles-participante { font-size: .8rem; }
+.app-carriles.carriles-demo .carriles-obstaculo { font-size: 1rem; }
+.app-carriles.carriles-demo .carriles-corredor { width: 1.5rem; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .app-carriles .carriles-corredor { transition: none; } }

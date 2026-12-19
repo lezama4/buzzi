@@ -262,6 +262,8 @@ function pintarPreparacion() {
   el('por-equipos').checked = Boolean(opciones.porEquipos)
   el('por-equipos').disabled = !opciones.porEquipos && cantidad + cpu.length < 2
   el('opciones-bingo').hidden = app.id !== 'bingo'
+  el('opciones-carriles').hidden = app.id !== 'carriles'
+  if (app.id === 'carriles') el('modo-carrera').value = opciones.modoCarrera
   if (app.id === 'bingo') {
     el('bolas-bingo').value = opciones.bolas
     el('partidas-bingo').value = opciones.partidas
@@ -758,6 +760,9 @@ el('menu-siguiente').addEventListener('click', () => enviarAccion(ACCION.MENU_MO
 el('modo-app').addEventListener('change', cambiarMinijuegos)
 el('por-equipos').addEventListener('change', evento => {
   enviarAccion(ACCION.OPCIONES_APP, { porEquipos: evento.target.checked })
+})
+el('modo-carrera').addEventListener('change', evento => {
+  enviarAccion(ACCION.OPCIONES_APP, { modoCarrera: evento.target.value })
 })
 el('usar-bomba').addEventListener('change', evento => {
   enviarAccion(ACCION.OPCIONES_APP, { bomba: evento.target.checked })

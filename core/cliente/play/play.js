@@ -482,6 +482,14 @@ function crearPreparacionAnfitrion() {
     etiquetaBomba.append(usarBomba, ' 💣 La bomba (sorpresa final)')
     panel.append(etiquetaBomba)
   }
+  const carrera = document.createElement('select')
+  if (estado.app.id === 'carriles') {
+    const regla = document.createElement('label')
+    carrera.append(new Option('Llegue antes a la meta', 'meta'), new Option('Reúna más monedas', 'monedas'))
+    carrera.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { modoCarrera: carrera.value }))
+    regla.append('Gana quien…', carrera)
+    panel.append(regla)
+  }
   const bolas = document.createElement('select')
   const partidas = document.createElement('select')
   if (estado.app.id === 'bingo') {
@@ -500,7 +508,8 @@ function crearPreparacionAnfitrion() {
     if (controles().includes(evento.target)) ultimoControl = evento.target
   })
 
-  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas, partidas: total, porEquipos: grupos, bomba }) {
+  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas, partidas: total, porEquipos: grupos, bomba, modoCarrera }) {
+    if (modoCarrera) carrera.value = modoCarrera
     if (cantidadBolas) {
       bolas.value = cantidadBolas
       partidas.value = total

@@ -75,6 +75,11 @@ export function elegirInput(mando, azar) {
   if (!mando || mando.hecho) return null
   const elegir = lista => Array.isArray(lista) && lista.length ? lista[Math.floor(azar() * lista.length)] : undefined
   if (mando.modo === MANDO.PULSADOR) return { tipo: INPUT.PULSAR }
+  if (mando.modo === MANDO.CRUCETA && Number.isInteger(mando.carril)) {
+    if (mando.control !== 'sencillo' && azar() < .25) return { tipo: INPUT.SALTAR }
+    const x = mando.carril === 0 ? 1 : mando.carril === 2 ? -1 : elegir([-1, 1])
+    return { tipo: INPUT.MOVER, x, y: 0 }
+  }
   if (mando.modo === MANDO.CARTON) {
     if (mando.pausa || mando.bloqueo || !mando.carton?.length) return null
     const numeros = mando.carton.flat().filter(Number.isInteger)
@@ -299,10 +304,12 @@ export async function jugarPartida(opciones = {}) {
         if (errores.length) return rechazar(new Error(errores.join(', ')))
         const anterior = bot.estado
         bot.estado = estado
-        // Los cambios de otros mandos no reinician un pulso o un dibujo ya programado.
+        // Los ticks frecuentes de las carreras no deben cancelar la acción antes de enviarla.
+        const continuo = [MANDO.PULSADOR, MANDO.DIBUJAR, MANDO.CRUCETA, MANDO.FANTASMA].includes(estado.mando.modo)
+          || (config.app === 'karts' && estado.mando.modo === MANDO.VOTAR)
         if (bot.pendiente && anterior.fase === estado.fase && anterior.faseJuego === estado.faseJuego &&
             anterior.ronda === estado.ronda &&
-            anterior.mando.modo === estado.mando.modo && [MANDO.PULSADOR, MANDO.DIBUJAR].includes(estado.mando.modo) &&
+            anterior.mando.modo === estado.mando.modo && continuo &&
             !estado.mando.hecho) return
         if (bot.pendiente) {
           clearTimeout(bot.pendiente)

@@ -204,7 +204,7 @@ export class Sesion {
     return {
       perfiles: perfiles.map(perfil => ({ ...perfil })), participantes: [...this.participantes],
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
-      ...(this.app?.manifest.id === 'bingo' ? this.opciones : {}),
+      ...(['bingo', 'carriles'].includes(this.app?.manifest.id) ? this.opciones : {}),
       ...(this.app?.manifest.id === 'buzzi' ? { porEquipos: Boolean(this.opciones.porEquipos), bomba: Boolean(this.opciones.bomba) } : {}),
       admiteCpu: this.admiteCpu(Math.min(5, cantidad + Math.max(1, this.cpus.length))),
       errorPreparacion: this.errorPreparacion,
@@ -329,6 +329,8 @@ export class Sesion {
     this.app = app
     this.cpus = []
     this.opciones = app.manifest.id === 'bingo' ? { bolas: 30, partidas: 1 } : opcionesIniciales()
+    // Huida por carriles se gana por meta o por monedas, a elección del anfitrión.
+    if (app.manifest.id === 'carriles') this.opciones = { modoCarrera: 'meta' }
     this.seleccionManual = false
     this.participantes = this.sala.jugadores.filter(jugador => jugador.conectado).map(({ id }) => id)
     this.cambiarFase(FASE.PREPARAR)
@@ -390,6 +392,9 @@ export class Sesion {
       const { bolas = this.opciones.bolas, partidas = this.opciones.partidas } = datos ?? {}
       if (![30, 60, 90].includes(bolas) || ![1, 3].includes(partidas)) return
       opciones = { bolas, partidas }
+    } else if (this.app.manifest.id === 'carriles') {
+      if (!esRegistro(datos) || Object.keys(datos).length !== 1 || !['meta', 'monedas'].includes(datos.modoCarrera)) return
+      opciones = { modoCarrera: datos.modoCarrera }
     } else if (this.app.manifest.id === 'buzzi' && typeof datos?.porEquipos === 'boolean') {
       opciones = { ...this.opciones, porEquipos: datos.porEquipos }
     } else if (this.app.manifest.id === 'buzzi' && typeof datos?.bomba === 'boolean') {
@@ -465,7 +470,7 @@ export class Sesion {
   jugar() {
     const humanos = this.humanosElegidos.filter(jugador => jugador.conectado)
     // Si alguien se desconecta durante la explicación, tampoco se juega en solitario.
-    if (['bingo', 'quien-es-quien'].includes(this.app.manifest.id) && humanos.length === 1 && !this.cpus.length) {
+    if (['bingo', 'quien-es-quien', 'carriles', 'karts', 'obstaculos'].includes(this.app.manifest.id) && humanos.length === 1 && !this.cpus.length) {
       this.cpus = crearCpus([{ dificultad: 'normal' }])
     }
     this.errorPreparacion = this.validarPreparacion(humanos.length)
