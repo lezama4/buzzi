@@ -1,0 +1,308 @@
+import { FASE_CARGA, INPUT } from '../../core/compartido/eventos.js'
+import { crearTablero } from './host.js'
+
+const acotar = (n, min, max) => Math.min(max, Math.max(min, n))
+
+function nodo(tipo, clase, texto) {
+  const pieza = document.createElement(tipo)
+  pieza.className = clase
+  if (texto !== undefined) pieza.textContent = texto
+  return pieza
+}
+
+function boton(texto, accion) {
+  const pieza = nodo('button', 'barracas-boton', texto)
+  pieza.type = 'button'
+  if (accion) pieza.addEventListener('click', accion)
+  return pieza
+}
+
+function montarMenuSencillo(menu, enviar) {
+  const carrusel = nodo('div', 'barracas-elecciones-sencillas')
+  const posicion = nodo('p', 'barracas-mando-texto')
+  posicion.setAttribute('aria-live', 'polite')
+  let opciones
+  let indice = 0
+  const elegir = boton('Elegir', () => enviar({ tipo: INPUT.VOTO, valor: opciones[indice].valor }))
+  const siguiente = boton('Otra opción', () => {
+    indice = (indice + 1) % opciones.length
+    pintar()
+  })
+
+  function pintar() {
+    const { etiqueta } = opciones[indice]
+    const avance = 'Opción ' + (indice + 1) + ' de ' + opciones.length
+    if (posicion.textContent !== avance) posicion.textContent = avance
+    if (elegir.textContent !== etiqueta) {
+      elegir.textContent = etiqueta
+      elegir.setAttribute('aria-label', 'Elegir ' + etiqueta)
+    }
+    siguiente.hidden = opciones.length === 1
+  }
+
+  carrusel.append(posicion, elegir, siguiente)
+  menu.replaceChildren(carrusel)
+  return nuevas => {
+    // Conserva la opción por su valor y el foco dejando los botones montados.
+    const valor = opciones?.[indice].valor
+    opciones = nuevas
+    indice = Math.max(0, opciones.findIndex(opcion => opcion.valor === valor))
+    pintar()
+  }
+}
+
+export function montar(contenedor, { enviar }) {
+  const raiz = nodo('section', 'barracas-mando')
+  const titulo = nodo('strong', 'barracas-mando-titulo')
+  const texto = nodo('p', 'barracas-mando-texto')
+  const menu = nodo('div', 'barracas-elecciones')
+  const taller = nodo('section', 'barracas-taller')
+  const tablero = crearTablero()
+  const pista = nodo('p', 'barracas-mando-pista')
+  const tiempo = nodo('span', 'barracas-mando-tiempo')
+  const acciones = nodo('div', 'barracas-mando-acciones')
+  const fuerza = nodo('progress', 'barracas-fuerza')
+  fuerza.max = 1
+  fuerza.setAttribute('aria-label', 'Fuerza de la bola')
+  const digital = boton('Fijar mira', () => enviar({ tipo: INPUT.PULSAR }))
+  const lanzar = boton('Lanzar', () => {
+    if (!mando?.puedeTirar || !mando.apuntado ||
+        (estado.etapa === 'camellos' && !estado.sencillo && !ultimaMira)) return
+    const intensidad = ultimaMira && estado.etapa === 'camellos' ? 1 - ultimaMira.y : .97
+    enviar({ tipo: INPUT.LANZAR, intensidad })
+  })
+  const centro = boton('Apuntar al centro', () => enviarMira({ x: .5, y: .5 }))
+  const carga = boton('Mantén para dar fuerza')
+  acciones.append(centro, lanzar, digital, carga)
+  const ajustes = nodo('details', 'barracas-ajustes')
+  const resumen = nodo('summary', '', 'Ajustar la mira')
+  const instrucciones = nodo('p', 'barracas-ajustes-instrucciones',
+    'Ajusta los dos controles y después pulsa Lanzar. También puedes usar las flechas del teclado.')
+  const etiquetaX = nodo('label', '', 'Posición horizontal')
+  const horizontal = nodo('input', 'barracas-rango')
+  const etiquetaY = nodo('label', '')
+  const nombreEjeY = nodo('span', '', 'Altura')
+  const vertical = nodo('input', 'barracas-rango')
+  for (const rango of [horizontal, vertical]) {
+    rango.type = 'range'
+    rango.min = '0'
+    rango.max = '100'
+    rango.step = '1'
+    rango.value = '50'
+  }
+  etiquetaX.append(horizontal)
+  etiquetaY.append(nombreEjeY, vertical)
+  const posicionActual = nodo('p', 'barracas-posicion')
+  posicionActual.setAttribute('role', 'status')
+  posicionActual.setAttribute('aria-live', 'polite')
+  ajustes.append(resumen, instrucciones, etiquetaX, etiquetaY, posicionActual)
+  taller.append(tablero.svg, pista, fuerza, acciones, ajustes)
+  raiz.append(titulo, texto, menu, taller)
+  contenedor.replaceChildren(raiz)
+
+  let estado
+  let mando
+  let gesto
+  let ultimaMira
+  let cargaActiva
+  let anteriorMenu
+  let menuSencillo
+  let etapa
+
+  function describirMira(posicion, anunciar = true) {
+    const x = Math.round(posicion.x * 100)
+    const y = Math.round((1 - posicion.y) * 100)
+    horizontal.value = String(x)
+    vertical.value = String(y)
+    horizontal.setAttribute('aria-valuetext', `${x} % desde la izquierda`)
+    const eje = estado?.etapa === 'camellos' ? 'Potencia' : 'Altura'
+    vertical.setAttribute('aria-valuetext', `${eje}: ${y} %`)
+    if (anunciar) posicionActual.textContent = `Horizontal: ${x} %. ${eje}: ${y} %.`
+  }
+
+  function ajustarMira() {
+    if (!mando?.puedeTirar || estado?.sencillo) return
+    enviarMira({ x: Number(horizontal.value) / 100, y: 1 - Number(vertical.value) / 100 })
+  }
+  horizontal.addEventListener('input', ajustarMira)
+  vertical.addEventListener('input', ajustarMira)
+  ajustes.addEventListener('toggle', () => {
+    raiz.dataset.ajusteAbierto = String(Boolean(ajustes.open && !estado?.sencillo))
+  })
+
+  function posiciones(evento) {
+    const zona = tablero.svg.getBoundingClientRect()
+    return {
+      x: acotar((evento.clientX - zona.left) / Math.max(1, zona.width), 0, 1),
+      y: acotar((evento.clientY - zona.top) / Math.max(1, zona.height), 0, 1),
+    }
+  }
+
+  function enviarMira(posicion) {
+    ultimaMira = posicion
+    describirMira(posicion)
+    enviar({ tipo: INPUT.APUNTAR, ...posicion })
+    if (estado.etapa === 'camellos' && !estado.sencillo && mando?.puedeTirar && mando.apuntado) {
+      lanzar.disabled = false
+      texto.textContent = mando.texto ?? ''
+    }
+  }
+
+  tablero.svg.addEventListener('pointerdown', evento => {
+    if (!mando?.puedeTirar || estado.sencillo || evento.button !== 0 || gesto) return
+    gesto = { id: evento.pointerId, desde: posiciones(evento) }
+    tablero.svg.setPointerCapture(evento.pointerId)
+  })
+
+  tablero.svg.addEventListener('pointermove', evento => {
+    if (gesto?.id !== evento.pointerId) return
+    const punto = posiciones(evento)
+    if (estado.etapa === 'dardos') tablero.actualizar(estado.disposicion, {
+      ...estado, mira: { x: punto.x * 2 - 1, y: punto.y * 2 - 1 },
+    })
+  })
+
+  tablero.svg.addEventListener('pointerup', evento => {
+    if (gesto?.id !== evento.pointerId) return
+    const pos = posiciones(evento)
+    const ascenso = gesto.desde.y - pos.y
+    const desplaza = ascenso > .10
+    const mira = desplaza && estado.etapa === 'dardos' ? gesto.desde : pos
+    gesto = null
+    if (!mando?.puedeTirar) return
+    enviarMira(mira)
+    if (desplaza) enviar({ tipo: INPUT.LANZAR, intensidad: acotar(ascenso * 1.8 + .12, 0, 1) })
+  })
+  function cancelarGesto(evento) {
+    if (!gesto || (evento?.pointerId !== undefined && evento.pointerId !== gesto.id)) return
+    gesto = null
+    tablero.actualizar(estado.disposicion, estado)
+  }
+
+  tablero.svg.addEventListener('pointercancel', cancelarGesto)
+  tablero.svg.addEventListener('lostpointercapture', cancelarGesto)
+
+  function empezarCarga(tipo, id) {
+    if (cargaActiva || !mando?.puedeTirar || estado.etapa !== 'camellos' || !estado.sencillo) return false
+    cargaActiva = { tipo, id }
+    enviar({ tipo: INPUT.CARGAR, fase: FASE_CARGA.INICIO })
+    return true
+  }
+
+  function soltarCarga(tipo, id) {
+    if (cargaActiva?.tipo !== tipo || cargaActiva.id !== id) return
+    cargaActiva = null
+    enviar({ tipo: INPUT.CARGAR, fase: FASE_CARGA.FIN })
+  }
+
+  function cancelarCarga(tipo, id) {
+    if (!cargaActiva || (tipo && cargaActiva.tipo !== tipo) || (id !== undefined && cargaActiva.id !== id)) return
+    cargaActiva = null
+    enviar({ tipo: INPUT.VOTO, valor: 'cancelar-carga' })
+  }
+
+  carga.addEventListener('pointerdown', evento => {
+    if (evento.button !== 0) return
+    if (empezarCarga('puntero', evento.pointerId)) carga.setPointerCapture(evento.pointerId)
+  })
+  carga.addEventListener('pointerup', evento => soltarCarga('puntero', evento.pointerId))
+  const cancelarPunteroCarga = evento => cancelarCarga('puntero', evento.pointerId)
+  carga.addEventListener('pointercancel', cancelarPunteroCarga)
+  carga.addEventListener('lostpointercapture', cancelarPunteroCarga)
+  carga.addEventListener('blur', () => cancelarCarga('tecla'))
+  carga.addEventListener('keydown', evento => {
+    if (!['Space', 'Enter'].includes(evento.code)) return
+    evento.preventDefault()
+    if (!evento.repeat) empezarCarga('tecla', evento.code)
+  })
+  carga.addEventListener('keyup', evento => {
+    if (!['Space', 'Enter'].includes(evento.code)) return
+    evento.preventDefault()
+    soltarCarga('tecla', evento.code)
+  })
+
+  function cancelarTodo() {
+    cancelarGesto()
+    cancelarCarga()
+  }
+  globalThis.addEventListener?.('blur', cancelarTodo)
+  globalThis.addEventListener?.('pagehide', cancelarTodo)
+
+  return {
+    actualizar(nuevo) {
+      estado = nuevo.estado
+      mando = nuevo.mando
+      if (!estado || !mando) return
+      if (etapa !== estado.etapa) {
+        gesto = null
+        ultimaMira = null
+        cargaActiva = null
+        etapa = estado.etapa
+        const x = estado.mira?.x ?? estado.objetivo
+        const y = estado.mira?.y
+        describirMira({ x: Number.isFinite(x) ? (x + 1) / 2 : .5,
+          y: Number.isFinite(y) ? (y + 1) / 2 : .5 }, false)
+        posicionActual.textContent = ''
+      }
+      const enJuego = etapa === 'dardos' || etapa === 'camellos'
+      titulo.textContent = enJuego ? (etapa === 'dardos' ? 'Tus dardos' : 'Tu camello') : (mando.titulo ?? 'Barracas')
+      const faltaPotencia = etapa === 'camellos' && !estado.sencillo && mando.apuntado && !ultimaMira
+      texto.textContent = faltaPotencia ? 'Vuelve a apuntar para confirmar la potencia antes de lanzar.' : (mando.texto ?? '')
+      menu.hidden = enJuego
+      taller.hidden = !enJuego
+      const opciones = mando.opciones ?? []
+      if (etapa === 'feria' && estado.dirige && nuevo.yo?.control === 'sencillo' && opciones.length) {
+        if (!menuSencillo) menuSencillo = montarMenuSencillo(menu, enviar)
+        anteriorMenu = null
+        menuSencillo(opciones)
+        return
+      }
+      menuSencillo = null
+      if (!enJuego) {
+        const clave = JSON.stringify(opciones)
+        if (clave !== anteriorMenu) {
+          anteriorMenu = clave
+          menu.replaceChildren(...opciones.map(({ valor, etiqueta }) => boton(etiqueta, () => enviar({ tipo: INPUT.VOTO, valor }))))
+        }
+        return
+      }
+      anteriorMenu = null
+      const dardos = etapa === 'dardos'
+      if (!gesto) tablero.actualizar(estado.disposicion, estado)
+      pista.textContent = dardos
+        ? mando.disparos + '/3 dardos · ' + estado.puntos + ' pts · ' + estado.segundos + ' s'
+        : estado.pasos + '/' + estado.disposicion.meta + ' pasos' + (estado.ultimo ? ' · +' + estado.ultimo.valor : '')
+      if (!dardos) {
+        tiempo.textContent = Number.isFinite(estado.segundos) ? estado.segundos + ' s restantes' : ''
+        pista.append(tiempo)
+      }
+      tablero.svg.dataset.tactil = !estado.sencillo
+      tablero.svg.setAttribute('aria-hidden', estado.sencillo ? 'true' : 'false')
+      tablero.svg.setAttribute('role', 'img')
+      tablero.svg.setAttribute('aria-label', dardos ? 'Diana de dardos. Usa Ajustar la mira para controlar ambos ejes.'
+        : 'Pista de camellos. Usa Ajustar la mira para controlar posición y potencia.')
+      ajustes.hidden = estado.sencillo
+      raiz.dataset.ajusteAbierto = String(Boolean(ajustes.open && !estado.sencillo))
+      nombreEjeY.textContent = dardos ? 'Altura' : 'Potencia'
+      horizontal.disabled = vertical.disabled = !mando.puedeTirar
+      centro.hidden = estado.sencillo
+      lanzar.hidden = estado.sencillo
+      centro.disabled = !mando.puedeTirar
+      lanzar.disabled = !mando.puedeTirar || !mando.apuntado || faltaPotencia
+      digital.hidden = !estado.sencillo || !dardos
+      digital.disabled = !mando.puedeTirar
+      digital.textContent = mando.barrido === 'x' ? 'Fijar columna' : 'Fijar altura y tirar'
+      carga.hidden = !estado.sencillo || dardos
+      carga.disabled = !mando.puedeTirar
+      carga.textContent = mando.cargando ? 'Suelta para lanzar' : 'Mantén para dar fuerza'
+      fuerza.hidden = carga.hidden
+      fuerza.value = estado.potencia ?? 0
+    },
+    desmontar() {
+      cancelarTodo()
+      globalThis.removeEventListener?.('blur', cancelarTodo)
+      globalThis.removeEventListener?.('pagehide', cancelarTodo)
+      contenedor.replaceChildren()
+    },
+  }
+}

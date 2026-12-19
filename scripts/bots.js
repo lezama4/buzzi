@@ -1,6 +1,6 @@
 // Simulador de jugadores para probar sin móviles.
 import { io } from 'socket.io-client'
-import { EV, ACCION, FASE, INPUT, MANDO } from '../core/compartido/eventos.js'
+import { EV, ACCION, FASE, FASE_CARGA, INPUT, MANDO } from '../core/compartido/eventos.js'
 import { normalizarAccion } from '../core/entrada/acciones.js'
 import { coincide, PREGUNTAS } from '../apps/quien-es-quien/personajes.js'
 import { arrancar } from '../core/servidor/index.js'
@@ -17,7 +17,7 @@ export function leerArgumentos(argv) {
   const opciones = { ...OPCIONES_PREDETERMINADAS }
   const campos = {
     '--jugadores': 'jugadores', '--cpu': 'cpu', '--app': 'app', '--minijuego': 'minijuego', '--juego': 'minijuego',
-    '--url': 'url', '--semilla': 'semilla', '--juegos-dir': 'juegosDir', '--bolas': 'bolas',
+    '--url': 'url', '--semilla': 'semilla', '--juegos-dir': 'juegosDir', '--bolas': 'bolas', '--atraccion': 'atraccion',
   }
   for (let indice = 0; indice < argv.length; indice++) {
     const argumento = argv[indice]
@@ -72,6 +72,23 @@ export function crearReaccion(semilla, indice) {
 
 // JPEG diminuto (4x4) para que los bots cubran el flujo de la cámara sin imágenes reales.
 export const FOTO_DE_PRUEBA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAEAAQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCSiiivPPRP/9k='
+
+// En la feria elige atracción, apunta, lanza o carga la potencia según el mando.
+export function entradaBarracas(mando, azar, atraccion = 'globos') {
+  if (mando.hecho || mando.puedeTirar === false) return null
+  if (mando.modo === MANDO.VOTAR) {
+    const opcion = mando.opciones.find(o => o.valor === atraccion) ?? mando.opciones.find(o => o.valor === 'terminar')
+    return opcion ? { tipo: INPUT.VOTO, valor: opcion.valor } : null
+  }
+  if (mando.modo === MANDO.POTENCIA) {
+    return { tipo: INPUT.CARGAR, fase: mando.cargando ? FASE_CARGA.FIN : FASE_CARGA.INICIO }
+  }
+  if (mando.modo === MANDO.APUNTAR) {
+    if (mando.apuntado) return { tipo: INPUT.LANZAR, intensidad: .6 + .4 * azar() }
+    return { tipo: INPUT.APUNTAR, x: .15 + azar() * .7, y: .15 + azar() * .7 }
+  }
+  return elegirInput(mando, azar)
+}
 
 // Elige una respuesta compatible con el mando.
 export function elegirInput(mando, azar) {
@@ -303,10 +320,14 @@ export async function jugarPartida(opciones = {}) {
         if (errores.length) return rechazar(new Error(errores.join(', ')))
         const anterior = bot.estado
         bot.estado = estado
+        // El barrido y la barra de potencia se redibujan sin cambiar de acción.
+        const feria = config.app === 'barracas' && anterior?.mando.apuntado === estado.mando.apuntado &&
+          anterior?.mando.cargando === estado.mando.cargando && anterior?.mando.barrido === estado.mando.barrido &&
+          anterior?.mando.disparos === estado.mando.disparos && estado.mando.puedeTirar === true
         // Los cambios de otros mandos no reinician un pulso o un dibujo ya programado.
         if (bot.pendiente && anterior.fase === estado.fase && anterior.faseJuego === estado.faseJuego &&
             anterior.ronda === estado.ronda &&
-            anterior.mando.modo === estado.mando.modo && [MANDO.PULSADOR, MANDO.DIBUJAR].includes(estado.mando.modo) &&
+            anterior.mando.modo === estado.mando.modo && (feria || [MANDO.PULSADOR, MANDO.DIBUJAR].includes(estado.mando.modo)) &&
             !estado.mando.hecho) return
         if (bot.pendiente) {
           clearTimeout(bot.pendiente)
@@ -322,11 +343,12 @@ export async function jugarPartida(opciones = {}) {
         const pulsador = mando.modo === MANDO.PULSADOR
         const entendido = mando.modo === MANDO.ENTENDIDO
         const dibujo = mando.modo === MANDO.DIBUJAR && Number.isSafeInteger(ronda) && dibujoEnviado !== ronda
-        const input = config.app === 'quien-es-quien' && mando.modo === MANDO.VOTAR
-          ? elegirCara(bot.estado, azar)
-          : elegirInput(mando, azar)
+        let input = elegirInput(mando, azar)
+        if (config.app === 'quien-es-quien' && mando.modo === MANDO.VOTAR) input = elegirCara(bot.estado, azar)
+        if (config.app === 'barracas') input = entradaBarracas(mando, azar, config.atraccion)
         if (!entendido && !dibujo && !input) return
-        const espera = pulsador ? reaccion(reintento) + (config.lento ? 200 : 0)
+        const espera = input?.tipo === INPUT.CARGAR && input.fase === FASE_CARGA.FIN ? 400 + Math.floor(azar() * 800)
+          : pulsador ? reaccion(reintento) + (config.lento ? 200 : 0)
           : config.lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
         bot.pendiente = programar(() => {
           bot.pendiente = null

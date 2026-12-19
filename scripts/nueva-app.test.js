@@ -36,12 +36,13 @@ test('el catálogo permite jugar a Bingo y mantiene las seis apps próximas bloq
   const sesion = new Sesion({ sala, apps, registro: new Map(), partidaRapida: [] })
   assert.equal(sesion.seleccion, 'buzzi')
   assert.deepEqual([...apps.keys()], [
-    'buzzi', 'bingo', 'quien-es-quien', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas',
+    'buzzi', 'bingo', 'quien-es-quien', 'barracas', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts',
   ])
   sesion.fase = FASE.MENU
   assert.equal(apps.get('bingo').manifest.estado, 'disponible')
   assert.equal(apps.get('quien-es-quien').manifest.estado, 'disponible')
-  for (const id of ['penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas']) {
+  assert.equal(apps.get('barracas').manifest.estado, 'disponible')
+  for (const id of ['penaltis', 'parchis', 'obstaculos', 'carriles', 'karts']) {
     const app = apps.get(id)
     assert.equal(app.manifest.estado, 'proximamente')
     assert.equal(app.manifest.admite_cpu, true)

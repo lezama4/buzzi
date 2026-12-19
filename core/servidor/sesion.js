@@ -113,6 +113,11 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
   }
 }
 
+// El puesto de la feria ordena tickets, no implica que se haya cruzado la meta.
+function carreraSinVictoria(tabla) {
+  return Array.isArray(tabla) && tabla.length > 0 && tabla.every(fila => fila.victoriaCarrera === false)
+}
+
 function ganadorDelPodio(marcador) {
   const primeros = marcador.filter(({ puesto }) => puesto === 1)
   if (primeros.length) return primeros.length === 1 ? primeros[0] : undefined
@@ -232,6 +237,7 @@ export class Sesion {
       sala: codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId,
       fase: this.fase, faseJuego: partida?.fase ?? null, juego: partida?.juego ?? null, ronda: this.ronda,
       marcador: partida?.marcador ?? this.marcador,
+      ...(carreraSinVictoria(partida?.juego?.estado?.tickets ?? this.marcador) ? { carreraSinVictoria: true } : {}),
       puntosNoche: { ...this.sala.puntosNoche },
       jugadores: this.jugadoresVisibles().map(jugador => ({ ...jugador, espectador: this.espectador(jugador.id) })),
       app: this.app?.manifest ?? null, apps: [...this.apps.values()].map(({ manifest }) => manifest),
@@ -465,7 +471,7 @@ export class Sesion {
   jugar() {
     const humanos = this.humanosElegidos.filter(jugador => jugador.conectado)
     // Si alguien se desconecta durante la explicación, tampoco se juega en solitario.
-    if (['bingo', 'quien-es-quien'].includes(this.app.manifest.id) && humanos.length === 1 && !this.cpus.length) {
+    if (['bingo', 'quien-es-quien', 'barracas'].includes(this.app.manifest.id) && humanos.length === 1 && !this.cpus.length) {
       this.cpus = crearCpus([{ dificultad: 'normal' }])
     }
     this.errorPreparacion = this.validarPreparacion(humanos.length)
@@ -484,6 +490,7 @@ export class Sesion {
         id: manifest.id, meta: manifest, opciones: { ...this.opciones, numJugadores: jugadores.length },
         // La app conserva sus fases internas; los jugadores y sus puntos son los de la sesión.
         sala: { jugadores, fase: FASE.SALA }, registro: this.registro, partidaRapida: this.partidaRapida,
+        anfitrionId: () => this.sala.anfitrionId,
         jugadores: () => jugadores.map(jugador => ({ ...jugador })),
         contenido: this.contenido,
         recorrido: crear => this.contenido.recorrido(manifest.id, crear),
@@ -538,9 +545,11 @@ export class Sesion {
     this.cerrar()
     this.cambiarFase(FASE.RESULTADOS)
     if (completada) {
-      const ganador = ganadorDelPodio(this.marcador)
-      // El podio va primero por si el anfitrión vuelve al menú enseguida.
-      this.presentador.decir('podio', { jugadorId: ganador?.jugadorId, datos: { puntos: ganador?.puntos }, prioridad: 'alta' })
+      if (!carreraSinVictoria(this.marcador)) {
+        const ganador = ganadorDelPodio(this.marcador)
+        // El podio va primero por si el anfitrión vuelve al menú enseguida.
+        this.presentador.decir('podio', { jugadorId: ganador?.jugadorId, datos: { puntos: ganador?.puntos }, prioridad: 'alta' })
+      }
       this.presentador.decir('final')
     }
   }

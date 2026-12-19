@@ -3,7 +3,7 @@
   "nombre": "Barracas",
   "icono": "🎪",
   "descripcion_corta": "Dardos y carrera de camellos.",
-  "estado": "proximamente",
+  "estado": "disponible",
   "jugadores_min": 1,
   "jugadores_max": 5,
   "admite_cpu": true,
@@ -15,16 +15,18 @@
   "admite_equipos": false,
   "usa_contenido": false,
   "acciones": {
-    "accion": {
-      "normal": "boton",
+    "apuntar": {
+      "normal": "apuntar",
       "sencillo": "boton",
-      "movimiento": "boton"
+      "movimiento": "apuntar"
     }
   },
   "explicacion": [
-    "Mira la tele para descubrir cómo jugar.",
-    "Usa tu mando para participar."
+    "Elige un puesto: Dardos de globos, Diana o Carrera de camellos.",
+    "En Dardos tienes tres tiros. En Camellos puedes lanzar bolas hasta que alguien llegue a meta.",
+    "Cada puesto te da tickets. Mira tu total al terminar la visita."
   ],
-  "explicacion_corta": "Mira la tele y prepara tu mando.",
-  "frase_mando": "Mira la tele y pulsa «Entendido» para empezar."
+  "explicacion_corta": "Elige un puesto de feria y gana tickets.",
+  "frase_mando": "Prepara tu mando y pulsa «Entendido».",
+  "demo": { "segundos": 8 }
 }

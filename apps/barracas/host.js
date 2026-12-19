@@ -1,0 +1,369 @@
+import { ACCION } from '../../core/compartido/eventos.js'
+
+const SVG = 'http://www.w3.org/2000/svg'
+const ICONOS = { globos: '🎈', diana: '🎯', camellos: '🐪' }
+const COLORES = ['#fa826a', '#8dd8f5', '#ffcf70', '#a8eab9', '#d2adff']
+const RANGO = Math.PI * 2
+const aSvg = x => 50 + x * 50
+const MELODIA_FERIA = [67, 72, 76, 79, 76, 74, 69, 74, 77, 81, 77, 74, 71, 74, 79, 83, 81, 77, 76, 72, 69, 67, 72, 0]
+const BAJOS_FERIA = [48, 55, 50, 57, 55, 50, 48, 55]
+const PULSO_FERIA = .18
+
+export function crearAudioFeria(salidaAudio) {
+  const activos = new Map()
+  let salida
+  let etapa
+  let proximaFrase = 0
+  let jugadas = new Map()
+
+  function liberar(tono) {
+    const ganancia = activos.get(tono)
+    if (!ganancia) return
+    activos.delete(tono)
+    tono.onended = null
+    tono.disconnect()
+    ganancia.disconnect()
+  }
+
+  function detener() {
+    for (const tono of activos.keys()) {
+      tono.stop()
+      liberar(tono)
+    }
+    proximaFrase = 0
+  }
+
+  function tocar(nota, inicio, duracion, volumen, tipo = 'triangle') {
+    if (!salida || !nota) return
+    const contexto = salida.context
+    const tono = contexto.createOscillator()
+    const ganancia = contexto.createGain()
+    tono.type = tipo
+    tono.frequency.value = 440 * 2 ** ((nota - 69) / 12)
+    ganancia.gain.setValueAtTime(0.001, inicio)
+    ganancia.gain.exponentialRampToValueAtTime(volumen, inicio + .012)
+    ganancia.gain.exponentialRampToValueAtTime(0.001, inicio + duracion)
+    tono.connect(ganancia).connect(salida)
+    activos.set(tono, ganancia)
+    tono.onended = () => liberar(tono)
+    tono.start(inicio)
+    tono.stop(inicio + duracion)
+  }
+
+  function sincronizar() {
+    const actual = salidaAudio?.() ?? null
+    if (actual !== salida) {
+      detener()
+      salida = actual
+    }
+    if (!salida || etapa !== 'feria') return
+    const ahora = salida.context.currentTime
+    if (ahora < proximaFrase) return
+    const inicio = ahora + .025
+    // Motivo propio en compás ternario, a volumen de fondo.
+    MELODIA_FERIA.forEach((nota, i) => tocar(nota, inicio + i * PULSO_FERIA, .135, .033))
+    BAJOS_FERIA.forEach((nota, i) => tocar(nota, inicio + i * 3 * PULSO_FERIA, .16, .025, 'sine'))
+    proximaFrase = inicio + MELODIA_FERIA.length * PULSO_FERIA + .72
+  }
+
+  function efecto(notas, espera = 0, tipo) {
+    if (!salida) return
+    const inicio = salida.context.currentTime + .015 + espera
+    notas.forEach((nota, i) => tocar(nota, inicio + i * .075, .095, .065, tipo))
+  }
+
+  return {
+    sincronizar,
+    actualizar(estado) {
+      const anterior = etapa
+      etapa = estado.etapa
+      if (anterior === 'feria' && etapa !== 'feria') detener()
+      sincronizar()
+      const nuevas = new Map((estado.jugadores ?? []).map(jugador => [jugador.id, jugador]))
+      // La primera instantánea, también tras reconectar, no reproduce tiros pasados.
+      for (const [id, jugador] of nuevas) {
+        const previa = jugadas.get(id)
+        if (!previa) continue
+        if (etapa === 'camellos' && jugador.rodando && jugador.disparos > previa.disparos) efecto([49, 45], 0, 'sine')
+        const tiro = jugador.ultimo
+        if (!tiro || tiro.disparo === undefined || tiro.disparo === previa.ultimo?.disparo || tiro.x === null) continue
+        if (estado.atraccion === 'globos' && tiro.puntos > 0) efecto([88, 75])
+        else if (tiro.puntos > 0 || tiro.valor > 0) efecto([72, 79])
+        else efecto([52], 0, 'sine')
+      }
+      jugadas = nuevas
+      if (etapa === 'tickets' && anterior && anterior !== 'tickets') efecto([72, 76, 79, 84], .24)
+    },
+    desmontar() {
+      detener()
+      salida = null
+      etapa = null
+      jugadas.clear()
+    },
+  }
+}
+
+function nodo(tipo, clase, texto) {
+  const pieza = document.createElement(tipo)
+  pieza.className = clase
+  if (texto !== undefined) pieza.textContent = texto
+  return pieza
+}
+
+function figura(tipo, atributos, texto) {
+  const pieza = document.createElementNS(SVG, tipo)
+  for (const [clave, valor] of Object.entries(atributos)) pieza.setAttribute(clave, valor)
+  if (texto !== undefined) pieza.textContent = texto
+  return pieza
+}
+
+function boton(texto, accion) {
+  const pieza = nodo('button', 'barracas-boton', texto)
+  pieza.type = 'button'
+  pieza.addEventListener('click', accion)
+  return pieza
+}
+
+function anillo(piso, techo, desde, hasta, fill) {
+  const punto = (r, t) => [50 + Math.cos(t) * r, 50 + Math.sin(t) * r].join(' ')
+  const d = 'M ' + punto(techo, desde) + ' A ' + techo + ' ' + techo + ' 0 0 1 ' + punto(techo, hasta) +
+    ' L ' + punto(piso, hasta) + (piso ? ' A ' + piso + ' ' + piso + ' 0 0 0 ' + punto(piso, desde) : '') + ' Z'
+  return figura('path', { d, fill })
+}
+
+function dibujarDiana(diana) {
+  const grupos = []
+  for (const [i, valor] of diana.sectores.entries()) {
+    const ancho = RANGO / diana.sectores.length
+    const desde = diana.giro + i * ancho
+    const hasta = desde + ancho
+    const centro = desde + ancho / 2
+    const tono = i % 2 ? '#f5e5c1' : '#253c5c'
+    const premio = i % 2 ? '#c65868' : '#3f987c'
+    grupos.push(anillo(0, 46.5, desde, hasta, tono),
+      anillo(24, 28.5, desde, hasta, premio), anillo(42, 46.5, desde, hasta, premio),
+      figura('text', { x: 50 + Math.cos(centro) * 35, y: 50 + Math.sin(centro) * 35,
+        fill: i % 2 ? '#102236' : '#fff1db', 'text-anchor': 'middle', 'dominant-baseline': 'central',
+        'font-size': 6, 'font-weight': 750 }, valor))
+  }
+  grupos.push(figura('circle', { cx: 50, cy: 50, r: 7.5, fill: '#3e9877' }),
+    figura('circle', { cx: 50, cy: 50, r: 4, fill: '#ef8280' }))
+  return grupos
+}
+
+export function crearTablero() {
+  const svg = figura('svg', { viewBox: '0 0 100 100', class: 'barracas-tablero', 'aria-hidden': 'true' })
+  const base = figura('g', {})
+  const marcas = figura('g', {})
+  svg.append(base, marcas)
+  let anterior
+  let anterioresMarcas
+  let globos
+  return {
+    svg,
+    actualizar(disposicion, { rotos = [], ultimo, mira, rodando = false } = {}) {
+      if (!disposicion) return
+      const clave = JSON.stringify(disposicion)
+      const claveMarcas = JSON.stringify([rotos, ultimo, mira, rodando])
+      if (clave === anterior && claveMarcas === anterioresMarcas) return
+      if (clave !== anterior) {
+        anterior = clave
+        globos = new Map()
+        const fondo = figura('rect', { width: 100, height: 100, rx: 5, fill: '#122743' })
+        let elementos
+        if (disposicion.tipo === 'diana') elementos = dibujarDiana(disposicion)
+        else if (disposicion.tipo === 'globos') {
+          elementos = disposicion.globos.map(globo => {
+            const grupo = figura('g', {})
+            const x = aSvg(globo.x)
+            const y = aSvg(globo.y)
+            grupo.append(figura('path', { d: 'M ' + x + ' ' + y + ' v 12', stroke: '#cde4e4' }),
+              figura('circle', { cx: x, cy: y, r: globo.radio * 50, fill: COLORES[globo.puntos / 10 - 1] }),
+              figura('text', { x, y, 'dominant-baseline': 'central', 'text-anchor': 'middle', 'font-size': 7,
+                fill: '#142139', 'font-weight': 750 }, globo.puntos))
+            globos.set(globo.id, grupo)
+            return grupo
+          })
+        } else {
+          elementos = disposicion.agujeros.flatMap(hoyo => {
+            const x = aSvg(hoyo.x)
+            const y = 100 - hoyo.fuerza * 100
+            return [figura('ellipse', { cx: x, cy: y, rx: hoyo.radio * 50, ry: hoyo.radio * 100, fill: COLORES[hoyo.valor] }),
+              figura('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 7,
+                fill: '#142139', 'font-weight': 750 }, '+' + hoyo.valor)]
+          })
+        }
+        base.replaceChildren(fondo, ...elementos)
+      }
+      anterioresMarcas = claveMarcas
+
+      for (const [id, globo] of globos) globo.setAttribute('opacity', rotos.includes(id) ? '.19' : '1')
+      const resultado = Number.isFinite(ultimo?.x) ? figura('circle', {
+        cx: aSvg(ultimo.x), cy: Number.isFinite(ultimo.y) ? aSvg(ultimo.y) : 100 - ultimo.fuerza * 100,
+        r: 2.4, fill: '#fff', stroke: '#141729', 'stroke-width': 1,
+      }) : null
+      const cursor = mira ? figura('g', { stroke: '#fff', 'stroke-width': 1.3, fill: 'none' }) : null
+      if (cursor) {
+        const x = aSvg(mira.x)
+        const y = aSvg(mira.y)
+        cursor.append(figura('circle', { cx: x, cy: y, r: 4.5 }),
+          figura('path', { d: 'M ' + (x - 7) + ' ' + y + ' h 14 M ' + x + ' ' + (y - 7) + ' v 14' }))
+      }
+      const bola = rodando ? figura('circle', { class: 'barracas-bola-rodando', cx: 50, cy: 92, r: 3, fill: '#fff' }) : null
+      marcas.replaceChildren(...[resultado, cursor, bola].filter(Boolean))
+    },
+  }
+}
+
+function montarFeria(estado, api) {
+  const panel = nodo('section', 'barracas-feria')
+  const tarjetas = nodo('div', 'barracas-posters')
+  const anteriores = boton('← Anterior', () => api.enviarAccion(ACCION.MENU_MOVER, { dx: -1 }))
+  const siguientes = boton('Siguiente →', () => api.enviarAccion(ACCION.MENU_MOVER, { dx: 1 }))
+  const entrar = boton('Jugar esta atracción', () => api.enviarAccion(ACCION.MENU_OK))
+  const controles = nodo('div', 'barracas-controles-feria')
+  panel.append(tarjetas, controles)
+  controles.append(anteriores, entrar, siguientes)
+  const tarjetasPorId = new Map()
+  for (const atraccion of estado.atracciones) {
+    const tarjeta = nodo('article', 'barracas-poster')
+    tarjeta.append(nodo('span', 'barracas-gran-icono', atraccion.icono), nodo('strong', 'barracas-cartel', atraccion.nombre))
+    tarjetasPorId.set(atraccion.id, tarjeta)
+    tarjetas.append(tarjeta)
+  }
+  panel.addEventListener('keydown', evento => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(evento.key) || evento.repeat) return
+    evento.preventDefault()
+    api.enviarAccion(ACCION.MENU_MOVER, { dx: evento.key === 'ArrowLeft' ? -1 : 1 })
+  })
+  return { panel, actualizar(dato) {
+    for (const [id, tarjeta] of tarjetasPorId) tarjeta.dataset.elegida = dato.seleccion === id
+    entrar.textContent = 'Jugar · ' + (dato.atracciones.find(({ id }) => id === dato.seleccion)?.nombre ?? '')
+  } }
+}
+
+function montarDardos(estado) {
+  const panel = nodo('section', 'barracas-puestos')
+  const puestos = new Map(estado.jugadores.map(jugador => {
+    const puesto = nodo('article', 'barracas-puesto')
+    const tablero = crearTablero()
+    const cuenta = nodo('p', 'barracas-cuenta')
+    puesto.append(nodo('strong', 'barracas-jugador', (jugador.avatar || '●') + ' ' + jugador.nombre), tablero.svg, cuenta)
+    panel.append(puesto)
+    return [jugador.id, { tablero, cuenta }]
+  }))
+  return { panel, actualizar(dato) {
+    for (const jugador of dato.jugadores) {
+      const puesto = puestos.get(jugador.id)
+      puesto.tablero.actualizar(dato.disposicion, jugador)
+      const reloj = jugador.disparos < 3 ? ' · ' + jugador.segundos + ' s' : ''
+      puesto.cuenta.textContent = jugador.puntos + ' pts · ' + jugador.disparos + '/3' + reloj
+    }
+  } }
+}
+
+function montarCamellos(estado) {
+  const panel = nodo('section', 'barracas-carrera')
+  const tablero = crearTablero()
+  tablero.actualizar(estado.disposicion)
+  const circuito = nodo('div', 'barracas-calles')
+  panel.append(tablero.svg, circuito)
+  const calles = new Map(estado.jugadores.map((jugador, i) => {
+    const zona = nodo('div', 'barracas-calle')
+    const avance = nodo('div', 'barracas-avance')
+    const camello = nodo('span', 'barracas-camello', '🐪')
+    const cuenta = nodo('span', 'barracas-cuenta')
+    avance.append(camello)
+    zona.style.setProperty('--acento-calle', COLORES[i])
+    zona.append(nodo('strong', 'barracas-jugador', jugador.nombre), avance, cuenta)
+    circuito.append(zona)
+    return [jugador.id, { zona, camello, cuenta }]
+  }))
+  return { panel, actualizar(dato) {
+    for (const jugador of dato.jugadores) {
+      const calle = calles.get(jugador.id)
+      calle.camello.style.left = 100 * jugador.pasos / dato.disposicion.meta + '%'
+      calle.zona.dataset.ganador = dato.ganadores.includes(jugador.id)
+      calle.zona.dataset.rodando = jugador.rodando
+      calle.cuenta.textContent = jugador.pasos + '/' + dato.disposicion.meta + ' pasos' +
+        (jugador.ultimo?.valor ? ' · +' + jugador.ultimo.valor : '')
+    }
+  } }
+}
+
+function montarTickets(estado, api) {
+  const panel = nodo('section', 'barracas-resumen')
+  const nombres = new Map(estado.jugadores.map(({ id, nombre }) => [id, nombre]))
+  if (estado.atraccion === 'camellos') {
+    const resumen = estado.ganadores.length ? 'Clasificación por tickets'
+      : 'Clasificación por tickets · Sin victoria: nadie llegó a la meta'
+    panel.append(nodo('p', 'barracas-cuenta', resumen))
+  }
+  const lista = nodo('ol', 'barracas-tickets')
+  lista.append(...estado.tickets.map(({ jugadorId, tickets, puesto, victoriaCarrera }) => {
+    const fila = nodo('li', 'barracas-ticket')
+    const cuenta = tickets + ' tickets' + (victoriaCarrera ? ' · Victoria en carrera' : '')
+    fila.append(nodo('span', 'barracas-puesto', puesto + 'º'),
+      nodo('strong', 'barracas-jugador', nombres.get(jugadorId)), nodo('span', 'barracas-cuenta', cuenta))
+    return fila
+  }))
+  panel.append(lista, boton('Cerrar la visita', () => api.enviarAccion(ACCION.SIGUIENTE)))
+  return { panel, actualizar() {} }
+}
+
+export function montar(contenedor, api) {
+  const audio = crearAudioFeria(api.salidaAudio)
+  const plato = nodo('section', 'barracas-plato')
+  const cabecera = nodo('header', 'barracas-cabecera')
+  const titulo = nodo('strong', 'barracas-marca', 'Barracas')
+  const rotulo = nodo('span', 'barracas-rotulo')
+  const zona = nodo('div', 'barracas-zona')
+  cabecera.append(titulo, rotulo)
+  plato.append(cabecera, zona)
+  contenedor.replaceChildren(plato)
+  let etapa
+  let vista
+  let pulsoAudio
+  return {
+    actualizar(estado) {
+      if (!estado) return
+      audio.actualizar(estado)
+      rotulo.className = 'barracas-rotulo' + (estado.etapa === 'camellos' ? ' barracas-rotulo-camellos' : '')
+      rotulo.textContent = estado.etapa === 'feria' ? 'Feria 2D · La selección de la tele no cambia la del móvil' : estado.etapa === 'tickets' ? 'Tu visita en tickets'
+        : estado.nombreAtraccion + (estado.etapa === 'camellos' ? ' · ' + estado.segundos + ' s restantes' : '')
+      if (etapa !== estado.etapa) {
+        etapa = estado.etapa
+        clearInterval(pulsoAudio)
+        pulsoAudio = etapa === 'feria' ? setInterval(audio.sincronizar, 180) : undefined
+        vista = etapa === 'feria' ? montarFeria(estado, api) : etapa === 'dardos' ? montarDardos(estado)
+          : etapa === 'camellos' ? montarCamellos(estado) : montarTickets(estado, api)
+        zona.replaceChildren(vista.panel)
+      }
+      vista.actualizar(estado)
+    },
+    desmontar() {
+      clearInterval(pulsoAudio)
+      audio.desmontar()
+      contenedor.replaceChildren()
+    },
+  }
+}
+
+export function demo(contenedor, api) {
+  contenedor.classList.add('barracas-demo')
+  const vista = montar(contenedor, api)
+  const atracciones = Object.entries(ICONOS).map(([id, icono]) => ({
+    id, icono, nombre: { globos: 'Dardos · Globos', diana: 'Dardos · Diana', camellos: 'Carrera de camellos' }[id],
+  }))
+  vista.actualizar({ etapa: 'feria', atracciones, seleccion: 'diana' })
+  const cambio = setTimeout(() => vista.actualizar({
+    etapa: 'dardos', nombreAtraccion: 'Dardos · Diana',
+    disposicion: { tipo: 'diana', giro: 0, sectores: [12, 1, 8, 3, 10, 5, 11, 2, 9, 4, 7, 6] },
+    jugadores: [{ id: 'm1', nombre: 'Sol', disparos: 1, puntos: 50, segundos: 6, rotos: [], ultimo: { x: 0, y: 0 } }],
+  }), 3000)
+  return { desmontar() {
+    clearTimeout(cambio)
+    contenedor.classList.remove('barracas-demo')
+    vista.desmontar()
+  } }
+}

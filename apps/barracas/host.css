@@ -1,0 +1,179 @@
+.app-barracas .barracas-plato {
+  display: grid;
+  gap: clamp(.55rem, 1.3vh, .95rem);
+  min-height: 37vh;
+  padding: clamp(.8rem, 1.8vh, 1.4rem) clamp(.9rem, 2.2vw, 2rem);
+  box-sizing: border-box;
+  border: 1px solid #e8ad776e;
+  border-radius: 1.15rem;
+  color: #fff2df;
+  background:
+    radial-gradient(ellipse at 9% 12%, #91395b70, transparent 56%),
+    radial-gradient(ellipse at 90% 44%, #2d838040, transparent 56%),
+    repeating-linear-gradient(90deg, transparent 0 46px, #fff5cb09 46px 48px),
+    #1b203e;
+  box-shadow: inset 0 0 3rem #071727, 0 1rem 2rem #05102388;
+}
+
+.app-barracas .barracas-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  padding: 0 0 .45rem;
+  border-bottom: 1px solid #e7ba7c70;
+  background: radial-gradient(circle, #ffdb86 0 16%, transparent 20%) left bottom / 1.1rem .42rem repeat-x;
+}
+.app-barracas .barracas-marca {
+  font-size: clamp(1.7rem, 5vh, 3.8rem);
+  line-height: 1;
+  color: #ffda84;
+}
+.app-barracas .barracas-rotulo {
+  font-size: clamp(.88rem, 2.25vh, 1.7rem);
+  text-align: right;
+  color: #f3d9b8;
+}
+
+.app-barracas :is(.barracas-posters, .barracas-puestos) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: clamp(.45rem, 1.15vw, 1rem);
+}
+.app-barracas :is(.barracas-poster, .barracas-puesto) {
+  display: grid;
+  justify-items: center;
+  gap: .32rem;
+  min-width: 0;
+  padding: .5em .35em;
+  border: 1px solid #ffdc9b70;
+  border-radius: .82rem;
+  background: linear-gradient(160deg, #553854, #1d3853);
+  text-align: center;
+}
+.app-barracas .barracas-poster[data-elegida="true"] {
+  border-color: #ffdc9b;
+  background: linear-gradient(160deg, #b45c5e, #422f53);
+  box-shadow: inset 0 0 1.35rem #ffdea14d;
+}
+.app-barracas .barracas-gran-icono {
+  display: block;
+  font-size: clamp(2.8rem, 8vh, 5.85rem);
+  line-height: 1.15;
+}
+
+.app-barracas .barracas-cartel { font-size: clamp(1rem, 2.7vh, 1.9rem); }
+.app-barracas .barracas-controles-feria {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .45rem;
+  margin-top: .65rem;
+}
+.app-barracas .barracas-boton {
+  min-height: 2.65rem;
+  padding: .24em .65em;
+  font: inherit;
+  font-size: clamp(.88rem, 2.2vh, 1.6rem);
+  color: #291a2b;
+  background: #ffe091;
+  border: 2px solid #ffe4a8;
+  border-radius: .52rem;
+}
+
+.app-barracas .barracas-tablero {
+  display: block;
+  width: min(100%, 31vh);
+  border: 1px solid #e7c79270;
+  border-radius: .65rem;
+}
+.app-barracas .barracas-jugador {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(.96rem, 2.25vh, 1.55rem);
+}
+.app-barracas .barracas-cuenta {
+  margin: 0;
+  color: #ffe5a7;
+  font-size: clamp(.79rem, 1.9vh, 1.35rem);
+  white-space: nowrap;
+}
+
+.app-barracas .barracas-carrera {
+  display: grid;
+  grid-template-columns: minmax(7rem, 23%) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.5rem, 1.4vw, 1.3rem);
+}
+.app-barracas .barracas-calles { display: grid; gap: .42rem; }
+.app-barracas .barracas-calle {
+  display: grid;
+  grid-template-columns: minmax(6rem, 23%) minmax(0, 1fr) minmax(4rem, auto);
+  align-items: center;
+  gap: .6rem;
+  padding: .42rem .58rem;
+  border-radius: .52rem;
+  border: 1px solid #f4d19753;
+  background: #242f53;
+}
+.app-barracas .barracas-avance {
+  position: relative;
+  height: clamp(1.35rem, 4.3vh, 3.1rem);
+  margin-inline: .75rem;
+  border-right: 4px solid #fde2a7;
+  background: repeating-linear-gradient(90deg, #4b5369 0 5.9%, #739b9670 5.9% 6.7%);
+}
+.app-barracas .barracas-camello {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(1.45rem, 4.4vh, 3.15rem);
+  line-height: 1;
+  filter: drop-shadow(0 .08em .06em #0d183d);
+  transition: left 280ms ease-out;
+}
+.app-barracas:not(.barracas-demo) .barracas-rotulo-camellos,
+.app-barracas:not(.barracas-demo) .barracas-carrera .barracas-cuenta {
+  font-size: clamp(2rem, 2.96vh, 2.2rem);
+}
+.app-barracas:not(.barracas-demo) .barracas-carrera .barracas-avance { margin-right: 24px; }
+.app-barracas .barracas-calle[data-rodando="true"] .barracas-avance { box-shadow: inset 0 -3px var(--acento-calle, #ffe091); }
+.app-barracas .barracas-calle[data-ganador="true"] { border-color: #ffdd8f; }
+
+.app-barracas .barracas-tickets {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 .65rem;
+  display: grid;
+  gap: .38rem;
+}
+.app-barracas .barracas-ticket {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .45rem .7rem;
+  background: #304161;
+  border-radius: .45rem;
+}
+.app-barracas .barracas-ticket .barracas-jugador { flex: 1; }
+.app-barracas .barracas-puesto { color: #ffe091; font-size: .85em; }
+
+.app-barracas .barracas-bola-rodando { animation: barracas-rueda 640ms ease-out both; }
+@keyframes barracas-rueda {
+  from { transform: translateY(0); }
+  to { transform: translateY(-52px); }
+}
+
+.app-barracas.barracas-demo .barracas-plato { min-height: 0; gap: .23rem; padding: .35rem .5rem; }
+.app-barracas.barracas-demo .barracas-tablero { width: min(100%, 12vh); }
+.app-barracas.barracas-demo .barracas-gran-icono { font-size: 4vh; }
+.app-barracas.barracas-demo :is(.barracas-marca, .barracas-rotulo, .barracas-jugador, .barracas-cuenta, .barracas-boton, .barracas-cartel) {
+  font-size: clamp(.73rem, 1.55vh, 1.08rem);
+}
+.app-barracas.barracas-demo .barracas-controles-feria { margin-top: .3rem; gap: .3rem; }
+.app-barracas.barracas-demo .barracas-puesto { padding: .3rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-barracas .barracas-bola-rodando { animation: none; }
+  .app-barracas .barracas-camello { transition: none; }
+}
