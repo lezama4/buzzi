@@ -103,7 +103,7 @@ test('la rápida recorre cada minijuego compatible, pasa por su marcador y regre
 test('la rápida sortea diez y la siguiente prefiere los que no salieron', () => {
   const juegos = Array.from({ length: 24 }, (_, i) => ({ meta: { id: 'j' + i } }))
   const primera = sortearRapida(juegos, crearAzar(7)).map(j => j.meta.id)
-  const segunda = sortearRapida(juegos, crearAzar(7)).map(j => j.meta.id)
+  const segunda = sortearRapida(juegos, crearAzar(7), primera).map(j => j.meta.id)
   assert.equal(primera.length, 10)
   assert.equal(segunda.length, 10)
   assert.ok(segunda.every(id => !primera.includes(id)))

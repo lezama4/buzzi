@@ -12,6 +12,7 @@ import { acumularTrazos } from '../entrada/dibujo.js'
 import { esRegistro, esOpcionParchis } from './seguridad.js'
 import { partidaParchis } from './partidas-parchis.js'
 import { crearAudio } from './audio.js'
+import { crearRecuerdos } from './recuerdos.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
 const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
@@ -135,6 +136,7 @@ export class Sesion {
     Object.assign(this, { sala, apps, registro, partidaRapida, publicar, liberar, eventoHost, eventoJugador, ahora, aleatorio })
     this.perfilesOcupados = perfilesOcupados
     this.dirDatos = dirDatos
+    this.recuerdos = crearRecuerdos(dirDatos)
     this.contenido = contenido ?? crearContenidoDeSesion({ aleatorio, dirSaves: dirDatos })
     this.fase = FASE.SALA
     this.seleccion = apps.keys().next().value ?? null
@@ -546,6 +548,7 @@ export class Sesion {
           const jugador = jugadores.find(jugador => jugador.id === id)
           if (vigente() && jugador && Number.isFinite(puntos)) jugador.puntos += puntos
         },
+        recuerdos: this.recuerdos,
         ahora: this.ahora, aleatorio: this.aleatorio, latencia: id => this.sala.latencia?.(id) ?? null,
         notificar: () => { if (vigente()) this.notificar() },
         actualizar: () => { if (vigente()) this.notificar() },

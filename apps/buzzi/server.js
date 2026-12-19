@@ -12,11 +12,10 @@ const PUNTOS_BOMBA = 15
 const modoDeJuego = cantidad => cantidad === 1 ? 'reto' : cantidad === 2 ? 'duelo' : 'normal'
 // La rápida juega unos pocos minijuegos al azar para no pasar de ~10 minutos (decisión de Koldo).
 export const MINIJUEGOS_RAPIDA = 10
-// ponytail: recuerdo en memoria del proceso; tras reiniciar el servidor se olvida la última rápida.
-let ultimaRapida = new Set()
 
 // Elige al azar los de la rápida, primero los que no salieron la última vez.
-export function sortearRapida(juegos, aleatorio) {
+export function sortearRapida(juegos, aleatorio, ultima = []) {
+  const ultimaRapida = new Set(ultima)
   const barajar = lista => {
     const copia = [...lista]
     for (let i = copia.length - 1; i > 0; i--) {
@@ -30,7 +29,6 @@ export function sortearRapida(juegos, aleatorio) {
   const nuevos = barajar(juegos.filter(({ meta }) => !ultimaRapida.has(meta.id)))
   const repetidos = barajar(juegos.filter(({ meta }) => ultimaRapida.has(meta.id)))
   const elegidos = [...nuevos, ...repetidos].slice(0, MINIJUEGOS_RAPIDA)
-  ultimaRapida = new Set(elegidos.map(({ meta }) => meta.id))
   // Se juegan en el orden de la lista de la rápida, para que el ritmo de la noche no cambie.
   return juegos.filter(juego => elegidos.includes(juego))
 }
@@ -251,7 +249,13 @@ export default class Partida extends JuegoBase {
     const numCpu = conectados.filter(j => j.cpu).length
     const plan = Partida.planificar(this.registro, this.partidaRapida, conectados.length, datos, numCpu, this.ctx.contenido)
     if (!plan.juegos.length) return
-    this.secuencia = datos?.modo === 'rapida' ? sortearRapida(plan.juegos, this.aleatorio ?? (() => 0)) : plan.juegos
+    this.secuencia = plan.juegos
+    if (datos?.modo === 'rapida') {
+      // La última rápida se guarda en el directorio de datos para no repetirla la noche siguiente.
+      const ultima = this.ctx.recuerdos?.leer('ultimaRapida') ?? []
+      this.secuencia = sortearRapida(plan.juegos, this.aleatorio ?? (() => 0), Array.isArray(ultima) ? ultima : [])
+      this.ctx.recuerdos?.guardar('ultimaRapida', this.secuencia.map(({ meta }) => meta.id))
+    }
     this.modo = plan.modo
     this.numJugadores = conectados.length
     this.porEquipos = datos.porEquipos === true
