@@ -322,6 +322,7 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
           break
         case MANDO.INCLINAR:
           apagarSensores = pintarInclinar(acciones, mando, enviar)
+          break
         case MANDO.GRABAR:
           acciones.className = 'mando-grabar'
           // La grabadora la inyecta play.js (usa micro y red); sin ella el botón de voto sigue valiendo.

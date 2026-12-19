@@ -524,7 +524,7 @@ export class Sesion {
   jugar() {
     const humanos = this.humanosElegidos.filter(jugador => jugador.conectado)
     // Si alguien se desconecta durante la explicación, tampoco se juega en solitario.
-    if (['bingo', 'quien-es-quien', 'barracas', 'parchis', 'carriles', 'karts', 'obstaculos'].includes(this.app.manifest.id) && humanos.length === 1 && !this.cpus.length) {
+    if (['bingo', 'quien-es-quien', 'barracas', 'parchis', 'penaltis', 'carriles', 'karts', 'obstaculos'].includes(this.app.manifest.id) && humanos.length === 1 && !this.cpus.length) {
       this.cpus = crearCpus([{ dificultad: 'normal' }])
     }
     this.revisarGuardado()
