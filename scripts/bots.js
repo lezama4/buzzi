@@ -2,6 +2,7 @@
 import { io } from 'socket.io-client'
 import { EV, ACCION, FASE, INPUT, MANDO } from '../core/compartido/eventos.js'
 import { normalizarAccion } from '../core/entrada/acciones.js'
+import { coincide, PREGUNTAS } from '../apps/quien-es-quien/personajes.js'
 import { arrancar } from '../core/servidor/index.js'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -111,6 +112,22 @@ function trazoDePrueba(indice, ronda) {
     id: 'bot-' + indice + '-' + ronda.toString(36),
     puntos: [{ x: 0.2, y: 0.68 }, { x: 0.38, y: 0.35 }, { x: 0.53, y: 0.57 }, { x: 0.75, y: 0.25 }],
   }]
+}
+
+// En el duelo solo usamos la información que ha recibido este mando.
+export function elegirCara({ mando, estado }, azar) {
+  if (!estado?.tablero || mando.modo !== MANDO.VOTAR || mando.hecho) return null
+  if (estado.puedeAdivinar) {
+    if (!estado.ultima) return { tipo: INPUT.VOTO, valor: 'pregunta:gafas' }
+    const visibles = estado.tablero.filter(p => !p.descartado && p.id !== estado.secreto)
+    if (!visibles.length) return null
+    const carta = visibles[Math.floor(azar() * visibles.length)]
+    return { tipo: INPUT.VOTO, valor: 'adivinar:' + carta.id }
+  }
+  const pregunta = PREGUNTAS.find(p => p.etiqueta === mando.texto)
+  const propio = estado.tablero.find(p => p.id === estado.secreto)
+  if (!pregunta || !propio) return null
+  return { tipo: INPUT.VOTO, valor: coincide(propio, pregunta) ? 'respuesta:si' : 'respuesta:no' }
 }
 
 // Comprueba el contrato recibido por cada jugador.
@@ -301,7 +318,9 @@ export async function jugarPartida(opciones = {}) {
         const pulsador = mando.modo === MANDO.PULSADOR
         const entendido = mando.modo === MANDO.ENTENDIDO
         const dibujo = mando.modo === MANDO.DIBUJAR && Number.isSafeInteger(ronda) && dibujoEnviado !== ronda
-        const input = elegirInput(mando, azar)
+        const input = config.app === 'quien-es-quien' && mando.modo === MANDO.VOTAR
+          ? elegirCara(bot.estado, azar)
+          : elegirInput(mando, azar)
         if (!entendido && !dibujo && !input) return
         const espera = pulsador ? reaccion(reintento) + (config.lento ? 200 : 0)
           : config.lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)

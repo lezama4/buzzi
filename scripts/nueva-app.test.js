@@ -30,7 +30,7 @@ test('genera una app y su test se ejecuta en una raíz temporal', () => {
   }
 })
 
-test('el catálogo permite jugar a Bingo y mantiene las siete apps próximas bloqueadas', async () => {
+test('el catálogo permite jugar a Bingo y mantiene las seis apps próximas bloqueadas', async () => {
   const apps = await cargarApps(join(process.cwd(), 'apps'))
   const sala = { jugadores: [], dispositivos: new Map(), puntosNoche: {} }
   const sesion = new Sesion({ sala, apps, registro: new Map(), partidaRapida: [] })
@@ -40,7 +40,8 @@ test('el catálogo permite jugar a Bingo y mantiene las siete apps próximas blo
   ])
   sesion.fase = FASE.MENU
   assert.equal(apps.get('bingo').manifest.estado, 'disponible')
-  for (const id of ['quien-es-quien', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas']) {
+  assert.equal(apps.get('quien-es-quien').manifest.estado, 'disponible')
+  for (const id of ['penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas']) {
     const app = apps.get(id)
     assert.equal(app.manifest.estado, 'proximamente')
     assert.equal(app.manifest.admite_cpu, true)
