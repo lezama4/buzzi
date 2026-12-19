@@ -31,7 +31,7 @@
 .juego-telefono-escacharrado .telefono-etapa { display: block; color: var(--oro); }
 .juego-telefono-escacharrado .telefono-autor { display: block; margin-bottom: .35em; }
 .juego-telefono-escacharrado .telefono-texto { margin: .45em 0 0; }
-.juego-telefono-escacharrado .telefono-tarjeta canvas { width: min(100%, 12rem, 24svh); }
+.juego-telefono-escacharrado .telefono-tarjeta canvas { width: min(100%, 16rem, 30svh); }
 .demo-juego .juego-telefono-escacharrado .telefono-titulo { font-size: 1em; }
 .demo-juego .juego-telefono-escacharrado .telefono-galeria,
 .demo-juego .juego-telefono-escacharrado .telefono-pasos { grid-template-columns: repeat(3, minmax(0, 1fr)); }

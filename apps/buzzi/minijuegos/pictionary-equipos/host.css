@@ -26,6 +26,6 @@
 }
 .juego-pictionary-equipos .dibuja-equipos [data-equipo="luna"] { border-color: #9dc9fe; }
 .juego-pictionary-equipos .dibuja-equipos strong { margin-inline-start: .45em; }
-.juego-pictionary-equipos .dibuja-area canvas { width: min(100%, 24rem, 34svh); }
+.juego-pictionary-equipos .dibuja-area canvas { width: min(100%, 24rem, 30svh); }
 .demo-juego .juego-pictionary-equipos .dibuja-estado { font-size: 1em; }
 .demo-juego .juego-pictionary-equipos .dibuja-area canvas { width: min(100%, 9rem, 23svh); }
