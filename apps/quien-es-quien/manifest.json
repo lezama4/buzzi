@@ -24,7 +24,7 @@
   },
   "explicacion": [
     "Tu personaje secreto solo aparece en tu mando. Pregunta por el del rival y escucha si la respuesta es sí o no.",
-    "Toca las caras de tu tablero para bajar o restaurar descartes.",
+    "Toca una cara de tu tablero para tumbarla cuando sepas que no es. Tócala otra vez para levantarla.",
     "Si crees saber la respuesta, elige una cara para adivinar. Si fallas, gana el otro lado."
   ],
   "explicacion_corta": "Pregunta, descarta y adivina al personaje del rival.",
