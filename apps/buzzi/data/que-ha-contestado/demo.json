@@ -1,0 +1,12 @@
+[
+  {
+    "id": "demo-contestado",
+    "pregunta": "¿Qué superpoder elegiría?",
+    "opciones": [
+      "Volar",
+      "Invisibilidad",
+      "Super fuerza",
+      "Leer mentes"
+    ]
+  }
+]

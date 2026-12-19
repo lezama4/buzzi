@@ -1,0 +1,31 @@
+{
+  "id": "que-ha-contestado",
+  "nombre": "¿Qué ha contestado…?",
+  "tipo": "familia",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 150,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "usa_contenido": true,
+  "icono": "🕵️",
+  "frase_mando": "Elige en secreto si eres el protagonista; si no, adivina su respuesta.",
+  "explicacion": [
+    "En cada ronda hay un protagonista y una pregunta sobre sus gustos.",
+    "El protagonista elige su respuesta en secreto. Los demás intentan adivinar cuál ha elegido.",
+    "Quien acierta gana puntos. ¡Y el protagonista gana por cada amigo que le acierte!"
+  ],
+  "explicacion_corta": "¡Adivina lo que ha contestado el protagonista!",
+  "consejo_nino": "Si eres el protagonista, contesta la verdad: ¡así ganas más puntos!",
+  "demo": {
+    "segundos": 8
+  },
+  "acciones": {
+    "color": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  }
+}

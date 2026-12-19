@@ -1,0 +1,20 @@
+.juego-que-ha-contestado { width: 100%; }
+.juego-que-ha-contestado .qc-escena { box-sizing: border-box; max-width: 68vw; min-height: 44vh; padding: 2.4vh 2vw; text-align: center; color: #fff9ef; border-radius: 1rem; border: 1px solid #8fd3ff66; background: radial-gradient(circle at 50% 10%, #3c4a7a, #151932 75%); display: flex; flex-direction: column; justify-content: center; gap: 1.4vh; }
+.juego-que-ha-contestado .qc-ronda { color: #9fdcff; font-size: clamp(1rem, 2.2vh, 1.4rem); letter-spacing: .12em; font-weight: 800; }
+.juego-que-ha-contestado .qc-quien { margin: 0; font-size: clamp(1.4rem, 3.8vh, 2.6rem); font-weight: 800; color: #ffcf79; }
+.juego-que-ha-contestado .qc-pregunta { margin: 0 auto; max-width: 60rem; font-size: clamp(1.7rem, 5vh, 3.4rem); line-height: 1.15; font-weight: 800; }
+.juego-que-ha-contestado .qc-opciones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1vw; }
+.juego-que-ha-contestado .qc-opcion { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .4rem; min-height: 14vh; padding: 1vh .8vw; border-radius: .9rem; color: #101426; font-size: clamp(1.1rem, 3vh, 2rem); line-height: 1.1; border: .35rem solid transparent; }
+.juego-que-ha-contestado .qc-azul { background: #63b3ff; }
+.juego-que-ha-contestado .qc-naranja { background: #ffa94d; }
+.juego-que-ha-contestado .qc-verde { background: #6fdc8c; }
+.juego-que-ha-contestado .qc-amarillo { background: #ffe066; }
+.juego-que-ha-contestado .qc-eligieron { min-height: 1.2em; font-size: clamp(1.2rem, 3vh, 2rem); }
+/* En la revelación, lo que no es la respuesta se apaga para que la buena se vea de lejos. */
+.juego-que-ha-contestado [data-fase="revelacion"] .qc-opcion[data-correcta="false"] { opacity: .35; }
+.juego-que-ha-contestado .qc-opcion[data-correcta="true"] { border-color: #fff; box-shadow: 0 0 2rem #fff9; transform: scale(1.04); }
+.juego-que-ha-contestado .qc-sello { position: absolute; top: -1.4vh; padding: .1rem .7rem; border-radius: 1rem; background: #fff; color: #101426; font-weight: 900; font-size: clamp(.9rem, 2.2vh, 1.4rem); }
+.juego-que-ha-contestado .qc-estado { margin: 0; font-size: clamp(1.1rem, 2.6vh, 1.8rem); color: #e6dcef; }
+.juego-que-ha-contestado.qc-demo .qc-escena { min-height: 0; padding: .5rem; }
+.juego-que-ha-contestado.qc-demo .qc-pregunta { font-size: 1.1rem; }
+.juego-que-ha-contestado.qc-demo .qc-opcion { min-height: 0; font-size: .9rem; }
