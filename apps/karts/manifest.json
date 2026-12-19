@@ -3,7 +3,7 @@
   "nombre": "Karts",
   "icono": "🏎️",
   "descripcion_corta": "Acelera solo; tú giras y lanzas objetos.",
-  "estado": "proximamente",
+  "estado": "disponible",
   "jugadores_min": 1,
   "jugadores_max": 5,
   "admite_cpu": true,
@@ -15,16 +15,18 @@
   "admite_equipos": false,
   "usa_contenido": false,
   "acciones": {
-    "accion": {
+    "voto": {
       "normal": "boton",
       "sencillo": "boton",
       "movimiento": "boton"
     }
   },
   "explicacion": [
-    "Mira la tele para descubrir cómo jugar.",
-    "Usa tu mando para participar."
+    "Aceleras sin pulsar nada. Elige la trazada con izquierda y derecha; el mando sencillo gira solo.",
+    "Pasa por una caja para conseguir un objeto. Pulsa «Usar objeto» cuando te convenga.",
+    "Esquiva charcos y aprovéchate de las rampas. Da tres vueltas para cruzar la meta."
   ],
-  "explicacion_corta": "Mira la tele y prepara tu mando.",
-  "frase_mando": "Mira la tele y pulsa «Entendido» para empezar."
+  "explicacion_corta": "Gira, usa objetos y completa tres vueltas.",
+  "frase_mando": "Prepara el volante y pulsa «Entendido».",
+  "demo": { "segundos": 8 }
 }

@@ -2,29 +2,44 @@
   "id": "obstaculos",
   "nombre": "Carrera de obstáculos",
   "icono": "🏃",
-  "descripcion_corta": "Corre, salta y no te caigas.",
-  "estado": "proximamente",
+  "descripcion_corta": "Corre, salta y supera rondas hasta la final.",
+  "estado": "disponible",
   "jugadores_min": 1,
   "jugadores_max": 5,
   "admite_cpu": true,
   "modos_por_numero_de_jugadores": {
-    "1": "con CPU",
-    "2-5": "normal"
+    "1": "contra CPU",
+    "2": "duelo",
+    "3-5": "eliminatoria"
   },
-  "duracion_aprox": 90,
+  "duracion_aprox": 120,
   "admite_equipos": false,
   "usa_contenido": false,
   "acciones": {
-    "accion": {
+    "mover": {
+      "normal": "botones",
+      "sencillo": "automatico",
+      "movimiento": "botones"
+    },
+    "saltar": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    },
+    "sabotaje": {
       "normal": "boton",
       "sencillo": "boton",
       "movimiento": "boton"
     }
   },
   "explicacion": [
-    "Mira la tele para descubrir cómo jugar.",
-    "Usa tu mando para participar."
+    "Corres automáticamente por un circuito de obstáculos.",
+    "Muévete y salta; en sencillo solo tienes que saltar.",
+    "Si quedas eliminado, ¡activa trampas como fantasma!"
   ],
-  "explicacion_corta": "Mira la tele y prepara tu mando.",
-  "frase_mando": "Mira la tele y pulsa «Entendido» para empezar."
+  "explicacion_corta": "Corre, salta y llega a la final.",
+  "frase_mando": "Pulsa para saltar y esquivar los obstáculos.",
+  "demo": {
+    "segundos": 8
+  }
 }

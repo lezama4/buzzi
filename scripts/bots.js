@@ -106,6 +106,11 @@ export function elegirInput(mando, azar) {
     if (mando.rol === 'tirador') return { tipo: INPUT.CARGAR, fase: FASE_CARGA.INICIO }
     return null
   }
+  if (mando.modo === MANDO.CRUCETA && Number.isInteger(mando.carril)) {
+    if (mando.control !== 'sencillo' && azar() < .25) return { tipo: INPUT.SALTAR }
+    const x = mando.carril === 0 ? 1 : mando.carril === 2 ? -1 : elegir([-1, 1])
+    return { tipo: INPUT.MOVER, x, y: 0 }
+  }
   if (mando.modo === MANDO.CARTON) {
     if (mando.pausa || mando.bloqueo || !mando.carton?.length) return null
     const numeros = mando.carton.flat().filter(Number.isInteger)
@@ -341,10 +346,12 @@ export async function jugarPartida(opciones = {}) {
         const feria = config.app === 'barracas' && anterior?.mando.apuntado === estado.mando.apuntado &&
           anterior?.mando.cargando === estado.mando.cargando && anterior?.mando.barrido === estado.mando.barrido &&
           anterior?.mando.disparos === estado.mando.disparos && estado.mando.puedeTirar === true
+        const continuo = [MANDO.PULSADOR, MANDO.DIBUJAR, MANDO.INCLINAR, MANDO.CRUCETA, MANDO.FANTASMA].includes(estado.mando.modo)
+          || (config.app === 'karts' && estado.mando.modo === MANDO.VOTAR)
         // Los cambios de otros mandos no reinician un pulso o un dibujo ya programado.
         if (bot.pendiente && anterior.fase === estado.fase && anterior.faseJuego === estado.faseJuego &&
             anterior.ronda === estado.ronda &&
-            anterior.mando.modo === estado.mando.modo && (feria || [MANDO.PULSADOR, MANDO.DIBUJAR, MANDO.INCLINAR].includes(estado.mando.modo)) &&
+            anterior.mando.modo === estado.mando.modo && (feria || continuo) &&
             !estado.mando.hecho) return
         if (bot.pendiente) {
           clearTimeout(bot.pendiente)

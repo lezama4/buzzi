@@ -85,6 +85,9 @@ export function validaAccion(mensaje) {
     case ACCION.OPCIONES_APP:
       if (!datos) return false
       if (esOpcionParchis(datos)) return true
+      if ('modoCarrera' in datos) {
+        return Object.keys(datos).length === 1 && ['meta', 'monedas'].includes(datos.modoCarrera)
+      }
       if ('porEquipos' in datos) return Object.keys(datos).length === 1 && typeof datos.porEquipos === 'boolean'
       if ('bomba' in datos) return Object.keys(datos).length === 1 && typeof datos.bomba === 'boolean'
       if ('bolas' in datos || 'partidas' in datos) {
