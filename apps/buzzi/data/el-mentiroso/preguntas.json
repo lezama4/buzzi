@@ -16,7 +16,7 @@
       "Negra",
       "Naranja"
     ],
-    "fuente": "Smithsonian Ocean: la hemocianina vuelve azul su sangre",
+    "fuente": "Wikipedia (Octopus): la hemocianina, con cobre, vuelve azulada su sangre",
     "verificado": true
   },
   {
@@ -36,27 +36,7 @@
       "El lomo",
       "Las rodillas"
     ],
-    "fuente": "Smithsonian: las mariposas tienen receptores del gusto en las patas",
-    "verificado": true
-  },
-  {
-    "id": "mentiroso-03",
-    "pregunta": "En los caballitos de mar, ¿quién lleva los bebés en una bolsa de la barriga hasta que nacen?",
-    "respuesta": "El papá",
-    "sugerencias_nino": [
-      "La mamá",
-      "El abuelo",
-      "Los dos por turnos"
-    ],
-    "falsas_cpu": [
-      "La mamá",
-      "El abuelo",
-      "Los dos por turnos",
-      "Un pez ayudante",
-      "Nadie, flotan solos",
-      "Un cangrejo cuidador"
-    ],
-    "fuente": "National Geographic: el macho incuba las crías",
+    "fuente": "Wikipedia (Butterfly): saborean con receptores en los tarsos, las patas",
     "verificado": true
   },
   {
@@ -76,7 +56,7 @@
       "El dingo",
       "El loro"
     ],
-    "fuente": "Museo Australiano: huellas dactilares del koala",
+    "fuente": "Henneberg y otros, 1997 (Universidad de Adelaida); PBS NOVA: huellas del koala casi iguales a las humanas",
     "verificado": true
   },
   {
@@ -96,7 +76,7 @@
       "Globos",
       "Paraguas"
     ],
-    "fuente": "Sealed Air, historia del plástico de burbujas (1957)",
+    "fuente": "Wikipedia (Bubble wrap): en 1957 Fielding y Chavannes intentaban hacer papel pintado con relieve",
     "verificado": true
   },
   {
@@ -116,7 +96,7 @@
       "Siete",
       "Cien"
     ],
-    "fuente": "NASA: cola de polvo y cola de iones",
+    "fuente": "Wikipedia (Comet tail): una cola de polvo y otra de gas",
     "verificado": true
   },
   {
@@ -136,12 +116,12 @@
       "6 años",
       "16 años"
     ],
-    "fuente": "Historia de Frank Epperson, 1905",
+    "fuente": "Wikipedia (Popsicle): Frank Epperson, 11 años, Oakland, 1905",
     "verificado": true
   },
   {
     "id": "mentiroso-08",
-    "pregunta": "¿Qué comida probó primero Percy Spencer cuando descubrió que las ondas podían calentar alimentos?",
+    "pregunta": "¿Qué comida usó el inventor del microondas en su primera prueba?",
     "respuesta": "Palomitas de maíz",
     "sugerencias_nino": [
       "Una patata",
@@ -156,7 +136,7 @@
       "Un bombón",
       "Un bocadillo"
     ],
-    "fuente": "Raytheon: historia del horno microondas",
+    "fuente": "Wikipedia (Percy Spencer): tras derretírsele una chocolatina, probó con granos de maíz",
     "verificado": true
   },
   {
@@ -176,47 +156,27 @@
       "De corazón",
       "De rosquilla"
     ],
-    "fuente": "Soft Matter, 2018: estudio sobre las heces cúbicas del wombat",
+    "fuente": "Yang y otros, Soft Matter, 2021: el intestino del wombat moldea cacas en forma de cubo",
     "verificado": true
   },
   {
     "id": "mentiroso-10",
-    "pregunta": "¿Qué hacen las nutrias marinas mientras duermen para no separarse de su pareja o su cría?",
-    "respuesta": "Se agarran de las patas",
+    "pregunta": "¿Con qué se envuelven las nutrias marinas para que el mar no se las lleve mientras descansan?",
+    "respuesta": "Con algas",
     "sugerencias_nino": [
-      "Se suben a una roca",
-      "Se turnan para vigilar",
-      "Duermen pegadas a una ballena"
+      "Con una red vieja",
+      "Con su propia cola",
+      "Con espuma"
     ],
     "falsas_cpu": [
-      "Se suben a una roca",
-      "Se turnan para vigilar",
-      "Duermen pegadas a una ballena",
-      "Se abrazan a un cangrejo gigante",
-      "Duermen colgadas boca abajo",
-      "Se tapan con hojas de palmera"
+      "Con una red vieja",
+      "Con su propia cola",
+      "Con espuma",
+      "Con hojas de palmera",
+      "Con arena mojada",
+      "Con plumas de gaviota"
     ],
-    "fuente": "Monterey Bay Aquarium: nutrias marinas",
-    "verificado": true
-  },
-  {
-    "id": "mentiroso-11",
-    "pregunta": "¿Qué alimento se ha encontrado todavía comestible en tumbas egipcias de más de 3.000 años?",
-    "respuesta": "Miel",
-    "sugerencias_nino": [
-      "Pan",
-      "Queso",
-      "Dátiles"
-    ],
-    "falsas_cpu": [
-      "Pan",
-      "Queso",
-      "Dátiles",
-      "Higos",
-      "Pasas",
-      "Aceitunas"
-    ],
-    "fuente": "Smithsonian Magazine: la miel casi no se estropea",
+    "fuente": "Wikipedia (Sea otter): se envuelven en algas (kelp) para no ir a la deriva",
     "verificado": true
   },
   {
@@ -236,7 +196,7 @@
       "Mil",
       "Tres"
     ],
-    "fuente": "Smithsonian Ocean: las estrellas de mar no tienen cerebro",
+    "fuente": "Wikipedia (Starfish): no tienen un cerebro central, sino un anillo de nervios",
     "verificado": true
   },
   {
@@ -256,13 +216,13 @@
       "El de pescado",
       "El de leche"
     ],
-    "fuente": "Monell Chemical Senses Center: gatos y sabor dulce",
+    "fuente": "Wikipedia (Cat senses): les falta la proteína TAS1R2 del receptor del dulce",
     "verificado": true
   },
   {
     "id": "mentiroso-14",
     "pregunta": "¿De qué color es la lengua de una jirafa?",
-    "respuesta": "Negra azulada",
+    "respuesta": "Negra",
     "sugerencias_nino": [
       "Rosa clarito",
       "Amarilla",
@@ -276,7 +236,7 @@
       "Blanca",
       "Roja brillante"
     ],
-    "fuente": "Smithsonian National Zoo: lengua de la jirafa",
+    "fuente": "Wikipedia (Giraffe): la lengua es negra, quizá para protegerse del sol",
     "verificado": true
   },
   {
@@ -296,7 +256,7 @@
       "La manzana",
       "El melocotón"
     ],
-    "fuente": "Royal Botanic Gardens, Kew: definición botánica de baya",
+    "fuente": "Wikipedia (Berry, botany): el plátano es una baya; la fresa y la frambuesa, no",
     "verificado": true
   },
   {
@@ -316,7 +276,7 @@
       "No se ve nunca",
       "Desde abajo"
     ],
-    "fuente": "NASA: Venus gira al revés que la Tierra",
+    "fuente": "NASA, Venus Facts: gira al revés y el Sol sale por el oeste",
     "verificado": true
   },
   {
@@ -336,7 +296,7 @@
       "Con la boca cerrada con alga",
       "Dando vueltas en círculo"
     ],
-    "fuente": "Biología marina: los delfines tienen sueño unihemisférico, con un ojo abierto",
+    "fuente": "Wikipedia (Unihemispheric slow-wave sleep): los delfines duermen con medio cerebro",
     "verificado": true
   },
   {
@@ -356,7 +316,7 @@
       "Por el ombligo",
       "Por los ojos"
     ],
-    "fuente": "Fisiología de anfibios: las ranas absorben el agua a través de la piel",
+    "fuente": "Wikipedia (Frog): muchas ranas absorben el agua por la piel",
     "verificado": true
   },
   {
@@ -376,7 +336,7 @@
       "Una alga",
       "Un baile de cumpleaños"
     ],
-    "fuente": "Pingüinos de Adelia y papúa: los machos ofrecen piedras para el nido",
+    "fuente": "Wikipedia (Gentoo penguin): el macho ofrece una piedra escogida a la hembra",
     "verificado": true
   },
   {
@@ -396,27 +356,7 @@
       "Las focas",
       "Los patos"
     ],
-    "fuente": "Paleontología: tiburones hace unos 450 millones de años; primeros árboles, unos 385 millones",
-    "verificado": true
-  },
-  {
-    "id": "mentiroso-22",
-    "pregunta": "¿Qué hacen las abejas para contar a las demás dónde hay flores?",
-    "respuesta": "Bailan",
-    "sugerencias_nino": [
-      "Zumban una canción",
-      "Dejan un caminito de miel",
-      "Cambian de color"
-    ],
-    "falsas_cpu": [
-      "Zumban una canción",
-      "Dejan un caminito de miel",
-      "Cambian de color",
-      "Hacen dibujos en la cera",
-      "Se chocan las antenas",
-      "Vuelan en forma de flecha"
-    ],
-    "fuente": "Karl von Frisch, Nobel 1973: la danza de las abejas",
+    "fuente": "Museo de Historia Natural de Londres: los tiburones aparecen antes de que existieran los árboles",
     "verificado": true
   },
   {
@@ -436,7 +376,7 @@
       "El pico",
       "Una oreja"
     ],
-    "fuente": "Anatomía del avestruz: cada ojo (unos 5 cm) es mayor que su cerebro",
+    "fuente": "Guinness World Records: el ojo del avestruz, de hasta 5 cm, es mayor que su cerebro",
     "verificado": true
   },
   {
@@ -456,12 +396,12 @@
       "Amarilla",
       "Marrón"
     ],
-    "fuente": "Biología del oso polar: piel negra que absorbe el calor del sol",
+    "fuente": "Wikipedia (Polar bear): la piel es negra y absorbe el calor",
     "verificado": true
   },
   {
     "id": "mentiroso-25",
-    "pregunta": "Hace casi 200 años, ¿para qué se vendía el kétchup en las farmacias?",
+    "pregunta": "Hace casi 200 años, un médico vendía kétchup de tomate. ¿Como qué lo vendía?",
     "respuesta": "Como medicina",
     "sugerencias_nino": [
       "Como pintura",
@@ -476,7 +416,7 @@
       "Como perfume",
       "Como jabón"
     ],
-    "fuente": "Historia de la alimentación: en la década de 1830 se vendían píldoras de tomate como remedio",
+    "fuente": "Popular Science y JSTOR Daily: hacia 1834 el doctor John Cook Bennett vendía kétchup y píldoras de tomate como remedio",
     "verificado": true
   },
   {
@@ -496,7 +436,7 @@
       "Los bigotes",
       "La barriga"
     ],
-    "fuente": "Las huellas de la nariz de los perros son únicas y se han usado para identificarlos",
+    "fuente": "Revista Animals, 2021: el dibujo de la nariz de cada perro es único y no cambia (estudios pequeños)",
     "verificado": true
   },
   {
@@ -516,27 +456,7 @@
       "Una estrella de mar",
       "Arena"
     ],
-    "fuente": "Biología de la nutria marina: guarda bajo la axila la piedra para abrir conchas",
-    "verificado": true
-  },
-  {
-    "id": "mentiroso-28",
-    "pregunta": "¿Qué guardan los camellos dentro de la joroba?",
-    "respuesta": "Grasa",
-    "sugerencias_nino": [
-      "Agua",
-      "Arena",
-      "Aire"
-    ],
-    "falsas_cpu": [
-      "Agua",
-      "Arena",
-      "Aire",
-      "Leche",
-      "Comida sin masticar",
-      "Huesos"
-    ],
-    "fuente": "Biología del camello: la joroba almacena grasa, no agua",
+    "fuente": "Wikipedia (Sea otter): bolsa de piel bajo cada pata delantera donde guarda comida y una piedra",
     "verificado": true
   },
   {
@@ -556,27 +476,247 @@
       "Barritar",
       "Rascarse"
     ],
-    "fuente": "Biología del elefante: es de los pocos mamíferos que no pueden saltar",
+    "fuente": "Wikipedia (Elephant): no pueden trotar, saltar ni galopar",
     "verificado": true
   },
   {
-    "id": "mentiroso-30",
-    "pregunta": "¿Por qué los flamencos son de color rosa?",
-    "respuesta": "Por lo que comen",
+    "id": "mentiroso-31",
+    "pregunta": "¿Cuántos corazones tiene un pulpo?",
+    "respuesta": "Tres",
     "sugerencias_nino": [
-      "Porque toman mucho el sol",
-      "Porque se pintan con barro",
-      "Porque nacen así"
+      "Uno",
+      "Dos",
+      "Ocho"
     ],
     "falsas_cpu": [
-      "Porque toman mucho el sol",
-      "Porque se pintan con barro",
-      "Porque nacen así",
-      "Porque se ponen colorados de vergüenza",
-      "Porque duermen en flores",
-      "Porque beben zumo de fresa"
+      "Uno",
+      "Dos",
+      "Ocho",
+      "Cinco",
+      "Ninguno",
+      "Cuatro"
     ],
-    "fuente": "Los flamencos toman su color de los pigmentos de las gambas y algas que comen",
+    "fuente": "Wikipedia (Octopus): tres corazones, uno principal y dos para las branquias",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-32",
+    "pregunta": "¿Qué no puede hacer nunca un cocodrilo?",
+    "respuesta": "Sacar la lengua",
+    "sugerencias_nino": [
+      "Cerrar los ojos",
+      "Andar hacia atrás",
+      "Bostezar"
+    ],
+    "falsas_cpu": [
+      "Cerrar los ojos",
+      "Andar hacia atrás",
+      "Bostezar",
+      "Nadar boca arriba",
+      "Estornudar",
+      "Tragar agua"
+    ],
+    "fuente": "Wikipedia (Crocodile): una membrana sujeta la lengua y no la pueden sacar",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-33",
+    "pregunta": "¿Por qué flota una manzana en el agua?",
+    "respuesta": "Porque tiene aire dentro",
+    "sugerencias_nino": [
+      "Porque la piel es de cera",
+      "Porque está hueca en el centro",
+      "Porque el rabito hace de flotador"
+    ],
+    "falsas_cpu": [
+      "Porque la piel es de cera",
+      "Porque está hueca en el centro",
+      "Porque el rabito hace de flotador",
+      "Porque pesa menos que una uva",
+      "Porque las pepitas son de corcho",
+      "Porque el agua la empuja con burbujas"
+    ],
+    "fuente": "Departamento de Agricultura de EE. UU. (hoja infantil): cerca de una cuarta parte de la manzana es aire",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-34",
+    "pregunta": "¿Qué forma tiene la pupila, lo negro del ojo, de una cabra?",
+    "respuesta": "De raya tumbada",
+    "sugerencias_nino": [
+      "De estrella",
+      "De corazón",
+      "De triángulo"
+    ],
+    "falsas_cpu": [
+      "De estrella",
+      "De corazón",
+      "De triángulo",
+      "De media luna",
+      "De cruz",
+      "De gota"
+    ],
+    "fuente": "Wikipedia (Goat): pupilas horizontales en forma de rendija",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-35",
+    "pregunta": "¿De qué color es el «sudor» del hipopótamo?",
+    "respuesta": "Rojo anaranjado",
+    "sugerencias_nino": [
+      "Azul",
+      "Verde",
+      "Blanco como la leche"
+    ],
+    "falsas_cpu": [
+      "Azul",
+      "Verde",
+      "Blanco como la leche",
+      "Amarillo",
+      "Morado",
+      "Negro"
+    ],
+    "fuente": "Wikipedia (Hippopotamus): su piel suelta un líquido que se vuelve rojo anaranjado y hace de crema solar",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-36",
+    "pregunta": "¿En qué parte del cuerpo tienen los oídos los grillos?",
+    "respuesta": "En las patas de delante",
+    "sugerencias_nino": [
+      "En las antenas",
+      "En las alas",
+      "En la barriga"
+    ],
+    "falsas_cpu": [
+      "En las antenas",
+      "En las alas",
+      "En la barriga",
+      "En la cola",
+      "En la espalda",
+      "Debajo de los ojos"
+    ],
+    "fuente": "Wikipedia (Cricket, insect): los tímpanos están en las tibias de las patas delanteras",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-37",
+    "pregunta": "¿De qué está hecho el cuerno de un rinoceronte?",
+    "respuesta": "De lo mismo que tus uñas",
+    "sugerencias_nino": [
+      "De hueso",
+      "De piedra",
+      "De marfil"
+    ],
+    "falsas_cpu": [
+      "De hueso",
+      "De piedra",
+      "De marfil",
+      "De diente",
+      "De madera dura",
+      "De concha"
+    ],
+    "fuente": "Wikipedia (Rhinoceros): el cuerno es de queratina, como el pelo y las uñas",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-38",
+    "pregunta": "El inventor del velcro tuvo la idea al volver de un paseo. ¿Qué se le había pegado a su perro?",
+    "respuesta": "Bolitas pinchudas de una planta",
+    "sugerencias_nino": [
+      "Chicle",
+      "Plumas",
+      "Barro seco"
+    ],
+    "falsas_cpu": [
+      "Chicle",
+      "Plumas",
+      "Barro seco",
+      "Telarañas",
+      "Pegatinas",
+      "Resina de pino"
+    ],
+    "fuente": "Wikipedia (Velcro): George de Mestral, 1941, se fijó en los frutos de bardana pegados al pelo de su perro",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-39",
+    "pregunta": "¿Para qué servía la plastilina Play-Doh antes de ser un juguete?",
+    "respuesta": "Para limpiar el papel de las paredes",
+    "sugerencias_nino": [
+      "Para tapar agujeros",
+      "Para pegar sellos",
+      "Para borrar lápiz"
+    ],
+    "falsas_cpu": [
+      "Para tapar agujeros",
+      "Para pegar sellos",
+      "Para borrar lápiz",
+      "Para hacer velas",
+      "Para pulir zapatos",
+      "Para sellar ventanas"
+    ],
+    "fuente": "Wikipedia (Play-Doh): se fabricó en los años 30 como limpiador de papel pintado",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-40",
+    "pregunta": "Hace mil años, ¿de qué color eran las zanahorias?",
+    "respuesta": "Moradas",
+    "sugerencias_nino": [
+      "Azules",
+      "Verdes",
+      "Rojas"
+    ],
+    "falsas_cpu": [
+      "Azules",
+      "Verdes",
+      "Rojas",
+      "Negras",
+      "Rosas",
+      "Grises"
+    ],
+    "fuente": "Wikipedia (Carrot): en el siglo X las raíces eran moradas; la naranja la criaron los holandeses",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-41",
+    "pregunta": "Visto desde el espacio, ¿de qué color es el Sol?",
+    "respuesta": "Blanco",
+    "sugerencias_nino": [
+      "Amarillo",
+      "Naranja",
+      "Rojo"
+    ],
+    "falsas_cpu": [
+      "Amarillo",
+      "Naranja",
+      "Rojo",
+      "Azul",
+      "Verde",
+      "Dorado"
+    ],
+    "fuente": "NASA Goddard: fuera de la atmósfera el Sol se ve blanco; el aire lo vuelve amarillo",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-42",
+    "pregunta": "¿A qué deporte jugó un astronauta en la Luna?",
+    "respuesta": "Al golf",
+    "sugerencias_nino": [
+      "Al fútbol",
+      "Al tenis",
+      "Al béisbol"
+    ],
+    "falsas_cpu": [
+      "Al fútbol",
+      "Al tenis",
+      "Al béisbol",
+      "A los bolos",
+      "Al baloncesto",
+      "Al ping-pong"
+    ],
+    "fuente": "Wikipedia (Apollo 14): Alan Shepard golpeó dos pelotas de golf en la Luna en 1971",
     "verificado": true
   }
 ]
