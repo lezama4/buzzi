@@ -52,7 +52,11 @@ export default class QuienEsMasProbable extends JuegoBase {
     const maximo = Math.max(0, ...cuentas.values())
     const mayoria = new Set([...cuentas].filter(([, votos]) => votos === maximo).map(([id]) => id))
     for (const [id, voto] of this.votos) if (mayoria.has(voto)) this.ctx.sumarPuntos(id, 100, 'Coincidió con la mayoría')
-    this.resultados = [...cuentas].map(([jugadorId, votos]) => ({ jugadorId, votos }))
+    // La tele pinta nombre y avatar tal cual, sin buscarlos en los atriles.
+    this.resultados = [...cuentas].map(([jugadorId, votos]) => {
+      const jugador = this.ctx.jugadores().find(({ id }) => id === jugadorId)
+      return { jugadorId, votos, nombre: jugador?.nombre ?? 'Jugador', avatar: jugador?.avatar ?? '', mayoria: mayoria.has(jugadorId) }
+    }).sort((a, b) => b.votos - a.votos)
     this.fase = 'resultados'
     this.hasta = ahora + DESCANSO
     if (mayoria.size > 1) this.ctx.presentador?.('empate', {})
@@ -71,10 +75,10 @@ export default class QuienEsMasProbable extends JuegoBase {
   }
 
   getPlayerState(id) {
-    if (this.fase !== 'votando') return { mando: { modo: MANDO.ESPERA, texto: 'Mira los votos en la tele' } }
+    if (this.fase !== 'votando') return { mando: { modo: MANDO.ESPERA, texto: 'Mira los votos en la tele. ¡Enseguida, otra pregunta!' } }
     const opciones = this.ctx.jugadores().filter(j => j.conectado && !j.cpu)
       .map(j => ({ valor: j.id, etiqueta: j.nombre, avatar: j.avatar }))
-    return { mando: { modo: MANDO.VOTAR, titulo: 'Vota en secreto', texto: '¿Quién es más probable?',
+    return { mando: { modo: MANDO.VOTAR, titulo: 'Vota en secreto', texto: '¿Quién es más probable que ' + this.frase?.texto,
       opciones, hecho: this.votos.has(id) } }
   }
 }
