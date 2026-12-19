@@ -73,10 +73,10 @@
     "id": "contestado-08",
     "pregunta": "¿Qué casa de Hogwarts sería?",
     "opciones": [
-      "Gryffindor",
-      "Slytherin",
-      "Ravenclaw",
-      "Hufflepuff"
+      "Gryffindor (valientes)",
+      "Slytherin (astutos)",
+      "Ravenclaw (sabios)",
+      "Hufflepuff (leales)"
     ]
   },
   {
@@ -93,45 +93,45 @@
     "id": "contestado-10",
     "pregunta": "¿Qué criatura mágica querría tener?",
     "opciones": [
-      "Un hipogrifo",
+      "Un caballo con alas",
       "Un fénix",
       "Un gato mágico",
-      "Una lechuza"
+      "Una lechuza mensajera"
     ]
   },
   {
     "id": "contestado-11",
     "pregunta": "¿Qué personaje de Dragon Ball sería?",
     "opciones": [
-      "Goku",
-      "Vegeta",
-      "Piccolo",
-      "Krilin"
+      "Goku (el héroe alegre)",
+      "Vegeta (el orgulloso)",
+      "Piccolo (el serio)",
+      "Krilin (el amigo fiel)"
     ]
   },
   {
     "id": "contestado-12",
-    "pregunta": "¿Qué transformación elegiría?",
+    "pregunta": "¿Qué poder de dibujos animados elegiría?",
     "opciones": [
-      "Super Saiyan",
-      "Gran Mono",
-      "Fusión",
-      "Ninguna, comer"
+      "Lanzar rayos de energía",
+      "Teletransportarse",
+      "Volar rapidísimo",
+      "Hacerse gigante"
     ]
   },
   {
     "id": "contestado-13",
-    "pregunta": "¿Qué bola de dragón buscaría primero?",
+    "pregunta": "¿Dónde escondería una bola mágica?",
     "opciones": [
-      "La de una estrella",
-      "La de dos estrellas",
-      "La de cuatro estrellas",
-      "La de siete estrellas"
+      "Debajo de la cama",
+      "En la nevera",
+      "En un calcetín",
+      "En el jardín"
     ]
   },
   {
     "id": "contestado-14",
-    "pregunta": "¿Qué deseo le pediría a Shenron?",
+    "pregunta": "¿Qué deseo le pediría a un dragón mágico?",
     "opciones": [
       "Un millón de helados",
       "Volar",
@@ -291,12 +291,12 @@
   },
   {
     "id": "contestado-30",
-    "pregunta": "¿Qué le daría más miedo?",
+    "pregunta": "¿Qué le daría más pereza?",
     "opciones": [
-      "Las arañas",
-      "La oscuridad",
-      "Las tormentas",
-      "Quedarse sin batería"
+      "Recoger la habitación",
+      "Madrugar",
+      "Fregar los platos",
+      "Hacer la maleta"
     ]
   },
   {
