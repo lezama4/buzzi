@@ -96,7 +96,9 @@ test('liguilla 3–5 enfrenta todas las parejas y concede puntos sin revelar emp
     const p = crear(n)
     const parejas = n * (n - 1) / 2
     for (let encuentro = 0; encuentro < parejas; encuentro++) {
-      for (let i = 0; i < 10; i++) { tiro(p, i % 2 === 0); p.avanzar(2500) }
+      // Con 4 o 5 participantes la tanda es de 3 tiros por lado (liguilla ≤ 4 min).
+      const tiros = n >= 4 ? 6 : 10
+      for (let i = 0; i < tiros; i++) { tiro(p, i % 2 === 0); p.avanzar(2500) }
     }
     assert.equal(p.registro.terminado, true)
     assert.equal(p.resultados().length, n)
