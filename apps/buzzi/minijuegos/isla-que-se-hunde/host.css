@@ -232,6 +232,26 @@
 .juego-isla-que-se-hunde.isla-demo .isla-objetivo::before { font-size: 1rem; }
 .juego-isla-que-se-hunde.isla-demo .isla-etiqueta { font-size: .55rem; }
 
+/* ── H16: la isla aprovecha la tele (antes 42vh y una columna lateral ancha) ── */
+.juego-isla-que-se-hunde:not(.isla-demo) .isla-escena { height: 52vh; }
+.juego-isla-que-se-hunde:not(.isla-demo) .isla-contenido { grid-template-columns: minmax(0, 1fr) clamp(9rem, 15%, 15rem); }
+.juego-isla-que-se-hunde:not(.isla-demo) .isla-avatar { font-size: clamp(1.5rem, 5.6vh, 4rem); }
+.juego-isla-que-se-hunde:not(.isla-demo) .isla-nombre { font-size: clamp(1rem, 2.5vh, 1.8rem); }
+.juego-isla-que-se-hunde:not(.isla-demo) .isla-vidas { font-size: clamp(1rem, 2.4vh, 1.7rem); }
+.juego-isla-que-se-hunde:not(.isla-demo) .isla-etiqueta { font-size: clamp(1.1rem, 2.7vh, 1.95rem); }
+/* La demo de la explicación era un sello con letra de 9-12 px. */
+.juego-isla-que-se-hunde.isla-demo .isla-escena { height: 30vh; }
+.juego-isla-que-se-hunde.isla-demo .isla-cabecera,
+.juego-isla-que-se-hunde.isla-demo .isla-mensaje,
+.juego-isla-que-se-hunde.isla-demo .isla-fantasmas-titulo,
+.juego-isla-que-se-hunde.isla-demo .isla-detalle { font-size: clamp(.8rem, 1.75vh, 1.2rem); }
+.juego-isla-que-se-hunde.isla-demo .isla-nombre,
+.juego-isla-que-se-hunde.isla-demo .isla-fantasma,
+.juego-isla-que-se-hunde.isla-demo .isla-sin-fantasmas,
+.juego-isla-que-se-hunde.isla-demo .isla-etiqueta { font-size: clamp(.75rem, 1.7vh, 1.15rem); }
+.juego-isla-que-se-hunde.isla-demo .isla-avatar { font-size: clamp(1.2rem, 3vh, 2rem); }
+.juego-isla-que-se-hunde.isla-demo .isla-tierra { height: 6vh; }
+
 @media (prefers-reduced-motion: reduce) {
   .juego-isla-que-se-hunde .isla-hundida .isla-tierra { animation: none; opacity: .35; }
   .juego-isla-que-se-hunde .isla-jugador-cae { animation: none; opacity: .45; }
