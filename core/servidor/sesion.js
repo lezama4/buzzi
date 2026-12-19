@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { ACCION, FASE, MANDO } from '../compartido/eventos.js'
 import { adaptarMando } from '../entrada/mandos.js'
 import { crearPresentador } from '../presentador/index.js'
-import { crearContenido } from './contenido/index.js'
+import { borrarHistorialesDePresentador, crearContenido } from './contenido/index.js'
 import { crearCpus } from './cpu.js'
 import { normalizarAccion } from '../entrada/acciones.js'
 import { crearCombinaciones } from '../../apps/buzzi/comparaciones.js'
@@ -163,8 +163,10 @@ export class Sesion {
     this.identidadRonda = null
     this.subronda = null
     const codigo = /^[A-Z]{4}$/.test(sala.codigo) ? sala.codigo : 'sesion'
+    // Al recuperar la sala tras un reinicio el código es el mismo y su historial se conserva.
+    if (dirDatos) borrarHistorialesDePresentador(dirDatos, `presentador-${codigo}`)
     this.presentador = crearPresentador({
-      cantes: apps.get('bingo')?.cantes,
+      cantes: apps.get('bingo')?.cantes, dirDatos,
       ahora, charla: config.presentador?.charla, perfilHistorial: `presentador-${codigo}`,
       jugadores: () => this.jugadoresElegidos, eventoHost, eventoJugador,
     })

@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { crearContenido, idDeContenido, normalizar } from '../../core/servidor/contenido/index.js'
+import { borrarHistorialesDePresentador, crearContenido, idDeContenido, normalizar } from '../../core/servidor/contenido/index.js'
 
 // Aísla el historial de cada prueba.
 function conDirectorio(comprobar) {
@@ -115,5 +115,59 @@ test('mantiene historiales independientes al cambiar de perfil', () => {
     assert.equal(servicio.restante('juego'), 1)
     servicio.cambiarPerfil('familia')
     assert.equal(servicio.restante('juego'), 0)
+  })
+})
+
+test('si el disco no deja escribir, el contenido sigue sin repetirse durante la noche', t => {
+  conDirectorio(dirSaves => {
+    const avisos = t.mock.method(console, 'warn', () => {})
+    const servicio = crearContenido({ dirSaves })
+    servicio.cargar('frases', [{ texto: 'Hola' }, { texto: 'Adiós' }])
+    chmodSync(dirSaves, 0o500)
+    try {
+      // Un juego marca lo mostrado en mitad de la partida: no puede fallar por culpa del disco.
+      servicio.mostrado('frases', idDeContenido('hola'))
+      servicio.mostrado('frases', idDeContenido('adios'))
+      assert.equal(servicio.restante('frases'), 0)
+      servicio.reiniciar('frases')
+      assert.equal(servicio.restante('frases'), 2)
+      assert.equal(avisos.mock.callCount(), 1)
+    } finally {
+      chmodSync(dirSaves, 0o700)
+    }
+    // Cuando el disco vuelve, el siguiente cambio se guarda entero.
+    servicio.mostrado('frases', idDeContenido('hola'))
+    const otro = crearContenido({ dirSaves })
+    otro.cargar('frases', [{ texto: 'Hola' }, { texto: 'Adiós' }])
+    assert.equal(otro.restante('frases'), 1)
+  })
+})
+
+test('un historial con forma rara se aparta y se empieza de cero', t => {
+  const formas = ['null', '7', '"hola"', '[1,2]', '{"formato":1,"historial":null}', '{"formato":1,"historial":[1]}',
+    '{"formato":1,"historial":{"frases":5}}', '{"formato":1,"historial":{"frases":null}}']
+  t.mock.method(console, 'warn', () => {})
+  for (const forma of formas) {
+    conDirectorio(dirSaves => {
+      writeFileSync(join(dirSaves, 'historial-familia.json'), forma)
+      const servicio = crearContenido({ dirSaves })
+      servicio.cargar('frases', [{ texto: 'Hola' }, { texto: 'Adiós' }])
+      assert.equal(servicio.restante('frases'), 2, forma)
+      servicio.mostrado('frases', idDeContenido('hola'))
+      assert.equal(servicio.restante('frases'), 1, forma)
+      assert.ok(readdirSync(dirSaves).some(archivo => archivo.includes('.roto-')), forma)
+    })
+  }
+})
+
+test('borra los historiales de presentador de otras noches y respeta el resto', () => {
+  conDirectorio(dirSaves => {
+    for (const nombre of ['historial-presentador-ABCD.json', 'historial-presentador-WXYZ.json', 'historial-familia.json',
+      'historial-presentador.json', 'recuerdos.json']) writeFileSync(join(dirSaves, nombre), '{}')
+    borrarHistorialesDePresentador(dirSaves, 'presentador-WXYZ')
+    assert.deepEqual(readdirSync(dirSaves).sort(), ['historial-familia.json', 'historial-presentador-WXYZ.json',
+      'historial-presentador.json', 'recuerdos.json'])
+    // Un directorio que no existe no es un error.
+    borrarHistorialesDePresentador(join(dirSaves, 'no-existe'), 'presentador-WXYZ')
   })
 })
