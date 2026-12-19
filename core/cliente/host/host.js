@@ -1,5 +1,6 @@
 import { ACCION, EV, FASE } from '/core/compartido/eventos.js'
 import { animarPuntosMarcador, pintarEquipos, textoPlanBuzzi } from '/apps/buzzi/host.js'
+import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
 import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 
@@ -173,7 +174,8 @@ function crearEditorCpu() {
 
   return (cpu, admiteCpu, cantidad) => {
     panel.hidden = !admiteCpu && !cpu.length
-    anadir.disabled = !admiteCpu || !cantidad || (estado.app.id === 'bingo' && cpu.length >= 3) || cantidad + cpu.length >= 5
+    anadir.disabled = !admiteCpu || !cantidad ||
+      (['bingo', 'parchis'].includes(estado.app.id) && cpu.length >= 3) || cantidad + cpu.length >= 5
     quitar.disabled = !cpu.length
     while (filas.children.length > cpu.length) filas.lastElementChild.remove()
     cpu.forEach(({ dificultad }, indice) => {
@@ -244,6 +246,8 @@ function pintarPerfilesOcupados(jugadores, ocupados) {
   }))
 }
 
+const actualizarParchis = opcionesParchis(el('opciones-parchis'), datos => enviarAccion(ACCION.OPCIONES_APP, datos))
+
 function pintarPreparacion() {
   const { app, opciones, jugadores, participantes, cpu = [], admiteCpu, errorPreparacion, perfilesOcupados = [] } = estado
   el('titulo-preparar').textContent = 'Prepara ' + app.nombre
@@ -262,6 +266,8 @@ function pintarPreparacion() {
   el('por-equipos').checked = Boolean(opciones.porEquipos)
   el('por-equipos').disabled = !opciones.porEquipos && cantidad + cpu.length < 2
   el('opciones-bingo').hidden = app.id !== 'bingo'
+  el('opciones-parchis').hidden = app.id !== 'parchis'
+  if (app.id === 'parchis') actualizarParchis(opciones)
   if (app.id === 'bingo') {
     el('bolas-bingo').value = opciones.bolas
     el('partidas-bingo').value = opciones.partidas

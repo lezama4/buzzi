@@ -30,17 +30,18 @@ test('genera una app y su test se ejecuta en una raíz temporal', () => {
   }
 })
 
-test('el catálogo permite jugar a Bingo y mantiene las siete apps próximas bloqueadas', async () => {
+test('el catálogo permite jugar a Bingo y Parchís y mantiene las seis apps próximas bloqueadas', async () => {
   const apps = await cargarApps(join(process.cwd(), 'apps'))
   const sala = { jugadores: [], dispositivos: new Map(), puntosNoche: {} }
   const sesion = new Sesion({ sala, apps, registro: new Map(), partidaRapida: [] })
   assert.equal(sesion.seleccion, 'buzzi')
   assert.deepEqual([...apps.keys()], [
-    'buzzi', 'bingo', 'quien-es-quien', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas',
+    'buzzi', 'bingo', 'parchis', 'quien-es-quien', 'penaltis', 'obstaculos', 'carriles', 'karts', 'barracas',
   ])
   sesion.fase = FASE.MENU
   assert.equal(apps.get('bingo').manifest.estado, 'disponible')
-  for (const id of ['quien-es-quien', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas']) {
+  assert.equal(apps.get('parchis').manifest.estado, 'disponible')
+  for (const id of ['quien-es-quien', 'penaltis', 'obstaculos', 'carriles', 'karts', 'barracas']) {
     const app = apps.get(id)
     assert.equal(app.manifest.estado, 'proximamente')
     assert.equal(app.manifest.admite_cpu, true)

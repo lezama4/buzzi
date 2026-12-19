@@ -7,7 +7,8 @@ import { crearCpus } from './cpu.js'
 import { normalizarAccion } from '../entrada/acciones.js'
 import { crearCombinaciones } from '../../apps/buzzi/comparaciones.js'
 import { acumularTrazos } from '../entrada/dibujo.js'
-import { esRegistro } from './seguridad.js'
+import { esRegistro, esOpcionParchis } from './seguridad.js'
+import { partidaParchis } from './partidas-parchis.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
 const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
@@ -104,11 +105,12 @@ function ganadorDelPodio(marcador) {
 }
 
 export class Sesion {
-  constructor({ sala, apps, registro, partidaRapida, publicar = () => {}, liberar = () => {},
+  constructor({ sala, apps, registro, partidaRapida, dirDatos, publicar = () => {}, liberar = () => {},
     perfilesOcupados = () => [...sala.dispositivos.keys()],
     eventoHost = () => {}, eventoJugador = () => {}, ahora = () => performance.now(), aleatorio = Math.random, contenido }) {
     Object.assign(this, { sala, apps, registro, partidaRapida, publicar, liberar, eventoHost, eventoJugador, ahora, aleatorio })
     this.perfilesOcupados = perfilesOcupados
+    this.dirDatos = dirDatos
     this.contenido = contenido ?? crearContenidoDeSesion({ aleatorio })
     this.fase = FASE.SALA
     this.seleccion = apps.keys().next().value ?? null
@@ -149,6 +151,7 @@ export class Sesion {
   }
 
   notificar() {
+    if (this.guardado && this.fase === FASE.JUGANDO && this.juego) this.guardado.guardar(this.juego)
     this.version++
     this.publicar()
   }
@@ -174,6 +177,7 @@ export class Sesion {
   admiteCpu(cantidad, opciones = this.opciones, numCpu = Math.max(1, this.cpus.length)) {
     if (!this.app || cantidad > this.app.manifest.jugadores_max) return false
     const { manifest, Clase } = this.app
+    if (manifest.id === 'parchis' && numCpu > 3) return false
     // KabiBuzzi decide por catálogo; las apps simples lo declaran en su manifiesto.
     return typeof Clase.admiteCpu === 'function'
       ? Clase.admiteCpu(this.registro, this.partidaRapida, cantidad, opciones, numCpu)
@@ -186,7 +190,7 @@ export class Sesion {
     return {
       perfiles: perfiles.map(perfil => ({ ...perfil })), participantes: [...this.participantes],
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
-      ...(this.app?.manifest.id === 'bingo' ? this.opciones : {}),
+      ...(['bingo', 'parchis'].includes(this.app?.manifest.id) ? this.opciones : {}),
       ...(this.app?.manifest.id === 'buzzi' ? { porEquipos: Boolean(this.opciones.porEquipos), bomba: Boolean(this.opciones.bomba) } : {}),
       admiteCpu: this.admiteCpu(Math.min(5, cantidad + Math.max(1, this.cpus.length))),
       errorPreparacion: this.errorPreparacion,
@@ -311,9 +315,30 @@ export class Sesion {
     this.app = app
     this.cpus = []
     this.opciones = app.manifest.id === 'bingo' ? { bolas: 30, partidas: 1 } : opcionesIniciales()
+    if (app.manifest.id === 'parchis') {
+      this.opciones = { rapido: false, seisComoSiete: false, barreras: true, seguras: true }
+    }
     this.seleccionManual = false
     this.participantes = this.sala.jugadores.filter(jugador => jugador.conectado).map(({ id }) => id)
+    this.revisarGuardado()
     this.cambiarFase(FASE.PREPARAR)
+  }
+
+  revisarGuardado() {
+    if (this.app?.manifest.id !== 'parchis') return
+    const grupo = this.jugadoresElegidos.filter(j => j.conectado)
+    if (grupo.length === 1 && !this.cpus.length) grupo.push(...crearCpus([{ dificultad: 'normal' }]))
+    const archivo = partidaParchis(grupo, this.dirDatos)
+    if (archivo.clave === this.guardado?.clave) return
+    this.guardado = archivo
+    const datos = archivo.recuperada
+    this.opciones.hayPartida = Boolean(datos)
+    this.opciones.reanudar = Boolean(datos)
+    if (datos) {
+      for (const clave of ['rapido', 'seisComoSiete', 'barreras', 'seguras']) {
+        this.opciones[clave] = datos.reglas[clave] === true
+      }
+    }
   }
 
   elegirJugadores(datos) {
@@ -337,6 +362,7 @@ export class Sesion {
     this.seleccionManual = true
     this.participantes = [...perfiles]
     this.cpus = cpus
+    this.revisarGuardado()
     this.errorPreparacion = null
     this.notificar()
   }
@@ -368,7 +394,18 @@ export class Sesion {
 
   elegirOpciones(datos) {
     let opciones
-    if (this.app.manifest.id === 'bingo') {
+    if (this.app.manifest.id === 'parchis') {
+      if (!esOpcionParchis(datos)) return
+      if ('reanudar' in datos) {
+        if (datos.reanudar && !this.guardado?.recuperada) return
+      } else if (this.opciones.reanudar) return
+      opciones = { ...this.opciones, ...datos }
+      if (datos.reanudar) {
+        for (const clave of ['rapido', 'seisComoSiete', 'barreras', 'seguras']) {
+          opciones[clave] = this.guardado.recuperada.reglas[clave] === true
+        }
+      }
+    } else if (this.app.manifest.id === 'bingo') {
       const { bolas = this.opciones.bolas, partidas = this.opciones.partidas } = datos ?? {}
       if (![30, 60, 90].includes(bolas) || ![1, 3].includes(partidas)) return
       opciones = { bolas, partidas }
@@ -430,6 +467,7 @@ export class Sesion {
     if (this.fase === FASE.PREPARAR) {
       const conectados = this.sala.jugadores.filter(({ conectado }) => conectado).map(({ id }) => id)
       this.participantes = this.seleccionManual ? this.participantes.filter(id => conectados.includes(id)) : conectados
+      this.revisarGuardado()
     }
     if (this.fase === FASE.EXPLICACION) {
       const conectados = this.humanosElegidos.filter(jugador => jugador.conectado)
@@ -444,9 +482,10 @@ export class Sesion {
   jugar() {
     const humanos = this.humanosElegidos.filter(jugador => jugador.conectado)
     // Si alguien se desconecta durante la explicación, tampoco se juega en solitario.
-    if (this.app.manifest.id === 'bingo' && humanos.length === 1 && !this.cpus.length) {
+    if (['bingo', 'parchis'].includes(this.app.manifest.id) && humanos.length === 1 && !this.cpus.length) {
       this.cpus = crearCpus([{ dificultad: 'normal' }])
     }
+    this.revisarGuardado()
     this.errorPreparacion = this.validarPreparacion(humanos.length)
     if (this.errorPreparacion) return this.cambiarFase(FASE.PREPARAR)
     this.participantes = humanos.map(({ id }) => id)
@@ -483,7 +522,15 @@ export class Sesion {
       return this.finalizar()
     }
     const version = this.version
-    this.llamar('init', juego => juego.init())
+    if (this.guardado && this.opciones.reanudar) {
+      if (!this.llamar('restaurar', juego => juego.restaurar(this.guardado.recuperada))) {
+        this.cerrar()
+        this.opciones.reanudar = false
+        this.opciones.hayPartida = false
+        this.errorPreparacion = 'No se pudo recuperar el tablero. Puedes comenzar otra partida.'
+        return this.cambiarFase(FASE.PREPARAR)
+      }
+    } else this.llamar('init', juego => juego.init())
     if (version === this.version) this.notificar()
     // Durante la ruleta, el saludo taparía el reparto en la tele.
     if (vigente() && !instancia.sorteo) {
@@ -505,6 +552,7 @@ export class Sesion {
 
   finalizar(resultados, completada = false) {
     if (completada) {
+      this.guardado?.terminar()
       this.appsJugadas.add(this.app.manifest.id)
       for (const { id, puntos } of this.humanosElegidos) {
         this.sala.puntosNoche[id] = (this.sala.puntosNoche[id] ?? 0) + puntos
@@ -525,6 +573,7 @@ export class Sesion {
 
   cerrar() {
     this.presentador.limpiar()
+    this.guardado = null
     const juego = this.juego
     this.juego = null
     try {

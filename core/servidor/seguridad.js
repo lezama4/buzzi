@@ -61,6 +61,13 @@ export function normalizarEnvioDibujo(datos) {
 
 const acciones = new Set(Object.values(ACCION))
 
+export function esOpcionParchis(datos) {
+  if (!esRegistro(datos) || Object.keys(datos).length !== 1) return false
+  const [clave] = Object.keys(datos)
+  return ['rapido', 'seisComoSiete', 'barreras', 'seguras', 'reanudar'].includes(clave) &&
+    typeof datos[clave] === 'boolean'
+}
+
 export function validaAccion(mensaje) {
   if (!esRegistro(mensaje) || !acciones.has(mensaje.accion) || !admiteOrden(mensaje)) return false
   const { accion, datos } = mensaje
@@ -76,6 +83,7 @@ export function validaAccion(mensaje) {
       return datos.modo === 'rapida' || (datos.modo === 'manual' && identificadores(datos.juegos, 100))
     case ACCION.OPCIONES_APP:
       if (!datos) return false
+      if (esOpcionParchis(datos)) return true
       if ('porEquipos' in datos) return Object.keys(datos).length === 1 && typeof datos.porEquipos === 'boolean'
       if ('bomba' in datos) return Object.keys(datos).length === 1 && typeof datos.bomba === 'boolean'
       if ('bolas' in datos || 'partidas' in datos) {

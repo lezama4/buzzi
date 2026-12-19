@@ -1,5 +1,6 @@
 import { ACCION, EV, FASE, MANDO } from '/core/compartido/eventos.js'
 import { boton, crearPintorMando } from './mando.js'
+import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
 
 const socket = window.io({ autoConnect: false })
 socket.on(EV.PING, (_datos, ack) => ack())
@@ -466,6 +467,8 @@ function crearPreparacionAnfitrion() {
   siguiente.setAttribute('aria-label', 'Control siguiente')
   navegacion.append(anterior, boton('OK', activar), siguiente)
   panel.append(titulo, lista, zonaCpu)
+  const actualizarParchis = estado.app.id === 'parchis'
+    ? opcionesParchis(panel, datos => accionAnfitrion(ACCION.OPCIONES_APP, datos)) : null
   const porEquipos = document.createElement('input')
   const usarBomba = document.createElement('input')
   if (estado.app.id === 'buzzi') {
@@ -501,6 +504,7 @@ function crearPreparacionAnfitrion() {
   })
 
   function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas, partidas: total, porEquipos: grupos, bomba }) {
+    actualizarParchis?.(estado.preparacion)
     if (cantidadBolas) {
       bolas.value = cantidadBolas
       partidas.value = total
@@ -527,7 +531,7 @@ function crearPreparacionAnfitrion() {
       casilla.disabled = casilla.checked ? cantidad === 1 : cantidad + cpu.length >= 5
     }
     zonaCpu.hidden = !admiteCpu && !cpu.length
-    anadir.disabled = !admiteCpu || !cantidad || (cantidadBolas && cpu.length >= 3) || cantidad + cpu.length >= 5
+    anadir.disabled = !admiteCpu || !cantidad || ((cantidadBolas || actualizarParchis) && cpu.length >= 3) || cantidad + cpu.length >= 5
     quitar.disabled = !cpu.length
     while (filas.children.length > cpu.length) filas.lastElementChild.remove()
     cpu.forEach(({ dificultad }, indice) => {
