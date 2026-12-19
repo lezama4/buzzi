@@ -1,0 +1,22 @@
+{
+  "id": "calca-la-forma",
+  "nombre": "Calca la forma",
+  "tipo": "dibujo",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 75,
+  "admite_cpu": true,
+  "usa_contenido": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "✍️",
+  "frase_mando": "Repasa la forma rosa con el dedo, sin salirte.",
+  "explicacion": [
+    "En el móvil sale una forma rosa. Repásala con el dedo antes de que acabe el tiempo.",
+    "Cuanto más encima de la línea y más completa, más puntos.",
+    "Son 3 formas, cada vez más difíciles."
+  ],
+  "explicacion_corta": "Repasad la forma rosa con buen pulso.",
+  "consejo_nino": "Ve despacio pero sin parar: hay que repasar toda la forma.",
+  "demo": { "segundos": 8 }
+}

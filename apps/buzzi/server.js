@@ -343,6 +343,9 @@ export default class Partida extends JuegoBase {
       },
       jugadores: () => this.jugadores(),
       contenido: this.ctx.contenido?.paraMinijuego(meta.id, prueba),
+      // Juegos que generan su contenido (ritmos, tiempos): la firma queda en el historial y no se repite.
+      // En la ronda de prueba no se gasta ninguna firma.
+      recorrido: crear => prueba ? crear() : this.ctx.contenido?.recorrido?.(meta.id, crear) ?? crear(),
       audio: this.ctx.audio,
       sumarPuntos: (jugadorId, puntos, _motivo) => {
         if (!vigente() || prueba || !Number.isFinite(puntos)) return

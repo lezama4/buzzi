@@ -9,7 +9,7 @@
     "texto": "Tu cara de sorpresa"
   },
   {
-    "texto": "Algo que haga ruido"
+    "texto": "Algo que haga ruido y tengas a mano"
   },
   {
     "texto": "Algo de tu color favorito"
@@ -39,7 +39,7 @@
     "texto": "Tu mejor sonrisa"
   },
   {
-    "texto": "Algo más alto que tú sentado"
+    "texto": "Lo más alto que veas desde tu sitio"
   },
   {
     "texto": "Algo de color rojo"
@@ -48,7 +48,7 @@
     "texto": "Algo de color azul"
   },
   {
-    "texto": "Algo que huela bien"
+    "texto": "Tu cara de oler algo riquísimo"
   },
   {
     "texto": "Algo que tenga rayas"
@@ -69,16 +69,7 @@
     "texto": "Tu cara de dormido"
   },
   {
-    "texto": "Algo que se pueda comer"
-  },
-  {
-    "texto": "Algo que sea de madera"
-  },
-  {
-    "texto": "Algo que tenga ruedas"
-  },
-  {
-    "texto": "Algo muy antiguo de casa"
+    "texto": "Algo de madera que tengas cerca"
   },
   {
     "texto": "Algo que se pueda doblar"
@@ -105,7 +96,7 @@
     "texto": "Algo que tenga un agujero"
   },
   {
-    "texto": "Algo que sirva para beber"
+    "texto": "Algo con botones"
   },
   {
     "texto": "Algo que sea un par: dos iguales"
@@ -118,5 +109,47 @@
   },
   {
     "texto": "Algo que sea muy ligero"
+  },
+  {
+    "texto": "Tu mano haciendo un animal"
+  },
+  {
+    "texto": "Tus dos pies juntos"
+  },
+  {
+    "texto": "Tu cara de haber chupado un limón"
+  },
+  {
+    "texto": "Algo que llevas puesto"
+  },
+  {
+    "texto": "Tu cara de detective"
+  },
+  {
+    "texto": "El techo visto desde tu sitio"
+  },
+  {
+    "texto": "Tu mejor cara de robot"
+  },
+  {
+    "texto": "Tu codo, a ver quién lo reconoce"
+  },
+  {
+    "texto": "Un cojín con mucha personalidad"
+  },
+  {
+    "texto": "Tu cara de frío polar"
+  },
+  {
+    "texto": "Dos dedos que parezcan una persona andando"
+  },
+  {
+    "texto": "Tu cara de superhéroe"
+  },
+  {
+    "texto": "Lo que tienes justo a tu derecha"
+  },
+  {
+    "texto": "Tu mano saludando a la cámara"
   }
 ]

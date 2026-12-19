@@ -22,9 +22,9 @@
     }
   },
   "explicacion": [
-    "Aceleras sin pulsar nada. Elige la trazada con izquierda y derecha; el mando sencillo gira solo.",
-    "Pasa por una caja para conseguir un objeto. Pulsa «Usar objeto» cuando te convenga.",
-    "Esquiva charcos y aprovéchate de las rampas. Da tres vueltas para cruzar la meta."
+    "Tu kart acelera solo. Tú giras con izquierda y derecha; con el mando sencillo, gira solo.",
+    "Pasa por una caja para conseguir un objeto. Pulsa el botón «Usar» para gastarlo cuando te convenga.",
+    "Esquiva los charcos, que frenan, y salta por las rampas. Da tres vueltas para cruzar la meta."
   ],
   "explicacion_corta": "Gira, usa objetos y completa tres vueltas.",
   "frase_mando": "Prepara el volante y pulsa «Entendido».",

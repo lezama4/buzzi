@@ -4,6 +4,8 @@
 export function crearReproductor(api) {
   const descargas = new Map()
   let sonando
+  // Cada parada invalida las reproducciones que aún estén descargando su clip.
+  let turno = 0
 
   function descargar(url) {
     if (!descargas.has(url)) {
@@ -16,6 +18,7 @@ export function crearReproductor(api) {
   }
 
   function parar() {
+    turno++
     sonando?.()
     sonando = undefined
   }
@@ -26,10 +29,14 @@ export function crearReproductor(api) {
     // Devuelve una promesa que se resuelve al terminar (o a los maxMs). Nunca falla.
     async reproducir(url, maxMs = 8000) {
       parar()
+      const mio = turno
       const salida = api.salidaAudio?.()
       if (!salida) return false
       try {
-        const audio = new Audio(await descargar(url))
+        const objeto = await descargar(url)
+        // Si mientras tanto se paró o se desmontó la vista, este clip ya no debe sonar.
+        if (mio !== turno) return false
+        const audio = new Audio(objeto)
         const origen = salida.context.createMediaElementSource(audio)
         origen.connect(salida)
         let fin

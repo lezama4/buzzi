@@ -98,7 +98,10 @@ export const MANDO = {
   COLORES: 'colores',       // 4 botones: azul, naranja, verde, amarillo (valor 0..3)
   ESCRIBIR: 'escribir',     // caja de texto + enviar
   VOTAR: 'votar',           // lista de opciones (jugadores u otras)
-  DIBUJAR: 'dibujar',       // lienzo (fase 3)
+  // lienzo (fase 3). Campos opcionales: `dibujo` (trazos ya hechos; los de id "g..." son el fondo rosa),
+  // `ciego: true` (el mando no pinta los trazos, solo un punto bajo el dedo; se envían igual) y
+  // `paso` (distancia mínima entre puntos, 0.008..0.05: más paso = trazos más largos con los 256 puntos)
+  DIBUJAR: 'dibujar',
   BLOQUEADO: 'bloqueado',   // "Bloqueado"
   FANTASMA: 'fantasma',     // "Eliminado: modo fantasma 👻" (fase 5)
   ENTENDIDO: 'entendido',   // frase_mando + icono + botón "¡Entendido!"
@@ -114,7 +117,8 @@ export const MANDO = {
   // Mando de movimiento: `eje` = 'mover' (inclinar: INPUT.MOVER {x,y}) o 'girar' (INPUT.GIRAR {valor}).
   // El servidor añade `sensores` solo si el jugador usa el control movimiento; sin él (o sin
   // sensores en el móvil) se pintan flechas que envían las mismas acciones. `boton` (texto)
-  // añade un botón que envía INPUT.ACCION.
+  // añade un botón que envía INPUT.ACCION. `vertical: true` (solo con eje 'mover') deja solo las
+  // flechas de subir y bajar, para juegos que no usan la x.
   INCLINAR: 'inclinar',
   // Graba un clip con el micro (o con la grabadora del móvil) y lo sube por POST /api/audio.
   // mando: { titulo, texto, maxSegundos, clave, hecho, sinMicro } ("sinMicro" es el valor del voto de quien no graba).

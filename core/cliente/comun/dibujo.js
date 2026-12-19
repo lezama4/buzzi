@@ -76,10 +76,14 @@ export function crearVisorDibujo(contenedor) {
   }
 }
 
-export function crearEditorDibujo(contenedor, { enviar, sencillo = false }) {
+// ciego: el lienzo no enseña los trazos (Dibujo a ciegas), solo un punto bajo el dedo.
+// paso: distancia mínima entre puntos (0..1); más paso = trazos más largos con los mismos puntos.
+export function crearEditorDibujo(contenedor, { enviar, sencillo = false, ciego = false, paso }) {
   const { marco, canvas, pintar } = superficie(contenedor, 'Lienzo para dibujar con el dedo', sencillo)
   marco.dataset.editor = ''
   if (sencillo) marco.dataset.sencillo = ''
+  if (ciego) marco.dataset.ciego = ''
+  const separacion = Number.isFinite(paso) ? Math.max(0.008, Math.min(0.05, paso)) : sencillo ? 0.017 : 0.008
   const ayuda = document.createElement('p')
   ayuda.className = 'dibujo-ayuda'
   ayuda.hidden = !sencillo
@@ -104,6 +108,27 @@ export function crearEditorDibujo(contenedor, { enviar, sencillo = false }) {
     return [...mapa.values()]
   }
 
+  // A ciegas el trazo se envía igual, pero aquí solo se ve dónde está el dedo.
+  function pintarCiego() {
+    const ctx = canvas.getContext('2d')
+    ctx.clearRect(0, 0, LADO, LADO)
+    ctx.fillStyle = '#8f9bd0'
+    ctx.font = 'bold 44px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText('🙈 ¡No mires!', LADO / 2, LADO / 2)
+    const dedo = gesto && locales.get(gesto.id)?.at(-1)
+    if (!dedo) return
+    ctx.fillStyle = '#ffd34d'
+    ctx.beginPath()
+    ctx.arc(dedo.x * LADO, dedo.y * LADO, 12, 0, 2 * Math.PI)
+    ctx.fill()
+  }
+
+  function mostrar() {
+    if (ciego) pintarCiego()
+    else pintar(visible())
+  }
+
   function programar() {
     if (timer !== undefined || !cola.length) return
     timer = setTimeout(() => {
@@ -125,7 +150,7 @@ export function crearEditorDibujo(contenedor, { enviar, sencillo = false }) {
     const puntos = locales.get(gesto.id)
     const nuevo = punto(evento)
     const anterior = puntos.at(-1)
-    if (anterior && Math.hypot(nuevo.x - anterior.x, nuevo.y - anterior.y) < (sencillo ? 0.017 : 0.008)) return
+    if (anterior && Math.hypot(nuevo.x - anterior.x, nuevo.y - anterior.y) < separacion) return
     const cantidad = visible().reduce((suma, trazo) => suma + trazo.puntos.length, 0)
     if (cantidad >= MAX_PUNTOS) {
       ayuda.hidden = false
@@ -139,7 +164,7 @@ export function crearEditorDibujo(contenedor, { enviar, sencillo = false }) {
       cola.push(pendiente)
     }
     pendiente.puntos.push(nuevo)
-    pintar(visible())
+    mostrar()
     programar()
   }
 
@@ -159,6 +184,7 @@ export function crearEditorDibujo(contenedor, { enviar, sencillo = false }) {
     if (gesto?.puntero !== evento.pointerId) return
     if (evento.type === 'pointerup') agregar(evento)
     gesto = undefined
+    if (ciego) mostrar()
   }
   for (const evento of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(evento, levantar)
 
@@ -177,7 +203,7 @@ export function crearEditorDibujo(contenedor, { enviar, sencillo = false }) {
       for (const { id, puntos } of dibujo) {
         if (gesto?.id !== id && puntos.length >= (locales.get(id)?.length ?? Infinity)) locales.delete(id)
       }
-      pintar(visible())
+      mostrar()
     },
     desmontar() {
       detener()

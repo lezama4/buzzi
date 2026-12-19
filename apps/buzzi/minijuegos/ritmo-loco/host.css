@@ -1,0 +1,115 @@
+.juego-ritmo-loco {
+  text-align: center;
+}
+
+.juego-ritmo-loco .ritmo-ronda,
+.juego-ritmo-loco .ritmo-aviso {
+  margin: 0.18em 0;
+  line-height: 1.1;
+}
+
+.juego-ritmo-loco .ritmo-ronda {
+  color: #d3d9fa;
+  font-size: clamp(1.25rem, 3.35vh, 2.25rem);
+}
+
+.juego-ritmo-loco .ritmo-aviso {
+  font-size: clamp(1.75rem, 5vh, 3.4rem);
+  font-weight: 700;
+  text-shadow: 0 0.07em #13132e;
+}
+
+/* La pista es una línea de tiempo: cada punto es un golpe. */
+.juego-ritmo-loco .ritmo-pista {
+  --tinta: #fdd835;
+  position: relative;
+  height: clamp(1.8rem, 4.4vh, 3rem);
+  border-radius: 999px;
+  background: #ffffff14;
+}
+
+.juego-ritmo-loco .ritmo-golpe {
+  position: absolute;
+  top: 50%;
+  height: 72%;
+  aspect-ratio: 1;
+  border: 2px solid #0b1030;
+  border-radius: 50%;
+  background: var(--tinta);
+  transform: translate(-50%, -50%);
+}
+
+/* Escucha: luces grandes que se encienden con cada golpe. */
+.juego-ritmo-loco .ritmo-luces {
+  width: min(70rem, 86%);
+  height: clamp(5rem, 16vh, 10rem);
+  margin: 6vh auto 0;
+}
+
+.juego-ritmo-loco .ritmo-luces .ritmo-golpe {
+  border-color: #596078;
+  background: color-mix(in srgb, var(--tinta) 16%, #090a12);
+}
+
+.juego-ritmo-loco .ritmo-luces .ritmo-golpe.encendida {
+  border-color: #fff;
+  background: var(--tinta);
+  box-shadow: 0 0 1.6rem var(--tinta);
+}
+
+.juego-ritmo-loco .ritmo-filas {
+  display: grid;
+  gap: clamp(0.3rem, 0.8vh, 0.6rem);
+  width: min(78rem, 94%);
+  margin: 2vh auto 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1.1rem, 2.9vh, 1.9rem);
+}
+
+.juego-ritmo-loco .ritmo-fila {
+  display: grid;
+  grid-template-columns: 11em 1fr 5.5em 5.5em;
+  align-items: center;
+  gap: 0.6em;
+  text-align: start;
+}
+
+.juego-ritmo-loco .ritmo-nombre {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.juego-ritmo-loco .ritmo-nota,
+.juego-ritmo-loco .ritmo-fila strong {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.juego-ritmo-loco .ritmo-buena {
+  color: #fdd835;
+}
+
+.juego-ritmo-loco .ritmo-buena .ritmo-pista {
+  background: #fdd83526;
+}
+
+/* Repite: un hueco por golpe, que se rellena al tocar. */
+.juego-ritmo-loco .ritmo-cuenta {
+  display: flex;
+  gap: 0.5em;
+}
+
+.juego-ritmo-loco .ritmo-cuenta span {
+  width: 1.5em;
+  aspect-ratio: 1;
+  border: 2px solid #596078;
+  border-radius: 50%;
+}
+
+.juego-ritmo-loco .ritmo-cuenta .hecho {
+  border-color: #fff;
+  background: var(--tinta, #fdd835);
+}

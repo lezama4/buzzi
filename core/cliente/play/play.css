@@ -398,6 +398,7 @@ select {
 }
 
 .mando-flechas.flechas-giro { grid-template-areas: "izquierda . derecha"; }
+.mando-flechas.flechas-vertical { grid-template-columns: 1fr; grid-template-areas: "arriba" "abajo"; }
 .mando-flechas button { min-height: clamp(5rem, 20vw, 7rem); font-size: 2.6rem; touch-action: none; }
 .flecha-arriba { grid-area: arriba; }
 .flecha-abajo { grid-area: abajo; }

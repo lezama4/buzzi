@@ -89,7 +89,8 @@ export default class Parchis extends JuegoBase {
     this.repite = this.dado === 6
     this.seises = this.repite ? this.seises + 1 : 0
     if (this.seises === 3) {
-      if (this.ultima !== null) {
+      // Una ficha que ya llegó a la meta está a salvo del castigo.
+      if (this.ultima !== null && this.fichas[this.turno][this.ultima] !== this.meta) {
         this.fichas[this.turno][this.ultima] = -1
       }
       this.ctx.presentador?.('tres-seises', { jugadorId: this.jugadores[this.turno].id })

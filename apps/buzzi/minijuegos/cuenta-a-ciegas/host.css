@@ -1,0 +1,154 @@
+.juego-cuenta-a-ciegas {
+  text-align: center;
+}
+
+.juego-cuenta-a-ciegas .cuenta-ronda,
+.juego-cuenta-a-ciegas .cuenta-aviso {
+  margin: 0.18em 0;
+  line-height: 1.1;
+}
+
+.juego-cuenta-a-ciegas .cuenta-ronda {
+  color: #d3d9fa;
+  font-size: clamp(1.25rem, 3.35vh, 2.25rem);
+}
+
+.juego-cuenta-a-ciegas .cuenta-aviso {
+  font-size: clamp(1.75rem, 5vh, 3.4rem);
+  font-weight: 700;
+  text-shadow: 0 0.07em #13132e;
+}
+
+.juego-cuenta-a-ciegas .cuenta-objetivo,
+.juego-cuenta-a-ciegas .cuenta-reloj {
+  margin: 2vh 0 0;
+  color: #fdd835;
+  font-size: clamp(4rem, 17vh, 11rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.juego-cuenta-a-ciegas .cuenta-pista {
+  margin: 1vh 0 0;
+  font-size: clamp(1.2rem, 3.4vh, 2.2rem);
+}
+
+/* Hueco fijo para las distracciones: así no mueven el resto de la pantalla. */
+.juego-cuenta-a-ciegas .cuenta-circo {
+  position: relative;
+  left: var(--lado, 0%);
+  height: 1.3em;
+  margin: 0;
+  color: #86f3db;
+  font-size: clamp(2.2rem, 9vh, 6rem);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.juego-cuenta-a-ciegas .cuenta-listos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5em 1em;
+  margin: 2vh 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1.2rem, 3.4vh, 2.2rem);
+}
+
+.juego-cuenta-a-ciegas .cuenta-listos li {
+  padding: 0.2em 0.8em;
+  border-radius: 999px;
+  background: #ffffff14;
+}
+
+.juego-cuenta-a-ciegas .cuenta-listos .listo {
+  background: #43a047;
+  font-weight: 700;
+}
+
+/* Resultado: reloj a la izquierda, lista a la derecha. */
+.juego-cuenta-a-ciegas[data-fase="resultados"] .cuenta-cuerpo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  margin-top: 4.5vh;
+}
+
+.juego-cuenta-a-ciegas .cuenta-esfera {
+  position: relative;
+  width: clamp(10rem, 27vh, 19rem);
+  aspect-ratio: 1;
+  border: 0.5rem solid #d3d9fa;
+  border-radius: 50%;
+  background: #13132e;
+}
+
+/* La meta, arriba del todo, como las doce de un reloj. */
+.juego-cuenta-a-ciegas .cuenta-meta {
+  position: absolute;
+  top: -1.55em;
+  left: 50%;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  background: #fdd835;
+  color: #0b1030;
+  font-size: clamp(1.1rem, 3vh, 2rem);
+  font-weight: 800;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.juego-cuenta-a-ciegas .cuenta-aguja {
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 0.2rem);
+  width: 0.4rem;
+  height: 46%;
+  border-radius: 999px;
+  background: var(--tinta);
+  transform: rotate(var(--giro));
+  transform-origin: bottom center;
+}
+
+/* La cara va en la punta y se endereza para que se lea. */
+.juego-cuenta-a-ciegas .cuenta-cara {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  font-size: clamp(1.4rem, 4.2vh, 2.8rem);
+  line-height: 1;
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--giro)));
+}
+
+.juego-cuenta-a-ciegas .cuenta-pie {
+  margin: 0.6em 0 0;
+  color: #d3d9fa;
+  font-size: clamp(0.95rem, 2.4vh, 1.5rem);
+}
+
+.juego-cuenta-a-ciegas .cuenta-marcas {
+  display: grid;
+  gap: 0.4em;
+  margin: 0;
+  padding-inline-start: 1.6em;
+  font-size: clamp(1.2rem, 3.3vh, 2.2rem);
+  text-align: start;
+}
+
+.juego-cuenta-a-ciegas .cuenta-marcas li > * {
+  display: inline-block;
+  min-width: 7.5em;
+}
+
+.juego-cuenta-a-ciegas .cuenta-marcas li > :nth-child(2) {
+  min-width: 10.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.juego-cuenta-a-ciegas .cuenta-marcas strong {
+  min-width: 5.5em;
+  text-align: end;
+}

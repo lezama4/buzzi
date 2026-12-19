@@ -526,7 +526,8 @@ export class Sesion {
   jugar() {
     const humanos = this.humanosElegidos.filter(jugador => jugador.conectado)
     // Si alguien se desconecta durante la explicación, tampoco se juega en solitario.
-    if (['bingo', 'quien-es-quien', 'barracas', 'parchis', 'carriles', 'karts', 'obstaculos'].includes(this.app.manifest.id) && humanos.length === 1 && !this.cpus.length) {
+    // Vale para toda app que admita CPU (KabiBuzzi tiene su modo reto y no la declara).
+    if (this.app.manifest.admite_cpu === true && humanos.length === 1 && !this.cpus.length) {
       this.cpus = crearCpus([{ dificultad: 'normal' }])
     }
     this.revisarGuardado()
@@ -572,6 +573,8 @@ export class Sesion {
     const version = this.version
     if (this.guardado && this.opciones.reanudar) {
       if (!this.llamar('restaurar', juego => juego.restaurar(this.guardado.recuperada))) {
+        // Un guardado que no se puede restaurar se retira: si no, volvería a ofrecerse sin fin.
+        this.guardado?.terminar()
         this.cerrar()
         this.opciones.reanudar = false
         this.opciones.hayPartida = false
