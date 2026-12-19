@@ -1,0 +1,28 @@
+.app-obstaculos .obstaculos-escena { box-sizing: border-box; height: 45vh; display: flex; flex-direction: column; padding: 1vh 1vw; overflow: hidden; color: #fff; border: 1px solid #ffc96566; border-radius: 1rem; background: radial-gradient(circle at 50% 0, #523960, #101a33 75%); }
+.app-obstaculos .obstaculos-cabecera { display: flex; justify-content: space-between; gap: .5rem; color: #ffe083; font-size: clamp(.85rem, 2vh, 1.5rem); }
+.app-obstaculos .obstaculos-prototipo { color: #c9d6ec; font-size: .75em; }
+.app-obstaculos .obstaculos-pista { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, 1fr); margin: .8vh 0; border: .35vh solid #d5dfeb; border-radius: .6rem; overflow: hidden; }
+.app-obstaculos .obstaculos-via { position: relative; min-height: 0; border-bottom: .2vh dashed #ffffff88; background: linear-gradient(90deg, #655a84, #a27b96); }
+.app-obstaculos .obstaculos-via:last-child { border-bottom: 0; }
+.app-obstaculos .obstaculos-objeto, .app-obstaculos .obstaculos-corredor { position: absolute; transform: translate(-50%, -50%); }
+.app-obstaculos .obstaculos-objeto { top: 50%; font-size: clamp(1.2rem, 3.5vh, 2.7rem); }
+.app-obstaculos .obstaculos-pieza { padding: .25rem .4rem; border: 2px solid #fff; border-radius: .4rem; background: #192844; color: #fff; font-size: clamp(.65rem, 1.4vh, 1rem); font-weight: 800; white-space: nowrap; }
+.app-obstaculos .obstaculos-corredor { z-index: 1; display: grid; place-items: center; width: clamp(1.7rem, 3.5vh, 2.8rem); aspect-ratio: 1; border: .25vh solid var(--color-corredor); border-radius: 50%; background: #12223e; font-size: clamp(1rem, 2.3vh, 1.8rem); }
+.app-obstaculos .obstaculos-corredor.obstaculos-interpolado { transition: left .1s linear; }
+.app-obstaculos .obstaculos-corredor.obstaculos-agrupado { box-sizing: border-box; width: auto; height: calc(100% / var(--cantidad-corredores)); max-height: 3.5vh; color: #fff; font-size: clamp(.65rem, calc(7vh / var(--cantidad-corredores)), 1.2rem); font-weight: 900; }
+.app-obstaculos .obstaculos-alerta { box-shadow: 0 0 0 .4rem var(--color-corredor), 0 0 1.5rem #fff5ab; }
+.app-obstaculos .obstaculos-saltando { outline: .2rem solid #fff9b0; }
+.app-obstaculos .obstaculos-mensaje { margin: .2vh 0; text-align: center; font-size: clamp(.8rem, 1.6vh, 1.2rem); }
+.app-obstaculos .obstaculos-jugadores { display: flex; gap: .5vw; }
+.app-obstaculos .obstaculos-jugador { min-width: 0; flex: 1; display: flex; flex-direction: column; padding: .3vh .4vw; border-top: .3vh solid var(--color-corredor); border-radius: .3rem; background: #ffffff10; font-size: clamp(.7rem, 1.5vh, 1.1rem); overflow-wrap: anywhere; }
+.app-obstaculos.obstaculos-demo .obstaculos-escena { height: 23vh; padding: .4rem; }
+.app-obstaculos.obstaculos-demo .obstaculos-cabecera, .app-obstaculos.obstaculos-demo .obstaculos-jugador { font-size: .8rem; }
+.app-obstaculos.obstaculos-demo .obstaculos-objeto { font-size: 1rem; }
+.app-obstaculos.obstaculos-demo .obstaculos-corredor { width: 1.5rem; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .app-obstaculos .obstaculos-corredor.obstaculos-interpolado { transition: none; } }
+.app-obstaculos .obstaculos-via::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: .7rem; background: repeating-linear-gradient(#fff 0 .45rem, #172139 .45rem .9rem); }
+.app-obstaculos .obstaculos-pista[data-tipo="supervivencia"] .obstaculos-via { background: repeating-linear-gradient(90deg, #27435c 0 3rem, #354f69 3rem 6rem); }
+.app-obstaculos .obstaculos-plataforma { position: absolute; top: 50%; display: grid; place-items: center; width: clamp(2rem, 3.8vh, 3rem); height: clamp(2rem, 3.8vh, 3rem); transform: translate(-50%, -50%); border: .2rem solid #d4e5f5; border-radius: .35rem; background: #597e99; color: #fff; font-size: clamp(1.1rem, 2.4vh, 1.8rem); font-weight: 900; }
+.app-obstaculos .obstaculos-plataforma[data-estado="aviso"] { border-color: #fff0a5; background: #b77722; box-shadow: 0 0 .8rem #ffd25c; }
+.app-obstaculos .obstaculos-plataforma[data-estado="caida"] { border-style: dashed; background: #863a4c; color: #fff0b0; transform: translate(-50%, -30%) rotate(9deg); }
+.app-obstaculos .obstaculos-frenado { outline: .3rem solid #ff8c90; box-shadow: 0 0 1.3rem #ff5b73; }

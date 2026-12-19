@@ -1,0 +1,10 @@
+.app-obstaculos { width: 100%; color: #f7f8ff; }
+.app-obstaculos .obstaculos-mando-titulo { margin: 0; text-align: center; color: #ffe083; font-size: 1.5rem; }
+.app-obstaculos .obstaculos-mando-texto { margin: .5rem 0; text-align: center; color: #d3ddf0; }
+.app-obstaculos .obstaculos-direcciones:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.app-obstaculos .obstaculos-direcciones button { min-height: clamp(7rem, 24vh, 14rem); font-size: clamp(1.2rem, 5vw, 2rem); font-weight: 900; }
+.app-obstaculos .obstaculos-izquierda { background: #3a65b0; }
+.app-obstaculos .obstaculos-derecha { background: #a45b2f; }
+.app-obstaculos .obstaculos-saltar, .app-obstaculos .obstaculos-trampa { width: 100%; min-height: clamp(8rem, 28vh, 15rem); margin-top: .6rem; font-size: 1.8rem; font-weight: 900; }
+.app-obstaculos .obstaculos-saltar { color: #17162d; background: #ffcf6a; }
+.app-obstaculos .obstaculos-trampa { background: #8662c7; }
