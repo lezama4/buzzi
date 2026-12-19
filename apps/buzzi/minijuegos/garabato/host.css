@@ -1,0 +1,22 @@
+.juego-garabato .garabato-escena { display: flex; flex-direction: column; align-items: center; gap: .6vh; text-align: center; color: #fff9ef; }
+.juego-garabato .garabato-cabecera { margin: 0; color: var(--oro); font-size: clamp(1.7rem, 4.4vh, 3.2rem); }
+.juego-garabato .garabato-estado { margin: 0; font-size: clamp(1.2rem, 3vh, 2.2rem); }
+.juego-garabato .garabato-cuerpo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1vh 1vw; width: 100%; justify-items: center; }
+.juego-garabato .garabato-cuerpo[data-cantidad="1"] { grid-template-columns: minmax(0, 1fr); }
+.juego-garabato .garabato-cuerpo[data-cantidad="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.juego-garabato .garabato-cuerpo > .dibujo-superficie canvas { width: min(100%, 52vh); }
+.juego-garabato .garabato-tarjeta { position: relative; display: flex; flex-direction: column; align-items: center; gap: .2vh; padding: .8vh .8vw; border-radius: 1rem; background: #192450; border: 3px solid #6c7ec5; font-size: clamp(1rem, 2.4vh, 1.8rem); width: 100%; box-sizing: border-box; }
+.juego-garabato .garabato-tarjeta[data-ganador="true"] { background: #ffe091; color: #141733; border-color: #ffe091; }
+/* La letra va sobre el lienzo para ganar altura: con 5 dibujos tienen que caber dos filas. */
+.juego-garabato .garabato-letra { position: absolute; top: 1vh; left: 1vw; z-index: 1; font-size: 1.6em; line-height: 1; color: var(--oro); text-shadow: 0 0 6px #000; }
+.juego-garabato .garabato-tarjeta[data-ganador="true"] .garabato-letra { color: #141733; text-shadow: none; }
+.juego-garabato .garabato-tarjeta canvas { width: min(100%, 17vh); }
+.juego-garabato .garabato-cuerpo[data-cantidad="1"] .garabato-tarjeta canvas { width: min(100%, 45vh); }
+.juego-garabato .garabato-cuerpo[data-cantidad="2"] .garabato-tarjeta canvas,
+.juego-garabato .garabato-cuerpo[data-cantidad="3"] .garabato-tarjeta canvas { width: min(100%, 32vh); }
+.juego-garabato .garabato-votos { font-weight: 800; }
+.juego-garabato.garabato-demo .garabato-cabecera { font-size: 1em; }
+.juego-garabato.garabato-demo .garabato-estado { font-size: .8em; }
+.juego-garabato.garabato-demo .garabato-tarjeta { font-size: .7em; }
+.juego-garabato.garabato-demo .garabato-cuerpo > .dibujo-superficie canvas,
+.juego-garabato.garabato-demo .garabato-tarjeta canvas { width: min(100%, 9rem); }
