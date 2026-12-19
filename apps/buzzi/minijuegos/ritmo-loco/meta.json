@@ -1,0 +1,23 @@
+{
+  "id": "ritmo-loco",
+  "nombre": "Ritmo loco",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 8,
+  "duracion_aprox": 80,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🥁",
+  "frase_mando": "Escucha el ritmo de la tele y repítelo igual con el botón.",
+  "explicacion": [
+    "¡Abrid bien las orejas! La tele va a tocar un ritmo dos veces.",
+    "Después, repetidlo todos a la vez con el botón rojo: toques cortos y largos, igual que sonaba.",
+    "No importa empezar antes o después: cuenta clavar las pausas entre toque y toque."
+  ],
+  "explicacion_corta": "¡Otra vez el ritmo! Escucha y repítelo igual con el botón.",
+  "consejo_nino": "Cántalo por dentro (pam, pam… paaam) mientras tocas el botón.",
+  "demo": {
+    "segundos": 8
+  }
+}
