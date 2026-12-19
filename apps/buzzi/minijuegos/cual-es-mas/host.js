@@ -31,7 +31,7 @@ export function montar(contenedor) {
         const numero = nodo('span', 'compara-numero', String(resultado && estado.ordenar ? posicion + 1 : objeto.indice + 1))
         const nombre = nodo('strong', 'compara-nombre', objeto.etiqueta)
         tarjeta.append(numero, nombre)
-        if (resultado) tarjeta.append(nodo('span', 'compara-valor', `${correcta ? 'MAYOR · ' : ''}= ${objeto.valor} ${objeto.unidad}`))
+        if (resultado) tarjeta.append(nodo('span', 'compara-valor', `${correcta ? '¡LA MAYOR! ' : ''}= ${objeto.valor} ${objeto.unidad}`))
         return tarjeta
       }))
     },
