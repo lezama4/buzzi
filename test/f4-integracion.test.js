@@ -7,7 +7,7 @@ import { ACCION, FASE, MANDO } from '../core/compartido/eventos.js'
 import { cargarApps, cargarJuegos } from '../core/servidor/registro.js'
 import { crearContenidoDeSesion, Sesion } from '../core/servidor/sesion.js'
 import { crearAzar, elegirInput } from '../scripts/bots.js'
-import Partida from '../apps/buzzi/server.js'
+import Partida, { MINIJUEGOS_RAPIDA, sortearRapida } from '../apps/buzzi/server.js'
 
 test('la rápida de F4 reserva las cadenas y el dibujo para grupos humanos compatibles', async () => {
   const { partidaRapida } = JSON.parse(readFileSync(new URL('../config.json', import.meta.url)))
@@ -89,9 +89,24 @@ test('la rápida recorre cada minijuego compatible, pasa por su marcador y regre
     }
     assert.equal(sesion.fase, FASE.RESULTADOS)
     const esperados = Partida.elegirMinijuegos(registro, partidaRapida, humanos + robots, { modo: 'rapida' }, robots)
-    assert.deepEqual(marcadores, esperados.map(j => j.meta.id))
+    // La rápida sortea como mucho MINIJUEGOS_RAPIDA de los compatibles, sin repetir ninguno.
+    const ids = esperados.map(j => j.meta.id)
+    assert.equal(marcadores.length, Math.min(MINIJUEGOS_RAPIDA, ids.length))
+    assert.equal(new Set(marcadores).size, marcadores.length)
+    assert.ok(marcadores.every(id => ids.includes(id)))
     assert.equal(sesion.estadoHost().marcador.length, humanos + robots)
     sesion.accion(ACCION.SIGUIENTE)
     assert.equal(sesion.fase, FASE.MENU)
   }
+})
+
+test('la rápida sortea diez y la siguiente prefiere los que no salieron', () => {
+  const juegos = Array.from({ length: 24 }, (_, i) => ({ meta: { id: 'j' + i } }))
+  const primera = sortearRapida(juegos, crearAzar(7)).map(j => j.meta.id)
+  const segunda = sortearRapida(juegos, crearAzar(7)).map(j => j.meta.id)
+  assert.equal(primera.length, 10)
+  assert.equal(segunda.length, 10)
+  assert.ok(segunda.every(id => !primera.includes(id)))
+  // Con menos de diez compatibles se juegan todos.
+  assert.equal(sortearRapida(juegos.slice(0, 4), crearAzar(7)).length, 4)
 })
