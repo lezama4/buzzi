@@ -1,0 +1,23 @@
+{
+  "id": "cuenta-a-ciegas",
+  "nombre": "Cuenta a ciegas",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 8,
+  "duracion_aprox": 90,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "⏱️",
+  "frase_mando": "Cuenta los segundos por dentro y pulsa justo cuando toque.",
+  "explicacion": [
+    "La tele os dirá cuántos segundos hay que contar y pondrá un reloj en marcha.",
+    "A los dos segundos el reloj se esconde. ¡Seguid contando por dentro!",
+    "Pulsad el botón cuando creáis que ha pasado el tiempo exacto. Gana quien más se acerque."
+  ],
+  "explicacion_corta": "¡A contar sin reloj! Pulsa cuando creas que ha pasado el tiempo.",
+  "consejo_nino": "Cuenta despacio: «un elefante, dos elefantes, tres elefantes…».",
+  "demo": {
+    "segundos": 8
+  }
+}
