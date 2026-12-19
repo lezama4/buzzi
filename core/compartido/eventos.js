@@ -114,7 +114,8 @@ export const MANDO = {
   // Mando de movimiento: `eje` = 'mover' (inclinar: INPUT.MOVER {x,y}) o 'girar' (INPUT.GIRAR {valor}).
   // El servidor añade `sensores` solo si el jugador usa el control movimiento; sin él (o sin
   // sensores en el móvil) se pintan flechas que envían las mismas acciones. `boton` (texto)
-  // añade un botón que envía INPUT.ACCION.
+  // añade un botón que envía INPUT.ACCION. `vertical: true` (solo con eje 'mover') deja solo las
+  // flechas de subir y bajar, para juegos que no usan la x.
   INCLINAR: 'inclinar',
   // Graba un clip con el micro (o con la grabadora del móvil) y lo sube por POST /api/audio.
   // mando: { titulo, texto, maxSegundos, clave, hecho, sinMicro } ("sinMicro" es el valor del voto de quien no graba).

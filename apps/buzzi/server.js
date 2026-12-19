@@ -347,6 +347,8 @@ export default class Partida extends JuegoBase {
       // En la ronda de prueba no se gasta ninguna firma.
       recorrido: crear => prueba ? crear() : this.ctx.contenido?.recorrido?.(meta.id, crear) ?? crear(),
       audio: this.ctx.audio,
+      // Tableros generados que no se repiten entre partidas; la prueba no gasta historial.
+      recorrido: crear => (prueba ? null : this.ctx.contenido?.recorrido?.('buzzi-' + meta.id, crear)) ?? crear(),
       sumarPuntos: (jugadorId, puntos, _motivo) => {
         if (!vigente() || prueba || !Number.isFinite(puntos)) return
         const jugador = this.sala.jugadores.find(jugador => jugador.id === jugadorId)
