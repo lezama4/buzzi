@@ -27,7 +27,7 @@ export function puestoDe(marcador, indice) {
   return marcador.findIndex(entrada => entrada.puntos === puntos) + 1
 }
 
-export function pintarMarcador(lista, marcador, jugadores, final) {
+export function pintarMarcador(lista, marcador, jugadores, final, sinVictoria = false) {
   const maximo = Math.max(1, ...marcador.flatMap(({ puntos, puntosAntes }) => [puntos, puntosAntes]))
   const ordenAntes = [...marcador].sort((a, b) => b.puntosAntes - a.puntosAntes)
   const porcentaje = valor => Math.max(0, valor) / maximo * 100 + '%'
@@ -35,13 +35,15 @@ export function pintarMarcador(lista, marcador, jugadores, final) {
   lista.replaceChildren(...marcador.map((entrada, indice) => {
     const { jugadorId, puntos, puntosAntes } = entrada
     const jugador = jugadores.find(({ id }) => id === jugadorId)
-    const fila = nodo('li', final && indice < 3 ? 'escalon' : '')
+    // En la feria el puesto y los tickets vienen ya calculados por el servidor.
+    const carrera = typeof entrada.victoriaCarrera === 'boolean'
+    const fila = nodo('li', final && !sinVictoria && indice < 3 ? 'escalon' : '')
     fila.style.setProperty('--color-jugador', jugador?.color ?? '#9f8afe')
     fila.append(
-      nodo('span', 'puesto', puestoDe(marcador, indice) + '.º'),
+      nodo('span', 'puesto', (carrera ? entrada.puesto : puestoDe(marcador, indice)) + '.º'),
       nodo('span', 'avatar', jugador?.avatar ?? ''),
       nodo('strong', 'nombre', jugador?.nombre ?? 'Jugador'),
-      nodo('strong', 'puntos', puntos + ' pts'),
+      nodo('strong', 'puntos', carrera ? entrada.tickets + (entrada.tickets === 1 ? ' ticket' : ' tickets') : puntos + ' pts'),
     )
     if (!final) {
       fila.style.setProperty('--desde-fila', ordenAntes.indexOf(entrada))

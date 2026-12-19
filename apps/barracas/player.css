@@ -1,0 +1,51 @@
+.app-barracas .barracas-mando {
+  display: grid;
+  gap: .55rem;
+  padding: .65rem;
+  color: #fdf2df;
+  border: 1px solid #f8d9976f;
+  border-radius: .85rem;
+  background: #242e4e;
+}
+
+.app-barracas .barracas-mando-titulo { color: #ffe1a0; }
+.app-barracas :is(.barracas-mando-texto, .barracas-mando-pista) { margin: 0; font-size: .93em; }
+.app-barracas .barracas-mando-tiempo { display: block; min-height: 1.2em; font-variant-numeric: tabular-nums; }
+.app-barracas :is(.barracas-elecciones, .barracas-elecciones-sencillas, .barracas-taller, .barracas-mando-acciones) {
+  display: grid;
+  gap: .45rem;
+}
+.app-barracas .barracas-tablero {
+  display: block;
+  justify-self: center;
+  width: min(100%, 32vh);
+  border-radius: .6rem;
+  background: #14213d;
+}
+
+.app-barracas .barracas-tablero[data-tactil="true"] { touch-action: none; }
+.app-barracas .barracas-ajustes summary { min-height: 44px; display: grid; align-items: center; cursor: pointer; font-weight: 700; }
+.app-barracas .barracas-ajustes label { min-height: 44px; display: grid; grid-template-columns: minmax(0, 8.5rem) 1fr; align-items: center; gap: .4rem; text-align: left; }
+.app-barracas .barracas-rango { width: 100%; min-height: 44px; accent-color: #ffc968; }
+.app-barracas .barracas-ajustes-instrucciones, .app-barracas .barracas-posicion { margin: .2rem 0; font-size: .85rem; }
+.app-barracas .barracas-mando[data-ajuste-abierto="true"] .barracas-tablero { width: min(100%, 19vh); }
+.app-barracas .barracas-mando[data-ajuste-abierto="true"] .barracas-mando-acciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app-barracas .barracas-boton {
+  min-height: 46px;
+  padding: .45rem;
+  color: #fff2db;
+  background: #3d4d74;
+  border: 2px solid #eec986;
+  border-radius: .6rem;
+  font: inherit;
+}
+.app-barracas .barracas-boton:disabled { opacity: .53; }
+.app-barracas .barracas-elecciones-sencillas .barracas-boton {
+  min-height: 9rem;
+  font-size: clamp(1.75rem, 7vw, 2.1rem);
+  font-weight: 700;
+}
+.app-barracas .barracas-mando-acciones .barracas-boton { min-height: 3.5rem; }
+.app-barracas .barracas-fuerza { width: 100%; accent-color: #ffc968; }
+.app-barracas .barracas-boton { touch-action: manipulation; }
+.app-barracas :is(.barracas-elecciones, .barracas-taller, .barracas-boton, .barracas-fuerza, .barracas-ajustes)[hidden] { display: none; }

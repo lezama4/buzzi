@@ -341,7 +341,7 @@ function pintarFotosMarcadores() {
 }
 
 function pintarClasificacion(lista, final) {
-  pintarMarcador(lista, estado.marcador, estado.jugadores, final)
+  pintarMarcador(lista, estado.marcador, estado.jugadores, final, estado.carreraSinVictoria)
   if (!final && estado.app?.id === 'buzzi') animarPuntosMarcador(lista, estado.marcador)
   const avataresMarcador = lista.querySelectorAll('.avatar')
   estado.marcador.forEach(({ jugadorId }, indice) => {
@@ -624,8 +624,13 @@ function cambiarVista(juego) {
       else pintarClasificacion(el('clasificacion'), false)
       break
     case FASE.PODIO:
+      el('titulo-podio').textContent = estado.carreraSinVictoria ? 'Sin victoria · Tickets' : 'Podio'
       el('podio-volver').hidden = estado.fase !== FASE.RESULTADOS
       pintarClasificacion(el('clasificacion-final'), true)
+      if (estado.carreraSinVictoria) {
+        presentador('entrar')
+        break
+      }
       presentador('celebrar')
       celebrar()
       sonido('fanfarria')
