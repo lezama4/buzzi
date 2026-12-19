@@ -1,6 +1,19 @@
 const DURACION_MARCADOR = 1500
 
+// Cartel sobre el marcador cuando la ronda final vale doble o ha estallado La bomba.
+function pintarAvisosFinales(lista, marcador) {
+  lista.parentElement?.querySelector('.aviso-final')?.remove()
+  const mensajes = []
+  if (marcador.some(fila => fila.doble)) mensajes.push('✨ Ronda final: puntos dobles')
+  const bomba = marcador.find(fila => fila.bomba)
+  if (bomba) mensajes.push('💣 ¡La bomba estalla en confeti sobre ' + (bomba.bombaNombre ?? 'alguien') + '! +' + bomba.bomba)
+  if (!mensajes.length) return
+  const aviso = pieza('p', 'aviso-final', mensajes.join(' · '))
+  lista.before(aviso)
+}
+
 export function animarPuntosMarcador(lista, marcador) {
+  pintarAvisosFinales(lista, marcador)
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const celdas = lista.querySelectorAll('.puntos')
   const cambios = marcador.flatMap(({ puntosAntes, puntos }, indice) => {

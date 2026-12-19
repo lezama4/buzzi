@@ -65,3 +65,15 @@
 }
 @keyframes buzzi-ruleta { from { transform: rotate(-1080deg); } }
 @keyframes buzzi-revelar { from { opacity: 0; transform: translateY(2vh); } }
+
+/* Aviso de los finales con suerte sobre el marcador de KabiBuzzi. */
+.aviso-final {
+  margin: 0 0 14px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #ffc04e;
+  color: #1a1640;
+  font-size: 30px;
+  font-weight: 800;
+  text-align: center;
+}
