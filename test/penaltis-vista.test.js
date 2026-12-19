@@ -1,0 +1,383 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { montar as montarMando } from '../apps/penaltis/player.js'
+import { montar as montarTele } from '../apps/penaltis/host.js'
+import Penaltis from '../apps/penaltis/server.js'
+import { adaptarMando } from '../core/entrada/mandos.js'
+import { FASE_CARGA, INPUT, MANDO } from '../core/compartido/eventos.js'
+import { crearCtxFalso } from './ayudas/ctx-falso.js'
+
+class ElementoFalso {
+  constructor(tipo) {
+    this.tipo = tipo
+    this.children = []
+    this.dataset = {}
+    this.atributos = {}
+    this.eventos = {}
+    this.style = {}
+    this.classList = { add() {} }
+    this.clientWidth = 100
+    this.clientHeight = 100
+    this.hidden = false
+    this.disabled = false
+  }
+  append(...elementos) { this.children.push(...elementos) }
+  replaceChildren(...elementos) { this.children = [...elementos] }
+  setAttribute(nombre, valor) { this.atributos[nombre] = String(valor) }
+  addEventListener(nombre, accion) { this.eventos[nombre] = accion }
+  setPointerCapture(id) { (this.capturas ??= []).push(id) }
+  animate(pasos, opciones) { this.animada = { pasos, opciones } }
+}
+
+function instalar(t) {
+  const previos = { document: globalThis.document, window: globalThis.window, performance: globalThis.performance,
+    requestAnimationFrame: globalThis.requestAnimationFrame, cancelAnimationFrame: globalThis.cancelAnimationFrame }
+  let hora = 0
+  let numero = 0
+  const cuadros = new Map()
+  const eventosDocumento = {}
+  const eventosVentana = {}
+  globalThis.document = { createElement: tipo => new ElementoFalso(tipo), hidden: false,
+    addEventListener: (tipo, accion) => { eventosDocumento[tipo] = accion },
+    removeEventListener: tipo => { delete eventosDocumento[tipo] } }
+  globalThis.window = { matchMedia: () => ({ matches: false }),
+    addEventListener: (tipo, accion) => { eventosVentana[tipo] = accion },
+    removeEventListener: tipo => { delete eventosVentana[tipo] } }
+  globalThis.performance = { now: () => hora }
+  globalThis.requestAnimationFrame = accion => { cuadros.set(++numero, accion); return numero }
+  globalThis.cancelAnimationFrame = id => cuadros.delete(id)
+  t.after(() => Object.assign(globalThis, previos))
+  return { cuadros, eventosDocumento, eventosVentana, avanzar(ms) { hora += ms; const trabajo = [...cuadros.values()]; cuadros.clear(); trabajo.forEach(accion => accion(hora)) } }
+}
+
+test('una vista nueva de mando sencillo no puede soltar la carga que seguía abierta en el servidor', t => {
+  const reloj = instalar(t)
+  const jugadores = [
+    { id: 'm1', nombre: 'Perfil sintético 1', conectado: true, control: 'sencillo' },
+    { id: 'm2', nombre: 'Perfil sintético 2', conectado: true, control: 'normal' },
+  ]
+  const { ctx } = crearCtxFalso({ jugadores, ahora: () => performance.now(), aleatorio: () => .5 })
+  const juego = new Penaltis(ctx)
+  juego.init()
+  juego.onPlayerInput('m1', { tipo: INPUT.CARGAR, fase: FASE_CARGA.INICIO }, 0)
+  juego.onPlayerInput('m2', { tipo: INPUT.CONFIRMAR }, 0)
+  reloj.avanzar(700)
+
+  const entradas = []
+  const contenedor = new ElementoFalso('div')
+  const vista = montarMando(contenedor, { enviar(entrada) {
+    entradas.push(entrada)
+    juego.onPlayerInput('m1', entrada, performance.now())
+  } })
+  const snapshot = () => ({
+    ronda: juego.ronda, yo: { control: 'sencillo' },
+    mando: adaptarMando(juego.getPlayerState('m1').mando, 'sencillo'),
+  })
+  const recuperada = snapshot()
+  vista.actualizar(recuperada)
+  const [, , , , efectos, accion, indicador, cancelar] = contenedor.children
+  const potencia = indicador.children[1].children[0]
+  const observacion = {
+    potencia: potencia.textContent, cancelarVisible: cancelar.style.visibility === 'visible',
+    puedeCargar: !accion.disabled,
+  }
+  accion.eventos.pointerdown({ button: 0, pointerId: 3 })
+  reloj.avanzar(250)
+  accion.eventos.pointerup({ pointerId: 3 })
+  observacion.entradas = [...entradas]
+  observacion.tiro = juego.getHostState().juego.estado.ultimo?.potencia ?? null
+  assert.deepEqual(observacion, {
+    potencia: 'Potencia 44 %', cancelarVisible: true, puedeCargar: false,
+    entradas: [], tiro: null,
+  })
+  assert.equal(cancelar.textContent, 'Cancelar carga anterior')
+  cancelar.eventos.click()
+  vista.actualizar(recuperada)
+  assert.equal(accion.disabled, true)
+  assert.equal(efectos.children.at(-1).disabled, true)
+  cancelar.eventos.click()
+  accion.eventos.pointerdown({ button: 0, pointerId: 4 })
+  accion.eventos.pointerup({ pointerId: 4 })
+  assert.deepEqual(entradas, [{ tipo: INPUT.SECUNDARIA }])
+  assert.equal(juego.getHostState().juego.estado.ultimo, null)
+
+  vista.actualizar(snapshot())
+  assert.equal(accion.disabled, false)
+  assert.equal(cancelar.style.visibility, 'hidden')
+  assert.equal(potencia.textContent, 'Potencia 0 %')
+  accion.eventos.pointerdown({ button: 0, pointerId: 5 })
+  reloj.avanzar(320)
+  assert.equal(potencia.textContent, 'Potencia 20 %')
+  accion.eventos.pointerup({ pointerId: 5 })
+  assert.deepEqual(entradas, [
+    { tipo: INPUT.SECUNDARIA },
+    { tipo: INPUT.CARGAR, fase: FASE_CARGA.INICIO },
+    { tipo: INPUT.CARGAR, fase: FASE_CARGA.FIN },
+  ])
+  assert.equal(juego.getHostState().juego.estado.ultimo.potencia, .2)
+  vista.desmontar()
+})
+
+for (const control of ['normal', 'movimiento']) {
+  test('recupera en la misma ronda una carga sin gesto para control ' + control, t => {
+    instalar(t)
+    const entradas = []
+    const contenedor = new ElementoFalso('div')
+    const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+    const base = { ronda: 1, yo: { control },
+      mando: { modo: MANDO.APUNTAR, rol: 'tirador', objetivo: { x: .5, y: .5 }, cargando: false } }
+    vista.actualizar(base)
+    vista.actualizar({ ...base, mando: { ...base.mando, cargando: true, cargaTranscurridaMs: 480 } })
+    const [, , , , efectos, accion, indicador, cancelar] = contenedor.children
+    assert.equal(indicador.children[1].children[0].textContent, 'Potencia 30 %')
+    assert.equal(cancelar.style.visibility, 'visible')
+    assert.equal(accion.disabled, true)
+    efectos.children.at(-1).eventos.click()
+    accion.eventos.keyup({ key: ' ', preventDefault() {} })
+    assert.deepEqual(entradas, [])
+    cancelar.eventos.click()
+    assert.deepEqual(entradas, [{ tipo: INPUT.SECUNDARIA }])
+    assert.equal(accion.disabled, true)
+    vista.actualizar(base)
+    assert.equal(accion.disabled, false)
+    vista.desmontar()
+  })
+}
+
+for (const hecho of [false, true]) {
+  test(hecho ? 'una confirmación remota de FIN impide una segunda suelta local'
+    : 'las instantáneas de la ronda no interrumpen un gesto local válido', t => {
+    const reloj = instalar(t)
+    const entradas = []
+    const contenedor = new ElementoFalso('div')
+    const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+    const base = { ronda: 1, mando: { modo: MANDO.APUNTAR, rol: 'tirador', cargando: false } }
+    vista.actualizar(base)
+    const [, , , , , accion, indicador, cancelar] = contenedor.children
+    accion.eventos.pointerdown({ button: 0, pointerId: 1 })
+    reloj.avanzar(400)
+    vista.actualizar(base)
+    vista.actualizar({ ...base, mando: { ...base.mando, cargando: true, cargaTranscurridaMs: 320 } })
+    assert.equal(cancelar.textContent, 'Cancelar carga')
+    assert.equal(indicador.children[1].children[0].textContent, 'Potencia 25 %')
+    if (hecho) {
+      vista.actualizar({ ...base, mando: { ...base.mando, hecho: true, cargaTranscurridaMs: 400 } })
+      assert.equal(accion.disabled, true)
+    }
+    accion.eventos.pointerup({ pointerId: 1 })
+    assert.deepEqual(entradas.map(({ fase }) => fase), hecho ? [FASE_CARGA.INICIO] : [FASE_CARGA.INICIO, FASE_CARGA.FIN])
+    vista.desmontar()
+  })
+}
+
+test('portero y espectador no reciben controles ni cancelación de carga', t => {
+  instalar(t)
+  const entradas = []
+  const contenedor = new ElementoFalso('div')
+  const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+  const [, , , , , accion, indicador, cancelar] = contenedor.children
+  for (const [i, rol] of ['portero', 'espectador'].entries()) {
+    vista.actualizar({ ronda: i + 1, mando: { modo: MANDO.APUNTAR, rol, hecho: false } })
+    assert.equal(indicador.hidden, true)
+    assert.equal(cancelar.hidden, true)
+    accion.eventos.click()
+  }
+  assert.deepEqual(entradas, [{ tipo: INPUT.CONFIRMAR }, { tipo: INPUT.CONFIRMAR }])
+  vista.desmontar()
+})
+
+test('mando sencillo muestra anillo y potencia solo durante la carga y cancela sin FIN', t => {
+  const reloj = instalar(t)
+  const entradas = []
+  const contenedor = new ElementoFalso('div')
+  const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+  const mando = adaptarMando({ modo: MANDO.APUNTAR, rol: 'tirador', objetivo: { x: 0.5, y: 0.5 }, efecto: 0, hecho: false }, 'sencillo')
+  vista.actualizar({ ronda: 1, mando, yo: { control: 'sencillo' } })
+  const [, , , , efectos, accion, indicador, cancelar] = contenedor.children
+  assert.equal(efectos.hidden, false)
+  assert.equal(indicador.hidden, false)
+  assert.equal(cancelar.style.visibility, 'hidden')
+  assert.equal(accion.style.transform, 'none')
+  accion.eventos.pointerdown({ button: 0, pointerId: 1 })
+  assert.equal(indicador.hidden, false)
+  reloj.avanzar(700)
+  assert.match(indicador.children[0].children[0].style.transform, /scale\(1\)/)
+  assert.equal(indicador.children[1].children[0].textContent, 'Potencia 44 %')
+  accion.eventos.pointercancel({ pointerId: 1 })
+  accion.eventos.pointerup({ pointerId: 1 })
+  assert.equal(indicador.hidden, false)
+  assert.equal(cancelar.style.visibility, 'hidden')
+  assert.deepEqual(entradas.map(e => e.tipo), [INPUT.CARGAR, INPUT.SECUNDARIA])
+  assert.equal(reloj.cuadros.size, 0)
+  assert.equal(accion.disabled, true)
+  vista.actualizar({ ronda: 1, mando: { ...mando, cargando: false }, yo: { control: 'sencillo' } })
+  accion.eventos.pointerdown({ button: 0, pointerId: 2 })
+  reloj.avanzar(300)
+  accion.eventos.pointerup({ pointerId: 2 })
+  assert.equal(entradas.at(-1).fase, 'fin')
+  assert.equal(reloj.cuadros.size, 0)
+  vista.desmontar()
+})
+
+test('cancelar con Escape no dispara al soltar la tecla', t => {
+  instalar(t)
+  const entradas = []
+  const contenedor = new ElementoFalso('div')
+  const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+  vista.actualizar({ ronda: 1, mando: { modo: MANDO.APUNTAR, rol: 'tirador', objetivo: { x: 0.5, y: 0.5 }, efecto: 0 } })
+  const accion = contenedor.children[5]
+  accion.eventos.keydown({ key: ' ', repeat: false, preventDefault() {} })
+  accion.eventos.keydown({ key: 'Escape', preventDefault() {} })
+  accion.eventos.keyup({ key: ' ', preventDefault() {} })
+  assert.deepEqual(entradas.map(e => e.tipo), [INPUT.CARGAR, INPUT.SECUNDARIA])
+  vista.desmontar()
+})
+
+test('la tele anima la trayectoria calculada y distingue poste, larguero y tiempo', t => {
+  instalar(t)
+  const contenedor = new ElementoFalso('div')
+  const vista = montarTele(contenedor)
+  const base = { fase: 'resultado', ronda: 1, encuentro: 1, totalEncuentros: 1, jugadores: [], goles: [], historial: [],
+    ultimo: { resultado: 'poste', x: 0, y: 0.5, parada: { x: 0.5 }, trayectoria: [{ x: 0.5, y: 1 }, { x: 0, y: 0.5 }] } }
+  vista.actualizar(base)
+  const escena = contenedor.children[0]
+  const porteria = escena.children[2].children[1]
+  const balon = porteria.children[2]
+  assert.equal(escena.children[3].textContent, '¡AL POSTE!')
+  assert.equal(balon.animada.pasos.length, 2)
+  vista.actualizar({ ...base, ronda: 2, ultimo: { ...base.ultimo, resultado: 'larguero' } })
+  assert.equal(escena.children[3].textContent, '¡AL LARGUERO!')
+  vista.actualizar({ ...base, ronda: 3, ultimo: { ...base.ultimo, resultado: 'tiempo', trayectoria: [] } })
+  assert.equal(escena.children[3].textContent, 'TIEMPO AGOTADO')
+  assert.equal(balon.hidden, true)
+  vista.desmontar()
+})
+
+
+test('una pulsación ajena no termina ni cancela la carga del puntero activo', t => {
+  instalar(t)
+  const entradas = []
+  const contenedor = new ElementoFalso('div')
+  const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+  vista.actualizar({ ronda: 1, mando: { modo: MANDO.APUNTAR, rol: 'tirador', objetivo: { x: 0.5, y: 0.5 }, efecto: 0 } })
+  const accion = contenedor.children[5]
+  accion.eventos.pointerdown({ button: 0, pointerId: 1 })
+  accion.eventos.pointerdown({ button: 0, pointerId: 2 })
+  assert.deepEqual(accion.capturas, [1])
+  accion.eventos.pointerup({ pointerId: 2 })
+  accion.eventos.pointercancel({ pointerId: 2 })
+  accion.eventos.keyup({ key: 'Enter', preventDefault() {} })
+  assert.deepEqual(entradas.map(e => e.tipo), [INPUT.CARGAR])
+  accion.eventos.pointerup({ pointerId: 1 })
+  accion.eventos.lostpointercapture({ pointerId: 1 })
+  accion.eventos.pointerup({ pointerId: 1 })
+  assert.deepEqual(entradas.map(e => [e.tipo, e.fase]), [[INPUT.CARGAR, 'inicio'], [INPUT.CARGAR, 'fin']])
+  vista.desmontar()
+})
+
+test('soltar otra tecla no termina una carga iniciada con espacio', t => {
+  instalar(t)
+  const entradas = []
+  const contenedor = new ElementoFalso('div')
+  const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+  vista.actualizar({ ronda: 1, mando: { modo: MANDO.APUNTAR, rol: 'tirador', objetivo: { x: 0.5, y: 0.5 }, efecto: 0 } })
+  const accion = contenedor.children[5]
+  accion.eventos.keydown({ key: ' ', repeat: false, preventDefault() {} })
+  accion.eventos.keyup({ key: 'Enter', preventDefault() {} })
+  assert.deepEqual(entradas.map(e => e.tipo), [INPUT.CARGAR])
+  accion.eventos.keyup({ key: ' ', preventDefault() {} })
+  assert.deepEqual(entradas.map(e => [e.tipo, e.fase]), [[INPUT.CARGAR, 'inicio'], [INPUT.CARGAR, 'fin']])
+  vista.desmontar()
+})
+
+test('al perder el foco se cancela la carga sin FIN', t => {
+  instalar(t)
+  const entradas = []
+  const contenedor = new ElementoFalso('div')
+  const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+  vista.actualizar({ ronda: 1, mando: { modo: MANDO.APUNTAR, rol: 'tirador', objetivo: { x: 0.5, y: 0.5 }, efecto: 0 } })
+  const accion = contenedor.children[5]
+  accion.eventos.pointerdown({ button: 0, pointerId: 1 })
+  accion.eventos.blur?.({})
+  assert.deepEqual(entradas.map(e => e.tipo), [INPUT.CARGAR, INPUT.SECUNDARIA])
+  accion.eventos.pointerup({ pointerId: 1 })
+  assert.equal(entradas.filter(e => e.fase === 'fin').length, 0)
+  vista.desmontar()
+})
+
+
+test('la pérdida de ventana o visibilidad cancela una vez y desmontar libera escuchas', t => {
+  const entorno = instalar(t)
+  const entradas = []
+  const contenedor = new ElementoFalso('div')
+  const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+  vista.actualizar({ ronda: 1, mando: { modo: MANDO.APUNTAR, rol: 'tirador', objetivo: { x: 0.5, y: 0.5 }, efecto: 0 } })
+  const accion = contenedor.children[5]
+  accion.eventos.pointerdown({ button: 0, pointerId: 7 })
+  entorno.eventosVentana.blur()
+  accion.eventos.blur({})
+  accion.eventos.pointerup({ pointerId: 7 })
+  assert.deepEqual(entradas.map(e => e.tipo), [INPUT.CARGAR, INPUT.SECUNDARIA])
+  vista.actualizar({ ronda: 1, mando: { modo: MANDO.APUNTAR, rol: 'tirador', cargando: false } })
+  accion.eventos.pointerdown({ button: 0, pointerId: 8 })
+  globalThis.document.hidden = true
+  entorno.eventosDocumento.visibilitychange()
+  accion.eventos.pointerup({ pointerId: 8 })
+  assert.deepEqual(entradas.map(e => e.tipo), [INPUT.CARGAR, INPUT.SECUNDARIA, INPUT.CARGAR, INPUT.SECUNDARIA])
+  vista.desmontar()
+  assert.equal(entorno.eventosVentana.blur, undefined)
+  assert.equal(entorno.eventosDocumento.visibilitychange, undefined)
+})
+
+test('mando sencillo alterna picado con gesto o botón sin doble clic ni disparo accidental', t => {
+  instalar(t)
+  const entradas = []
+  const contenedor = new ElementoFalso('div')
+  const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+  const mando = adaptarMando({ modo: MANDO.APUNTAR, rol: 'tirador', objetivo: { x: 0.5, y: 0.5 },
+    efecto: 0, tipoTiro: 'normal', hecho: false }, 'sencillo')
+  vista.actualizar({ ronda: 1, mando, yo: { control: 'sencillo' } })
+  const efectos = contenedor.children[4]
+  const modo = efectos.children.at(-1)
+  const accion = contenedor.children[5]
+  assert.equal(modo.atributos['aria-pressed'], 'false')
+  modo.eventos.pointerdown({ button: 0, pointerId: 1, clientY: 200 })
+  modo.eventos.pointerup({ pointerId: 1, clientY: 175 })
+  modo.eventos.click({})
+  assert.deepEqual(entradas, [{ tipo: INPUT.ELEGIR, valor: 'picado' }])
+  assert.equal(modo.atributos['aria-pressed'], 'true')
+  // El estado anterior puede llegar después de la pulsación; no debe revertirla.
+  vista.actualizar({ ronda: 1, mando, yo: { control: 'sencillo' } })
+  assert.equal(modo.atributos['aria-pressed'], 'true')
+  modo.eventos.pointerdown({ button: 0, pointerId: 2, clientY: 175 })
+  modo.eventos.pointerup({ pointerId: 2, clientY: 200 })
+  modo.eventos.click({})
+  assert.deepEqual(entradas.at(-1), { tipo: INPUT.ELEGIR, valor: 'normal' })
+  modo.eventos.click({})
+  assert.deepEqual(entradas.at(-1), { tipo: INPUT.ELEGIR, valor: 'picado' })
+  accion.eventos.pointerdown({ button: 0, pointerId: 3 })
+  assert.equal(modo.disabled, true)
+  const antes = entradas.length
+  modo.eventos.click({})
+  assert.equal(entradas.length, antes)
+  accion.eventos.pointercancel({ pointerId: 3 })
+  accion.eventos.pointerup({ pointerId: 3 })
+  assert.equal(entradas.filter(e => e.tipo === INPUT.CARGAR && e.fase === 'fin').length, 0)
+  assert.equal(modo.disabled, true)
+  vista.actualizar({ ronda: 1, mando: { ...mando, cargando: false }, yo: { control: 'sencillo' } })
+  assert.equal(modo.disabled, false)
+  vista.desmontar()
+})
+
+test('la tele identifica el tiro picado solo en el resultado', t => {
+  instalar(t)
+  const contenedor = new ElementoFalso('div')
+  const vista = montarTele(contenedor)
+  const estado = { fase: 'preparar', ronda: 1, jugadores: [], goles: [], historial: [], ultimo: null }
+  vista.actualizar(estado)
+  assert.doesNotMatch(contenedor.children[0].children[3].textContent, /picado/i)
+  vista.actualizar({ ...estado, fase: 'resultado', ultimo: { resultado: 'parada', tipoTiro: 'picado', x: .5, y: .5,
+    parada: { x: .5 }, trayectoria: [{ x: .5, y: 1 }, { x: .5, y: .5 }] } })
+  assert.match(contenedor.children[0].children[3].textContent, /PARADA.*Tiro picado/)
+  vista.desmontar()
+})

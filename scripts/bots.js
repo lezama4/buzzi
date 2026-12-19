@@ -1,6 +1,6 @@
 // Simulador de jugadores para probar sin móviles.
 import { io } from 'socket.io-client'
-import { EV, ACCION, FASE, INPUT, MANDO } from '../core/compartido/eventos.js'
+import { EV, ACCION, FASE, FASE_CARGA, INPUT, MANDO } from '../core/compartido/eventos.js'
 import { normalizarAccion } from '../core/entrada/acciones.js'
 import { arrancar } from '../core/servidor/index.js'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -74,6 +74,17 @@ export function elegirInput(mando, azar) {
   if (!mando || mando.hecho) return null
   const elegir = lista => Array.isArray(lista) && lista.length ? lista[Math.floor(azar() * lista.length)] : undefined
   if (mando.modo === MANDO.PULSADOR) return { tipo: INPUT.PULSAR }
+  if (mando.modo === MANDO.APUNTAR) {
+    // Penaltis: primero apunta, luego carga y suelta (tirador) o confirma (portero y espectadores).
+    if (mando.rol === 'espectador') return { tipo: INPUT.CONFIRMAR }
+    if (mando.rol === 'tirador' && mando.cargando) return { tipo: INPUT.CARGAR, fase: FASE_CARGA.FIN }
+    if (mando.objetivo?.x === .5 && mando.objetivo.y === .5) {
+      return { tipo: INPUT.APUNTAR, x: elegir([.02, .25, .75, .98]), y: elegir([.2, .5, .8]) }
+    }
+    if (mando.rol === 'portero') return { tipo: INPUT.CONFIRMAR }
+    if (mando.rol === 'tirador') return { tipo: INPUT.CARGAR, fase: FASE_CARGA.INICIO }
+    return null
+  }
   if (mando.modo === MANDO.CARTON) {
     if (mando.pausa || mando.bloqueo || !mando.carton?.length) return null
     const numeros = mando.carton.flat().filter(Number.isInteger)
