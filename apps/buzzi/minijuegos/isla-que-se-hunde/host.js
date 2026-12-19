@@ -45,6 +45,11 @@ export function montar(contenedor) {
     avatar.setAttribute('aria-hidden', 'true')
     const nombre = nodo('span', 'isla-nombre', jugador.nombre || 'Jugador')
     fichaJugador.append(avatar, nombre)
+    // En el duelo (2 participantes) se ven las vidas que quedan.
+    if (jugador.vidasMax > 1) {
+      const vidas = nodo('span', 'isla-vidas', '❤️'.repeat(Math.max(0, jugador.vidas)) + '🖤'.repeat(jugador.vidasMax - Math.max(0, jugador.vidas)))
+      fichaJugador.append(vidas)
+    }
     return fichaJugador
   }
 
@@ -54,7 +59,9 @@ export function montar(contenedor) {
       const jugadores = Array.isArray(estado.jugadores) ? estado.jugadores : []
       const nombre = id => jugadores.find(jugador => jugador.id === id)?.nombre || 'Un fantasma'
       const vivos = jugadores.filter(jugador => !jugador.fantasma && jugador.id !== estado.eliminadoId)
-      const ganador = estado.fase === 'caida' && estado.eliminadoId && vivos.length === 1 ? vivos[0] : null
+      // En el duelo, caer una vez no es perder: solo hay ganador si el que cae se queda sin vidas.
+      const quedaFuera = jugadores.find(jugador => jugador.id === estado.eliminadoId)?.fantasma
+      const ganador = estado.fase === 'caida' && quedaFuera && vivos.length === 1 ? vivos[0] : null
       ronda.textContent = `RONDA ${estado.ronda}`
       reloj.textContent = Number.isFinite(estado.segundos) ? `${Math.max(0, Math.ceil(estado.segundos))} s` : ''
       if (ganador) mensaje.textContent = `🏆 ¡${ganador.nombre || 'Jugador'} gana!`
@@ -63,7 +70,7 @@ export function montar(contenedor) {
         const aviso = jugadores.some(j => j.fantasma) ? '👻 Trampa' : 'Sorteo'
         mensaje.textContent = aviso + ' · ' + COLORES[estado.objetivo]
       }
-      else if (estado.fase === 'caida') mensaje.textContent = estado.eliminadoId ? `💦 ¡${nombre(estado.eliminadoId)} cae al agua!` : '💦 ¡UNA ISLA SE HUNDE!'
+      else if (estado.fase === 'caida') mensaje.textContent = estado.eliminadoId ? `💦 ¡${nombre(estado.eliminadoId)} ${quedaFuera ? 'cae al agua' : 'pierde una vida'}!` : '💦 ¡UNA ISLA SE HUNDE!'
       else mensaje.textContent = '¡PREPARADOS PARA LA ISLA!'
 
       const clave = JSON.stringify([estado.fase, estado.ronda, estado.objetivo, estado.caida,

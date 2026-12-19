@@ -141,7 +141,7 @@ test('la CPU juega la elección y el fantasma sin privilegios de entrada', () =>
   assert.equal(juego.turnoCpu('j1'), null)
 })
 
-for (const cantidad of [2, 3, 4, 5]) {
+for (const cantidad of [3, 4, 5]) {
   test(cantidad + ' participantes sin elegir: autoasignación, un caído por ronda y final acotado', () => {
     const entorno = preparar(cantidad, { aleatorio: () => 0.9 })
     const { juego, tick } = entorno
@@ -164,6 +164,34 @@ for (const cantidad of [2, 3, 4, 5]) {
     assert.equal(juego.getHostState().jugadores.filter(jugador => !jugador.fantasma).length, 1)
   })
 }
+
+test('con 2 participantes hay dos vidas: dos rondas como mínimo y el herido ya puede activar la trampa', () => {
+  const entorno = preparar(2, { aleatorio: () => 0.9 })
+  const { juego, tick } = entorno
+  assert.deepEqual(juego.getHostState().jugadores.map(({ vidas, vidasMax }) => [vidas, vidasMax]), [[2, 2], [2, 2]])
+  assert.match(juego.getPlayerState('j0').mando.texto, /quedan 2 vidas/)
+  let ahora = 0
+  tick(ahora += 7000)
+  tick(ahora += 1500)
+  const primera = juego.getHostState()
+  assert.equal(primera.fase, 'caida')
+  const herido = primera.jugadores.find(({ id }) => id === primera.eliminadoId)
+  assert.equal(herido.vidas, 1)
+  assert.equal(herido.fantasma, false)
+  tick(ahora += 3000)
+  assert.equal(entorno.finales, 0, 'una caída no acaba el duelo')
+  assert.equal(juego.getHostState().ronda, 2)
+  assert.match(juego.getPlayerState(herido.id).mando.texto, /queda 1 vida/)
+
+  tick(ahora += 7000)
+  assert.equal(juego.getHostState().fase, 'trampa')
+  assert.equal(juego.getPlayerState(herido.id).mando.modo, MANDO.FANTASMA)
+  tick(ahora += 6000)
+  assert.equal(juego.getHostState().eliminadoId, herido.id)
+  tick(ahora += 3000)
+  assert.equal(entorno.finales, 1)
+  assert.equal(juego.getHostState().jugadores.filter(jugador => !jugador.fantasma).length, 1)
+})
 
 test('el ensayo permite ver una caída y termina sin puntos', () => {
   const entorno = preparar(4, { prueba: true })

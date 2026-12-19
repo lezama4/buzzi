@@ -40,6 +40,21 @@ function preparar(cantidad, { prueba = false, sinBanco = false } = {}) {
   }
 }
 
+test('con 2 personas la cadena tiene dos pasos y llega a la galería', () => {
+  const entorno = preparar(2)
+  const { juego, tick } = entorno
+  assert.equal(juego.getHostState().pasos, 2)
+  juego.onPlayerInput('j0', texto('Un pato con gafas'), 100)
+  juego.onPlayerInput('j1', texto('Una nube de queso'), 200)
+  tick(1000)
+  assert.equal(juego.getHostState().tarea, 'dibujo')
+  tick(13000)
+  assert.equal(juego.getHostState().fase, 'galeria')
+  tick(13000 + 4000)
+  tick(13000 + 8000)
+  assert.equal(entorno.final, 1)
+})
+
 test('el banco conserva 60 frases y el generador reproduce las 81 plantillas de hasta 60 caracteres', async () => {
   const banco = nombre => new URL('../apps/buzzi/data/telefono-escacharrado/' + nombre, import.meta.url)
   const frases = JSON.parse(await readFile(banco('frases.json'), 'utf8'))

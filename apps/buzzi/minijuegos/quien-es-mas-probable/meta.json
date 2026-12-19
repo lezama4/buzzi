@@ -2,7 +2,7 @@
   "id": "quien-es-mas-probable",
   "nombre": "¿Quién es más probable que…?",
   "tipo": "familia",
-  "jugadores_min": 3,
+  "jugadores_min": 2,
   "jugadores_max": 5,
   "duracion_aprox": 150,
   "admite_equipos": false,
@@ -18,7 +18,7 @@
   "demo": {
     "segundos": 8
   },
-  "admite_cpu": false,
+  "admite_cpu": true,
   "usa_contenido": true,
   "acciones": {
     "voto": {

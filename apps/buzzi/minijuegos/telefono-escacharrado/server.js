@@ -22,7 +22,8 @@ const normalizar = texto => (texto ?? '').trim().toLowerCase().replace(/\s+/gu, 
 export default class TelefonoEscacharrado extends JuegoBase {
   init() {
     const jugadores = this.ctx.jugadores()
-    if (jugadores.length < 3 || jugadores.length > 5 || jugadores.some(({ cpu }) => cpu)) {
+    // Con 2 personas la cadena tiene dos pasos (frase y dibujo): se enseña la galería igual.
+    if (jugadores.length < 2 || jugadores.length > 5 || jugadores.some(({ cpu }) => cpu)) {
       this.fase = 'fin'
       this.ctx.terminar()
       return

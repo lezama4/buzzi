@@ -35,14 +35,33 @@ export default class QuienEsMasProbable extends JuegoBase {
     else this.nuevaRonda(ahora)
   }
 
+  // Votan y se pueden votar todos los presentes; la CPU también (así 2 personas juegan con una CPU de tercera).
+  participantes() {
+    return this.ctx.jugadores().filter(j => j.conectado)
+  }
+
   onPlayerInput(id, input, t) {
-    const humanos = this.ctx.jugadores().filter(j => j.conectado && !j.cpu)
+    const participantes = this.participantes()
     if (this.fase !== 'votando' || !Number.isFinite(t) || t < this.inicio || t >= this.hasta ||
-        input?.tipo !== INPUT.VOTO || this.votos.has(id) || !humanos.some(j => j.id === id) ||
-        !humanos.some(j => j.id === input.valor)) return
+        input?.tipo !== INPUT.VOTO || this.votos.has(id) || !participantes.some(j => j.id === id) ||
+        !participantes.some(j => j.id === input.valor)) return
     this.votos.set(id, input.valor)
-    if (humanos.every(j => this.votos.has(j.id))) this.cerrar(t)
+    if (participantes.every(j => this.votos.has(j.id))) this.cerrar(t)
     else this.ctx.actualizar()
+  }
+
+  // La CPU vota al azar entre quienes juegan, tras una pausa de 1 a 5 s como una persona.
+  turnoCpu(id) {
+    const ahora = this.ctx.ahora()
+    if (this.fase !== 'votando' || this.votos.has(id) || ahora >= this.hasta) return null
+    const cpu = this.ctx.jugadores().find(j => j.id === id && j.conectado && j.cpu)
+    if (!cpu) return null
+    this.esperaCpu ??= new Map()
+    const clave = this.ronda + ':' + id
+    if (!this.esperaCpu.has(clave)) this.esperaCpu.set(clave, this.inicio + 1000 + Math.floor(this.ctx.aleatorio() * 4000))
+    if (ahora < this.esperaCpu.get(clave)) return null
+    const candidatos = this.participantes()
+    return { tipo: INPUT.VOTO, valor: candidatos[Math.floor(this.ctx.aleatorio() * candidatos.length)].id }
   }
 
   cerrar(ahora) {
@@ -76,7 +95,7 @@ export default class QuienEsMasProbable extends JuegoBase {
 
   getPlayerState(id) {
     if (this.fase !== 'votando') return { mando: { modo: MANDO.ESPERA, texto: 'Mira los votos en la tele. ¡Enseguida, otra pregunta!' } }
-    const opciones = this.ctx.jugadores().filter(j => j.conectado && !j.cpu)
+    const opciones = this.participantes()
       .map(j => ({ valor: j.id, etiqueta: j.nombre, avatar: j.avatar }))
     return { mando: { modo: MANDO.VOTAR, titulo: 'Vota en secreto', texto: '¿Quién es más probable que ' + this.frase?.texto,
       opciones, hecho: this.votos.has(id) } }
