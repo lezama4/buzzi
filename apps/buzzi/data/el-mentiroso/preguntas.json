@@ -318,5 +318,265 @@
     ],
     "fuente": "NASA: Venus gira al revés que la Tierra",
     "verificado": true
+  },
+  {
+    "id": "mentiroso-18",
+    "pregunta": "¿Cómo duermen los delfines para no ahogarse?",
+    "respuesta": "Con medio cerebro despierto",
+    "sugerencias_nino": [
+      "Flotando boca arriba",
+      "Agarrados a una roca",
+      "En una cueva con aire"
+    ],
+    "falsas_cpu": [
+      "Flotando boca arriba",
+      "Agarrados a una roca",
+      "En una cueva con aire",
+      "Encima de una ballena",
+      "Con la boca cerrada con alga",
+      "Dando vueltas en círculo"
+    ],
+    "fuente": "Biología marina: los delfines tienen sueño unihemisférico, con un ojo abierto",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-19",
+    "pregunta": "¿Por dónde beben agua las ranas?",
+    "respuesta": "Por la piel",
+    "sugerencias_nino": [
+      "Por la lengua",
+      "Por las orejas",
+      "Por los dedos"
+    ],
+    "falsas_cpu": [
+      "Por la lengua",
+      "Por las orejas",
+      "Por los dedos",
+      "Por la nariz",
+      "Por el ombligo",
+      "Por los ojos"
+    ],
+    "fuente": "Fisiología de anfibios: las ranas absorben el agua a través de la piel",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-20",
+    "pregunta": "¿Qué le regala un pingüino a la pingüina que le gusta?",
+    "respuesta": "Una piedrecita",
+    "sugerencias_nino": [
+      "Un pez",
+      "Una pluma",
+      "Una concha"
+    ],
+    "falsas_cpu": [
+      "Un pez",
+      "Una pluma",
+      "Una concha",
+      "Un trozo de hielo",
+      "Una alga",
+      "Un baile de cumpleaños"
+    ],
+    "fuente": "Pingüinos de Adelia y papúa: los machos ofrecen piedras para el nido",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-21",
+    "pregunta": "¿Qué animales ya nadaban por el mar antes de que existieran los árboles?",
+    "respuesta": "Los tiburones",
+    "sugerencias_nino": [
+      "Las ballenas",
+      "Los delfines",
+      "Los pingüinos"
+    ],
+    "falsas_cpu": [
+      "Las ballenas",
+      "Los delfines",
+      "Los pingüinos",
+      "Los cocodrilos",
+      "Las focas",
+      "Los patos"
+    ],
+    "fuente": "Paleontología: tiburones hace unos 450 millones de años; primeros árboles, unos 385 millones",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-22",
+    "pregunta": "¿Qué hacen las abejas para contar a las demás dónde hay flores?",
+    "respuesta": "Bailan",
+    "sugerencias_nino": [
+      "Zumban una canción",
+      "Dejan un caminito de miel",
+      "Cambian de color"
+    ],
+    "falsas_cpu": [
+      "Zumban una canción",
+      "Dejan un caminito de miel",
+      "Cambian de color",
+      "Hacen dibujos en la cera",
+      "Se chocan las antenas",
+      "Vuelan en forma de flecha"
+    ],
+    "fuente": "Karl von Frisch, Nobel 1973: la danza de las abejas",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-23",
+    "pregunta": "¿Qué tiene el avestruz más grande que su cerebro?",
+    "respuesta": "Un ojo",
+    "sugerencias_nino": [
+      "Una pluma",
+      "Un dedo del pie",
+      "La lengua"
+    ],
+    "falsas_cpu": [
+      "Una pluma",
+      "Un dedo del pie",
+      "La lengua",
+      "Una uña",
+      "El pico",
+      "Una oreja"
+    ],
+    "fuente": "Anatomía del avestruz: cada ojo (unos 5 cm) es mayor que su cerebro",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-24",
+    "pregunta": "Debajo del pelo blanco, ¿de qué color es la piel de un oso polar?",
+    "respuesta": "Negra",
+    "sugerencias_nino": [
+      "Blanca",
+      "Rosa",
+      "Azul"
+    ],
+    "falsas_cpu": [
+      "Blanca",
+      "Rosa",
+      "Azul",
+      "Gris",
+      "Amarilla",
+      "Marrón"
+    ],
+    "fuente": "Biología del oso polar: piel negra que absorbe el calor del sol",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-25",
+    "pregunta": "Hace casi 200 años, ¿para qué se vendía el kétchup en las farmacias?",
+    "respuesta": "Como medicina",
+    "sugerencias_nino": [
+      "Como pintura",
+      "Como pegamento",
+      "Como champú"
+    ],
+    "falsas_cpu": [
+      "Como pintura",
+      "Como pegamento",
+      "Como champú",
+      "Como tinta",
+      "Como perfume",
+      "Como jabón"
+    ],
+    "fuente": "Historia de la alimentación: en la década de 1830 se vendían píldoras de tomate como remedio",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-26",
+    "pregunta": "¿Qué parte del cuerpo de un perro es única, como nuestra huella dactilar?",
+    "respuesta": "La nariz",
+    "sugerencias_nino": [
+      "La cola",
+      "La lengua",
+      "Las orejas"
+    ],
+    "falsas_cpu": [
+      "La cola",
+      "La lengua",
+      "Las orejas",
+      "Las cejas",
+      "Los bigotes",
+      "La barriga"
+    ],
+    "fuente": "Las huellas de la nariz de los perros son únicas y se han usado para identificarlos",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-27",
+    "pregunta": "¿Qué guarda una nutria marina en un bolsillo de piel que tiene bajo el brazo?",
+    "respuesta": "Su piedra favorita",
+    "sugerencias_nino": [
+      "Pececitos",
+      "Conchas bonitas",
+      "Algas para merendar"
+    ],
+    "falsas_cpu": [
+      "Pececitos",
+      "Conchas bonitas",
+      "Algas para merendar",
+      "Una perla",
+      "Una estrella de mar",
+      "Arena"
+    ],
+    "fuente": "Biología de la nutria marina: guarda bajo la axila la piedra para abrir conchas",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-28",
+    "pregunta": "¿Qué guardan los camellos dentro de la joroba?",
+    "respuesta": "Grasa",
+    "sugerencias_nino": [
+      "Agua",
+      "Arena",
+      "Aire"
+    ],
+    "falsas_cpu": [
+      "Agua",
+      "Arena",
+      "Aire",
+      "Leche",
+      "Comida sin masticar",
+      "Huesos"
+    ],
+    "fuente": "Biología del camello: la joroba almacena grasa, no agua",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-29",
+    "pregunta": "¿Qué es lo que nunca puede hacer un elefante?",
+    "respuesta": "Saltar",
+    "sugerencias_nino": [
+      "Nadar",
+      "Correr",
+      "Tumbarse"
+    ],
+    "falsas_cpu": [
+      "Nadar",
+      "Correr",
+      "Tumbarse",
+      "Dormir de pie",
+      "Barritar",
+      "Rascarse"
+    ],
+    "fuente": "Biología del elefante: es de los pocos mamíferos que no pueden saltar",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-30",
+    "pregunta": "¿Por qué los flamencos son de color rosa?",
+    "respuesta": "Por lo que comen",
+    "sugerencias_nino": [
+      "Porque toman mucho el sol",
+      "Porque se pintan con barro",
+      "Porque nacen así"
+    ],
+    "falsas_cpu": [
+      "Porque toman mucho el sol",
+      "Porque se pintan con barro",
+      "Porque nacen así",
+      "Porque se ponen colorados de vergüenza",
+      "Porque duermen en flores",
+      "Porque beben zumo de fresa"
+    ],
+    "fuente": "Los flamencos toman su color de los pigmentos de las gambas y algas que comen",
+    "verificado": true
   }
 ]
