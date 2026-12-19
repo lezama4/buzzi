@@ -1,0 +1,25 @@
+{
+  "id": "se-acerca-mas",
+  "nombre": "Se acerca más",
+  "tipo": "risas",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 72,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "usa_contenido": true,
+  "icono": "🎯",
+  "frase_mando": "Envía tu estimación sin decirla en voz alta.",
+  "explicacion": [
+    "Mira el objeto y la pista de la tele. No hace falta saber la cifra exacta.",
+    "Envía tu estimación en el mando o elige un número sugerido.",
+    "Quien se acerque más gana. Si dos quedan igual de cerca, comparten puesto."
+  ],
+  "explicacion_corta": "Estima sin decir tu número. Gana quien se acerque más.",
+  "consejo_nino": "Piensa en el tamaño del objeto y elige una cifra que te parezca razonable.",
+  "demo": { "segundos": 8 },
+  "acciones": {
+    "texto": { "normal": "texto", "sencillo": "boton", "movimiento": "texto" }
+  }
+}
