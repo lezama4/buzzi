@@ -109,8 +109,10 @@ test('1, 3 y 5 completan tres tiros paralelos, ganan tickets una sola vez y cier
     }
     assert.equal(p.host().etapa, 'tickets')
     assert.deepEqual(p.host().tickets.map(({ puntos, puesto }) => [puntos, puesto]), Array.from({ length: cantidad }, () => [15, 1]))
+    // Sin más atracciones, el director sale de la feria y la visita se cierra.
     p.avanzar(7000)
-    p.avanzar(1000)
+    assert.equal(p.host().etapa, 'feria')
+    p.entrada('j0', voto('terminar'))
     assert.equal(p.finales.length, 1)
     assert.equal(p.premios.length, cantidad)
   }
@@ -181,6 +183,8 @@ test('una visita entra por la sesión, entrega tickets en resultados y vuelve al
   }
   assert.equal(sesion.estadoHost().juego.estado.etapa, 'tickets')
   sesion.accion(ACCION.SIGUIENTE)
+  assert.equal(sesion.estadoHost().juego.estado.etapa, 'feria')
+  sesion.input('a', { tipo: INPUT.VOTO, valor: 'terminar' }, ahora)
   assert.equal(sesion.fase, FASE.RESULTADOS)
   assert.ok(sesion.estadoHost().marcador.every(({ puntos, tickets }) => puntos === 15 && tickets === 15))
   sesion.accion(ACCION.SIGUIENTE)

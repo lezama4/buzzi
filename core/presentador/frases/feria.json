@@ -1,0 +1,14 @@
+[
+  {"texto": "¡Pasen y vean! La feria más pequeña del mundo abre sus puertas.", "tono": "animo"},
+  {"texto": "¡Acérquense, acérquense! Aquí no se pierde: o se gana o se aprende.", "tono": "chiste"},
+  {"texto": "¡Pasen y vean, señoras y señores! Hoy los dardos vienen con ganas.", "tono": "animo"},
+  {"texto": "¡Atención, atención! Los camellos han madrugado y vienen con prisa.", "tono": "chiste"},
+  {"texto": "¡Tickets, tickets! Que nadie se vaya de la feria sin los bolsillos llenos.", "tono": "animo"},
+  {"texto": "¡Aquí, aquí! El puesto de enfrente es bueno, pero este es mejor.", "tono": "chiste"},
+  {"texto": "¡Qué bien huele a algodón de azúcar! Bueno, a algodón de azúcar imaginario.", "tono": "chiste"},
+  {"texto": "¡Pasen y vean! Cada ticket vale su peso en bombillas de colores.", "tono": "animo"},
+  {"texto": "¡Qué feria tan bonita! Las bombillas brillan casi tanto como vosotros.", "tono": "animo"},
+  {"texto": "¡Elijan puesto, elijan puesto! Y recuerden: los dardos no muerden.", "tono": "chiste"},
+  {"texto": "¡Otra vuelta por la feria! Siempre queda algún ticket por ganar.", "tono": "animo"},
+  {"texto": "¡Venga, venga! Quien gana tickets hoy, canjea premios mañana. O dentro de un rato.", "tono": "chiste"}
+]

@@ -74,10 +74,19 @@ export function crearReaccion(semilla, indice) {
 export const FOTO_DE_PRUEBA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAEAAQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCSiiivPPRP/9k='
 
 // En la feria elige atracción, apunta, lanza o carga la potencia según el mando.
-export function entradaBarracas(mando, azar, atraccion = 'globos') {
+// La visita completa son dos atracciones y la tómbola: la primera es la pedida, la segunda otra distinta.
+export function entradaBarracas(mando, azar, atraccion = 'globos', visitas = 0) {
   if (mando.hecho || mando.puedeTirar === false) return null
   if (mando.modo === MANDO.VOTAR) {
-    const opcion = mando.opciones.find(o => o.valor === atraccion) ?? mando.opciones.find(o => o.valor === 'terminar')
+    const hayTombola = mando.opciones.some(o => o.valor === 'tombola')
+    const destino = visitas === 0 ? atraccion : visitas === 1 ? (atraccion === 'camellos' ? 'globos' : 'camellos') : 'tombola'
+    // En la tómbola (sin 'terminar' ni 'tombola' entre las opciones) elige un premio al azar.
+    if (!mando.opciones.some(o => o.valor === 'terminar') && !hayTombola && !mando.opciones.some(o => o.valor === atraccion)) {
+      return { tipo: INPUT.VOTO, valor: mando.opciones[Math.floor(azar() * mando.opciones.length)].valor }
+    }
+    // Tras una atracción solo queda «terminar»: la tele vuelve sola a la feria.
+    if (mando.opciones.length === 1 && mando.opciones[0].valor === 'terminar') return null
+    const opcion = mando.opciones.find(o => o.valor === destino) ?? mando.opciones.find(o => o.valor === 'terminar')
     return opcion ? { tipo: INPUT.VOTO, valor: opcion.valor } : null
   }
   if (mando.modo === MANDO.POTENCIA) {
@@ -392,7 +401,7 @@ export async function jugarPartida(opciones = {}) {
         const grabacion = mando.modo === MANDO.GRABAR && audioEnviado !== mando.clave
         let input = elegirInput(mando, azar)
         if (config.app === 'quien-es-quien' && mando.modo === MANDO.VOTAR) input = elegirCara(bot.estado, azar)
-        if (config.app === 'barracas') input = entradaBarracas(mando, azar, config.atraccion)
+        if (config.app === 'barracas') input = entradaBarracas(mando, azar, config.atraccion, bot.estado.estado?.visitas)
         if (!entendido && !dibujo && !grabacion && !input) return
         const espera = input?.tipo === INPUT.CARGAR && input.fase === FASE_CARGA.FIN ? 400 + Math.floor(azar() * 800)
           : pulsador ? reaccion(reintento) + (config.lento ? 200 : 0)

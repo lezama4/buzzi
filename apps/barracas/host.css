@@ -2,7 +2,9 @@
   display: grid;
   gap: clamp(.55rem, 1.3vh, .95rem);
   min-height: 37vh;
+  /* Margen derecho: el globo del presentador queda fuera de las tarjetas. */
   padding: clamp(.8rem, 1.8vh, 1.4rem) clamp(.9rem, 2.2vw, 2rem);
+  padding-right: max(11vw, 2rem);
   box-sizing: border-box;
   border: 1px solid #e8ad776e;
   border-radius: 1.15rem;
@@ -158,6 +160,21 @@
 .app-barracas .barracas-ticket .barracas-jugador { flex: 1; }
 .app-barracas .barracas-puesto { color: #ffe091; font-size: .85em; }
 
+.app-barracas .barracas-visita { text-align: center; margin-top: .4rem; white-space: normal; }
+.app-barracas .barracas-visitantes {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem .9rem;
+  margin: .7rem 0 0;
+  padding: 0;
+  color: #ffe5a7;
+  font-size: clamp(.9rem, 2.1vh, 1.5rem);
+}
+.app-barracas .barracas-entrega { flex-wrap: wrap; }
+.app-barracas .barracas-entrega[data-ganador="true"] { background: #7a4b4e; border: 1px solid #ffdd8f; }
+
 .app-barracas .barracas-bola-rodando { animation: barracas-rueda 640ms ease-out both; }
 @keyframes barracas-rueda {
   from { transform: translateY(0); }
@@ -177,3 +194,7 @@
   .app-barracas .barracas-bola-rodando { animation: none; }
   .app-barracas .barracas-camello { transition: none; }
 }
+
+/* Los nombres de premio son largos: tarjetas más compactas para que no aparezca scroll. */
+.app-barracas .barracas-tombola .barracas-cartel { font-size: clamp(.8rem, 2vh, 1.35rem); }
+.app-barracas .barracas-tombola .barracas-gran-icono { font-size: clamp(2rem, 6vh, 4rem); }
