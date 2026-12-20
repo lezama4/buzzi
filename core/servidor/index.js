@@ -22,7 +22,7 @@ import { ipsLan } from './red.js'
 import { cargarApps, cargarJuegos, ID_JUEGO } from './registro.js'
 import { Salas } from './salas.js'
 import {
-  admiteOrden, esLoopback, esRegistro, limitarAcciones, MAX_CONEXIONES, MAX_MENSAJE,
+  admiteOrden, esRegistro, frenarFallos, hayCupo, hostPermitido, limitarAcciones, MAX_MENSAJE,
   normalizarEnvioDibujo, originPermitido,
   puedeSerTele, textoAcotado, validaAccion, validaReaccion,
 } from './seguridad.js'
@@ -127,16 +127,19 @@ export async function arrancar({
   })
 
   const servidor = createServer(app)
+  const ipsLocales = ipsLan(networkInterfaces())
+  // Origin y Host deben ser los nuestros: ni otra web ni un nombre ajeno que apunte al portátil.
+  const cabecerasPermitidas = req => originPermitido(req.headers.origin, req.headers.host) &&
+    hostPermitido(req.headers.host, ipsLocales, puerto)
   const io = new Server(servidor, {
     maxHttpBufferSize: MAX_MENSAJE,
     allowRequest: (req, continuar) => {
-      const remotos = Object.values(io.engine.clients).filter(cliente => !esLoopback(cliente.remoteAddress)).length
-      continuar(null, originPermitido(req.headers.origin, req.headers.host) &&
-        (esLoopback(req.socket.remoteAddress) || remotos < MAX_CONEXIONES))
+      const conectadas = Object.values(io.engine.clients).map(cliente => cliente.remoteAddress)
+      continuar(null, cabecerasPermitidas(req) && hayCupo(conectadas, req.socket.remoteAddress))
     },
   })
   io.engine.use((req, res, next) => {
-    if (!originPermitido(req.headers.origin, req.headers.host)) {
+    if (!cabecerasPermitidas(req)) {
       res.writeHead(403)
       return res.end()
     }
@@ -153,7 +156,7 @@ export async function arrancar({
   await once(servidor, 'listening')
   puerto = servidor.address().port
 
-  const salas = new Salas({ plataforma: config.plataforma, ips: ipsLan(networkInterfaces()), puerto })
+  const salas = new Salas({ plataforma: config.plataforma, ips: ipsLocales, puerto })
   const fotos = crearFotos({ dirDatos, perfiles: salas.perfiles })
   app.get('/fotos/:perfilId.jpg', (req, res) => {
     res.set({ 'Cache-Control': 'no-store', 'Cross-Origin-Resource-Policy': 'same-origin',

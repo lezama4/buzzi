@@ -198,7 +198,8 @@ test('Las conexiones remotas ociosas caducan y no impiden conectar la tele local
     await conectado
   }
   const sockets = []
-  for (let i = 0; i < 10; i++) sockets.push(await e.conectar(remoto))
+  // H25: una misma IP de la LAN solo puede tener 3 conexiones (el tope global de 10 se prueba en h25-seguridad).
+  for (let i = 0; i < 3; i++) sockets.push(await e.conectar(remoto))
   const extra = e.nuevoSocket(remoto)
   const rechazado = once(extra, 'connect_error', { signal: limite() })
   extra.connect()

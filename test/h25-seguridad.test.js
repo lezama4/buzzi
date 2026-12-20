@@ -78,6 +78,17 @@ test('2. Host: solo el portátil y sus IP de la LAN, con nuestro puerto', () => 
   }
 })
 
+test('2. Socket.IO rechaza un Host ajeno (DNS rebinding) aunque el Origin coincida', { timeout: 8000 }, async t => {
+  const { app, conectar, rechazada } = await servidor(t)
+  const ajeno = { extraHeaders: { Host: `evil.example:${app.puerto}`, Origin: `http://evil.example:${app.puerto}` } }
+  assert.equal(await rechazada(ajeno), true)
+  assert.equal(await rechazada({ ...ajeno, transports: ['polling'] }), true)
+  // Con su nombre de siempre, la tele sigue entrando (por localhost y por 127.0.0.1).
+  const tele = await conectar({ extraHeaders: { Origin: `http://localhost:${app.puerto}` } }, `http://localhost:${app.puerto}`)
+  assert.equal((await pedir(tele, EV.HOST_CREAR_SALA, {})).ok, true)
+  await conectar({ transports: ['polling'] })
+})
+
 test('3. la reserva de quien nunca jugó caduca en 10 min; la de quien jugaba sigue 7 días', () => {
   let ahora = 1_000_000
   const salas = new Salas({ fecha: () => ahora })
@@ -143,4 +154,15 @@ test('4. cupo de conexiones: 3 por IP además de las 10 de toda la LAN', () => {
   // La tele y las pruebas del propio portátil no gastan cupo ni se quedan fuera.
   assert.equal(seguridad.hayCupo(llena, '127.0.0.1'), true)
   assert.equal(seguridad.hayCupo(['::1', '127.0.0.1', '::ffff:127.0.0.1', movil, movil], movil), true)
+})
+
+test('4. la cuarta conexión desde una misma IP de la LAN se rechaza', { timeout: 8000 }, async t => {
+  const [ip] = ipsLan(networkInterfaces())
+  if (!ip) return t.skip('Este equipo no tiene IP de LAN para probarlo.')
+  const { app, conectar, rechazada } = await servidor(t)
+  const origen = `http://${ip}:${app.puerto}`
+  for (let numero = 0; numero < 3; numero++) await conectar({}, origen)
+  assert.equal(await rechazada({}, origen), true)
+  // El portátil sigue entrando.
+  await conectar()
 })
