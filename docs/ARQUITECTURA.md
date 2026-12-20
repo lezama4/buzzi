@@ -75,9 +75,11 @@ Nombres exactos en `core/compartido/eventos.js` (`EV`). Con respuesta = *ack*.
 | `host:estado` / `host:evento` | srv → tele | `EstadoHost` / `{ tipo, datos }` | – |
 | `jugador:estado` / `jugador:evento` | srv → mando | `EstadoJugador` / `{ tipo, datos }` | – |
 | `familia:lista` / `guardar` / `editar` / `borrar` | tele o anfitrión → srv | ver `core/compartido/eventos.js` (solo en sala, menú o preparar) | `{ ok, … }` |
-| `familia:foto` | tele o mando unido → srv | `{ id }` | `{ ok, datos? }` |
+| `familia:foto` | tele o mando unido → srv | `{ id }` (solo ids que la partida en curso le enseña: `juego.fotosFamilia(jugadorId)`) | `{ ok, datos? }` |
 
-Fotos de familia [H22]: solo en `<BUZZI_DATOS>/familia/` (JPEG ≤ 256 px, máx. 40, `indice.json` con `formato`); nunca en git, logs ni checkpoint. Página `/familia` y `/api/familia*` solo desde el propio portátil (loopback + Host local; escrituras con cabecera `X-KabiGames-Familia`). Las apps las ven como colecciones dinámicas (`ctx.contenido.todos`).
+Fotos de familia [H22]: solo en `<BUZZI_DATOS>/familia/` (JPEG ≤ 256 px, máx. 40, `indice.json` con `formato`); nunca en git, logs ni checkpoint. Página `/familia` y `/api/familia*` solo desde el propio portátil (loopback + Host local; escrituras con cabecera `X-KabiGames-Familia`). Las apps las ven como colecciones dinámicas (`ctx.contenido.todos`). Desde el móvil el anfitrión solo sube (`MOVIL_GESTIONA_FAMILIA = false` en index.js, provisional); listar, editar y borrar, en la tele o /familia.
+
+Red [H25]: Socket.IO exige `Host` local o una IP del portátil (contra DNS rebinding); 3 conexiones por IP y 10 en total desde la LAN; 5 códigos de sala erróneos en 10 s frenan esa IP 30 s; las reservas de perfil de quien nunca jugó caducan a los 10 min (el resto, 7 días).
 
 Acciones del anfitrión (`ACCION`): navegación de menú (`menu-mover {dx,dy}`, `menu-ok`, `volver-menu` (con confirmación en el mando)), `elegir-jugadores {perfiles, cpu: [{dificultad}]}`, `opciones-app {…}`, `siguiente`, `saltar`, `ronda-prueba`, `repetir-explicacion`, `terminar`, `liberar-perfil {perfilId}`, `charla {nivel: 'callado'|'normal'|'pesado'}`, `perfil-historial {id}`, `reiniciar-historial {appId|'todo'}`. Teclado de la tele: flechas + Enter (menú), espacio = siguiente, Esc = volver al menú (confirmación).
 
