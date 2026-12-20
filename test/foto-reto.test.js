@@ -78,3 +78,17 @@ test('entradas fuera de fase o tarde se ignoran', () => {
   juego.onPlayerInput('a', foto, t())
   assert.equal(juego.fotos.size, 0)
 })
+
+test('con la primera foto, a los demás les quedan 25 s y no el plazo entero', () => {
+  const { juego, avanzar, t } = crear([humano('a'), humano('b'), humano('c')])
+  avanzar(5000)
+  juego.onPlayerInput('a', foto, t())
+  avanzar(10000)
+  juego.onPlayerInput('b', foto, t())
+  // La segunda foto no alarga la espera de quien la hizo primero.
+  avanzar(14900)
+  assert.equal(juego.fase, 'foto')
+  avanzar(100)
+  assert.equal(juego.fase, 'votando')
+  assert.equal(juego.fotos.size, 2)
+})

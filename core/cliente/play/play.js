@@ -2,6 +2,7 @@ import { ACCION, EV, FASE, INPUT, MANDO } from '/core/compartido/eventos.js'
 import { boton, crearPintorMando } from './mando.js'
 import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
 import { crearGrabadora } from './grabadora.js'
+import { INTERVALO_REACCION, puedeReaccionar, REACCIONES } from '/core/compartido/reacciones.js'
 
 const socket = window.io({ autoConnect: false })
 socket.on(EV.PING, (_datos, ack) => ack())
@@ -17,6 +18,7 @@ const partida = porId('partida')
 const ficha = porId('ficha')
 const controles = porId('controles')
 const anfitrion = porId('anfitrion')
+const reacciones = porId('reacciones')
 const opcionesFoto = porId('opciones-foto')
 const archivoFoto = porId('archivo-foto')
 const hacerFoto = porId('hacer-foto')
@@ -165,6 +167,7 @@ function desactivarMando() {
   pintarFoto()
   partida.hidden = true
   desmontarVista()
+  pintarReacciones()
   mantenerPantalla()
 }
 
@@ -807,6 +810,36 @@ function pintarControles() {
   }
 }
 
+// ---- Reacciones de quien espera ----
+// Fila fija de emojis bajo el mando: salen en la tele y no dan puntos. Sin animaciones ni
+// vibración (batería); tras pulsar se apagan 2 s, el límite que aplica el servidor.
+let descansoReaccion
+for (const emoji of REACCIONES) {
+  const opcion = document.createElement('button')
+  opcion.type = 'button'
+  opcion.textContent = emoji
+  opcion.setAttribute('aria-label', 'Enviar ' + emoji + ' a la tele')
+  opcion.addEventListener('click', () => {
+    socket.emit(EV.JUGADOR_REACCION, { emoji })
+    apagarReacciones(true)
+    clearTimeout(descansoReaccion)
+    // Un pelín más que el límite del servidor: la red no debe hacer que se pierda la siguiente.
+    descansoReaccion = setTimeout(apagarReacciones, INTERVALO_REACCION + 200, false)
+  })
+  reacciones.append(opcion)
+}
+
+function apagarReacciones(apagar) {
+  for (const opcion of reacciones.children) opcion.disabled = apagar
+}
+
+// Solo se ofrecen mientras el jugador no tiene nada que hacer en el juego.
+function pintarReacciones() {
+  reacciones.hidden = !estado || !puedeReaccionar(estado)
+  // Control sencillo: mismos emojis en dos filas de botones más grandes.
+  reacciones.classList.toggle('reacciones-sencillo', estado?.yo.control === 'sencillo')
+}
+
 function necesitaPantalla() {
   return paginaActiva && !document.hidden && estado?.fase === FASE.JUGANDO && !estado.espectador
 }
@@ -891,6 +924,7 @@ socket.on(EV.JUGADOR_ESTADO, nuevo => {
   pintarFoto()
   pintarAnfitrion()
   pintarControles()
+  pintarReacciones()
   if (pantallaAnterior !== necesitaPantalla()) mantenerPantalla()
 })
 

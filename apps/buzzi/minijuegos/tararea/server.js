@@ -5,7 +5,8 @@ const COLECCION = 'canciones'
 const MAX_RONDAS = 4
 const MAX_SEGUNDOS = 8
 const SIN_MICRO = 'sin-micro'
-const TIEMPOS = { tararear: 26000, adivinar: 24000, revelar: 6000, saltado: 3500 }
+// 22 s para adivinar + 6 s de revelación: quien tararea mira menos de 30 s seguidos.
+const TIEMPOS = { tararear: 26000, adivinar: 22000, revelar: 6000, saltado: 3500 }
 const ACIERTO = 100
 const BONO_TARAREO = 50
 

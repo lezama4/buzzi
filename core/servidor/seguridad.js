@@ -1,6 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { isIP } from 'node:net'
 import { ACCION } from '../compartido/eventos.js'
+import { REACCIONES } from '../compartido/reacciones.js'
 import { normalizarLoteTrazos } from '../entrada/dibujo.js'
 import { esFotoDatos } from '../entrada/acciones.js'
 
@@ -123,6 +124,11 @@ export function validaInput(input) {
     default:
       return false
   }
+}
+
+// Reacción de quien espera: solo un emoji de la lista cerrada, sin campos de más.
+export function validaReaccion(datos) {
+  return esRegistro(datos) && Object.keys(datos).length === 1 && REACCIONES.includes(datos.emoji)
 }
 
 export function limitarAcciones(maximo = 30, ventana = 1000) {

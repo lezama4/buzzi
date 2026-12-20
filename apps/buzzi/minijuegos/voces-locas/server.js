@@ -6,7 +6,11 @@ const COLECCION = 'frases'
 const RONDAS = 2
 const MAX_SEGUNDOS = 6
 const SIN_MICRO = 'sin-micro'
-const CLIP_MS = 7500
+// Un clip dura 6 s como mucho: medio segundo de respiro basta antes del siguiente.
+const CLIP_MS = 6500
+// Cuando el primero termina de grabar, a los demás les quedan como mucho 15 s:
+// quien graba pronto no espera el plazo entero (regla de la casa: nadie más de 30 s parado).
+const APREMIO_MS = 15000
 const TIEMPOS = { grabar: 28000, votar: 14000, revelar: 7500, saltado: 3500 }
 const PUNTOS_VOTO = 100
 const PUNTOS_PARTICIPAR = 50
@@ -93,8 +97,11 @@ export default class VocesLocas extends JuegoBase {
 
   comprobarGrabacion() {
     const pendientes = this.activos().filter(({ id }) => this.voces.has(id) && !this.clips.has(id) && !this.sinMicro.has(id))
-    if (pendientes.length) return this.ctx.actualizar()
-    this.escuchar(this.ctx.ahora())
+    const ahora = this.ctx.ahora()
+    if (!pendientes.length) return this.escuchar(ahora)
+    // El apremio solo acorta el plazo, nunca lo alarga.
+    this.hasta = Math.min(this.hasta, ahora + APREMIO_MS)
+    this.ctx.actualizar()
   }
 
   escuchar(ahora) {
@@ -222,7 +229,8 @@ export default class VocesLocas extends JuegoBase {
         } }
       }
       case 'escuchar':
-        return espera('Escucha: suena la voz ' + this.letras[this.actual].letra + '.')
+        // Mientras suenan los clips nadie juega: el mando ofrece las reacciones para la tele.
+        return { mando: { modo: MANDO.REACCIONES, texto: 'Escucha: suena la voz ' + this.letras[this.actual].letra + '.' } }
       case 'votar': {
         const opciones = this.opcionesDe(id)
         if (!opciones.length) return espera('Solo hay tu voz. ¡Mira cómo votan!')

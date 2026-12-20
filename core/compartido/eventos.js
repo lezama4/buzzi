@@ -15,6 +15,7 @@ export const EV = {
   JUGADOR_SALIR: 'jugador:salir',
   JUGADOR_ENTENDIDO: 'jugador:entendido', // datos: {}
   JUGADOR_INPUT: 'jugador:input',         // datos: Input (ver ARQUITECTURA.md §4)
+  JUGADOR_REACCION: 'jugador:reaccion',   // datos: { emoji } de REACCIONES (compartido/reacciones.js); 1 cada 2 s, sin puntos
   ANFITRION_ACCION: 'anfitrion:accion',   // datos: { accion, datos } (solo lo acepta del anfitrión)
   ANFITRION_BORRAR_FOTO: 'anfitrion:borrar-foto', // datos: { perfilId } -> ack { ok, error? }
   DIBUJO_TRAZOS: 'dibujo:trazos',         // datos: { trazos: [...] } (fase 3, cada ~50 ms)
@@ -30,6 +31,7 @@ export const EV = {
   HOST_ACTUALIZACION_LISTA: 'host:actualizacion-lista', // { version }
   HOST_MEJORANDO: 'host:mejorando',       // { activo }
   PRESENTADOR: 'presentador',             // tipo de HOST_EVENTO: { animacion, texto, jugadorId }
+  REACCION: 'reaccion',                   // tipo de HOST_EVENTO: { jugadorId, emoji } (emoji flotante en la tele)
 
   // ---- Servidor -> mando ----
   JUGADOR_ESTADO: 'jugador:estado',       // instantánea completa para ESE jugador
@@ -112,6 +114,8 @@ export const MANDO = {
   DADO: 'dado',
   CARTON: 'carton',
   TABLERO: 'tablero',
+  // Igual que ESPERA, para esperas largas (turno ajeno, escuchar clips, eliminado). El shell de /play
+  // añade la fila de reacciones a CUALQUIER espera (compartido/reacciones.js), no solo a este modo.
   REACCIONES: 'reacciones',
   FOTO: 'foto',             // cámara del móvil: botón "Hacer foto" (+ cámara frontal y saltar); envía INPUT.FOTO o INPUT.SALTAR
   // Mando de movimiento: `eje` = 'mover' (inclinar: INPUT.MOVER {x,y}) o 'girar' (INPUT.GIRAR {valor}).

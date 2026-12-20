@@ -4,6 +4,7 @@ import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
 import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 import { crearVoz } from './voz.js'
+import { pintarReaccion } from './reacciones.js'
 
 const el = (id) => document.getElementById(id)
 const vistas = {
@@ -744,6 +745,10 @@ socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
       break
     case 'sonido':
       sonido(datos?.nombre)
+      break
+    // Reacciones de quien espera (bloque aislado en reacciones.js): no tocan la escena ni el sonido.
+    case EV.REACCION:
+      pintarReaccion(datos, estado?.jugadores?.find(jugador => jugador.id === datos?.jugadorId), atriles.get(datos?.jugadorId))
       break
     case EV.PRESENTADOR:
       if (estado?.app?.id === 'bingo' && escenaActual() === FASE.JUGANDO) {

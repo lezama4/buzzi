@@ -4,7 +4,8 @@ import { acumularTrazos } from '../../../../core/entrada/dibujo.js'
 
 const DIBUJO_MS = 40000
 const VOTO_MS = 20000
-const RESULTADO_MS = 10000
+// 20 s de voto + 8 s de resultado: quien vota enseguida espera menos de 30 s.
+const RESULTADO_MS = 8000
 // La tele recibe los dibujos como mucho cada 300 ms: en directo, pero sin saturar la wifi.
 const REFRESCO_MS = 300
 // Con este paso los 256 puntos del lienzo dan para un dibujo grande aunque se dibuje despacio.

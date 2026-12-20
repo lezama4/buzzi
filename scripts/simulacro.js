@@ -16,7 +16,10 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { io } from 'socket.io-client'
 import { ACCION, EV, FASE, INPUT, MANDO } from '../core/compartido/eventos.js'
-import { crearAzar, crearBot } from './bots.js'
+import { crearAzar, crearBot, crearOcio, puedeActuar } from './bots.js'
+
+// La medida de esperas vive en bots.js para que también la usen las partidas sueltas.
+export { crearOcio, puedeActuar }
 
 // Etapas de la noche, en orden. `reinicio` y `caida` no son juegos: son fallos del servidor.
 export const NOCHE = [
@@ -92,40 +95,6 @@ export function crearContador() {
   }
 }
 
-// ¿Puede hacer algo este jugador ahora mismo? Fuera de la explicación y del juego manda el anfitrión.
-export function puedeActuar(estado) {
-  if (![FASE.EXPLICACION, FASE.JUGANDO].includes(estado.fase) || estado.espectador) return true
-  const { modo, hecho } = estado.mando
-  return ![MANDO.ESPERA, MANDO.BLOQUEADO].includes(modo) && !hecho
-}
-
-// Mide el rato seguido más largo que un mando pasa sin poder hacer nada.
-export function crearOcio() {
-  let desde = null
-  let donde = null
-  let maximo = { ms: 0, donde: null }
-  function cerrar(t) {
-    if (desde === null) return
-    if (t - desde > maximo.ms) maximo = { ms: t - desde, donde }
-    desde = null
-  }
-  return {
-    observar(estado, t) {
-      if (puedeActuar(estado)) return cerrar(t)
-      if (desde !== null) return
-      desde = t
-      donde = [estado.juego?.id ?? estado.app?.id, estado.faseJuego ?? estado.fase, estado.mando.texto].filter(Boolean).join(' · ')
-    },
-    cerrar,
-    extraer(t) {
-      cerrar(t)
-      const resumen = maximo
-      maximo = { ms: 0, donde: null }
-      return resumen
-    },
-  }
-}
-
 // Mensajes que un mando real nunca enviaría. Ninguno debe cambiar la partida ni tumbar el servidor.
 // `otro` es el perfil de otro jugador: sirve para probar que nadie actúa en nombre ajeno.
 export function mensajesBasura(otro) {
@@ -158,6 +127,9 @@ export function mensajesBasura(otro) {
     [EV.JUGADOR_SALIR, { de: 'aquí' }],
     [EV.JUGADOR_PERFILES, { sala: largo }],
     [EV.JUGADOR_FOTO, null],
+    [EV.JUGADOR_REACCION, null],
+    [EV.JUGADOR_REACCION, { emoji: largo }],
+    [EV.JUGADOR_REACCION, { emoji: '👏', puntos: 999 }],
     [EV.DIBUJO_TRAZOS, null],
     [EV.DIBUJO_TRAZOS, { ronda: 'x', seq: 1, trazos: 'garabato' }],
     [EV.DIBUJO_TRAZOS, { ronda: 0, seq: 1, trazos: Array.from({ length: 500 }, () => ({ id: 'z', puntos: [{ x: 9, y: -9 }] })) }],

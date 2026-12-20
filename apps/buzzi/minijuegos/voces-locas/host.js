@@ -105,8 +105,8 @@ export function montar(contenedor, api) {
       if (estado.audio !== audioActual) {
         audioActual = estado.audio ?? null
         reproductor.parar()
-        // Una voz suena como máximo 7 s: queda margen antes de la siguiente.
-        if (audioActual) reproductor.reproducir(audioActual, 7000)
+        // Una voz dura 6 s como mucho y el servidor pasa a la siguiente a los 6,5 s.
+        if (audioActual) reproductor.reproducir(audioActual, 6400)
       }
       const { segundos, ...tablero } = estado
       const clave = JSON.stringify(tablero)
