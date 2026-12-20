@@ -78,6 +78,61 @@ test('2. Host: solo el portátil y sus IP de la LAN, con nuestro puerto', () => 
   }
 })
 
+test('3. la reserva de quien nunca jugó caduca en 10 min; la de quien jugaba sigue 7 días', () => {
+  let ahora = 1_000_000
+  const salas = new Salas({ fecha: () => ahora })
+  const sala = salas.crear()
+  const curioso = salas.unirse({ sala: sala.codigo, perfilId: 'leire' })
+  const jugador = salas.unirse({ sala: sala.codigo, perfilId: 'amets' })
+  // Empieza una partida con Amets conectado; Leire se había ido antes.
+  salas.desconectar(sala, 'leire')
+  salas.marcarJugando(sala)
+  salas.desconectar(sala, 'amets')
+
+  ahora += 9 * MINUTO
+  assert.deepEqual(salas.reservasVigentes(sala), ['leire', 'amets'])
+  // Dentro del plazo, el curioso recupera su perfil con su token.
+  assert.equal(salas.unirse({ sala: sala.codigo, perfilId: 'leire', tokenDispositivo: curioso.tokenDispositivo }).ok, true)
+  salas.desconectar(sala, 'leire')
+
+  ahora += 11 * MINUTO
+  assert.deepEqual(salas.reservasVigentes(sala), ['amets'])
+  assert.equal(salas.tarjetas(sala.codigo).perfiles.find(({ id }) => id === 'leire').ocupado, false)
+  assert.equal(salas.unirse({ sala: sala.codigo, perfilId: 'leire', tokenDispositivo: curioso.tokenDispositivo }).ok, false)
+  // Otro móvil puede quedarse el perfil abandonado; el del jugador sigue guardado para él.
+  assert.equal(salas.unirse({ sala: sala.codigo, perfilId: 'leire' }).ok, true)
+  assert.equal(salas.unirse({ sala: sala.codigo, perfilId: 'amets' }).ok, false)
+
+  ahora += 6 * 24 * 60 * MINUTO
+  assert.equal(salas.unirse({ sala: sala.codigo, perfilId: 'amets', tokenDispositivo: jugador.tokenDispositivo }).ok, true)
+  // Un mando conectado no pierde su perfil por estar mucho rato quieto en el menú.
+  const quieto = salas.unirse({ sala: sala.codigo, perfilId: 'belen' })
+  ahora += 60 * MINUTO
+  assert.equal(salas.reservasVigentes(sala).includes('belen'), true)
+  assert.equal(salas.unirse({ sala: sala.codigo, perfilId: 'belen', tokenDispositivo: quieto.tokenDispositivo }).ok, true)
+})
+
+test('3. el checkpoint recuerda quién jugó y un checkpoint antiguo conserva la reserva larga', t => {
+  const dirDatos = mkdtempSync(join(tmpdir(), 'h25-checkpoint-'))
+  t.after(() => rmSync(dirDatos, { recursive: true, force: true }))
+  let ahora = 1_000_000
+  const salas = new Salas({ fecha: () => ahora })
+  const sala = salas.crear()
+  sala.mandos = new Map()
+  salas.unirse({ sala: sala.codigo, perfilId: 'amets' })
+  salas.marcarJugando(sala)
+  salas.unirse({ sala: sala.codigo, perfilId: 'leire' })
+  // Atxitxe viene de una versión anterior: su dispositivo no tiene el campo nuevo.
+  salas.unirse({ sala: sala.codigo, perfilId: 'atxitxe' })
+  delete sala.dispositivos.get('atxitxe').jugo
+  for (const id of ['amets', 'leire', 'atxitxe']) salas.desconectar(sala, id)
+  assert.equal(guardarCheckpoint(dirDatos, sala, ahora), true)
+
+  ahora += 11 * MINUTO
+  const recuperada = recuperarSala(new Salas({ fecha: () => ahora }), cargarCheckpoint(dirDatos, ahora), ahora)
+  assert.deepEqual([...recuperada.dispositivos.keys()].sort(), ['amets', 'atxitxe'])
+})
+
 test('4. cupo de conexiones: 3 por IP además de las 10 de toda la LAN', () => {
   const movil = '192.168.1.50'
   assert.equal(seguridad.hayCupo([movil, movil], movil), true)

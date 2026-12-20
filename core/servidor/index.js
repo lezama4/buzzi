@@ -36,6 +36,11 @@ const config = JSON.parse(readFileSync(join(raiz, 'config.json'), 'utf8'))
 const archivosApp = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'manifest.json', 'escena3d.js'])
 const archivosJuego = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'meta.json'])
 const HOST_LOCAL = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
+// Fases sin partida en marcha: se pueden cambiar las fotos y las reservas de perfil aún son cortas.
+const FASES_SIN_PARTIDA = [FASE.SALA, FASE.MENU, FASE.PREPARAR]
+// Provisional (H25, hasta que Koldo decida): desde el móvil del anfitrión solo se SUBEN fotos de
+// familia; verlas, cambiarlas y borrarlas queda en la página /familia del portátil. Con `true` vuelve lo anterior.
+const MOVIL_GESTIONA_FAMILIA = false
 
 function cargarVersion() {
   try {
@@ -161,7 +166,7 @@ export async function arrancar({
   })
   const familia = crearFamilia({ dirDatos, perfiles: salas.perfiles })
   // Las fotos de familia no se tocan con una partida en marcha: el tablero o la ronda las están usando.
-  const familiaEditable = () => !salaActiva || [FASE.SALA, FASE.MENU, FASE.PREPARAR].includes(salaActiva.sesion.fase)
+  const familiaEditable = () => !salaActiva || FASES_SIN_PARTIDA.includes(salaActiva.sesion.fase)
   const familiaCambiada = () => {
     salaActiva?.sesion.refrescarFamilia()
     salaActiva?.sesion.notificar()
@@ -187,6 +192,7 @@ export async function arrancar({
   function comprobarFase() {
     const fase = salaActiva?.sesion.fase
     const seguro = estadoSeguro(fase)
+    if (fase && !FASES_SIN_PARTIDA.includes(fase)) salas.marcarJugando(salaActiva)
     if (seguro && fase !== faseAnterior) guardar()
     faseAnterior = fase
     if (seguro !== seguroAnterior) enviarIPC({ tipo: 'seguro', seguro })
