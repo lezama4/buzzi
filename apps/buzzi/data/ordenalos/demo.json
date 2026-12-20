@@ -6,38 +6,38 @@
     "objetos": [
       {
         "id": "demo-1",
-        "etiqueta": "1 paquete de 2 estrellas",
+        "etiqueta": "🌟🌟🌟",
         "grupos": 1,
-        "porGrupo": 2,
-        "valor": 2,
-        "unidad": "estrellas"
+        "porGrupo": 3,
+        "valor": 3,
+        "unidad": "estrellas de papel"
       },
       {
         "id": "demo-2",
-        "etiqueta": "2 paquetes de 2 estrellas",
-        "grupos": 2,
-        "porGrupo": 2,
-        "valor": 4,
-        "unidad": "estrellas"
+        "etiqueta": "🌟🌟 🌟🌟🌟",
+        "grupos": 1,
+        "porGrupo": 5,
+        "valor": 5,
+        "unidad": "estrellas de papel"
       },
       {
         "id": "demo-3",
-        "etiqueta": "3 paquetes de 2 estrellas",
-        "grupos": 3,
-        "porGrupo": 2,
-        "valor": 6,
-        "unidad": "estrellas"
+        "etiqueta": "🌟🌟🌟🌟 🌟🌟🌟",
+        "grupos": 1,
+        "porGrupo": 7,
+        "valor": 7,
+        "unidad": "estrellas de papel"
       },
       {
         "id": "demo-4",
-        "etiqueta": "4 paquetes de 2 estrellas",
-        "grupos": 4,
-        "porGrupo": 2,
-        "valor": 8,
-        "unidad": "estrellas"
+        "etiqueta": "🌟🌟 🌟🌟🌟 🌟🌟 🌟🌟",
+        "grupos": 1,
+        "porGrupo": 9,
+        "valor": 9,
+        "unidad": "estrellas de papel"
       }
     ],
-    "fuente": "Cálculo aritmético: grupos por cantidad de cada grupo",
+    "fuente": "Recuento de los dibujos de cada tarjeta",
     "verificado": true
   }
 ]

@@ -10,13 +10,13 @@
   "admite_eliminacion": false,
   "usa_contenido": true,
   "icono": "⚖️",
-  "frase_mando": "Elige la cantidad mayor.",
+  "frase_mando": "Elige la tarjeta con más dibujos.",
   "explicacion": [
-    "Compara las cuatro cantidades que aparecen en la tele.",
-    "Elige el color de la cantidad mayor."
+    "Mira los dibujos de las cuatro tarjetas de la tele.",
+    "Elige el color de la tarjeta que tiene más. No hay que hacer cuentas."
   ],
-  "explicacion_corta": "Elige la cantidad mayor.",
-  "consejo_nino": "Cuenta con calma: puedes hacerlo.",
+  "explicacion_corta": "Elige la tarjeta con más dibujos.",
+  "consejo_nino": "Mira con calma: se ve a ojo dónde hay más.",
   "demo": {
     "segundos": 8
   },
