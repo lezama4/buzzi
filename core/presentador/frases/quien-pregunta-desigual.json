@@ -6,5 +6,17 @@
   { "texto": "Cada pregunta ayuda a practicar. En la próxima, intentad repartir mejor el tablero.", "tono": "animo" },
   { "texto": "Mirad el tablero completo: un rasgo más repartido puede dar una pregunta útil.", "tono": "animo" },
   { "texto": "¡Ánimo! Comparad rasgos hasta encontrar uno que divida mejor a los personajes.", "tono": "animo" },
-  { "texto": "A veces se aprende mucho cambiando la pregunta. Probad con otra forma de agrupar las caras.", "tono": "animo" }
+  { "texto": "A veces se aprende mucho cambiando la pregunta. Probad con otra forma de agrupar las caras.", "tono": "animo" },
+  { "texto": "Pregunta de mucho riesgo: o se van casi todas las caras, o casi ninguna.", "tono": "animo" },
+  { "texto": "Pregunta valiente. Si sale bien, genial; si no, quedan muchas caras.", "tono": "animo" },
+  { "texto": "Casi todas las caras responden lo mismo. ¡Mejor algo más repartido!", "tono": "animo" },
+  { "texto": "Esa pregunta ha movido poquito el tablero. La siguiente, más repartida.", "tono": "animo" },
+  { "texto": "¡Uy! Ese rasgo lo tienen muy pocas caras. Es jugársela.", "tono": "animo" },
+  { "texto": "Truco de detective: buscad algo que tenga la mitad de las caras.", "tono": "animo" },
+  { "texto": "Pregunta atrevida. A veces sale… y a veces el tablero ni se entera.", "tono": "animo" },
+  { "texto": "Esa pista deja muchas caras en pie. ¡A por otra mejor!", "tono": "animo" },
+  { "texto": "Mirad cuántas caras tienen eso y cuántas no. ¡Ahí está el truco!", "tono": "animo" },
+  { "texto": "Pregunta de las que dan suspense: puede ayudar mucho o muy poco.", "tono": "animo" },
+  { "texto": "Eso era tirarse a la piscina. A ver si tenía agua.", "tono": "animo" },
+  { "texto": "Pregunta con sorpresa dentro, como un huevo de chocolate.", "tono": "animo" }
 ]

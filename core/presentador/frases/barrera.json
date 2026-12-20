@@ -1,5 +1,22 @@
 [
   { "texto": "¡Dos fichas juntas forman una barrera!", "tono": "animo" },
   { "texto": "¡Camino cerrado por una pareja de fichas!", "tono": "animo" },
-  { "texto": "¡Han levantado una barrera en el tablero!", "tono": "animo" }
+  { "texto": "¡Han levantado una barrera en el tablero!", "tono": "animo" },
+  { "texto": "¡Barrera de {nombre}! Por ahí no pasa ni el aire.", "tono": "animo" },
+  { "texto": "Dos fichas del mismo color, bien juntitas. ¡Paso cortado!", "tono": "animo" },
+  { "texto": "¡Muro en el tablero! A dar un rodeo… ah, no, que no se puede.", "tono": "chiste" },
+  { "texto": "{nombre} ha puesto un atasco en mitad del camino.", "tono": "burla" },
+  { "texto": "¡Barrera! Las fichas de detrás tendrán que tener paciencia.", "tono": "animo" },
+  { "texto": "Dos fichas cogidas de la mano. No hay quien las separe.", "tono": "chiste" },
+  { "texto": "¡Peaje cerrado! Hoy por esa casilla no cruza nadie.", "tono": "chiste" },
+  { "texto": "{nombre} levanta un muro. Solo falta ponerle una puerta.", "tono": "chiste" },
+  { "texto": "¡Barrera! Las demás fichas hacen cola como en el recreo.", "tono": "chiste" },
+  { "texto": "Esas dos fichas se han hecho amigas y no dejan pasar.", "tono": "chiste" },
+  { "texto": "¡Camino tapado! A esperar a que alguien abra la barrera.", "tono": "animo" },
+  { "texto": "{nombre} cierra el paso. ¡Qué bien guardada está esa casilla!", "tono": "animo" },
+  { "texto": "¡Tapón en el tablero! Paciencia, que las barreras también se abren.", "tono": "animo" },
+  { "texto": "¡{nombre} planta dos fichas juntas! Las de detrás resoplan.", "tono": "burla" },
+  { "texto": "Barrera puesta. Ni con un seis se salta eso.", "tono": "chiste" },
+  { "texto": "Dos fichas haciendo de portero. ¡Qué bien paran!", "tono": "chiste" },
+  { "texto": "¡Casilla ocupada por partida doble! Toca buscarse otro plan.", "tono": "animo" }
 ]

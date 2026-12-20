@@ -8,5 +8,19 @@
   {"texto": "Nadie tacha. El {numero} se ha colado en la fiesta.", "tono": "chiste"},
   {"texto": "Ese número era para el vecino. Aquí no lo lleva nadie.", "tono": "chiste"},
   {"texto": "¡Bola de regalo para nadie! Seguimos.", "tono": "chiste"},
-  {"texto": "El {numero} pasa de largo, como un tren sin parada.", "tono": "chiste"}
+  {"texto": "El {numero} pasa de largo, como un tren sin parada.", "tono": "chiste"},
+  {"texto": "El {numero} llama a la puerta y no abre nadie.", "tono": "chiste"},
+  {"texto": "¿El {numero}? En esta casa no vive.", "tono": "chiste"},
+  {"texto": "Nadie tiene el {numero}. Pues nada, bola, otra vez será.", "tono": "chiste"},
+  {"texto": "¡El {numero}! Silencio total. Hasta los bolis descansan.", "tono": "chiste"},
+  {"texto": "Esta bola no era de nadie. El bombo se ha quedado a gusto.", "tono": "chiste"},
+  {"texto": "El {numero} buscaba cartón y no ha encontrado ninguno.", "tono": "chiste"},
+  {"texto": "¡Bola solitaria! Ningún cartón la esperaba.", "tono": "chiste"},
+  {"texto": "Con el {numero} no tacha nadie. ¡Respiro para los dedos!", "tono": "chiste"},
+  {"texto": "El {numero} se ha quedado sin dueño. ¡Siguiente bola!", "tono": "chiste"},
+  {"texto": "¿Nadie? ¿Seguro? Pues el {numero} se va por donde ha venido.", "tono": "chiste"},
+  {"texto": "El {numero} sale a escena y el público ni aplaude.", "tono": "chiste"},
+  {"texto": "Bola para el recuerdo: nadie la tenía, nadie la echará de menos.", "tono": "chiste"},
+  {"texto": "El {numero} quería hacer amigos. Hoy no ha habido suerte.", "tono": "chiste"},
+  {"texto": "¡Bola perdida! Los cartones miran hacia otro lado.", "tono": "chiste"}
 ]

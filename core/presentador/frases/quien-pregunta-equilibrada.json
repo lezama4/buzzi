@@ -1,10 +1,22 @@
 [
   { "texto": "¡Buena pregunta! Ese rasgo reparte bien las caras del tablero.", "tono": "animo" },
-  { "texto": "Con esa pregunta, tanto el Sí como el No ayudan a acotar.", "tono": "animo" },
+  { "texto": "Con esa pregunta, tanto el Sí como el No quitan caras.", "tono": "animo" },
   { "texto": "Dos grupos bien repartidos. ¡Así se avanza en la investigación!", "tono": "animo" },
   { "texto": "Esa pregunta separa bien el tablero sin importar la respuesta.", "tono": "animo" },
   { "texto": "¡Bien pensado! Es un rasgo que distingue a bastantes personajes.", "tono": "animo" },
   { "texto": "Al comparar dos grupos de tamaño parecido, cualquier respuesta resulta útil.", "tono": "animo" },
   { "texto": "Buen movimiento: los dos grupos de caras tienen un tamaño parecido.", "tono": "animo" },
-  { "texto": "¡Buena elección! Al dividir así las caras, cualquiera de las dos respuestas orienta.", "tono": "animo" }
+  { "texto": "¡Buena elección! Al dividir así las caras, las dos respuestas dan pista.", "tono": "animo" },
+  { "texto": "¡Buena pregunta! Digan Sí o digan No, se va un buen montón de caras.", "tono": "animo" },
+  { "texto": "Esa pregunta parte el tablero por la mitad. ¡Así se hace!", "tono": "animo" },
+  { "texto": "¡Pregunta de detective! Con cualquier respuesta quedan menos caras.", "tono": "animo" },
+  { "texto": "¡Bien! Media mesa a un lado y media al otro. Pista segura.", "tono": "animo" },
+  { "texto": "Esa pregunta es de las que ayudan siempre. ¡Apuntadla!", "tono": "animo" },
+  { "texto": "¡Qué ojo! Eso lo tienen más o menos la mitad de las caras.", "tono": "animo" },
+  { "texto": "Con preguntas así, el personaje secreto se queda sin escondite.", "tono": "animo" },
+  { "texto": "¡Pregunta redonda! Pase lo que pase, bajan muchas caras.", "tono": "animo" },
+  { "texto": "Mitad y mitad: esa pregunta no puede salir mal.", "tono": "animo" },
+  { "texto": "¡Así se pregunta con lupa! El tablero se va a quedar pequeño.", "tono": "animo" },
+  { "texto": "¡Pista de las gordas! Esa pregunta limpia medio tablero.", "tono": "animo" },
+  { "texto": "Esa pregunta vale por dos. Lástima que solo cuente como una.", "tono": "animo" }
 ]

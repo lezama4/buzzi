@@ -21,6 +21,8 @@
 import { readFileSync } from 'node:fs'
 
 const LIMITE = 110
+// La tele se lee desde el sofá: ninguna frase llega a las 20 palabras.
+const MAX_PALABRAS = 19
 const MAX_APORTES = 20
 const CADUCIDAD_APORTE = 3
 const RECIENTES = { nucleos: 10, arranques: 6, remates: 6 }
@@ -31,6 +33,7 @@ const AMBIENTE = {
   'fallo-tonto': 'malo', 'racha-mala': 'malo', 'va-perdiendo': 'malo', casi: 'malo',
   empate: 'tenso', tension: 'tenso', inicio: 'neutro', final: 'neutro',
   meta: 'bueno', 'bingo-va-ganando': 'bueno', 'bingo-va-perdiendo': 'malo', 'bingo-falta-una': 'tenso',
+  comida: 'bueno', 'tres-seises': 'malo', 'quien-duelo': 'bueno', 'quien-final': 'tenso',
 }
 const ACIERTOS = new Set(['acierto-espectacular', 'racha-buena', 'bingo'])
 const FALLOS = new Set(['fallo-tonto', 'racha-mala'])
@@ -68,6 +71,15 @@ function contar(cantidad, palabra) {
 function enumerar(nombres) {
   if (nombres.length < 2) return nombres[0]
   return `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`
+}
+
+function palabras(texto) {
+  return texto.trim().split(/\s+/).length
+}
+
+// Cabe en el globo y se lee de un vistazo.
+function cabe(texto) {
+  return texto.length <= LIMITE && palabras(texto) <= MAX_PALABRAS
 }
 
 function textoCorto(valor) {
@@ -260,8 +272,8 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
     let remate = forma.includes('r') ? elegirPieza('remates', ambiente) : undefined
     const unir = () => [arranque, texto, remate].filter(Boolean).join(' ')
     // Si no cabe en el globo, se quita primero el remate y después el arranque.
-    if (unir().length > LIMITE) remate = undefined
-    if (unir().length > LIMITE) arranque = undefined
+    if (!cabe(unir())) remate = undefined
+    if (!cabe(unir())) arranque = undefined
     formaAnterior = (arranque ? 'a' : '') + 'n' + (remate ? 'r' : '')
     if (arranque) recordar('arranques', arranque)
     if (remate) recordar('remates', remate)
@@ -273,7 +285,7 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
     const nucleo = elegirNucleo(tipo, datos)
     if (!nucleo) return undefined
     const texto = nucleo.texto.replace(MARCADOR, (_, clave) => datos[clave])
-    if (texto.length > LIMITE) return undefined
+    if (!cabe(texto)) return undefined
     recordar('nucleos', nucleo.texto)
     return { texto: componer(nucleo, texto, tipo), tono: nucleo.tono }
   }
@@ -297,7 +309,7 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
   // Entrada de frases externas. No se fía de quien llama: valida forma y tamaño, y limita la memoria.
   function aportar(frase) {
     const texto = typeof frase?.texto === 'string' ? frase.texto.trim() : ''
-    if (typeof frase?.tipo !== 'string' || !texto || texto.length > LIMITE || /[{}<>]/.test(texto)) return false
+    if (typeof frase?.tipo !== 'string' || !texto || !cabe(texto) || /[{}<>]/.test(texto)) return false
     const jugadorId = typeof frase.jugadorId === 'string' ? frase.jugadorId : undefined
     const tono = TONOS.has(frase.tono) ? frase.tono : 'chiste'
     aportes.push({ tipo: frase.tipo, texto, jugadorId, tono, evento: noche.eventos })

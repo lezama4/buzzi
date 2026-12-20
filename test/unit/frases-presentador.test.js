@@ -20,6 +20,19 @@ const minimos = {
   podio: 20,
   'bateria-baja': 10,
   chistes: 60,
+  // Momentos que se repiten mucho en una noche (parchís, bingo, torneo de Quién es quién): banco amplio.
+  comida: 24,
+  barrera: 16,
+  'tres-seises': 12,
+  meta: 12,
+  'sin-marca': 20,
+  'bingo-falso': 24,
+  'bingo-calma': 20,
+  'quien-cuadro': 16,
+  'quien-duelo': 16,
+  'quien-final': 16,
+  'quien-pregunta-equilibrada': 16,
+  'quien-pregunta-desigual': 16,
 }
 const perfiles = ['amets', 'atxitxe', 'belen', 'koldobika', 'leire']
 const tonos = ['burla', 'animo', 'chiste', 'rima', 'dato']
@@ -41,6 +54,8 @@ test('el banco completo cumple el formato, los mínimos y no repite textos', () 
     assert.equal(typeof texto, 'string', origen)
     const clave = normalizar(texto)
     assert.ok(clave && texto.length <= 110, `${origen}: texto vacío o supera los 110 caracteres`)
+    // La tele se lee desde el sofá: ninguna frase llega a las 20 palabras.
+    assert.ok(texto.trim().split(/\s+/).length < 20, `${origen}: 20 palabras o más`)
     const sinMarcadores = texto.replace(/\{(\w+)\}/g, (completo, nombre) => {
       assert.ok(marcadores.includes(nombre), `${origen}: marcador no permitido ${completo}`)
       return ''

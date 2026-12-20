@@ -311,6 +311,80 @@
       {"texto": "{nombre} aparca ficha en la meta. Y sin rayar el tablero.", "tono": "chiste"},
       {"texto": "Ficha a casa para {nombre}, que ya suma {victorias} esta noche.", "tono": "dato"},
       {"texto": "En la {partida} partida de la noche, {nombre} sigue metiendo fichas.", "tono": "dato"}
+    ],
+    "comida": [
+      {"texto": "{nombre} come ficha, y ya solo le {restan} por meter.", "tono": "dato"},
+      {"texto": "¡Captura de {nombre}! Le {restan} para ganar.", "tono": "dato"},
+      {"texto": "{nombre} se come una ficha en {juego}. ¡Veinte de premio!", "tono": "animo"},
+      {"texto": "¡Ficha comida! En {juego} nadie pasea tranquilo.", "tono": "chiste"},
+      {"texto": "{nombre} ya tiene {victorias} esta noche y sigue con hambre de fichas.", "tono": "chiste"},
+      {"texto": "Quien ganó antes fue {campeon}, pero quien come ahora es {nombre}.", "tono": "dato"},
+      {"texto": "¡Ñam! En la {partida} partida de la noche las fichas vuelan a casa.", "tono": "chiste"},
+      {"texto": "{nombre} come y cuenta veinte. La ficha comida cuenta ovejitas en casa.", "tono": "burla"},
+      {"texto": "¡Zas, {nombre}! Una ficha más que vuelve a casa.", "tono": "burla"},
+      {"texto": "Ficha a casa. En este tablero hoy comes tú y mañana te comen.", "tono": "chiste"},
+      {"texto": "A {nombre} le {restan}, y encima va comiendo por el camino.", "tono": "burla"},
+      {"texto": "Captura en {juego}. La ficha comida pide la revancha desde casa.", "tono": "chiste"}
+    ],
+    "barrera": [
+      {"texto": "¡Barrera de {nombre}! Y eso que ya solo le {restan} por meter.", "tono": "dato"},
+      {"texto": "{nombre} cierra el paso en {juego}. ¡A esperar toca!", "tono": "animo"},
+      {"texto": "Barrera en el tablero. Las fichas de detrás hacen cola.", "tono": "chiste"},
+      {"texto": "{nombre}, con {victorias} esta noche, ahora además pone muros.", "tono": "chiste"},
+      {"texto": "¡Muro de {nombre}! Dos fichas juntas y ni una rendija.", "tono": "animo"},
+      {"texto": "En la {partida} partida de la noche también hay atascos. ¡Barrera!", "tono": "chiste"},
+      {"texto": "{campeon} ganó antes, pero por esta barrera hoy no se pasa.", "tono": "chiste"},
+      {"texto": "¡Barrera! {nombre} guarda esa casilla como un tesoro.", "tono": "animo"},
+      {"texto": "Dos fichas de {nombre} se plantan juntas. Por ahí, hoy no.", "tono": "burla"},
+      {"texto": "Paso cerrado en {juego}. Paciencia y buen dado.", "tono": "animo"}
+    ],
+    "tres-seises": [
+      {"texto": "Tres seises de {nombre}. El dado se ha pasado de generoso.", "tono": "burla"},
+      {"texto": "¡Tercer seis seguido! En {juego} tanta suerte tiene castigo.", "tono": "chiste"},
+      {"texto": "{nombre} saca tres seises y se queda sin turno. ¡Qué cosas!", "tono": "burla"},
+      {"texto": "Seis, seis y seis. {nombre}, eso es quedarse con todos.", "tono": "burla"},
+      {"texto": "Tres seises. El dado necesita un vaso de agua.", "tono": "chiste"},
+      {"texto": "{nombre}, con {victorias} esta noche, hoy también gana a seises.", "tono": "chiste"},
+      {"texto": "¡Triple seis en la {partida} partida de la noche! El dado está juguetón.", "tono": "chiste"},
+      {"texto": "Tres seises para {nombre}, y aún le {restan} por meter.", "tono": "dato"},
+      {"texto": "Tres seises seguidos y turno perdido. El dado da y el dado quita.", "tono": "chiste"},
+      {"texto": "{nombre} y el seis, el seis y {nombre}. ¡Hasta tres veces!", "tono": "chiste"}
+    ],
+    "quien-duelo": [
+      {"texto": "¡{nombre} gana su duelo en {juego}! La lupa echa humo.", "tono": "animo"},
+      {"texto": "{nombre} pasa de ronda, y ya tiene {victorias} esta noche.", "tono": "dato"},
+      {"texto": "Quien ganó antes fue {campeon}, pero este duelo es de {nombre}.", "tono": "dato"},
+      {"texto": "¡Duelo para {nombre}! En la {partida} partida de la noche sigue con buen ojo.", "tono": "animo"},
+      {"texto": "{nombre} adivina y avanza. El cuadro del torneo se aprieta.", "tono": "animo"},
+      {"texto": "¡Duelo resuelto! El torneo tiene menos detectives y más nervios.", "tono": "chiste"},
+      {"texto": "{nombre} descubre el personaje. Las preguntas buenas tienen premio.", "tono": "animo"},
+      {"texto": "Otro duelo que se cierra. Quien apostó bien, que lo celebre.", "tono": "chiste"},
+      {"texto": "¡{nombre} sigue en pie! Ese personaje no tenía escapatoria.", "tono": "animo"},
+      {"texto": "Pasa {nombre}. Con lupa, paciencia y buenas preguntas.", "tono": "animo"}
+    ],
+    "quien-cuadro": [
+      {"texto": "¡Cuadro de {juego}! Cada cual a su duelo.", "tono": "animo"},
+      {"texto": "Nueva ronda de duelos en la {partida} partida de la noche. ¡Lupas listas!", "tono": "animo"},
+      {"texto": "{campeon} ganó antes. ¿Aguantará en el torneo de detectives?", "tono": "chiste"},
+      {"texto": "Duelos sorteados. Preguntas cortas, pistas largas.", "tono": "animo"},
+      {"texto": "El cuadro ya manda. A preguntar con cabeza y sin prisa.", "tono": "animo"},
+      {"texto": "¡Ronda de duelos! Quien mira también juega: toca apostar.", "tono": "animo"},
+      {"texto": "Empiezan los duelos de {juego}. ¡Cara de misterio, por favor!", "tono": "chiste"},
+      {"texto": "Detectives por parejas y un personaje secreto cada cual.", "tono": "animo"},
+      {"texto": "¡A los duelos! Yo vigilo que nadie mire el móvil del vecino.", "tono": "chiste"},
+      {"texto": "Torneo servido. Que hablen las preguntas.", "tono": "animo"}
+    ],
+    "quien-final": [
+      {"texto": "¡Final de {juego}! Solo dos detectives siguen en pie.", "tono": "animo"},
+      {"texto": "La final llega en la {partida} partida de la noche. ¡Qué nervios!", "tono": "animo"},
+      {"texto": "{campeon} ganó antes. Hoy la final busca nombre nuevo… o el mismo.", "tono": "chiste"},
+      {"texto": "Dos finalistas y un torneo. Cada pregunta vale oro.", "tono": "animo"},
+      {"texto": "¡Última ronda del torneo! Las apuestas del sofá están que arden.", "tono": "chiste"},
+      {"texto": "Final de detectives. Quien pregunte mejor se lleva el torneo.", "tono": "animo"},
+      {"texto": "Dos lupas, un título. ¡Empieza la final!", "tono": "animo"},
+      {"texto": "Llegó la final de {juego}. Yo ya no me siento.", "tono": "chiste"},
+      {"texto": "Solo queda un duelo. El más importante de todos.", "tono": "animo"},
+      {"texto": "¡Finalistas, a preguntar! El sofá entero os mira.", "tono": "animo"}
     ]
   }
 }
