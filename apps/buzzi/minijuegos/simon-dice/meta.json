@@ -12,8 +12,8 @@
   "frase_mando": "Mira los colores; luego repítelos en ese orden.",
   "explicacion": [
     "Mira los colores que se iluminan en la tele, en orden.",
-    "Cuando aparezca «Te toca», repite la secuencia en el mando.",
-    "Cada color correcto suma y completar la secuencia da un extra."
+    "Cuando aparezca «Te toca», repítelos en el mando en el mismo orden.",
+    "Cada color acertado suma puntos. Si los aciertas todos, ¡premio extra!"
   ],
   "explicacion_corta": "Mira los colores, espera tu turno y repite el orden.",
   "consejo_nino": "Decírtelos en voz baja puede ayudarte a recordar el orden.",

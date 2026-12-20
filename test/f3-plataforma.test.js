@@ -46,8 +46,8 @@ test('el plan advierte cuando hay poco contenido y no sustituye un minijuego ago
   assert.deepEqual(rapida.avisos.map(({ id, restante }) => [id, restante]), [
     ['agotado', 0], ['justo', 1], ['sin-banco', 0],
   ])
-  assert.match(textoPlanBuzzi(rapida, true), /agotado: Sin contenido nuevo\. Se omite en partida rápida\./)
-  assert.match(textoPlanBuzzi(rapida, true), /justo: queda un solo elemento nuevo/)
+  assert.match(textoPlanBuzzi(rapida, true), /agotado: Sin contenido nuevo\. No saldrá en la partida rápida\./)
+  assert.match(textoPlanBuzzi(rapida, true), /justo: solo le queda una cosa nueva/)
 
   const manual = Partida.planificar(registro, ids, 3, { modo: 'manual', juegos: ['semaforo', 'agotado'] }, false, contenido)
   assert.match(manual.error, /Sin contenido nuevo: agotado/)
@@ -58,7 +58,7 @@ test('el aviso se calcula en partidas, no en elementos individuales', () => {
   const entrada = { ...minijuego('imagenes', { usa_contenido: true }), Clase: { elementosPorPartida: 5 } }
   const registro = new Map([['imagenes', entrada]])
   const plan = n => Partida.planificar(registro, ['imagenes'], 1, { modo: 'rapida' }, false, { restanteMinijuego: () => n })
-  assert.match(textoPlanBuzzi(plan(9), true), /menos de dos partidas/)
+  assert.match(textoPlanBuzzi(plan(9), true), /no llega para dos partidas/)
   assert.equal(plan(10).avisos.length, 0)
 })
 

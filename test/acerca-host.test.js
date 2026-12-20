@@ -43,7 +43,7 @@ test('el plató centra al concursante y dibuja el empate sin adelantar la cifra 
   assert.equal(atrezo.children[1].textContent, 'Equipaje en la báscula')
   assert.equal(concursante.children[0].textContent, '🦊')
   assert.equal(concursante.children[1].textContent, 'Sol')
-  assert.equal(titular.textContent, 'PISTA PARA ESTIMAR')
+  assert.equal(titular.textContent, 'UNA PISTA')
   assert.equal(valor.textContent, '45–245 kg')
   assert.doesNotMatch(pista.textContent, /×/)
   assert.deepEqual(resultados.children.map(fila => fila.children[1].textContent), ['✓ Enviada', 'Pendiente'])

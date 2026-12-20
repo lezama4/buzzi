@@ -37,8 +37,8 @@ const MOTIVOS = {
   acierto: '¡Personaje adivinado!',
   fallo: 'El otro lado falló su intento.',
   caras: 'Se acabaron los turnos: gana quien tenía menos caras en pie.',
-  sorteo: 'Empate a caras en pie: pasa el de mejor sorteo.',
-  ausente: 'El rival se quedó sin conexión.',
+  sorteo: 'Empate a caras en pie: se decide a suertes.',
+  ausente: 'El rival ha salido de la partida.',
 }
 
 // Un duelo: quién pregunta o responde, la última respuesta y las caras en pie de cada lado.

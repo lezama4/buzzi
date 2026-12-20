@@ -97,7 +97,7 @@ test('duelo: pregunta No, descarte propio y confirmación de adivinanza hasta me
     const [, panelActual, , tablero] = raiz.hijos[0].hijos
     assert.match(panelActual.hijos[3].textContent, /gafas.*No/i)
     assert.equal(tablero.hijos.length, 24)
-    assert.equal(accionVisible(tablero.hijos[23]), 'Descartar')
+    assert.equal(accionVisible(tablero.hijos[23]), 'Tumbar')
     assert.ok(tablero.hijos.every(ficha => ficha.hijos[0].tipo === 'svg'))
   }
   const tableroEstado = sesion.estadoJugador(ids[activo]).estado.tablero
@@ -105,7 +105,7 @@ test('duelo: pregunta No, descarte propio y confirmación de adivinanza hasta me
   assert.ok(indice >= 0, 'Debe haber una cara incompatible con No')
   const tableroPropio = raices[activo].hijos[0].hijos[3]
   const ficha = tableroPropio.hijos[indice]
-  assert.match(ficha.atributos['aria-label'], /^Descartar /)
+  assert.match(ficha.atributos['aria-label'], /^Tumbar /)
   assert.equal(ficha.atributos['aria-pressed'], 'false')
   const retrato = ficha.hijos[0]
   ficha.click()
@@ -116,10 +116,10 @@ test('duelo: pregunta No, descarte propio y confirmación de adivinanza hasta me
   assert.match(ultimaTV(), /gafas.*NO/)
   assert.equal(retrato.tipo, 'svg')
   assert.ok(retrato.hijos.length > 0)
-  assert.equal(accionVisible(ficha), 'Restaurar')
+  assert.equal(accionVisible(ficha), 'Levantar')
   assert.match(panel.hijos[3].textContent, /gafas.*No/i)
   assert.equal(ficha.atributos['aria-pressed'], 'true')
-  assert.match(ficha.atributos['aria-label'], /^Restaurar /)
+  assert.match(ficha.atributos['aria-label'], /^Levantar /)
   assert.equal(raices[defensor].hijos[0].hijos[3].hijos[indice].atributos['aria-pressed'], 'false')
   const siguiente = ids.findIndex(id => sesion.estadoJugador(id).estado.puedeAdivinar)
   assert.equal(siguiente, defensor)
@@ -128,12 +128,12 @@ test('duelo: pregunta No, descarte propio y confirmación de adivinanza hasta me
   const leyenda = raizSiguiente.hijos[2]
   const tableroSiguiente = raizSiguiente.hijos[3]
   const dialogo = raizSiguiente.hijos[4]
-  assert.match(leyenda.textContent, /descartarla o restaurarla/i)
+  assert.match(leyenda.textContent, /tumbarla o levantarla/i)
   panelSiguiente.hijos.at(-1).click()
   assert.match(leyenda.textContent, /adivinar/i)
   assert.ok(tableroSiguiente.hijos.every(f => accionVisible(f) === 'Adivinar'))
   assert.ok(tableroSiguiente.hijos.every(f => !('aria-pressed' in f.atributos)))
-  assert.equal(accionVisible(ficha), 'Restaurar')
+  assert.equal(accionVisible(ficha), 'Levantar')
   assert.match(panelSiguiente.hijos[3].textContent, /gafas.*No/i)
   assert.equal(panelSiguiente.hijos.at(-1).textContent, 'Cancelar intento')
   assert.match(tableroSiguiente.hijos[0].atributos['aria-label'], /^Adivinar /)
@@ -156,7 +156,7 @@ test('duelo: pregunta No, descarte propio y confirmación de adivinanza hasta me
     assert.equal(leyendaFinal.textContent, 'Tablero final')
     assert.ok(tablero.hijos.every(f => f.disabled && !('aria-pressed' in f.atributos)))
   }
-  assert.equal(accionVisible(ficha), 'Descartada')
+  assert.equal(accionVisible(ficha), 'Tumbada')
   hora += 4000
   sesion.tick()
   assert.equal(sesion.fase, FASE.RESULTADOS)

@@ -123,7 +123,7 @@ function pintarInclinar(contenedor, mando, enviar) {
     enviar,
     alFallar() {
       flechas.hidden = false
-      aviso.textContent = 'Sin sensores: usa las flechas'
+      aviso.textContent = 'Tu móvil no nota el movimiento: usa las flechas'
     },
   })
   return () => sensores.parar()
@@ -368,10 +368,10 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
         texto = [mando.icono, texto].filter(Boolean).join(' ')
         break
       case MANDO.FANTASMA:
-        texto ||= 'Eliminado: modo fantasma 👻'
+        texto ||= 'Te han eliminado: ahora eres un fantasma 👻'
         break
       case MANDO.BLOQUEADO:
-        texto ||= 'Bloqueado'
+        texto ||= 'Espera un momento'
         break
       case MANDO.VOTAR:
       case MANDO.DIBUJAR:

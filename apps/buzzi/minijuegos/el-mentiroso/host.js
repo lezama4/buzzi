@@ -17,7 +17,7 @@ function carta(opcion, indice, revelar) {
   const cuerpo = nodo('div', 'mentiroso-cuerpo-carta')
   cuerpo.append(nodo('strong', 'mentiroso-respuesta', opcion.etiqueta))
   if (revelar) {
-    const autor = opcion.correcta ? 'La verdad' : opcion.autores.join(' y ') || 'Señuelo de la casa'
+    const autor = opcion.correcta ? 'La verdad' : opcion.autores.join(' y ') || 'Mentira de la tele'
     const votos = opcion.votos === 1 ? '1 voto' : opcion.votos + ' votos'
     cuerpo.append(nodo('small', 'mentiroso-autor', autor + ' · ' + votos))
     if (opcion.correcta) ficha.classList.add('mentiroso-verdad')

@@ -84,7 +84,7 @@ export function montar(contenedor) {
       anterior = clave
       const revelar = estado.fase === 'revelar'
       plato.dataset.fase = estado.fase
-      turno.textContent = 'Estimación ' + estado.ronda + ' / ' + estado.total
+      turno.textContent = 'Pregunta ' + estado.ronda + ' / ' + estado.total
       pregunta.textContent = estado.pregunta
       const concursante = estado.participantes.find(persona => persona.id === estado.protagonistaId)
       avatar.textContent = concursante?.avatar || '⭐'
@@ -93,16 +93,16 @@ export function montar(contenedor) {
       for (const pieza of piezas) pieza.textContent = detalle.icono
       soporte.textContent = detalle.caja
       objeto.textContent = detalle.nombre
-      titular.textContent = revelar ? 'MEDICIÓN REAL' : 'PISTA PARA ESTIMAR'
+      titular.textContent = revelar ? 'LA RESPUESTA' : 'UNA PISTA'
       valor.textContent = revelar ? formato.format(estado.respuesta) + ' ' + estado.unidad
         : formato.format(estado.minimo) + '–' + formato.format(estado.maximo) + ' ' + estado.unidad
       if (!revelar) {
-        pista.textContent = 'El atrezo es una pista, no una cuenta exacta.'
+        pista.textContent = 'El dibujo es solo una pista: no hace falta contar.'
         resultados.replaceChildren(...estado.participantes.map(persona => fila(persona)))
         return
       }
       const ganadores = estado.resultados.filter(resultado => resultado.puesto === 1)
-      const resolucion = ganadores.length > 1 ? 'Empate: mismo puesto.' : ganadores.length ? 'La cifra más cercana gana.' : 'Sin estimaciones.'
+      const resolucion = ganadores.length > 1 ? 'Empate: mismo puesto.' : ganadores.length ? 'Gana el número más cercano.' : 'Nadie ha contestado.'
       pista.textContent = estado.nota + ' · ' + resolucion
       const personas = new Map(estado.participantes.map(persona => [persona.id, persona]))
       const respondidos = new Set(estado.resultados.map(resultado => resultado.id))

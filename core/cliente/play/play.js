@@ -31,7 +31,7 @@ const clavePerfil = 'jec:perfilId'
 const claveToken = 'jec:tokenDispositivo'
 const errores = {
   'sala-no-existe': 'Esa sala no existe. Mira el código en la tele.',
-  'perfil-ocupado': 'Ese perfil está ocupado. Elige otro.',
+  'perfil-ocupado': 'Ese perfil ya está en otro móvil. Elige el tuyo.',
   'demasiados-intentos': 'Demasiados intentos. Espera medio minuto y prueba otra vez.',
 }
 const erroresFoto = {
@@ -210,7 +210,7 @@ function unirse(datos, cambiar = false) {
     identidad = null
     if (!error) olvidarIdentidad(datos)
     const mensaje = error ? 'La sala no responde. Vuelve a intentarlo.' :
-      errores[respuesta?.error] ?? 'No se pudo unir el mando.'
+      errores[respuesta?.error] ?? 'No se pudo entrar. Elige tu perfil otra vez.'
     pedirPerfiles(datos.sala, cambiar && !error ? '' : mensaje)
   })
 }
@@ -499,7 +499,7 @@ function crearPreparacionAnfitrion() {
     bolas.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { bolas: Number(bolas.value) }))
     formato.append('Bolas', bolas)
     const serie = document.createElement('label')
-    partidas.append(new Option('Una', 1), new Option('Tres con puntos acumulados', 3))
+    partidas.append(new Option('Una', 1), new Option('Tres, sumando los puntos', 3))
     partidas.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { partidas: Number(partidas.value) }))
     serie.append('Partidas', partidas)
     panel.append(formato, serie)
@@ -939,12 +939,12 @@ socket.on('disconnect', motivo => {
   formulario.hidden = true
   perfiles.hidden = true
   aviso.textContent = motivo === 'io server disconnect'
-    ? 'El mando se abrió en otra pestaña. Recarga si quieres volver.'
-    : 'Se perdió la conexión. Intentando volver…'
+    ? 'Tu mando está abierto en otra pestaña. Usa aquella o recarga esta página.'
+    : 'Tu móvil se ha soltado del juego. Volviendo a entrar… Espera sin tocar nada.'
 })
 
 socket.on('connect_error', () => {
-  aviso.textContent = 'Buscando la sala… Comprueba que sigues en la misma red.'
+  aviso.textContent = 'Buscando la sala… Mira que tu móvil siga en el wifi del juego.'
 })
 
 socket.on(EV.JUGADOR_ESTADO, nuevo => {
@@ -981,7 +981,7 @@ socket.on(EV.JUGADOR_ESTADO, nuevo => {
 
 socket.on(EV.JUGADOR_EVENTO, ({ tipo, datos }) => {
   if (tipo === 'vibrar') vibrar(datos?.ms)
-  if (tipo === 'perfil-liberado') soltarPerfil('El anfitrión liberó este perfil.')
+  if (tipo === 'perfil-liberado') soltarPerfil('El anfitrión te ha sacado de la sala. Elige tu perfil para volver.')
 })
 
 document.addEventListener('visibilitychange', mantenerPantalla)

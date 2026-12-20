@@ -30,7 +30,7 @@ export function montar(contenedor, api) {
       const parado = Boolean(mando.ganador) || mando.pausa
       if (mando.ganador) aviso.textContent = mando.ganador === idPropio ? '¡Has cantado bingo!' : '¡Han cantado bingo!'
       else if (mando.pausa) aviso.textContent = 'Partida en pausa'
-      else if (mando.bloqueo) aviso.textContent = 'Cante falso: espera a la siguiente bola'
+      else if (mando.bloqueo) aviso.textContent = 'Aún no lo tenías: espera a la siguiente bola'
       else aviso.textContent = mando.aviso || (mando.automatico ? 'Tus números se marcan solos' : 'Marca los números que salgan')
       carton.style.setProperty('--columnas', mando.carton[0].length)
       carton.replaceChildren(...mando.carton.flat().map(numero => {
