@@ -248,8 +248,8 @@ export default class QuienEsQuien extends Duelo {
       }
     }
     const elegido = this.nombre(this.apuestas.get(id))
-    if (elegido) return { modo: MANDO.ESPERA, texto: 'Has apostado por ' + elegido + '. ¡Mira la tele!' }
-    if (id === pase) return { modo: MANDO.ESPERA, texto: 'Pasas directo a la siguiente ronda. ¡Mira la tele!' }
+    if (elegido) return { modo: MANDO.ESPERA, texto: 'Has apostado por ' + elegido + '. Mira la tele y anima con los emojis.' }
+    if (id === pase) return { modo: MANDO.ESPERA, texto: 'Pasas directo. Mira la tele y anima con los emojis.' }
     return { modo: MANDO.ESPERA, texto: 'Mira los duelos en la tele y anima con los emojis.' }
   }
 }
