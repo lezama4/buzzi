@@ -430,3 +430,35 @@ select {
   cursor: pointer;
 }
 .mando-grabar .grab-sin { min-height: 3.2rem; font-size: 1.05rem; background: #2a3166; }
+
+/* Reacciones de quien espera: una fila de emojis bajo el mando. Sin animaciones (batería). */
+.reacciones:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border: 2px dashed #5560a0;
+  border-radius: 1rem;
+}
+
+.reacciones::before {
+  content: "Mientras esperas, anima en la tele:";
+  grid-column: 1 / -1;
+  font-size: 0.95rem;
+  color: #c9d0f5;
+}
+
+.reacciones button {
+  min-height: 3.25rem;
+  padding: 0;
+  font-size: 1.7rem;
+}
+
+.reacciones button:disabled { opacity: 0.35; }
+
+.reacciones-sencillo:not([hidden]) { grid-template-columns: repeat(3, 1fr); }
+
+.reacciones-sencillo button {
+  min-height: 4.25rem;
+  font-size: 2.2rem;
+}

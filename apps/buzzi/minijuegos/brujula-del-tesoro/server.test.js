@@ -108,6 +108,24 @@ test('cavar encima encuentra el tesoro: puntos por puesto, vibración y cofre a 
   assert.equal(tele().fase, 'revela')
 })
 
+test('cuando el primero encuentra su tesoro, a los demás les quedan 20 s como mucho', () => {
+  const { juego, tick, cavar, tele, mando } = preparar()
+  let t = 0
+  while (!juego.exploradores.get('b').encontrado) {
+    apuntar(juego, 'b')
+    cavar('b')
+    t += 600
+    tick(t)
+  }
+  assert.equal(mando('b').modo, MANDO.ESPERA)
+  // La palada buena se dio en el instante del tick anterior.
+  const hallazgo = t - 600
+  tick(hallazgo + 19900)
+  assert.equal(tele().fase, 'jugando')
+  tick(hallazgo + 20000)
+  assert.equal(tele().fase, 'revela', 'no se espera el plazo entero de 40 s')
+})
+
 test('3 tesoros por partida: sin cavar, cada uno acaba a los 40 s y luego termina', () => {
   const { tick, tele, registro } = preparar()
   tick(39900)

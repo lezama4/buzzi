@@ -23,8 +23,9 @@ import { Salas } from './salas.js'
 import {
   admiteOrden, esLoopback, esRegistro, limitarAcciones, MAX_CONEXIONES, MAX_MENSAJE,
   normalizarEnvioDibujo, originPermitido,
-  puedeSerTele, textoAcotado, validaAccion,
+  puedeSerTele, textoAcotado, validaAccion, validaReaccion,
 } from './seguridad.js'
+import { INTERVALO_REACCION } from '../compartido/reacciones.js'
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url))
 const cliente = join(raiz, 'core', 'cliente')
@@ -308,6 +309,7 @@ export async function arrancar({
     const permiteAccion = limitarAcciones()
     const permiteDibujo = limitarAcciones(24)
     const permiteUnion = limitarAcciones(5, 10_000)
+    const permiteReaccion = limitarAcciones(1, INTERVALO_REACCION)
     // Una conexión reemplazada deja de tener autoridad antes de que llegue su disconnect.
     const esTele = () => sala?.host === socket
     const esMando = () => sala?.mandos.get(jugadorId) === socket
@@ -486,6 +488,11 @@ export async function arrancar({
       if (accion && admiteOrden(datos) && aceptarAccion(datos, t)) {
         sala.sesion.input(jugadorId, accion, t)
       }
+    })
+    // Reacciones de quien espera (jugadores y espectadores): solo adornan la tele, no tocan la partida.
+    socket.on(EV.JUGADOR_REACCION, datos => {
+      if (!esMando() || !validaReaccion(datos) || !permiteReaccion(performance.now())) return
+      sala.host?.emit(EV.HOST_EVENTO, { tipo: EV.REACCION, datos: { jugadorId, emoji: datos.emoji } })
     })
     socket.on(EV.DIBUJO_TRAZOS, datos => {
       if (!esMando() || accionesBloqueadas() || datos?.ronda !== sala.sesion.ronda) return

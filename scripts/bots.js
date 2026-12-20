@@ -2,6 +2,7 @@
 import { io } from 'socket.io-client'
 import { EV, ACCION, FASE, FASE_CARGA, INPUT, MANDO } from '../core/compartido/eventos.js'
 import { normalizarAccion } from '../core/entrada/acciones.js'
+import { INTERVALO_REACCION, puedeReaccionar, REACCIONES } from '../core/compartido/reacciones.js'
 import { coincide, PREGUNTAS } from '../apps/quien-es-quien/personajes.js'
 import { arrancar } from '../core/servidor/index.js'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -9,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const OPCIONES_PREDETERMINADAS = { jugadores: 4, cpu: 0, app: 'buzzi', minijuego: 'rapida', semilla: 42, prueba: false, lento: false }
+const OPCIONES_PREDETERMINADAS = { jugadores: 4, cpu: 0, app: 'buzzi', minijuego: 'rapida', semilla: 42, prueba: false, lento: false, dormido: false }
 const ESPERAS_PULSADOR = [[1400, 3000], [3650, 4050], [6250, 6500]]
 
 // Lee y valida las opciones de la línea de comandos.
@@ -21,7 +22,7 @@ export function leerArgumentos(argv) {
   }
   for (let indice = 0; indice < argv.length; indice++) {
     const argumento = argv[indice]
-    if (argumento === '--prueba' || argumento === '--lento' || argumento === '--equipos') {
+    if (['--prueba', '--lento', '--equipos', '--dormido'].includes(argumento)) {
       opciones[argumento.slice(2)] = true
       continue
     }
@@ -211,10 +212,47 @@ export function comprobarEstadoJugador(estado) {
   return errores
 }
 
+// ¿Puede hacer algo este jugador ahora mismo? Fuera de la explicación y del juego manda el anfitrión.
+export function puedeActuar(estado) {
+  if (![FASE.EXPLICACION, FASE.JUGANDO].includes(estado.fase) || estado.espectador) return true
+  const { modo, hecho, sabotajes } = estado.mando
+  // Un fantasma sin trampas que activar solo mira: cuenta como espera.
+  if (modo === MANDO.FANTASMA && !sabotajes?.length) return false
+  return ![MANDO.ESPERA, MANDO.BLOQUEADO, MANDO.REACCIONES].includes(modo) && !hecho
+}
+
+// Mide el rato seguido más largo que un mando pasa sin poder hacer nada.
+// `ocupado` decide qué cuenta como tener algo que hacer: por defecto, una acción del juego.
+export function crearOcio(ocupado = puedeActuar) {
+  let desde = null
+  let donde = null
+  let maximo = { ms: 0, donde: null }
+  function cerrar(t) {
+    if (desde === null) return
+    if (t - desde > maximo.ms) maximo = { ms: t - desde, donde }
+    desde = null
+  }
+  return {
+    observar(estado, t) {
+      if (ocupado(estado)) return cerrar(t)
+      if (desde !== null) return
+      desde = t
+      donde = [estado.juego?.id ?? estado.app?.id, estado.faseJuego ?? estado.fase, estado.mando.texto].filter(Boolean).join(' · ')
+    },
+    cerrar,
+    extraer(t) {
+      cerrar(t)
+      const resumen = maximo
+      maximo = { ms: 0, donde: null }
+      return resumen
+    },
+  }
+}
+
 // Cerebro de un mando simulado: con cada estado decide qué enviar y cuándo.
 // Lo comparten `jugarPartida` y el simulacro de la noche (scripts/simulacro.js).
 // `app` es una función porque en una noche completa la app cambia sin cambiar de bot.
-export function crearBot({ indice, semilla, azar, lento = false, app, atraccion, programar, cancelar, emitir, subirAudio, fallo }) {
+export function crearBot({ indice, semilla, azar, lento = false, dormido = false, app, atraccion, programar, cancelar, emitir, subirAudio, fallo }) {
   const bot = { pendiente: null, estado: null, recibirEstado, olvidar }
   const reaccion = crearReaccion(semilla, indice)
   let secuencia = 0
@@ -251,6 +289,8 @@ export function crearBot({ indice, semilla, azar, lento = false, app, atraccion,
   function evaluar(reintento = false) {
     const { mando, ronda } = bot.estado
     if (mando.hecho) return
+    // El dormido tiene el móvil en la mano pero no juega: obliga a los demás a esperar cada plazo entero.
+    if (dormido && bot.estado.mando.modo !== MANDO.ENTENDIDO) return
     const pulsador = mando.modo === MANDO.PULSADOR
     const entendido = mando.modo === MANDO.ENTENDIDO
     // Un minijuego con varios dibujos en la misma ronda de sesión los distingue con mando.clave.
@@ -296,6 +336,8 @@ export async function jugarPartida(opciones = {}) {
   let anterior = ''
   let resolver
   let rechazar
+  // Disponible también si la partida falla o no acaba: la espera medida hasta ese momento.
+  let medirEspera
   const resultado = new Promise((ok, error) => { resolver = ok; rechazar = error })
   resultado.catch(() => {})
   const programar = (funcion, tiempo) => {
@@ -330,6 +372,16 @@ export async function jugarPartida(opciones = {}) {
     let clasificacion
     let estadoTele
     const dirigir = (accion, datos) => bots[0].socket.emit(EV.ANFITRION_ACCION, { accion, datos })
+    // El rato más largo que un mando ha pasado sin poder hacer nada (regla de la casa: 30 s).
+    medirEspera = esperaMaxima
+    function esperaMaxima() {
+      const t = performance.now()
+      const mayor = medida => bots.map(bot => ({ perfil: bot.perfilId, ...bot[medida].extraer(t) }))
+        .reduce((maxima, espera) => espera.ms > maxima.ms ? espera : maxima, { ms: 0, donde: null })
+      return { ...mayor('ocio'), sinNada: mayor('ocioTotal'), reacciones }
+    }
+    let reacciones = 0
+    tele.on(EV.HOST_EVENTO, ({ tipo }) => { if (tipo === EV.REACCION) reacciones++ })
 
     // La última conexión puede confirmarse después de llegar el estado de sala.
     function empezar() {
@@ -381,7 +433,7 @@ export async function jugarPartida(opciones = {}) {
       empezar()
 
       if (estado.fase === FASE.MENU) {
-        if (clasificacion) return resolver({ ok: true, clasificacion, faseFinal: estado.fase, errores: [] })
+        if (clasificacion) return resolver({ ok: true, clasificacion, faseFinal: estado.fase, errores: [], espera: esperaMaxima() })
         const elegida = estado.apps?.find(app => app.id === config.app)
         if (elegida?.estado !== 'disponible') return rechazar(new Error('App no disponible: ' + config.app))
         if (estado.seleccion === config.app) dirigir(ACCION.MENU_OK)
@@ -434,6 +486,8 @@ export async function jugarPartida(opciones = {}) {
       let token
       const bot = crearBot({
         indice, semilla: config.semilla, azar, lento: config.lento, app: () => config.app, atraccion: config.atraccion,
+        // Nunca duerme el anfitrión (índice 0): es quien dirige la partida.
+        dormido: config.dormido === true && indice > 0 && indice === config.jugadores - 1,
         programar, cancelar: timer => { clearTimeout(timer); temporizadores.delete(timer) },
         emitir: (evento, datos) => socket.emit(evento, datos),
         // Los clips van por HTTP, no por Socket.IO: igual que el móvil real.
@@ -447,7 +501,21 @@ export async function jugarPartida(opciones = {}) {
       bot.socket = socket
       bot.perfilId = perfil.id
       bots.push(bot)
-      socket.on(EV.JUGADOR_ESTADO, bot.recibirEstado)
+      bot.ocio = crearOcio()
+      // Segunda medida: ratos sin acción de juego NI reacciones que lanzar a la tele.
+      bot.ocioTotal = crearOcio(estado => puedeActuar(estado) || puedeReaccionar(estado))
+      let ultimaReaccion = -Infinity
+      socket.on(EV.JUGADOR_ESTADO, estado => {
+        const t = performance.now()
+        bot.ocio.observar(estado, t)
+        bot.ocioTotal.observar(estado, t)
+        // Quien espera anima la tele; el servidor descarta las que lleguen demasiado seguidas.
+        if (puedeReaccionar(estado) && t - ultimaReaccion >= INTERVALO_REACCION + 100) {
+          ultimaReaccion = t
+          socket.emit(EV.JUGADOR_REACCION, { emoji: REACCIONES[indice % REACCIONES.length] })
+        }
+        bot.recibirEstado(estado)
+      })
       const ack = await socket.timeout(5000).emitWithAck(EV.JUGADOR_UNIRSE, {
         sala: sala.sala, perfilId: perfil.id,
       })
@@ -462,7 +530,7 @@ export async function jugarPartida(opciones = {}) {
     programar(() => rechazar(new Error('La partida superó 10 minutos')), 600000)
     return await resultado
   } catch (error) {
-    return { ok: false, clasificacion: [], errores: [error.message] }
+    return { ok: false, clasificacion: [], errores: [error.message], espera: medirEspera?.() }
   } finally {
     terminado = true
     for (const timer of temporizadores) { clearTimeout(timer); clearInterval(timer) }
@@ -481,6 +549,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const opciones = leerArgumentos(process.argv.slice(2))
     const inicio = Date.now()
     const resultado = await jugarPartida(opciones)
+    if (resultado.espera) {
+      console.log(`⏳ Espera máx. ${(resultado.espera.ms / 1000).toFixed(1)} s (${resultado.espera.perfil ?? '-'}: ${resultado.espera.donde ?? '-'})`)
+      console.log(`⏳ Sin nada que hacer (ni reaccionar): ${(resultado.espera.sinNada.ms / 1000).toFixed(1)} s (${resultado.espera.sinNada.donde ?? '-'}) · ${resultado.espera.reacciones} reacciones en la tele`)
+    }
     if (!resultado.ok) throw new Error(resultado.errores.join(', '))
     console.log('🏆 Clasificación')
     resultado.clasificacion.forEach((jugador, indice) => console.log(`${indice + 1}. ${jugador.nombre}  ${jugador.puntos}`))

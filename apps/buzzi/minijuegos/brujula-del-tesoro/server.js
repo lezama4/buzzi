@@ -12,6 +12,9 @@ export const RADIO_TESORO = 0.09 // cavar a esta distancia o menos encuentra el 
 const VELOCIDAD_GIRO = 2.4 // radianes por segundo con el giro máximo (±15° de muñeca)
 const PAUSA_CAVAR_MS = 500 // entre palada y palada: no vale aporrear el botón
 const TIEMPO_TESORO_MS = 40000
+// Cuando el primero encuentra su tesoro, a los demás les quedan como mucho 20 s:
+// quien acaba pronto no mira el plazo entero (regla de la casa: nadie más de 30 s parado).
+const APREMIO_MS = 20000
 const REVELA_MS = 3500
 const VIBRACION_MS = 30
 const HOYOS_VISIBLES = 6
@@ -133,7 +136,11 @@ export default class BrujulaDelTesoro extends JuegoBase {
     this.ctx.sumarPuntos(jugadorId, base, 'Encontró su tesoro')
     this.ctx.eventoHost('sonido', { nombre: 'acierto' })
     this.ctx.eventoHost('atril', { jugadorId, efecto: 'saltar' })
-    if (explorador.puesto === 1) this.ctx.eventoHost('presentador', { animacion: 'celebrar' })
+    if (explorador.puesto === 1) {
+      this.ctx.eventoHost('presentador', { animacion: 'celebrar' })
+      // El apremio solo acorta el plazo, nunca lo alarga.
+      this.hasta = Math.min(this.hasta, this.ctx.ahora() + APREMIO_MS)
+    }
     // Vibración corta solo al dar con el tesoro.
     const humano = this.ctx.jugadores().some(({ id, cpu }) => id === jugadorId && !cpu)
     if (humano) this.ctx.eventoJugador(jugadorId, 'vibrar', { ms: VIBRACION_MS })

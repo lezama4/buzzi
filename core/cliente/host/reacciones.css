@@ -1,0 +1,42 @@
+/* Reacciones de quien espera: emojis que suben desde abajo y se apagan. No tapan nada: no reciben clics. */
+.reacciones-tele {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.reaccion-tele {
+  position: absolute;
+  bottom: 6vh;
+  display: grid;
+  justify-items: center;
+  animation: reaccion-sube 2.6s ease-out forwards;
+}
+
+.reaccion-tele b {
+  font-size: 7vh;
+  line-height: 1;
+  filter: drop-shadow(0 0.4vh 0.6vh #0008);
+}
+
+.reaccion-tele i {
+  min-width: 4vh;
+  padding: 0.2vh 0.8vh;
+  border-radius: 3vh;
+  background: var(--color-jugador, #3a4170);
+  font-size: 3vh;
+  font-style: normal;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.reaccion-tele i:empty { display: none; }
+
+@keyframes reaccion-sube {
+  0% { transform: translateY(0) scale(0.4); opacity: 0; }
+  12% { transform: translateY(-4vh) scale(1.15); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateY(-24vh) scale(1); opacity: 0; }
+}

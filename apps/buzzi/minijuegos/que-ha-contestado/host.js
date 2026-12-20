@@ -28,7 +28,7 @@ export function montar(contenedor) {
         const tarjeta = nodo('li', `qc-opcion qc-${COLORES[indice]}`)
         tarjeta.append(nodo('strong', 'qc-texto', texto))
         const quienes = nodo('span', 'qc-eligieron')
-        if (revelando) {
+        if (revelando && !datos.anulada) {
           const elegido = datos.resultados.filter(r => r.eleccion === indice)
           quienes.textContent = elegido.map(r => r.avatar || r.nombre).join(' ')
           tarjeta.dataset.correcta = indice === datos.respuesta
@@ -37,7 +37,9 @@ export function montar(contenedor) {
         tarjeta.append(quienes)
         return tarjeta
       }))
-      if (revelando) {
+      if (datos.anulada) {
+        estado.textContent = `${datos.protagonista.nombre} no ha contestado: ronda sin puntos.`
+      } else if (revelando) {
         const aciertos = datos.resultados.filter(r => r.acierto)
         estado.textContent = aciertos.length
           ? `Aciertan: ${aciertos.map(r => r.nombre).join(', ')}`

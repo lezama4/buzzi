@@ -3,6 +3,8 @@ import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
 
 const DURACION = 20000
 const DESCANSO = 6000
+// Una ronda sin respuesta del protagonista no tiene nada que enseñar: se pasa rápido.
+const DESCANSO_ANULADA = 3500
 // Puntos de quien acierta y del protagonista por cada amigo que le acierta.
 export const PUNTOS_ACIERTO = 100
 export const PUNTOS_PROTAGONISTA = 50
@@ -48,6 +50,9 @@ export default class QueHaContestado extends JuegoBase {
   nuevaRonda(ahora) {
     const pregunta = this.ctx.contenido?.elegir('preguntas', 1)[0]
     if (!pregunta || !this.orden.length) return this.finalizar()
+    // Un protagonista que se ha ido no puede contestar: su turno pasa al siguiente de la lista.
+    while (this.ronda < this.total && !this.presente(this.orden[this.ronda])) this.ronda++
+    if (this.ronda >= this.total) return this.finalizar()
     this.protagonistaId = this.orden[this.ronda]
     this.ronda++
     this.pregunta = pregunta
@@ -55,6 +60,7 @@ export default class QueHaContestado extends JuegoBase {
     this.planesCpu = new Map()
     this.resultados = []
     this.respuestaReal = null
+    this.anulada = false
     this.fase = 'jugando'
     this.inicio = ahora
     this.hasta = ahora + DURACION
@@ -65,6 +71,10 @@ export default class QueHaContestado extends JuegoBase {
   // Quienes responden esta ronda: todos los que están conectados y las CPU.
   participantes() {
     return this.ctx.jugadores().filter(j => j.cpu || j.conectado)
+  }
+
+  presente(id) {
+    return this.participantes().some(j => j.id === id)
   }
 
   tick(ahora) {
@@ -98,10 +108,9 @@ export default class QueHaContestado extends JuegoBase {
 
   revelar(ahora) {
     if (this.fase !== 'jugando') return
-    // Si el protagonista no eligió a tiempo, el servidor elige por él para no frenar la ronda.
-    if (!this.respuestas.has(this.protagonistaId)) {
-      this.respuestas.set(this.protagonistaId, Math.min(3, Math.floor(this.ctx.aleatorio() * 4)))
-    }
+    // Sin la respuesta del protagonista (se desconectó o se le acabó el tiempo) no hay nada que
+    // adivinar. Inventarla al azar repartía puntos por pura suerte: la ronda se anula y nadie puntúa.
+    if (!this.respuestas.has(this.protagonistaId)) return this.anular(ahora)
     this.respuestaReal = this.respuestas.get(this.protagonistaId)
     const adivinadores = this.participantes().filter(j => j.id !== this.protagonistaId)
     this.resultados = adivinadores.map(({ id, nombre, avatar }) => {
@@ -114,6 +123,14 @@ export default class QueHaContestado extends JuegoBase {
     this.presentarResultado(aciertos.length)
     this.fase = 'revelacion'
     this.hasta = ahora + DESCANSO
+    this.ctx.actualizar()
+  }
+
+  anular(ahora) {
+    this.anulada = true
+    this.resultados = []
+    this.fase = 'revelacion'
+    this.hasta = ahora + DESCANSO_ANULADA
     this.ctx.actualizar()
   }
 
@@ -143,11 +160,15 @@ export default class QueHaContestado extends JuegoBase {
       listos: this.participantes().filter(j => this.respuestas?.has(j.id)).map(j => j.id),
       respuesta: revelando ? this.respuestaReal : null,
       resultados: revelando ? this.resultados : [],
+      anulada: revelando && this.anulada,
     }
   }
 
   getPlayerState(id) {
-    if (this.fase !== 'jugando') return { mando: { modo: MANDO.ESPERA, texto: 'Mira la respuesta en la tele' } }
+    if (this.fase !== 'jugando') {
+      const texto = this.anulada ? 'Faltó la respuesta: ronda sin puntos' : 'Mira la respuesta en la tele'
+      return { mando: { modo: MANDO.ESPERA, texto } }
+    }
     const protagonista = this.ctx.jugadores().find(j => j.id === this.protagonistaId)
     const esProtagonista = id === this.protagonistaId
     const titulo = esProtagonista ? 'Tu respuesta, en secreto' : `¿Qué ha contestado ${protagonista?.nombre ?? 'el protagonista'}?`

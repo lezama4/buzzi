@@ -3,7 +3,11 @@ import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
 
 const RETOS = 2
 const TIEMPO_FOTO = 40000
-const TIEMPO_VOTO = 25000
+// Cuando llega la primera foto, a los demás les quedan como mucho 25 s:
+// quien la hace pronto no espera el plazo entero (regla de la casa: nadie más de 30 s parado).
+const APREMIO_FOTO = 25000
+// 20 s de voto + 8 s de resultado: quien vota enseguida espera menos de 30 s.
+const TIEMPO_VOTO = 20000
 const TIEMPO_RESULTADO = 8000
 const PUNTOS_VOTO = 100
 const PUNTOS_A_TIEMPO = 30
@@ -54,8 +58,11 @@ export default class FotoReto extends JuegoBase {
     if (input?.tipo === INPUT.FOTO && typeof input.datos === 'string') this.fotos.set(id, input.datos)
     else if (input?.tipo === INPUT.SALTAR) this.omitidas.add(id)
     else return
-    if (this.humanos().every(j => this.fotos.has(j.id) || this.omitidas.has(j.id))) this.abrirVotacion(this.ctx.ahora())
-    else this.ctx.actualizar()
+    const ahora = this.ctx.ahora()
+    if (this.humanos().every(j => this.fotos.has(j.id) || this.omitidas.has(j.id))) return this.abrirVotacion(ahora)
+    // El apremio solo acorta el plazo, nunca lo alarga.
+    this.hasta = Math.min(this.hasta, ahora + APREMIO_FOTO)
+    this.ctx.actualizar()
   }
 
   // Letras anónimas: el orden se baraja para que A no delate al primero en enviar.

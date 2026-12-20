@@ -3,6 +3,11 @@ import { INPUT, MANDO, NIVEL } from '../../../../core/compartido/eventos.js'
 import { acumularTrazos } from '../../../../core/entrada/dibujo.js'
 
 const TIEMPO_TURNO = 25000
+// Si el dibujante no ha hecho ni un trazo en 12 s, nadie puede adivinar nada: se pasa el turno
+// en vez de tener a todos mirando 25 s un lienzo vacío.
+const TIEMPO_SIN_TRAZOS = 12000
+// Cuando solo falta uno por contestar, le quedan como mucho 8 s: los demás no esperan el turno entero.
+const APREMIO_ULTIMO = 8000
 const TIEMPO_RESULTADO = 3000
 const TIEMPO_GALERIA = 10000
 
@@ -63,8 +68,11 @@ export default class DibujaYAcierta extends JuegoBase {
     this.respuestas.set(id, acierto)
     if (acierto) this.ctx.sumarPuntos(id, 100, 'Adivinó el dibujo')
     const jugadores = this.ctx.jugadores().filter(j => j.conectado && !j.cpu && j.id !== this.dibujante)
-    if (jugadores.length && jugadores.every(j => this.respuestas.has(j.id))) this.cerrar(t)
-    else this.ctx.actualizar()
+    const pendientes = jugadores.filter(j => !this.respuestas.has(j.id)).length
+    if (jugadores.length && !pendientes) return this.cerrar(t)
+    // El apremio solo acorta el plazo, nunca lo alarga.
+    if (pendientes === 1 && jugadores.length > 2) this.hasta = Math.min(this.hasta, t + APREMIO_ULTIMO)
+    this.ctx.actualizar()
   }
 
   tick(ahora) {
@@ -73,6 +81,8 @@ export default class DibujaYAcierta extends JuegoBase {
       this.siguiente(ahora)
       return
     }
+    const vacio = this.fase === 'dibujando' && !this.dibujo.some(trazo => trazo.puntos.length)
+    if (vacio && ahora - this.inicio >= TIEMPO_SIN_TRAZOS) return this.cerrar(ahora)
     if (ahora < this.hasta) {
       const segundos = Math.ceil((this.hasta - ahora) / 1000)
       if (this.fase === 'dibujando' && segundos !== this.segundos) {

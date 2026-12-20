@@ -129,8 +129,8 @@ test('Voces locas: misma frase, voces distintas, clips anónimos y puntos por vo
   assert.equal(host.fase, 'escuchar')
   assert.deepEqual(host.letras, ['A', 'B'])
   assert.match(host.audio, /^\/api\/audio\//)
-  assert.equal(t.mando('p0').modo, MANDO.ESPERA)
-  t.avanzar(2 * 7500 + 100)
+  assert.equal(t.mando('p0').modo, MANDO.REACCIONES, 'mientras suenan los clips, reacciones')
+  t.avanzar(2 * 6500 + 100)
   assert.equal(t.juego.getHostState().fase, 'votar')
   const [a, b] = t.juego.letras
   const ajeno = id => t.juego.opcionesDe(id)[0].letra
@@ -151,6 +151,30 @@ test('Voces locas: misma frase, voces distintas, clips anónimos y puntos por vo
   assert.equal(t.puntos('p2'), 0)
   assert.equal(revelado.resultados[0].votos >= revelado.resultados[1].votos, true)
   assert.ok(revelado.resultados[0].voz.nombre)
+})
+
+test('Voces locas: cuando graba el primero, los demás tienen 15 s y no el plazo entero', () => {
+  const t = montar(Voces(), { jugadores: gente(3), contenido: { frases: [{ id: 'f1', texto: 'Hola' }, { id: 'f2', texto: 'Adiós' }] } })
+  t.avanzar(4000)
+  t.subir('p0')
+  assert.equal(t.mando('p0').hecho, true)
+  t.avanzar(14900)
+  assert.equal(t.juego.getHostState().fase, 'grabar')
+  t.subir('p1')
+  // El segundo clip no vuelve a alargar la espera del primero.
+  t.avanzar(200)
+  assert.equal(t.juego.getHostState().fase, 'escuchar')
+  assert.equal(t.juego.letras.length, 2)
+})
+
+test('Voces locas: si nadie graba pronto, el plazo sigue siendo de 28 s', () => {
+  const t = montar(Voces(), { jugadores: gente(2), contenido: { frases: [{ id: 'f1', texto: 'Hola' }, { id: 'f2', texto: 'Adiós' }] } })
+  t.avanzar(25000)
+  t.subir('p0')
+  t.avanzar(2900)
+  assert.equal(t.juego.getHostState().fase, 'grabar')
+  t.avanzar(200)
+  assert.equal(t.juego.getHostState().fase, 'escuchar')
 })
 
 test('Voces locas: sin clips se salta la ronda; los clips se borran al terminar', () => {
