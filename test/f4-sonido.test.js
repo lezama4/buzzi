@@ -4,15 +4,18 @@ import { readFileSync } from 'node:fs'
 import { crearCtxFalso } from './ayudas/ctx-falso.js'
 import { INPUT, MANDO } from '../core/compartido/eventos.js'
 import QueSuena from '../apps/buzzi/minijuegos/que-suena/server.js'
-import { tocar } from '../apps/buzzi/minijuegos/que-suena/host.js'
+import { recetas, tocar } from '../apps/buzzi/minijuegos/que-suena/host.js'
 
 const sonidos = JSON.parse(readFileSync(new URL('../apps/buzzi/data/que-suena/sonidos.json', import.meta.url), 'utf8'))
+const demo = JSON.parse(readFileSync(new URL('../apps/buzzi/data/que-suena/demo.json', import.meta.url), 'utf8'))
 const jugadores = [{ id: 'a', conectado: true }, { id: 'b', conectado: true, cpu: true }]
 
-test('tres sonidos por partida, diez partidas seguidas sin repetir', () => {
+test('tres sonidos por partida y al menos veinte partidas seguidas sin repetir', () => {
   const { ctx } = crearCtxFalso({ jugadores, contenido: { sonidos } })
+  const partidas = Math.floor(sonidos.length / 3)
+  assert.ok(partidas >= 20)
   const vistos = new Set()
-  for (let partida = 0; partida < 10; partida++) {
+  for (let partida = 0; partida < partidas; partida++) {
     const juego = new QueSuena(ctx)
     juego.init()
     for (let i = 0; i < 3; i++) {
@@ -26,8 +29,22 @@ test('tres sonidos por partida, diez partidas seguidas sin repetir', () => {
       juego.tick(juego.hasta)
     }
   }
-  assert.equal(vistos.size, 30)
-  assert.equal(ctx.contenido.restante('sonidos'), 0)
+  assert.equal(vistos.size, partidas * 3)
+  assert.equal(ctx.contenido.restante('sonidos'), sonidos.length - partidas * 3)
+})
+
+test('cada sonido del banco y de la demo tiene su receta, y no sobra ninguna receta', () => {
+  const ids = [...sonidos, ...demo].map(sonido => sonido.id)
+  assert.equal(new Set(ids).size, ids.length)
+  assert.deepEqual(Object.keys(recetas).sort(), ids.sort())
+  for (const receta of Object.values(recetas)) assert.equal(typeof receta, 'function')
+})
+
+test('las opciones no se repiten y la respuesta se distingue de las demás', () => {
+  for (const sonido of [...sonidos, ...demo]) {
+    assert.equal(new Set(sonido.opciones).size, 4, sonido.id)
+    assert.equal(sonido.opciones.filter(opcion => opcion === sonido.respuesta).length, 1, sonido.id)
+  }
 })
 
 test('la pista llega en la segunda escucha y el servidor excluye respuestas inválidas, repetidas y tardías', () => {
