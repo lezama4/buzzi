@@ -72,6 +72,12 @@ export default class Parchis extends JuegoBase {
     return destino
   }
 
+  // Para el presentador: fichas que el jugador del turno tiene ya en casa, de cuántas (así sabe cuántas le quedan).
+  progreso() {
+    const fichas = this.fichas[this.turno]
+    return { ronda: fichas.filter(posicion => posicion === this.meta).length, rondas: fichas.length, unidad: 'ficha' }
+  }
+
   movimientos(pasos = this.bono || this.dado) {
     if (!Number.isInteger(pasos)) return []
     const efectivos = !this.bono && pasos === 6 && this.reglas.seisComoSiete && this.fichas[this.turno].every(pos => pos !== -1) ? 7 : pasos
@@ -93,7 +99,7 @@ export default class Parchis extends JuegoBase {
       if (this.ultima !== null && this.fichas[this.turno][this.ultima] !== this.meta) {
         this.fichas[this.turno][this.ultima] = -1
       }
-      this.ctx.presentador?.('tres-seises', { jugadorId: this.jugadores[this.turno].id })
+      this.ctx.presentador?.('tres-seises', { jugadorId: this.jugadores[this.turno].id, datos: this.progreso() })
       this.repite = false
       this.pasarTurno()
       this.ctx.actualizar()
@@ -129,19 +135,19 @@ export default class Parchis extends JuegoBase {
       const casilla = this.casilla(this.turno, destino)
       const ocupantes = this.ocupantes(casilla, this.turno, ficha)
       if (this.reglas.barreras && ocupantes.length === 1 && ocupantes[0].jugador === this.turno) {
-        this.ctx.presentador?.('barrera', { jugadorId })
+        this.ctx.presentador?.('barrera', { jugadorId, datos: this.progreso() })
       }
       const enemigos = ocupantes.filter(entrada => entrada.jugador !== this.turno)
       if (!this.segura(casilla) && enemigos.length === 1) {
         this.fichas[enemigos[0].jugador][enemigos[0].ficha] = -1
         comido = true
-        this.ctx.presentador?.('comida', { jugadorId })
+        this.ctx.presentador?.('comida', { jugadorId, datos: this.progreso() })
         this.ctx.eventoHost('sonido', { nombre: 'acierto' })
       }
     }
     if (destino === this.meta) {
       this.ctx.eventoHost('sonido', { nombre: 'acierto' })
-      this.ctx.presentador?.('meta', { jugadorId })
+      this.ctx.presentador?.('meta', { jugadorId, datos: this.progreso() })
     }
     if (this.fichas[this.turno].every(posicion => posicion === this.meta)) {
       this.ganador = this.turno

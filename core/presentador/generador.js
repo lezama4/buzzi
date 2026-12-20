@@ -30,13 +30,26 @@ const AMBIENTE = {
   'acierto-espectacular': 'bueno', 'racha-buena': 'bueno', 'va-ganando': 'bueno', remontada: 'bueno', podio: 'bueno',
   'fallo-tonto': 'malo', 'racha-mala': 'malo', 'va-perdiendo': 'malo', casi: 'malo',
   empate: 'tenso', tension: 'tenso', inicio: 'neutro', final: 'neutro',
-  'bingo-va-ganando': 'bueno', 'bingo-va-perdiendo': 'malo', 'bingo-falta-una': 'tenso',
+  meta: 'bueno', 'bingo-va-ganando': 'bueno', 'bingo-va-perdiendo': 'malo', 'bingo-falta-una': 'tenso',
 }
 const ACIERTOS = new Set(['acierto-espectacular', 'racha-buena', 'bingo'])
 const FALLOS = new Set(['fallo-tonto', 'racha-mala'])
 // El índice es el número de partida de la noche o el puesto en el marcador.
 const ORDINALES = [null, null, 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima']
 const PUESTOS = [null, null, 'el segundo puesto', 'el tercer puesto', 'el cuarto puesto', 'el quinto puesto']
+// Cómo se cuenta lo que queda según el juego (datos.unidad): [queda una, plural, la última].
+// Sin unidad son rondas; las carreras cuentan vueltas, el bingo bolas, el parchís fichas y los penaltis tiros (carreras y penaltis aún no la envían).
+const UNIDADES = {
+  ronda: ['queda una ronda', 'rondas', 'la última ronda'],
+  vuelta: ['queda una vuelta', 'vueltas', 'la última vuelta'],
+  bola: ['queda una bola', 'bolas', 'la última bola'],
+  ficha: ['queda una ficha', 'fichas', 'la última ficha'],
+  tiro: ['queda un tiro', 'tiros', 'el último tiro'],
+}
+// Límites al restaurar la memoria guardada en el checkpoint: nunca se confía en un archivo.
+const MAX_FICHAS = 20
+const CAMPOS_FICHA = ['racha', 'rota', 'aciertos', 'victorias', 'peor']
+const CAMPOS_NOCHE = ['eventos', 'partidas', 'empates']
 
 let piezasLocales
 function cargarPiezas() {
@@ -176,11 +189,14 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
   function valoresDeLaPartida(datos, partida) {
     const ronda = Number.isInteger(datos.ronda) && datos.ronda >= 1 ? datos.ronda : undefined
     const quedan = ronda && Number.isInteger(datos.rondas) ? datos.rondas - ronda : undefined
+    const unidad = Object.hasOwn(UNIDADES, datos.unidad ?? 'ronda') ? datos.unidad ?? 'ronda' : undefined
+    const [una, plural, ultima] = UNIDADES[unidad] ?? []
     return {
       juego: textoCorto(datos.juego) ?? textoCorto(partida.juego),
-      ronda,
-      restan: quedan === 1 ? 'queda una ronda' : quedan > 1 ? `quedan ${quedan} rondas` : undefined,
-      ultima: quedan === 0 ? 'la última ronda' : undefined,
+      // "Ronda 3" solo se dice cuando de verdad son rondas; lo que queda se cuenta en la unidad del juego.
+      ronda: unidad === 'ronda' ? ronda : undefined,
+      restan: !unidad ? undefined : quedan === 1 ? una : quedan > 1 ? `quedan ${quedan} ${plural}` : undefined,
+      ultima: unidad && quedan === 0 ? ultima : undefined,
       partida: ORDINALES[noche.partidas] ?? undefined,
       empates: noche.empates >= 2 ? noche.empates : undefined,
       // Bingo: bolas que han salido ya.
@@ -301,5 +317,30 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
     }
   }
 
-  return { anotar, peso, generar, aportar, contexto }
+  // Memoria de la noche para el checkpoint de sesión: solo números e ids, nada de frases.
+  function exportar() {
+    return {
+      noche: { ...noche },
+      jugadores: Object.fromEntries([...memoria].map(([id, datos]) => [id, { ...datos }])),
+    }
+  }
+
+  // Recupera lo exportado tras un reinicio. Lo que no tenga la forma esperada se ignora sin romper nada.
+  function restaurar(guardado) {
+    const idValido = id => typeof id === 'string' && id.length > 0 && id.length <= 40
+    const entero = valor => Number.isSafeInteger(valor) && Math.abs(valor) <= 100000
+    for (const campo of CAMPOS_NOCHE) {
+      if (entero(guardado?.noche?.[campo]) && guardado.noche[campo] >= 0) noche[campo] = guardado.noche[campo]
+    }
+    for (const campo of ['ganador', 'campeon']) {
+      if (idValido(guardado?.noche?.[campo])) noche[campo] = guardado.noche[campo]
+    }
+    const fichas = guardado?.jugadores && typeof guardado.jugadores === 'object' ? Object.entries(guardado.jugadores) : []
+    for (const [id, datos] of fichas.slice(0, MAX_FICHAS)) {
+      if (!idValido(id) || !CAMPOS_FICHA.every(campo => entero(datos?.[campo]))) continue
+      Object.assign(ficha(id), Object.fromEntries(CAMPOS_FICHA.map(campo => [campo, datos[campo]])))
+    }
+  }
+
+  return { anotar, peso, generar, aportar, contexto, exportar, restaurar }
 }

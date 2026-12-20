@@ -138,7 +138,9 @@ export default class Bingo extends JuegoBase {
   contexto(datos) {
     const llevados = this.llevados(datos)
     const total = datos.carton.flat().filter(Number.isInteger).length
-    return { bolas: this.salidos.length, llevados, faltan: total - llevados }
+    // ronda/rondas en bolas: así el presentador sabe cuántas quedan en el bombo.
+    const quedan = { ronda: this.salidos.length, rondas: this.bolas, unidad: 'bola' }
+    return { bolas: this.salidos.length, llevados, faltan: total - llevados, ...quedan }
   }
 
   comentar(numero, aciertos, cerca) {

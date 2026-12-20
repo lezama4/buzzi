@@ -267,7 +267,9 @@
       {"texto": "Tras {bolas}, hay un cartón que va claramente por delante.", "tono": "dato"},
       {"texto": "{nombre} suma {victorias} esta noche y su cartón pide otra.", "tono": "dato"},
       {"texto": "En la {partida} partida de la noche, {nombre} tacha más que nadie.", "tono": "dato"},
-      {"texto": "Van {bolas} y el bombo ya tiene cartón favorito.", "tono": "chiste"}
+      {"texto": "Van {bolas} y el bombo ya tiene cartón favorito.", "tono": "chiste"},
+      {"texto": "{nombre} va por delante con {llevados}, y ojo, que {restan}.", "tono": "dato"},
+      {"texto": "En el bombo {restan} y el cartón de {nombre} es el que más corre.", "tono": "dato"}
     ],
     "bingo-va-perdiendo": [
       {"texto": "{nombre} solo lleva {llevados}, pero quedan bolas de sobra.", "tono": "animo"},
@@ -280,7 +282,9 @@
       {"texto": "{nombre}, {faltan} por tachar: una buena racha y lo arreglas.", "tono": "animo"},
       {"texto": "El bombo lleva {bolas} y aún no ha mirado a {nombre}.", "tono": "chiste"},
       {"texto": "{nombre} tiene {llevados}. Lo bueno se hace esperar.", "tono": "animo"},
-      {"texto": "Van {bolas} y a algún cartón le toca empezar a sonreír.", "tono": "animo"}
+      {"texto": "Van {bolas} y a algún cartón le toca empezar a sonreír.", "tono": "animo"},
+      {"texto": "Tranquilidad, {nombre}: en el bombo {restan}.", "tono": "animo"},
+      {"texto": "{nombre} lleva {llevados}, pero {restan}: hay tiempo.", "tono": "animo"}
     ],
     "bingo-falta-una": [
       {"texto": "¡A {nombre} le falta UNA! Y solo han salido {bolas}.", "tono": "dato"},
@@ -292,7 +296,21 @@
       {"texto": "¡{nombre}, con {victorias} esta noche, está a una bola de otra!", "tono": "dato"},
       {"texto": "¡Dedo al botón, {nombre}! Con {llevados}, solo falta una.", "tono": "animo"},
       {"texto": "¡Que nadie parpadee! {nombre} necesita una bola más.", "tono": "animo"},
-      {"texto": "¡El bombo tiembla: a {nombre} le falta la última!", "tono": "animo"}
+      {"texto": "¡El bombo tiembla: a {nombre} le falta la última!", "tono": "animo"},
+      {"texto": "¡A {nombre} le falta una y en el bombo {restan}!", "tono": "dato"}
+    ],
+    "meta": [
+      {"texto": "¡Ficha en casa! A {nombre} le {restan}.", "tono": "dato"},
+      {"texto": "{nombre} mete otra y ya solo le {restan}.", "tono": "dato"},
+      {"texto": "¡Otra a la meta! {nombre}, ojo, que te {restan}.", "tono": "animo"},
+      {"texto": "{nombre} lleva una ficha a casa y aún le {restan}. Paso a paso.", "tono": "animo"},
+      {"texto": "¡{nombre} mete {ultima}! Tablero completo.", "tono": "animo"},
+      {"texto": "¡Llega a casa {ultima} de {nombre}! ¡Qué viaje!", "tono": "animo"},
+      {"texto": "¡Ficha en casa! El tablero se va despejando.", "tono": "animo"},
+      {"texto": "Una ficha menos dando vueltas. ¡A la meta!", "tono": "animo"},
+      {"texto": "{nombre} aparca ficha en la meta. Y sin rayar el tablero.", "tono": "chiste"},
+      {"texto": "Ficha a casa para {nombre}, que ya suma {victorias} esta noche.", "tono": "dato"},
+      {"texto": "En la {partida} partida de la noche, {nombre} sigue metiendo fichas.", "tono": "dato"}
     ]
   }
 }

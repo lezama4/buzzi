@@ -260,5 +260,20 @@ export function crearPresentador({
   const aportar = frase => compositor?.aportar(frase) ?? false
   const contexto = () => compositor?.contexto(jugadores())
 
-  return { decir, tick, limpiar, aportar, contexto }
+  // Memoria de la noche (rachas, victorias, partida N, menciones) para el checkpoint de sesión.
+  function memoria() {
+    return { generador: compositor?.exportar?.(), menciones: Object.fromEntries(menciones) }
+  }
+
+  // Tras un reinicio el presentador sigue la noche donde la dejó. Un checkpoint antiguo no trae nada: no pasa nada.
+  function restaurar(guardado) {
+    if (!guardado || typeof guardado !== 'object') return
+    compositor?.restaurar?.(guardado.generador)
+    const anteriores = guardado.menciones && typeof guardado.menciones === 'object' ? guardado.menciones : {}
+    for (const [id, cantidad] of Object.entries(anteriores).slice(0, 20)) {
+      if (id.length <= 40 && Number.isSafeInteger(cantidad) && cantidad >= 0) menciones.set(id, cantidad)
+    }
+  }
+
+  return { decir, tick, limpiar, aportar, contexto, memoria, restaurar }
 }

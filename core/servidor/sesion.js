@@ -173,6 +173,35 @@ export class Sesion {
     })
   }
 
+  // Lo que la noche recuerda entre partidas, para el checkpoint: apps jugadas, memoria de cada app y presentador.
+  // La memoria de una app (ctx.memoria) es un Map de clave → Set de textos o números; otra cosa no se guarda.
+  memoria() {
+    const apps = {}
+    for (const [id, memoria] of this.memoriaApps) {
+      const conjuntos = [...memoria].filter(([, valor]) => valor instanceof Set)
+      apps[id] = Object.fromEntries(conjuntos.map(([clave, valor]) => [clave, [...valor]]))
+    }
+    return { copa: { appsJugadas: [...this.appsJugadas], apps }, presentador: this.presentador.memoria() }
+  }
+
+  // Restaura lo guardado por memoria(). No se fía del archivo: ids conocidos, tamaños acotados y solo textos o números.
+  restaurarMemoria({ copa, presentador } = {}) {
+    // Como mucho los 5000 valores más recientes por lista: una noche larga de bingo no pasa de unos cientos.
+    const lista = valor => Array.isArray(valor) ? valor.slice(-5000) : []
+    const simple = valor => (typeof valor === 'string' && valor.length <= 400) || Number.isFinite(valor)
+    for (const id of lista(copa?.appsJugadas)) if (this.apps.has(id)) this.appsJugadas.add(id)
+    const apps = copa?.apps && typeof copa.apps === 'object' ? copa.apps : {}
+    for (const [id, guardada] of Object.entries(apps)) {
+      if (!this.apps.has(id) || !guardada || typeof guardada !== 'object') continue
+      const memoria = new Map()
+      for (const [clave, valores] of Object.entries(guardada).slice(0, 20)) {
+        memoria.set(clave, new Set(lista(valores).filter(simple)))
+      }
+      this.memoriaApps.set(id, memoria)
+    }
+    this.presentador.restaurar(presentador)
+  }
+
   get ronda() {
     const juego = this.fase === FASE.JUGANDO ? this.juego : null
     // BUZZI cambia de instancia por minijuego, pero Semáforo reutiliza la suya en cada subronda.

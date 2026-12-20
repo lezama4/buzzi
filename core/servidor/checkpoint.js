@@ -55,6 +55,8 @@ export function guardarCheckpoint(dirDatos, sala, ahora = Date.now()) {
       dispositivos,
       jugadores: sala.jugadores,
       puntosNoche: sala.puntosNoche,
+      // { copa, presentador }: lo que la noche recuerda entre partidas (apps jugadas, cartones, rachas...).
+      ...sala.sesion?.memoria?.(),
       actualizado: ahora,
     })
     return true

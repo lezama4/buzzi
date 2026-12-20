@@ -388,6 +388,12 @@ export async function simular(opciones) {
     tele.estado = estado
     const etapa = noche.etapa
     if (!etapa?.app) return
+    // Tras un reinicio, una app que ya se había jugado no vuelve a explicarse entera.
+    if (estado.fase === FASE.EXPLICACION && noche.recordadas?.has(estado.app?.id) && !etapa.explicacionRevisada) {
+      etapa.explicacionRevisada = true
+      if (estado.yaJugado === true) decir(`  ${etapa.nombre}: explicación corta, el servidor recuerda que ya se jugó antes del reinicio`)
+      else incidencia('fallo', `${etapa.nombre} volvió a la explicación larga tras el reinicio`)
+    }
     if (estado.fase === FASE.JUGANDO && etapa.app === 'buzzi' && estado.juego?.id && etapa.minijuegos.at(-1)?.id !== estado.juego.id) {
       etapa.minijuegos.push({ id: estado.juego.id, t: ahora() })
     }
@@ -780,6 +786,24 @@ export async function simular(opciones) {
     }
   }
 
+  // La memoria de la noche (apps jugadas, memoria de las apps y del presentador) debe sobrevivir al reinicio:
+  // se pide otro checkpoint al servidor nuevo y tiene que guardar lo mismo que guardó el anterior.
+  async function comprobarMemoria(antes) {
+    const confirmado = esperarIPC('checkpoint-ok', 3000)
+    hijo.send({ tipo: 'checkpoint', intento: 2 })
+    if (!await confirmado) incidencia('fallo', 'El servidor nuevo no confirmó el checkpoint')
+    const despues = await leerJson('sesion.json')
+    if (!antes?.copa || !antes.presentador) return incidencia('fallo', 'El checkpoint no guarda la memoria de la noche (copa y presentador)')
+    for (const campo of ['copa', 'presentador']) {
+      if (JSON.stringify(despues?.[campo]) !== JSON.stringify(antes[campo])) {
+        incidencia('fallo', `El servidor nuevo no recuerda lo mismo de la noche (${campo}) que el anterior`)
+      }
+    }
+    noche.recordadas = new Set(antes.copa.appsJugadas)
+    const partidas = antes.presentador.generador?.noche?.partidas ?? 0
+    decir(`  memoria de la noche: apps jugadas ${antes.copa.appsJugadas.join(', ') || 'ninguna'}; el presentador recuerda ${partidas} partidas`)
+  }
+
   // Reinicio como lo hace el supervisor: espera punto seguro, pide checkpoint, manda salir y relanza.
   async function reiniciarEnPuntoSeguro(etapa) {
     noche.pausa = true
@@ -788,6 +812,7 @@ export async function simular(opciones) {
     const confirmado = esperarIPC('checkpoint-ok', 3000)
     hijo.send({ tipo: 'checkpoint', intento: 1 })
     if (!await confirmado) incidencia('fallo', 'El servidor no confirmó el checkpoint')
+    const memoriaAntes = await leerJson('sesion.json')
     paradaEsperada = true
     marcarCortes()
     const salida = once(hijo, 'exit')
@@ -808,6 +833,7 @@ export async function simular(opciones) {
     if (primera && (!Array.isArray(recuerdos) || !primera.every(id => recuerdos.includes(id)))) {
       incidencia('fallo', 'recuerdos.json no conserva los minijuegos de la primera rápida')
     }
+    await comprobarMemoria(memoriaAntes)
     etapa.reinicio = { arranqueMs: arranque.ms, archivos: Object.keys(despues.archivos), puntos: despues.puntos }
     decir(`  reinicio completo en ${segundos(arranque.ms)} s; puntos de la noche ${despues.puntos}`)
     noche.pausa = false

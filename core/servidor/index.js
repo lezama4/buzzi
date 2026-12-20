@@ -285,6 +285,8 @@ export async function arrancar({
 
   if (checkpoint) {
     salaActiva = preparar(recuperarSala(salas, checkpoint))
+    // Un checkpoint antiguo no trae `copa` ni `presentador`: la noche sigue sin esa memoria.
+    salaActiva.sesion.restaurarMemoria(checkpoint)
     // Sin mandos recuperables, la sala conserva el QR visible para volver a entrar.
     if (salaActiva.jugadores.length) salaActiva.sesion.fase = FASE.MENU
     faseAnterior = salaActiva.sesion.fase
