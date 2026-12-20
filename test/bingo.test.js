@@ -268,6 +268,11 @@ test('el presentador recibe los comentarios del bingo: falta una, nadie la lleva
   juego.onPlayerInput('b', { tipo: INPUT.ELEGIR, valor: 'bingo' })
   assert.deepEqual(registro.presentador.slice(-2).map(({ tipo, opciones }) => [tipo, opciones.jugadorId]),
     [['linea', 'a'], ['bingo-falso', 'b']])
+  // El cante falso lleva la cuenta de la noche para que el presentador pueda decir «segunda vez…».
+  assert.equal(registro.presentador.at(-1).opciones.datos.numero, 1)
+  juego.jugadores.get('b').bloqueoHasta = 0
+  juego.onPlayerInput('b', { tipo: INPUT.ELEGIR, valor: 'linea' })
+  assert.deepEqual(registro.presentador.at(-1).opciones, { jugadorId: 'b', datos: { numero: 2 } })
 })
 
 test('al cantar bingo en la última partida se dan los premios de broma y la celebración se alarga para oírlos', () => {

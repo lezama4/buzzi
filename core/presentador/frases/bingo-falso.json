@@ -8,5 +8,11 @@
   {"texto": "¡Cante falso! {nombre} se queda una bola calentando la voz.", "tono": "burla"},
   {"texto": "Eso ha sido un bingo de mentirijilla, {nombre}. ¡Me parto!", "tono": "burla"},
   {"texto": "¡Uy! Alguien ha cantado sin tenerlo. Una bola de descanso.", "tono": "chiste"},
-  {"texto": "Ese canto no vale, pero la emoción sí. ¡Una bola sin cantar!", "tono": "animo"}
+  {"texto": "Ese canto no vale, pero la emoción sí. ¡Una bola sin cantar!", "tono": "animo"},
+  {"texto": "{nombre}, ya es la {numero} vez que cantas en falso hoy. ¡Vas a por el récord!", "tono": "burla"},
+  {"texto": "¡Otra vez! Es la {numero} vez que {nombre} canta en falso hoy. El bombo ya ni se asusta.", "tono": "burla"},
+  {"texto": "¡Atención! Es la {numero} falsa alarma de {nombre} esta noche. Ya me las sé de memoria.", "tono": "burla"},
+  {"texto": "{nombre}, por {numero} vez hoy: primero se llena el cartón y luego se canta.", "tono": "chiste"},
+  {"texto": "Es la {numero} vez que oigo hoy ese cante falso… y juraría que siempre es la misma voz.", "tono": "chiste"},
+  {"texto": "Ese cante tampoco vale, y es la {numero} vez hoy. ¡Una bola sin cantar y a seguir!", "tono": "animo"}
 ]

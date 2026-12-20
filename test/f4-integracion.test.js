@@ -22,7 +22,8 @@ test('la rápida de F4 reserva las cadenas y el dibujo para grupos humanos compa
     assert.equal(juegos.includes('telefono-escacharrado'), n >= 2)
     assert.equal(new Set(juegos).size, juegos.length)
   }
-  assert.ok(!disponibles(3, true).includes('telefono-escacharrado'))
+  // La CPU del Teléfono escribe, garabatea y adivina; Dibuja y acierta sigue siendo solo de personas.
+  assert.ok(disponibles(3, true).includes('telefono-escacharrado'))
   assert.ok(!disponibles(3, true).includes('dibuja-y-acierta'))
 })
 

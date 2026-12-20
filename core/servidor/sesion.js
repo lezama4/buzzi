@@ -136,9 +136,11 @@ function ganadorDelPodio(marcador) {
 
 export class Sesion {
   constructor({ sala, apps, registro, partidaRapida, dirDatos, publicar = () => {}, liberar = () => {},
+    // guardar(): escribe el checkpoint de sesión ahora (el servidor ya lo hace solo al cambiar a una fase segura).
+    guardar = () => {},
     perfilesOcupados = () => [...sala.dispositivos.keys()],
     eventoHost = () => {}, eventoJugador = () => {}, ahora = () => performance.now(), aleatorio = Math.random, contenido }) {
-    Object.assign(this, { sala, apps, registro, partidaRapida, publicar, liberar, eventoHost, eventoJugador, ahora, aleatorio })
+    Object.assign(this, { sala, apps, registro, partidaRapida, publicar, liberar, guardar, eventoHost, eventoJugador, ahora, aleatorio })
     this.perfilesOcupados = perfilesOcupados
     this.dirDatos = dirDatos
     this.recuerdos = crearRecuerdos(dirDatos)
@@ -651,6 +653,9 @@ export class Sesion {
         this.presentador.decir('podio', { jugadorId: ganador?.jugadorId, datos: { puntos: ganador?.puntos }, prioridad: 'alta' })
       }
       this.presentador.decir('final')
+      // El checkpoint del cambio de fase se escribió antes de anotar esta victoria (el estado debe llegar
+      // a la tele antes que la frase). Se guarda otra vez para que una caída en esta pantalla no la pierda.
+      this.guardar()
     }
   }
 

@@ -64,6 +64,8 @@ export default class Bingo extends JuegoBase {
     const memoria = this.ctx.memoria ?? new Map()
     if (!memoria.has('cartones')) memoria.set('cartones', new Set())
     this.cartonesUsados = memoria.get('cartones')
+    // Los cantes falsos se cuentan por noche, no por partida (la memoria solo guarda conjuntos).
+    this.memoria = memoria
     this.nuevaPartida(this.ctx.ahora())
   }
 
@@ -236,7 +238,11 @@ export default class Bingo extends JuegoBase {
       if (!valido) {
         datos.cantosFalsos++
         datos.bloqueoHasta = this.salidos.length + 1
-        this.ctx.presentador?.('bingo-falso', { jugadorId: id })
+        if (!this.memoria.has('falsos:' + id)) this.memoria.set('falsos:' + id, new Set())
+        const falsosHoy = this.memoria.get('falsos:' + id)
+        falsosHoy.add(falsosHoy.size + 1)
+        // `numero`: cuántas veces ha cantado en falso esta noche, para las frases con contador.
+        this.ctx.presentador?.('bingo-falso', { jugadorId: id, datos: { numero: falsosHoy.size } })
       } else if (valor === 'linea') {
         datos.lineaCantada = true
         datos.aviso = '¡Línea conseguida!'

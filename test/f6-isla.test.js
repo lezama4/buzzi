@@ -202,3 +202,38 @@ test('el ensayo permite ver una caída y termina sin puntos', () => {
   assert.equal(entorno.finales, 1)
   assert.equal(entorno.puntos.size, 0)
 })
+
+test('en el duelo la tele trata al herido como a un fantasma: anuncia su trampa y lo lista', async t => {
+  const { montar } = await import('../apps/buzzi/minijuegos/isla-que-se-hunde/host.js')
+  const elemento = () => {
+    const pieza = { children: [], className: '', textContent: '', setAttribute() {},
+      append(...hijos) { this.children.push(...hijos) }, replaceChildren(...hijos) { this.children = hijos } }
+    pieza.classList = { toggle() {} }
+    return pieza
+  }
+  const anterior = globalThis.document
+  globalThis.document = { createElement: elemento }
+  t.after(() => { globalThis.document = anterior })
+  const textos = pieza => [pieza.textContent, ...pieza.children.flatMap(textos)]
+
+  const entorno = preparar(2, { aleatorio: () => 0.9 })
+  const { juego, tick } = entorno
+  const contenedor = elemento()
+  const vista = montar(contenedor)
+  tick(7000)
+  assert.ok(juego.getHostState().jugadores.every(({ trampa }) => trampa === false))
+  vista.actualizar(juego.getHostState())
+  assert.ok(textos(contenedor).some(texto => texto.startsWith('Sorteo')), 'la primera caída es un sorteo')
+  tick(8500)
+  tick(11500)
+  tick(18500)
+  const estado = juego.getHostState()
+  const herido = estado.jugadores.find(({ vidas }) => vidas === 1)
+  assert.equal(estado.fase, 'trampa')
+  assert.deepEqual(estado.jugadores.map(({ trampa }) => trampa), estado.jugadores.map(({ vidas }) => vidas === 1))
+  vista.actualizar(estado)
+  const visto = textos(contenedor)
+  assert.ok(visto.some(texto => texto.startsWith('👻 Trampa')), 'con un herido ya no es un sorteo')
+  assert.ok(visto.includes('🩹 ' + herido.nombre), 'el herido aparece con los que tienen la trampa')
+  assert.ok(!visto.includes('Aún no hay fantasmas'))
+})

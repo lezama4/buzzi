@@ -10,14 +10,15 @@ const nombres = ['Amets', 'Leire', 'Belén', 'Atxitxe', 'Koldobika']
 const lote = id => [{ id, puntos: [{ x: 0.1, y: 0.2 }, { x: 0.3, y: 0.4 }] }]
 const texto = valor => ({ tipo: INPUT.TEXTO, valor })
 
-function preparar(cantidad, { prueba = false, sinBanco = false } = {}) {
+function preparar(cantidad, { prueba = false, sinBanco = false, cpus = 0 } = {}) {
   let ahora = 0
   let final = 0
   const lecturas = []
   const mostradas = []
   const jugadores = nombres.slice(0, cantidad).map((nombre, i) => ({
-    id: 'j' + i, nombre, conectado: true, cpu: false,
+    id: 'j' + i, nombre, conectado: true, cpu: i >= cantidad - cpus,
   }))
+  const puntos = new Map()
   const juego = new Telefono({
     jugadores: () => jugadores, ahora: () => ahora, opciones: { prueba },
     contenido: {
@@ -29,12 +30,13 @@ function preparar(cantidad, { prueba = false, sinBanco = false } = {}) {
       },
       mostrado: (coleccion, id) => mostradas.push([coleccion, id]),
     },
-    sumarPuntos() {}, actualizar() {},
+    aleatorio: () => 0.5,
+    sumarPuntos(id, cantidad) { puntos.set(id, (puntos.get(id) ?? 0) + cantidad) }, actualizar() {},
     terminar() { final++ },
   })
   juego.init()
   return {
-    juego, jugadores, lecturas, mostradas, get final() { return final },
+    juego, jugadores, lecturas, mostradas, puntos, get final() { return final },
     get ahora() { return ahora },
     tick(t) { ahora = t; juego.tick(ahora) },
   }
@@ -145,4 +147,44 @@ test('sin banco y durante el ensayo, el mando sencillo conserva una salida sin t
   entorno.juego.onPlayerInput('j0', libre, 1)
   entorno.tick(12000)
   assert.equal(entorno.juego.getPlayerState('j1').mando.texto, 'Haz un dibujo libre.')
+})
+
+test('la ficha admite CPU', async () => {
+  const ruta = new URL('../apps/buzzi/minijuegos/telefono-escacharrado/meta.json', import.meta.url)
+  assert.equal(JSON.parse(await readFile(ruta, 'utf8')).admite_cpu, true)
+})
+
+for (const [humanos, sinBanco] of [[2, false], [1, false], [1, true]]) {
+  test(humanos + ' persona(s) + CPU' + (sinBanco ? ' sin banco' : '') + ': la CPU escribe, dibuja y adivina sin hacer esperar', () => {
+    const entorno = preparar(humanos + 1, { cpus: 1, sinBanco })
+    const { juego, jugadores } = entorno
+    const personas = jugadores.filter(({ cpu }) => !cpu)
+    const robot = jugadores.find(({ cpu }) => cpu)
+    assert.equal(entorno.final, 0, 'la partida no se cancela por haber una CPU')
+    assert.equal(juego.getHostState().pasos, humanos + 1)
+    // La CPU solo gasta del banco la frase que usa.
+    assert.equal(entorno.mostradas.length, sinBanco ? 0 : 1)
+    for (let paso = 0; paso < humanos + 1; paso++) {
+      const { tarea, listos } = juego.getHostState()
+      assert.equal(listos, 1, 'la CPU entrega nada más empezar el paso ' + tarea)
+      for (const { id } of personas) {
+        if (tarea === 'dibujo') juego.trazos(id, lote('t-' + id), entorno.ahora + 1)
+        else juego.onPlayerInput(id, texto('Entrada de ' + id), entorno.ahora + 1)
+      }
+      // Los textos se cierran en cuanto acaban las personas; el dibujo, con el reloj.
+      entorno.tick(entorno.ahora + (tarea === 'dibujo' ? 12000 : 1))
+    }
+    assert.equal(juego.getHostState().fase, 'galeria')
+    const entradas = juego.cadenas.flatMap(cadena => cadena.entradas).filter(({ autor }) => autor === robot.nombre)
+    assert.equal(entradas.length, humanos + 1)
+    for (const entrada of entradas) {
+      if (entrada.tipo === 'dibujo') assert.ok(entrada.dibujo.length > 0, 'la CPU dibuja algo')
+      else assert.ok(entrada.texto.length > 0 && entrada.texto.length <= 100, 'la CPU escribe algo')
+    }
+    assert.equal(entorno.puntos.get(robot.id), 20 * (humanos + 1))
+  })
+}
+
+test('una partida solo de CPU no empieza', () => {
+  assert.equal(preparar(2, { cpus: 2 }).final, 1)
 })
