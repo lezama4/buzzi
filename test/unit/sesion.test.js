@@ -208,3 +208,28 @@ test('Semáforo: un humano y dos CPU completan la partida y solo el humano tiene
   assert.equal(sesion.fase, FASE.MENU)
   assert.deepEqual(sesion.estadoHost().cpu, [])
 })
+
+test('el comentarista del núcleo calla durante la explicación y comenta el marcador entre minijuegos', async () => {
+  const { sesion, avanzar } = await crear()
+  const pedidos = []
+  const decir = sesion.presentador.decir
+  sesion.presentador.decir = (tipo, opciones) => {
+    pedidos.push({ tipo, ...opciones })
+    return decir(tipo, opciones)
+  }
+  preparar(sesion)
+  sesion.entendido('atxitxe')
+  sesion.entendido('leire')
+  avanzar(2500)
+  assert.equal(sesion.estadoHost().faseJuego, FASE.EXPLICACION)
+  for (let i = 0; i < 90; i++) avanzar(1000)
+  assert.deepEqual(pedidos.map(({ tipo }) => tipo), ['inicio', 'puntos-dobles'], 'ni un chiste encima de la explicación')
+
+  sesion.accion(ACCION.SALTAR)
+  for (let i = 0; i < 3; i++) sesion.input('leire', { tipo: 'pulsar' }, 92_500 + i)
+  assert.equal(sesion.estadoHost().faseJuego, FASE.MARCADOR)
+  for (let i = 0; i < 10; i++) avanzar(1000)
+  const marcador = pedidos.filter(({ tipo }) => tipo === 'va-ganando' || tipo === 'aburrimiento')
+  assert.equal(marcador[0].tipo, 'va-ganando')
+  assert.equal(marcador[0].jugadorId, sesion.jugadoresElegidos.toSorted((a, b) => b.puntos - a.puntos)[0].id)
+})

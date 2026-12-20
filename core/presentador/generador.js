@@ -35,8 +35,10 @@ const AMBIENTE = {
   meta: 'bueno', 'bingo-va-ganando': 'bueno', 'bingo-va-perdiendo': 'malo', 'bingo-falta-una': 'tenso',
   comida: 'bueno', 'tres-seises': 'malo', 'quien-duelo': 'bueno', 'quien-final': 'tenso',
 }
-const ACIERTOS = new Set(['acierto-espectacular', 'racha-buena', 'bingo'])
-const FALLOS = new Set(['fallo-tonto', 'racha-mala'])
+// Las rachas las anuncia el comentarista del núcleo después de los aciertos o fallos que ya se han contado
+// aquí: `racha-buena` y `racha-mala` no suman otra vez.
+const ACIERTOS = new Set(['acierto-espectacular', 'bingo'])
+const FALLOS = new Set(['fallo-tonto'])
 // El índice es el número de partida de la noche o el puesto en el marcador.
 const ORDINALES = [null, null, 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima']
 const PUESTOS = [null, null, 'el segundo puesto', 'el tercer puesto', 'el cuarto puesto', 'el quinto puesto']

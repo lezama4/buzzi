@@ -45,6 +45,16 @@ const TARDIO = 'koldobika'
 const ahora = () => performance.now()
 const dormir = ms => new Promise(ok => setTimeout(ok, ms))
 
+// Cuánto habla el presentador mientras se juega: comentarios por minuto y el silencio más largo.
+export function resumenVoces({ voces = [], tJugando, tResultados, jugando }) {
+  const fin = tResultados ?? tJugando + jugando
+  const dichas = voces.filter(t => t >= tJugando && t <= fin)
+  const marcas = [tJugando, ...dichas, fin]
+  const silencio = Math.max(0, ...marcas.slice(1).map((t, i) => t - marcas[i]))
+  const minutos = Math.max(jugando, 1) / 60_000
+  return `${dichas.length} frases (${(dichas.length / minutos).toFixed(1)} por minuto), silencio más largo ${Math.round(silencio / 1000)} s`
+}
+
 export function leerOpciones(argv) {
   const opciones = { solo: null, fallos: true, ausente: false, semilla: 42, puerto: Number(process.env.PORT ?? 5204), informe: null }
   for (let i = 0; i < argv.length; i++) {
@@ -379,6 +389,9 @@ export async function simular(opciones) {
       const serie = JSON.stringify(datos) ?? ''
       tele.contador.sumar(serie.length, ahora())
       if (evento === EV.HOST_ESTADO) recibirEstadoTele(datos, serie)
+      // Cada vez que el presentador habla durante la partida (globo o canto), para medir sus silencios.
+      const habla = evento === EV.HOST_EVENTO && datos?.tipo === EV.PRESENTADOR && (datos.datos?.texto || datos.datos?.voz)
+      if (habla && tele.estado?.fase === FASE.JUGANDO) noche.etapa?.voces?.push(ahora())
     })
     socket.on('disconnect', motivo => {
       if (tele.socket === socket && !tele.corte) incidencia('fallo', `La tele perdió la conexión sin motivo (${motivo})`)
@@ -831,7 +844,7 @@ export async function simular(opciones) {
 
   async function jugarEtapa(definicion) {
     const etapa = {
-      ...definicion, incidencias: [], minijuegos: [], picoRss: 0,
+      ...definicion, incidencias: [], minijuegos: [], voces: [], picoRss: 0,
       fallos: { cortes: 0, basura: 0, teles: 0, reconexiones: [] },
     }
     noche.etapa = etapa
@@ -880,6 +893,7 @@ export async function simular(opciones) {
     etapa.puntosNoche = { ...tele.estado?.puntosNoche }
     if (tele.estado?.fase === FASE.MENU) await comprobarCheckpoint()
     if (etapa.app === 'buzzi') comprobarRapida(etapa)
+    if (etapa.tJugando) decir(`  presentador: ${resumenVoces(etapa)}`)
     decir(`■ ${etapa.nombre}: ${segundos(etapa.jugando)} s jugando, ${etapa.humanos ?? '?'} mandos + ${etapa.cpus ?? '?'} CPU, heap ${mb(etapa.memoriaDespues?.memoria.heapUsed ?? 0)} MB, espera máx. ${segundos(etapa.ocio.ms)} s, ${etapa.incidencias.length} incidencias`)
   }
 
