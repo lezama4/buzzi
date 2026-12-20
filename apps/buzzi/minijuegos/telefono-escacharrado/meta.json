@@ -5,7 +5,7 @@
   "jugadores_min": 2,
   "jugadores_max": 5,
   "duracion_aprox": 80,
-  "admite_cpu": false,
+  "admite_cpu": true,
   "usa_contenido": true,
   "admite_equipos": false,
   "admite_eliminacion": false,

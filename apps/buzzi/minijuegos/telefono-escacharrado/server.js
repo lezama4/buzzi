@@ -1,6 +1,8 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
 import { acumularTrazos } from '../../../../core/entrada/dibujo.js'
+import { garabatoCpu } from '../dibujo-a-ciegas/server.js'
+import { generarPlantillas } from './plantillas.js'
 
 const PASO_MS = 12000
 const PAGINA_MS = 4000
@@ -23,7 +25,8 @@ export default class TelefonoEscacharrado extends JuegoBase {
   init() {
     const jugadores = this.ctx.jugadores()
     // Con 2 personas la cadena tiene dos pasos (frase y dibujo): se enseña la galería igual.
-    if (jugadores.length < 2 || jugadores.length > 5 || jugadores.some(({ cpu }) => cpu)) {
+    // La CPU rellena huecos, pero sin ninguna persona no hay nadie a quien enseñar las cadenas.
+    if (jugadores.length < 2 || jugadores.length > 5 || jugadores.every(({ cpu }) => cpu)) {
       this.fase = 'fin'
       this.ctx.terminar()
       return
@@ -56,7 +59,32 @@ export default class TelefonoEscacharrado extends JuegoBase {
     this.entregas = new Map()
     this.dibujos = new Map()
     this.cambioDibujo = false
+    this.jugarCpu()
     this.ctx.actualizar()
+  }
+
+  azar(lista) {
+    return lista[Math.floor((this.ctx.aleatorio?.() ?? 0) * lista.length)]
+  }
+
+  // La CPU entrega nada más empezar cada paso: así nunca hace esperar a las personas.
+  jugarCpu() {
+    for (const { id, cpu } of this.jugadores) {
+      if (!cpu) continue
+      if (this.tarea === 'dibujo') {
+        // Un garabato que no se parece a nada: quien lo interprete tendrá que echarle imaginación.
+        this.dibujos.set(id, acumularTrazos([], garabatoCpu(() => this.ctx.aleatorio?.() ?? 0)))
+      } else if (this.tarea === 'frase') this.entregas.set(id, this.fraseCpu(id))
+      else this.entregas.set(id, this.azar(this.adivinanzasPara(this.cadenaDe(id))))
+    }
+  }
+
+  // La CPU usa una de sus sugerencias del banco (y solo esa cuenta como mostrada); sin banco, una plantilla.
+  fraseCpu(id) {
+    const idea = this.azar(this.sugerencias.get(id) ?? [])
+    if (!idea) return this.azar(generarPlantillas()).texto
+    if (!this.ctx.opciones.prueba) this.ctx.contenido.mostrado(idea.coleccion, idea.id)
+    return idea.texto
   }
 
   get tarea() {
