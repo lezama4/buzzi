@@ -24,9 +24,9 @@
     "titulo": "Debajo de un botón",
     "estilo": "infantil",
     "falsas": [
-      "Cinco lobitos",
-      "La gallina Turuleca",
-      "Pin Pon es un muñeco"
+      "Un elefante se balanceaba",
+      "Cucú, cantaba la rana",
+      "Susanita tiene un ratón"
     ]
   },
   {
@@ -44,9 +44,9 @@
     "titulo": "Estrellita, ¿dónde estás?",
     "estilo": "infantil",
     "falsas": [
-      "La araña pequeñita",
-      "La cucaracha",
-      "Sol, solito"
+      "Cucú, cantaba la rana",
+      "Susanita tiene un ratón",
+      "Que llueva, que llueva"
     ]
   },
   {
@@ -64,9 +64,19 @@
     "titulo": "El patio de mi casa",
     "estilo": "infantil",
     "falsas": [
-      "Baby Shark",
-      "A mi burro le duele la cabeza",
-      "Tengo una muñeca vestida de azul"
+      "Susanita tiene un ratón",
+      "Que llueva, que llueva",
+      "En la granja de mi tío"
+    ]
+  },
+  {
+    "id": "susanita-tiene-un-raton",
+    "titulo": "Susanita tiene un ratón",
+    "estilo": "infantil",
+    "falsas": [
+      "Cinco lobitos",
+      "La araña pequeñita",
+      "Baby Shark"
     ]
   },
   {
@@ -104,9 +114,9 @@
     "titulo": "En la granja de mi tío",
     "estilo": "infantil",
     "falsas": [
-      "La cucaracha",
-      "Sol, solito",
-      "Debajo de un botón"
+      "Baby Shark",
+      "La gallina Turuleca",
+      "Soy una taza"
     ]
   },
   {
@@ -184,9 +194,9 @@
     "titulo": "Himno de la Champions",
     "estilo": "tema",
     "falsas": [
-      "Dragon Ball: Cha-La Head-Cha-La",
-      "Waka Waka",
-      "We Are the Champions"
+      "Tema de Harry Potter",
+      "Tema de Los Simpson",
+      "Misión imposible"
     ]
   },
   {
@@ -194,9 +204,9 @@
     "titulo": "Tema de Harry Potter",
     "estilo": "tema",
     "falsas": [
-      "We Will Rock You",
-      "Seven Nation Army (el «lo, lo, lo» de los estadios)",
-      "El baile de los pajaritos"
+      "Tema de Star Wars",
+      "Tema de Super Mario",
+      "La Pantera Rosa"
     ]
   },
   {
@@ -204,9 +214,49 @@
     "titulo": "Tema de Star Wars",
     "estilo": "tema",
     "falsas": [
-      "La Macarena",
-      "Himno de la alegría",
-      "Paquito el chocolatero"
+      "Tema de Los Simpson",
+      "Misión imposible",
+      "Dragon Ball: Cha-La Head-Cha-La"
+    ]
+  },
+  {
+    "id": "tema-de-los-simpson",
+    "titulo": "Tema de Los Simpson",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Super Mario",
+      "La Pantera Rosa",
+      "El ciclo sin fin"
+    ]
+  },
+  {
+    "id": "tema-de-super-mario",
+    "titulo": "Tema de Super Mario",
+    "estilo": "tema",
+    "falsas": [
+      "Misión imposible",
+      "Dragon Ball: Cha-La Head-Cha-La",
+      "Suéltalo (Frozen)"
+    ]
+  },
+  {
+    "id": "mision-imposible",
+    "titulo": "Misión imposible",
+    "estilo": "tema",
+    "falsas": [
+      "La Pantera Rosa",
+      "El ciclo sin fin",
+      "Pokémon"
+    ]
+  },
+  {
+    "id": "la-pantera-rosa",
+    "titulo": "La Pantera Rosa",
+    "estilo": "tema",
+    "falsas": [
+      "Dragon Ball: Cha-La Head-Cha-La",
+      "Suéltalo (Frozen)",
+      "Tetris"
     ]
   },
   {
@@ -214,9 +264,49 @@
     "titulo": "Dragon Ball: Cha-La Head-Cha-La",
     "estilo": "tema",
     "falsas": [
-      "Waka Waka",
-      "We Are the Champions",
-      "Es un muchacho excelente"
+      "El ciclo sin fin",
+      "Pokémon",
+      "We Will Rock You"
+    ]
+  },
+  {
+    "id": "el-ciclo-sin-fin",
+    "titulo": "El ciclo sin fin",
+    "estilo": "tema",
+    "falsas": [
+      "Suéltalo (Frozen)",
+      "Tetris",
+      "Para Elisa (la del piano)"
+    ]
+  },
+  {
+    "id": "sueltalo-frozen",
+    "titulo": "Suéltalo (Frozen)",
+    "estilo": "tema",
+    "falsas": [
+      "Pokémon",
+      "We Will Rock You",
+      "La Macarena"
+    ]
+  },
+  {
+    "id": "pokemon",
+    "titulo": "Pokémon",
+    "estilo": "tema",
+    "falsas": [
+      "Tetris",
+      "Para Elisa (la del piano)",
+      "Waka Waka"
+    ]
+  },
+  {
+    "id": "tetris",
+    "titulo": "Tetris",
+    "estilo": "tema",
+    "falsas": [
+      "We Will Rock You",
+      "La Macarena",
+      "Seven Nation Army (el «lo, lo, lo» de los estadios)"
     ]
   },
   {
@@ -224,9 +314,19 @@
     "titulo": "We Will Rock You",
     "estilo": "tema",
     "falsas": [
+      "Para Elisa (la del piano)",
+      "Waka Waka",
+      "Himno de la alegría"
+    ]
+  },
+  {
+    "id": "para-elisa",
+    "titulo": "Para Elisa (la del piano)",
+    "estilo": "tema",
+    "falsas": [
+      "La Macarena",
       "Seven Nation Army (el «lo, lo, lo» de los estadios)",
-      "El baile de los pajaritos",
-      "Marcha nupcial (la de las bodas)"
+      "We Are the Champions"
     ]
   },
   {
@@ -234,9 +334,9 @@
     "titulo": "La Macarena",
     "estilo": "tema",
     "falsas": [
+      "Waka Waka",
       "Himno de la alegría",
-      "Paquito el chocolatero",
-      "Oé, oé, oé (el canto de la grada)"
+      "Tema de Piratas del Caribe"
     ]
   },
   {
@@ -244,9 +344,9 @@
     "titulo": "Waka Waka",
     "estilo": "tema",
     "falsas": [
+      "Seven Nation Army (el «lo, lo, lo» de los estadios)",
       "We Are the Champions",
-      "Es un muchacho excelente",
-      "Despacito"
+      "Hakuna Matata"
     ]
   },
   {
@@ -254,9 +354,9 @@
     "titulo": "Seven Nation Army (el «lo, lo, lo» de los estadios)",
     "estilo": "tema",
     "falsas": [
-      "El baile de los pajaritos",
-      "Marcha nupcial (la de las bodas)",
-      "Himno de la Champions"
+      "Himno de la alegría",
+      "Tema de Piratas del Caribe",
+      "Bajo el mar (La Sirenita)"
     ]
   },
   {
@@ -264,9 +364,9 @@
     "titulo": "Hola, don Pepito",
     "estilo": "infantil",
     "falsas": [
-      "A mi burro le duele la cabeza",
-      "Tengo una muñeca vestida de azul",
-      "Estrellita, ¿dónde estás?"
+      "La gallina Turuleca",
+      "Soy una taza",
+      "Cumpleaños feliz"
     ]
   },
   {
@@ -284,9 +384,19 @@
     "titulo": "Había una vez un barquito chiquitito",
     "estilo": "infantil",
     "falsas": [
-      "Pin Pon es un muñeco",
+      "Soy una taza",
       "Cumpleaños feliz",
-      "El patio de mi casa"
+      "Debajo de un botón"
+    ]
+  },
+  {
+    "id": "soy-una-taza",
+    "titulo": "Soy una taza",
+    "estilo": "infantil",
+    "falsas": [
+      "La cucaracha",
+      "Los pollitos dicen",
+      "Un elefante se balanceaba"
     ]
   },
   {
@@ -324,9 +434,9 @@
     "titulo": "Himno de la alegría",
     "estilo": "tema",
     "falsas": [
-      "Paquito el chocolatero",
-      "Oé, oé, oé (el canto de la grada)",
-      "Tema de Harry Potter"
+      "We Are the Champions",
+      "Hakuna Matata",
+      "Tema de Bob Esponja"
     ]
   },
   {
@@ -334,8 +444,58 @@
     "titulo": "We Are the Champions",
     "estilo": "tema",
     "falsas": [
-      "Es un muchacho excelente",
-      "Despacito",
+      "Tema de Piratas del Caribe",
+      "Bajo el mar (La Sirenita)",
+      "Tema de Doraemon"
+    ]
+  },
+  {
+    "id": "tema-de-piratas-del-caribe",
+    "titulo": "Tema de Piratas del Caribe",
+    "estilo": "tema",
+    "falsas": [
+      "Hakuna Matata",
+      "Tema de Bob Esponja",
+      "El baile de los pajaritos"
+    ]
+  },
+  {
+    "id": "hakuna-matata",
+    "titulo": "Hakuna Matata",
+    "estilo": "tema",
+    "falsas": [
+      "Bajo el mar (La Sirenita)",
+      "Tema de Doraemon",
+      "Paquito el chocolatero"
+    ]
+  },
+  {
+    "id": "bajo-el-mar",
+    "titulo": "Bajo el mar (La Sirenita)",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Bob Esponja",
+      "El baile de los pajaritos",
+      "Himno de la Champions"
+    ]
+  },
+  {
+    "id": "tema-de-bob-esponja",
+    "titulo": "Tema de Bob Esponja",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Doraemon",
+      "Paquito el chocolatero",
+      "Tema de Harry Potter"
+    ]
+  },
+  {
+    "id": "tema-de-doraemon",
+    "titulo": "Tema de Doraemon",
+    "estilo": "tema",
+    "falsas": [
+      "El baile de los pajaritos",
+      "Himno de la Champions",
       "Tema de Star Wars"
     ]
   },
@@ -344,9 +504,9 @@
     "titulo": "El baile de los pajaritos",
     "estilo": "tema",
     "falsas": [
-      "Marcha nupcial (la de las bodas)",
-      "Himno de la Champions",
-      "Dragon Ball: Cha-La Head-Cha-La"
+      "Paquito el chocolatero",
+      "Tema de Harry Potter",
+      "Tema de Los Simpson"
     ]
   },
   {
@@ -354,189 +514,9 @@
     "titulo": "Paquito el chocolatero",
     "estilo": "tema",
     "falsas": [
-      "Oé, oé, oé (el canto de la grada)",
-      "Tema de Harry Potter",
-      "We Will Rock You"
-    ]
-  },
-  {
-    "id": "al-corro-de-la-patata",
-    "titulo": "Al corro de la patata",
-    "estilo": "infantil",
-    "falsas": [
-      "Sol, solito",
-      "Debajo de un botón",
-      "Que llueva, que llueva"
-    ]
-  },
-  {
-    "id": "a-mi-burro-le-duele-la-cabeza",
-    "titulo": "A mi burro le duele la cabeza",
-    "estilo": "infantil",
-    "falsas": [
-      "Caracol, col, col",
-      "Un elefante se balanceaba",
-      "La araña pequeñita"
-    ]
-  },
-  {
-    "id": "vamos-a-contar-mentiras",
-    "titulo": "Vamos a contar mentiras",
-    "estilo": "infantil",
-    "falsas": [
-      "Tengo una muñeca vestida de azul",
-      "Estrellita, ¿dónde estás?",
-      "En la granja de mi tío"
-    ]
-  },
-  {
-    "id": "pin-pon-es-un-muneco",
-    "titulo": "Pin Pon es un muñeco",
-    "estilo": "infantil",
-    "falsas": [
-      "Mi barba tiene tres pelos",
-      "Cucú, cantaba la rana",
-      "Baby Shark"
-    ]
-  },
-  {
-    "id": "la-vaca-lechera",
-    "titulo": "La vaca lechera",
-    "estilo": "infantil",
-    "falsas": [
-      "Cumpleaños feliz",
-      "El patio de mi casa",
-      "Hola, don Pepito"
-    ]
-  },
-  {
-    "id": "sol-solito",
-    "titulo": "Sol, solito",
-    "estilo": "infantil",
-    "falsas": [
-      "Los pollitos dicen",
-      "Cinco lobitos",
-      "La gallina Turuleca"
-    ]
-  },
-  {
-    "id": "caracol-col-col",
-    "titulo": "Caracol, col, col",
-    "estilo": "infantil",
-    "falsas": [
-      "Debajo de un botón",
-      "Que llueva, que llueva",
-      "Había una vez un barquito chiquitito"
-    ]
-  },
-  {
-    "id": "tengo-una-muneca-vestida-de-azul",
-    "titulo": "Tengo una muñeca vestida de azul",
-    "estilo": "infantil",
-    "falsas": [
-      "Un elefante se balanceaba",
-      "La araña pequeñita",
-      "La cucaracha"
-    ]
-  },
-  {
-    "id": "mi-barba-tiene-tres-pelos",
-    "titulo": "Mi barba tiene tres pelos",
-    "estilo": "infantil",
-    "falsas": [
-      "Estrellita, ¿dónde estás?",
-      "En la granja de mi tío",
-      "Al corro de la patata"
-    ]
-  },
-  {
-    "id": "ya-vienen-los-reyes-magos",
-    "titulo": "Ya vienen los Reyes Magos",
-    "estilo": "navidad",
-    "falsas": [
-      "Ay del chiquirritín",
-      "Noche de paz",
-      "Arre, borriquito"
-    ]
-  },
-  {
-    "id": "rodolfo-el-reno",
-    "titulo": "Rodolfo el reno",
-    "estilo": "navidad",
-    "falsas": [
-      "Blanca Navidad",
-      "Los peces en el río",
-      "El tamborilero"
-    ]
-  },
-  {
-    "id": "fum-fum-fum",
-    "titulo": "Fum, fum, fum",
-    "estilo": "navidad",
-    "falsas": [
-      "Campana sobre campana",
-      "Jingle Bells",
-      "El burrito sabanero"
-    ]
-  },
-  {
-    "id": "ay-del-chiquirritin",
-    "titulo": "Ay del chiquirritín",
-    "estilo": "navidad",
-    "falsas": [
-      "Noche de paz",
-      "Arre, borriquito",
-      "Feliz Navidad"
-    ]
-  },
-  {
-    "id": "blanca-navidad",
-    "titulo": "Blanca Navidad",
-    "estilo": "navidad",
-    "falsas": [
-      "Los peces en el río",
-      "El tamborilero",
-      "Ya vienen los Reyes Magos"
-    ]
-  },
-  {
-    "id": "es-un-muchacho-excelente",
-    "titulo": "Es un muchacho excelente",
-    "estilo": "tema",
-    "falsas": [
-      "Despacito",
-      "Tema de Star Wars",
-      "La Macarena"
-    ]
-  },
-  {
-    "id": "marcha-nupcial-la-de-las-bodas",
-    "titulo": "Marcha nupcial (la de las bodas)",
-    "estilo": "tema",
-    "falsas": [
       "Himno de la Champions",
-      "Dragon Ball: Cha-La Head-Cha-La",
-      "Waka Waka"
-    ]
-  },
-  {
-    "id": "oe-oe-oe-el-canto-de-la-grada",
-    "titulo": "Oé, oé, oé (el canto de la grada)",
-    "estilo": "tema",
-    "falsas": [
-      "Tema de Harry Potter",
-      "We Will Rock You",
-      "Seven Nation Army (el «lo, lo, lo» de los estadios)"
-    ]
-  },
-  {
-    "id": "despacito",
-    "titulo": "Despacito",
-    "estilo": "tema",
-    "falsas": [
       "Tema de Star Wars",
-      "La Macarena",
-      "Himno de la alegría"
+      "Tema de Super Mario"
     ]
   }
 ]
