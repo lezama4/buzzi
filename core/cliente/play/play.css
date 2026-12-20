@@ -388,6 +388,11 @@ select {
   font-size: clamp(2rem, 9vw, 3.2rem);
 }
 
+/* Quien lleva el mando sencillo y además es el anfitrión tiene debajo la fila de «Saltar ronda»:
+   con 26svh por botón se salía hasta 34 px (¿Quién es más probable?, Se acerca más).
+   :where() para no pisar reglas más concretas (los botones junto a un dibujo, en comun/dibujo.css). */
+.partida:where(:has(#anfitrion:not([hidden]))) .mando-sencillo button { min-height: clamp(8rem, 22svh, 16rem); }
+
 .mando .mando-sencillo .elegir-color { color: #0b1030; }
 .mando .mando-sencillo .elegir-color:disabled { color: #9aa3c7; }
 .posicion-opcion { margin: 0; color: #aab4d4; }
@@ -456,6 +461,15 @@ select {
   padding: 0.5rem;
   border: 2px dashed #5560a0;
   border-radius: 1rem;
+}
+
+/* En los mandos largos por diseño (el tablero de «Quién es quién») la fila quedaba fuera de la
+   pantalla: se pega abajo al desplazarse. Donde todo cabe, no cambia nada. */
+.reacciones:not([hidden]) {
+  position: sticky;
+  bottom: 0.25rem;
+  z-index: 2;
+  background: var(--fondo-mando, #0e111b);
 }
 
 .reacciones::before {

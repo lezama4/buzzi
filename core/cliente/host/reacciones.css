@@ -1,4 +1,5 @@
-/* Reacciones de quien espera: emojis que suben desde abajo y se apagan. No tapan nada: no reciben clics. */
+/* Reacciones de quien espera: emojis que suben desde abajo y se apagan. No tapan nada: no reciben clics.
+   --subida la acorta reacciones.js cuando encima está el presentador. */
 .reacciones-tele {
   position: fixed;
   inset: 0;
@@ -36,7 +37,7 @@
 
 @keyframes reaccion-sube {
   0% { transform: translateY(0) scale(0.4); opacity: 0; }
-  12% { transform: translateY(-4vh) scale(1.15); opacity: 1; }
+  12% { transform: translateY(calc(var(--subida, 24vh) / -6)) scale(1.15); opacity: 1; }
   70% { opacity: 1; }
-  100% { transform: translateY(-24vh) scale(1); opacity: 0; }
+  100% { transform: translateY(calc(var(--subida, 24vh) * -1)) scale(1); opacity: 0; }
 }
