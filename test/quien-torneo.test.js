@@ -196,3 +196,21 @@ test('con CPU y sin que nadie toque el mando, el torneo de 5 acaba solo en menos
     assert.equal(p.host().cuadro.length, cantidad === 5 ? 3 : 2)
   }
 })
+
+// Regla de la casa: nadie pasa más de 30 s sin poder hacer nada. Quien mira un duelo entero
+// (puede durar minutos) tiene las reacciones, y su mando se lo dice.
+test('quien mira tras apostar o sin apostar tiene reacciones y el mando se lo recuerda', () => {
+  const mira = (p, id) => {
+    const { fase, mando } = p.jugador(id)
+    assert.equal(puedeReaccionar({ fase, mando }), true)
+    assert.match(mando.texto, /emojis/)
+  }
+  const apostado = preparar({ cantidad: 3 })
+  apostado.avanzar(6000)
+  apostado.enviar('m0', 'apuesta:m2')
+  assert.match(apostado.jugador('m0').mando.texto, /Has apostado por Perfil 2/)
+  mira(apostado, 'm0')
+  const sinApostar = preparar({ cantidad: 3 })
+  sinApostar.avanzar(6000 + 20000)
+  mira(sinApostar, 'm0')
+})
