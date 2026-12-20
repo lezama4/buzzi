@@ -252,8 +252,9 @@ test('Un socket solo puede intentar unirse cinco veces cada diez segundos', { ti
   const { sala } = await ack(tele, EV.HOST_CREAR_SALA, {})
   const mando = await e.conectar(origen)
   for (let i = 0; i < 5; i++) {
-    assert.deepEqual(await ack(mando, EV.JUGADOR_UNIRSE, { sala: 'XXXX', perfilId: PERFIL }),
-      { ok: false, error: 'sala-no-existe' })
+    // Con la sala correcta: los códigos inexistentes los frena además el límite por IP (H25).
+    assert.deepEqual(await ack(mando, EV.JUGADOR_UNIRSE, { sala, perfilId: 'nadie' }),
+      { ok: false, error: 'perfil-ocupado' })
   }
   assert.deepEqual(await ack(mando, EV.JUGADOR_UNIRSE, { sala, perfilId: PERFIL }),
     { ok: false, error: 'Espera un momento' })

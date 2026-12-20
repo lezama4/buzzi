@@ -320,6 +320,7 @@ export async function arrancar({
   comprobarFase()
 
   let cerrando
+  const frenoSalas = frenarFallos()
   io.on('connection', socket => {
     clearTimeout(esperasTransporte.get(socket.conn))
     let sala
@@ -420,8 +421,18 @@ export async function arrancar({
       sala.sesion.notificar()
     })
 
+    // Quien falla muchos códigos de sala desde una misma IP espera un rato, cambie o no de socket.
+    const ip = socket.handshake.address
+    const frenada = ack => {
+      if (!frenoSalas.frenada(ip, performance.now())) return false
+      responder(ack, { ok: false, error: 'demasiados-intentos' })
+      return true
+    }
     socket.on(EV.JUGADOR_PERFILES, (datos, ack) => {
-      if (esRegistro(datos) && textoAcotado(datos.sala, 16)) responder(ack, salas.tarjetas(datos.sala))
+      if (!esRegistro(datos) || !textoAcotado(datos.sala, 16) || frenada(ack)) return
+      const tarjetas = salas.tarjetas(datos.sala)
+      if (!tarjetas.ok) frenoSalas.fallo(ip, performance.now())
+      responder(ack, tarjetas)
     })
     socket.on(EV.JUGADOR_SALIR, datos => {
       if (esMando() && esRegistro(datos) && Object.keys(datos).length === 0) {
@@ -435,8 +446,12 @@ export async function arrancar({
       if (!esRegistro(datos) || !textoAcotado(datos.sala, 16) || !textoAcotado(datos.perfilId, 64) ||
           (datos.tokenDispositivo !== undefined && !textoAcotado(datos.tokenDispositivo, 64))) return
       if (esTele()) return responder(ack, { ok: false, error: 'sala-no-existe' })
+      if (frenada(ack)) return
       const destino = salas.buscar(datos.sala)
-      if (!destino) return responder(ack, { ok: false, error: 'sala-no-existe' })
+      if (!destino) {
+        frenoSalas.fallo(ip, performance.now())
+        return responder(ack, { ok: false, error: 'sala-no-existe' })
+      }
       if (esMando() && (destino !== sala || datos.perfilId !== jugadorId)) {
         return responder(ack, { ok: false, error: 'perfil-ocupado' })
       }

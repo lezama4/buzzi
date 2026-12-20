@@ -67,6 +67,40 @@ test('1a. freno por IP: 5 fallos en 10 s cierran esa IP 30 s y no molestan a las
   assert.equal(freno.frenada('10.0.0.5', 60_000), false)
 })
 
+test('1a. probar códigos de sala desde varios sockets de una IP acaba en rechazo; la familia entra y reconecta sin freno', { timeout: 10000 }, async t => {
+  const { conectar } = await servidor(t)
+  const tele = await conectar()
+  const { sala } = await pedir(tele, EV.HOST_CREAR_SALA, {})
+
+  // Cinco móviles entran y reconectan seguido con su token: nada de eso cuenta como fallo.
+  for (const perfilId of PERFILES) {
+    const mando = await conectar()
+    const alta = await pedir(mando, EV.JUGADOR_UNIRSE, { sala, perfilId })
+    assert.equal(alta.ok, true)
+    for (let vuelta = 0; vuelta < 2; vuelta++) {
+      const otro = await conectar()
+      assert.equal((await pedir(otro, EV.JUGADOR_PERFILES, { sala })).ok, true)
+      assert.equal((await pedir(otro, EV.JUGADOR_UNIRSE, { sala, perfilId, tokenDispositivo: alta.tokenDispositivo })).ok, true)
+    }
+  }
+
+  // El atacante reparte los intentos entre sockets para esquivar el límite por conexión.
+  const primero = await conectar()
+  const segundo = await conectar()
+  for (const codigo of ['ZZZA', 'ZZZB', 'ZZZC']) {
+    assert.deepEqual(await pedir(primero, EV.JUGADOR_PERFILES, { sala: codigo }), { ok: false, error: 'sala-no-existe' })
+  }
+  for (const codigo of ['ZZZD', 'ZZZE']) {
+    assert.deepEqual(await pedir(segundo, EV.JUGADOR_UNIRSE, { sala: codigo, perfilId: 'leire' }), { ok: false, error: 'sala-no-existe' })
+  }
+  const tercero = await conectar()
+  const frenado = { ok: false, error: 'demasiados-intentos' }
+  // Ni acertando el código se entera de que existe.
+  assert.deepEqual(await pedir(tercero, EV.JUGADOR_PERFILES, { sala }), frenado)
+  assert.deepEqual(await pedir(tercero, EV.JUGADOR_PERFILES, { sala: 'ZZZF' }), frenado)
+  assert.deepEqual(await pedir(tercero, EV.JUGADOR_UNIRSE, { sala, perfilId: 'leire' }), frenado)
+})
+
 test('2. Host: solo el portátil y sus IP de la LAN, con nuestro puerto', () => {
   const ips = ['192.168.1.20']
   for (const host of ['localhost:3000', 'LOCALHOST:3000', '127.0.0.1:3000', '[::1]:3000', '192.168.1.20:3000', 'localhost']) {
