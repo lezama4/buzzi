@@ -2,24 +2,14 @@
 // solo cuando cambia de postura. Sin sensores (o si el jugador lo prefiere) quedan los cuatro
 // botones de colores de siempre. Con el mando sencillo este archivo no se carga.
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { POSTURA, POSTURAS, posturaDe } from '../../../../core/compartido/calibracion.js'
 
-export const POSTURAS = ['Boca arriba', 'Boca abajo', 'De pie', 'Tumbado']
-// De los 9,8 m/s² de la gravedad, cuánto debe caer sobre un eje para dar la postura por buena
-// (unos 40° de margen). Si en móviles reales cuesta acertar, se ajusta aquí.
-export const GRAVEDAD_MINIMA = 7.5
+// La detección de postura y su umbral viven en core/compartido/calibracion.js (se prueban en /play/prueba).
+export const { GRAVEDAD_MINIMA } = POSTURA
+export { POSTURAS, posturaDe }
 export const INTERVALO_MS = 100 // se mira la postura 10 veces por segundo
 export const REENVIO_MS = 300 // si el servidor no se ha enterado, se repite pasado este rato
 const ESPERA_SENSORES_MS = 1500
-
-// Gravedad sobre los ejes del móvil -> postura (0..3) o null si está a medias.
-export function posturaDe(x, y, z) {
-  if (![x, y, z].every(Number.isFinite)) return null
-  if (z > GRAVEDAD_MINIMA) return 0 // pantalla hacia el techo
-  if (z < -GRAVEDAD_MINIMA) return 1 // pantalla hacia el suelo
-  if (y > GRAVEDAD_MINIMA) return 2 // de pie, como para leer
-  if (Math.abs(x) > GRAVEDAD_MINIMA) return 3 // tumbado de lado, apoyado en un canto largo
-  return null
-}
 
 // Lógica pura: con la postura detectada y la que conoce el servidor decide si hay que avisar.
 export function crearAvisador(enviar) {

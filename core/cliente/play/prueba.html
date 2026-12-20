@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111522">
+  <title>Probar mi móvil</title>
+  <link rel="stylesheet" href="/core/cliente/comun/estilo.css">
+  <link rel="stylesheet" href="/core/cliente/play/prueba.css">
+  <script type="module" src="/core/cliente/play/prueba.js"></script>
+</head>
+<body>
+  <main class="prueba">
+    <h1>🔧 Probar mi móvil</h1>
+    <p class="prueba-ayuda">Página para adultos: comprueba el micro, los sensores y la cámara de este móvil. Nada de lo que se ve aquí sale del móvil.</p>
+    <p id="contexto" class="prueba-contexto" role="status"></p>
+    <button id="empezar" type="button" class="prueba-grande">▶ Empezar la prueba</button>
+
+    <section id="micro" aria-labelledby="titulo-micro">
+      <h2 id="titulo-micro">🎤 Micro <span class="prueba-estado" data-estado="parado">Parado</span></h2>
+      <p class="prueba-juegos">Infla el globo</p>
+      <p class="prueba-dato">Nivel <strong id="micro-nivel">–</strong> · inflaría al <strong id="micro-infla">–</strong></p>
+      <div id="micro-barra"></div>
+      <p>Máximo visto: <strong id="micro-maximo">–</strong> <span id="micro-crudo"></span></p>
+      <p>Ajuste de este móvil: <strong id="micro-factor">×1</strong></p>
+      <div class="prueba-botones">
+        <button id="micro-borrar" type="button">Borrar máximo</button>
+        <button id="micro-guardar" type="button">Guardar como ajuste de este móvil</button>
+        <button id="micro-quitar" type="button">Quitar ajuste</button>
+      </div>
+      <p id="micro-aviso" class="prueba-nota" role="status">Para ajustar: «Borrar máximo», sopla fuerte y de cerca 2 segundos y pulsa «Guardar».</p>
+    </section>
+
+    <section id="postura" aria-labelledby="titulo-postura">
+      <h2 id="titulo-postura">📱 Postura <span class="prueba-estado" data-estado="parado">Parado</span></h2>
+      <p class="prueba-juegos">¡Ponlo así!</p>
+      <p class="prueba-dato">Tu móvil está: <strong id="postura-nombre">–</strong></p>
+      <div id="postura-barras"></div>
+    </section>
+
+    <section id="inclinacion" aria-labelledby="titulo-inclinacion">
+      <h2 id="titulo-inclinacion">↔️ Inclinación <span class="prueba-estado" data-estado="parado">Parado</span></h2>
+      <p class="prueba-juegos">Equilibrio, Pulso firme, Caja fuerte, Brújula del tesoro y carreras (mando de movimiento)</p>
+      <div id="inclinacion-barras"></div>
+      <div class="prueba-botones">
+        <button id="inclinacion-cero" type="button">Poner a cero en esta postura</button>
+      </div>
+    </section>
+
+    <section id="camara" aria-labelledby="titulo-camara">
+      <h2 id="titulo-camara">📷 Cámara <span class="prueba-estado" data-estado="parado">Sin probar</span></h2>
+      <p class="prueba-juegos">Caza el color</p>
+      <input id="camara-archivo" type="file" accept="image/*" capture="environment" hidden>
+      <button id="camara-foto" type="button" class="prueba-grande">📷 Hacer foto de cerca</button>
+      <p class="prueba-dato"><span id="camara-muestra" class="prueba-muestra"></span> <strong id="camara-nombre">–</strong></p>
+      <div id="camara-barras"></div>
+    </section>
+
+    <p class="prueba-nota">Los valores de las rayas están en <code>core/compartido/calibracion.js</code>.</p>
+    <a class="prueba-volver" href="/play">← Volver al mando</a>
+  </main>
+</body>
+</html>

@@ -80,6 +80,8 @@ export async function arrancar({
   for (const vista of ['host', 'play']) {
     app.get(`/${vista}`, (_req, res) => res.sendFile(join(cliente, vista, 'index.html')))
   }
+  // Página para calibrar micro, sensores y cámara de cada móvil: no entra en ninguna sala.
+  app.get('/play/prueba', (_req, res) => res.sendFile(join(cliente, 'play', 'prueba.html')))
   app.use('/core/compartido', express.static(join(raiz, 'core', 'compartido')))
   app.use('/core/cliente', express.static(cliente))
   // Solo se publican las vistas del juego, nunca su código de servidor.
