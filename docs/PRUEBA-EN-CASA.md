@@ -176,15 +176,10 @@ en normal.
 | 6.3 | Caja fuerte, movimiento | ¿Sensores o aviso y flechas? | | |
 | 6.4 | Caja fuerte, flechas | La rueda se controla bien; se puede afinar al número | | |
 | 6.5 | Caja fuerte, vibración | El móvil vibra al pasar por el número bueno | | |
-| 6.6 | Mando limpio | En Equilibrio y Caja fuerte **no** debe salir un botón de grabar. Ver «Fallo conocido» más abajo | | |
+| 6.6 | Mando limpio | En Equilibrio y Caja fuerte **no** debe salir un botón de grabar. Ver la nota 6.6 más abajo | | |
 | 6.7 | Si hay sensores | Gestos pequeños de muñeca bastan, sentado | | |
 
-**Fallo conocido a comprobar (6.6):** en `core/cliente/play/mando.js`, el caso
-`MANDO.INCLINAR` no termina con `break` y continúa en `MANDO.GRABAR`, así que
-el mando de Equilibrio y Caja fuerte pinta también la grabadora («Pulsa el
-botón y habla o canta», «Grabar», «Sin micro, solo voto»). Si se ve en casa,
-anótalo; el arreglo es de una línea y está pendiente de decisión del
-orquestador.
+**6.6 (arreglado):** el `break` que faltaba en `MANDO.INCLINAR` ya está puesto; si aun así sale la grabadora en Equilibrio o Caja fuerte, anótalo.
 
 ## 6 bis. Calibrar cada móvil (página «Probar mi móvil»)
 
