@@ -17,14 +17,18 @@ function bando() {
   zona.append(nombre, personas, contador, rejilla)
   return {
     zona,
-    actualizar(equipo, activo, ganador) {
+    actualizar(equipo, activo, ganador, total = 24) {
       zona.dataset.activo = activo
       zona.dataset.ganador = ganador
       nombre.textContent = equipo.nombre
       personas.textContent = equipo.jugadores.length > 1 ? equipo.jugadores.join(' · ') : ''
-      contador.textContent = equipo.levantadas + ' de 24 levantadas'
+      contador.textContent = equipo.levantadas + ' de ' + total + ' levantadas'
       // Solo se representa la cantidad; ninguna posición corresponde a una ficha real.
-      siluetas.forEach((silueta, indice) => { silueta.dataset.levantada = indice < equipo.levantadas })
+      siluetas.forEach((silueta, indice) => {
+        silueta.dataset.levantada = indice < equipo.levantadas
+        // Con fotos de familia el tablero puede tener menos de 24 caras.
+        silueta.hidden = indice >= total
+      })
     },
   }
 }
@@ -65,7 +69,7 @@ export function montar(contenedor) {
         ultima.textContent = 'Última: ' + estado.ultima.pregunta + ' · ' + respuesta
       } else ultima.textContent = ''
       estado.equipos.forEach((equipo, indice) => {
-        lados[indice].actualizar(equipo, estado.etapa !== 'resolver' && estado.equipoActivo === equipo.id, equipo === ganador)
+        lados[indice].actualizar(equipo, estado.etapa !== 'resolver' && estado.equipoActivo === equipo.id, equipo === ganador, estado.total)
       })
     },
     desmontar() { contenedor.replaceChildren() },

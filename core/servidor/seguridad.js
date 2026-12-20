@@ -89,6 +89,9 @@ export function validaAccion(mensaje) {
       if ('modoCarrera' in datos) {
         return Object.keys(datos).length === 1 && ['meta', 'monedas'].includes(datos.modoCarrera)
       }
+      if ('coleccion' in datos) {
+        return Object.keys(datos).length === 1 && ['personajes', 'familia'].includes(datos.coleccion)
+      }
       if ('porEquipos' in datos) return Object.keys(datos).length === 1 && typeof datos.porEquipos === 'boolean'
       if ('bomba' in datos) return Object.keys(datos).length === 1 && typeof datos.bomba === 'boolean'
       if ('bolas' in datos || 'partidas' in datos) {

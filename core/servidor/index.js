@@ -13,6 +13,7 @@ import { normalizarLoteTrazos } from '../entrada/dibujo.js'
 import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint.js'
 import { directorioDatos } from './datos.js'
 import { crearFotos } from './fotos.js'
+import { crearFamilia, montarFamilia } from './familia.js'
 import { montarAdmin } from './admin.js'
 import { montarAudio } from './audio.js'
 import { Sesion } from './sesion.js'
@@ -156,6 +157,14 @@ export async function arrancar({
     if (!foto) return res.sendStatus(404)
     res.type('jpeg').send(foto)
   })
+  const familia = crearFamilia({ dirDatos, perfiles: salas.perfiles })
+  // Las fotos de familia no se tocan con una partida en marcha: el tablero o la ronda las están usando.
+  const familiaEditable = () => !salaActiva || [FASE.SALA, FASE.MENU, FASE.PREPARAR].includes(salaActiva.sesion.fase)
+  const familiaCambiada = () => {
+    salaActiva?.sesion.refrescarFamilia()
+    salaActiva?.sesion.notificar()
+  }
+  montarFamilia(app, { familia, editable: familiaEditable, cambiada: familiaCambiada })
   let salaActiva
   let seguroAnterior
   let faseAnterior
@@ -269,7 +278,7 @@ export async function arrancar({
       return true
     }
     sala.sesion = new Sesion({
-      sala, apps, registro, partidaRapida: config.partidaRapida, publicar, liberar, guardar, dirDatos,
+      sala, apps, registro, partidaRapida: config.partidaRapida, publicar, liberar, guardar, dirDatos, familia,
       perfilesOcupados: () => salas.reservasVigentes(sala),
       eventoHost: (tipo, datos) => {
         if (tipo === EV.DIBUJO_TRAZOS) {
@@ -310,6 +319,8 @@ export async function arrancar({
     const permiteDibujo = limitarAcciones(24)
     const permiteUnion = limitarAcciones(5, 10_000)
     const permiteReaccion = limitarAcciones(1, INTERVALO_REACCION)
+    // Un tablero de Quién es quién pide de golpe sus 24 caras.
+    const permiteFotoFamilia = limitarAcciones(60)
     // Una conexión reemplazada deja de tener autoridad antes de que llegue su disconnect.
     const esTele = () => sala?.host === socket
     const esMando = () => sala?.mandos.get(jugadorId) === socket
@@ -461,6 +472,31 @@ export async function arrancar({
         jugador.foto = null
         sala.sesion.notificar()
       }
+    })
+
+    // Fotos de familia: las gestionan la tele y el anfitrión; el resto de mandos solo las ve en su tablero.
+    const gestionaFamilia = () => esTele() || (esMando() && jugadorId === sala.anfitrionId)
+    function cambiarFamilia(datos, ack, operacion) {
+      if (!gestionaFamilia()) return responder(ack, { ok: false, error: 'no-autorizado' })
+      if (!esRegistro(datos)) return responder(ack, { ok: false, error: 'foto-invalida' })
+      if (!permiteAccion(performance.now())) return responder(ack, { ok: false, error: 'foto-frecuencia' })
+      if (!familiaEditable()) return responder(ack, { ok: false, error: 'en-partida' })
+      const resultado = operacion(datos)
+      responder(ack, resultado)
+      if (resultado.ok) familiaCambiada()
+    }
+    socket.on(EV.FAMILIA_LISTA, (_datos, ack) => {
+      if (!gestionaFamilia()) return responder(ack, { ok: false, error: 'no-autorizado' })
+      responder(ack, { ok: true, ...familia.resumen() })
+    })
+    socket.on(EV.FAMILIA_GUARDAR, (datos, ack) => cambiarFamilia(datos, ack, entrada => familia.guardar(entrada)))
+    socket.on(EV.FAMILIA_EDITAR, (datos, ack) => cambiarFamilia(datos, ack, ({ id, ...ficha }) => familia.editar(id, ficha)))
+    socket.on(EV.FAMILIA_BORRAR, (datos, ack) => cambiarFamilia(datos, ack, entrada =>
+      Object.keys(entrada).length === 1 ? familia.borrar(entrada.id) : { ok: false, error: 'foto-invalida' }))
+    socket.on(EV.FAMILIA_FOTO, (datos, ack) => {
+      if (!esTele() && !esMando()) return responder(ack, { ok: false, error: 'no-autorizado' })
+      const foto = esRegistro(datos) && permiteFotoFamilia(performance.now()) ? familia.leer(datos.id) : null
+      responder(ack, foto ? { ok: true, datos: foto } : { ok: false, error: 'foto-invalida' })
     })
 
     socket.on(EV.HOST_ACCION, datos => {

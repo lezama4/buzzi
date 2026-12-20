@@ -125,6 +125,10 @@ export function crearContenido({ dirSaves = directorioDatos(), perfilHistorial =
       })
       guardar()
     },
+    // Toda la colección, ya mostrada o no (p. ej. las caras que rellenan un tablero).
+    todos(coleccion) {
+      return [...(colecciones.get(coleccion) || [])]
+    },
     restante(coleccion, opciones = {}) {
       return disponibles(coleccion, opciones).length
     },

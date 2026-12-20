@@ -13,6 +13,7 @@ import { esRegistro, esOpcionParchis } from './seguridad.js'
 import { partidaParchis } from './partidas-parchis.js'
 import { crearAudio } from './audio.js'
 import { crearRecuerdos } from './recuerdos.js'
+import { MIN_CARAS_QUIEN, MIN_FOTOS_BEBE } from '../compartido/familia.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
 const espera = () => ({ modo: MANDO.ESPERA, texto: 'Mira la tele' })
@@ -50,12 +51,22 @@ function cargarBancos(raiz) {
   return { colecciones, demos }
 }
 
+const CARAS_FAMILIA = 'quien-es-quien/familia'
+const FOTOS_BEBE = 'quien-es-el-bebe/fotos'
+// Con menos de tres fotos, o todas de la misma persona, no hay nada que adivinar.
+const faltanBebes = fotos => fotos.length < MIN_FOTOS_BEBE || new Set(fotos.map(({ perfilId }) => perfilId)).size < 2
+
 export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
   let servicio
+  // Colecciones que no vienen del repo sino del directorio de datos: las fotos de familia.
+  // Existen siempre (vacías sin fotos) para que sus juegos sepan que les falta contenido.
+  const extra = new Map([[CARAS_FAMILIA, []], [FOTOS_BEBE, []]])
+  const colecciones = { has: clave => bancos.colecciones.has(clave) || extra.has(clave) }
   function obtenerServicio() {
     if (!servicio) {
       servicio = crearContenido({ aleatorio, dirSaves })
       for (const [clave, elementos] of bancos.colecciones) servicio.cargar(clave, elementos)
+      for (const [clave, elementos] of extra) servicio.cargar(clave, elementos)
       for (const [id, elementos] of bancos.demos) servicio.cargar(`demo:${id}`, elementos)
     }
     return servicio
@@ -63,6 +74,10 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
 
   function adaptar(clavePara, colecciones, guardar) {
     return {
+      todos(coleccion) {
+        const clave = clavePara(coleccion)
+        return colecciones.has(clave) ? obtenerServicio().todos(guardar ? clave : `demo:${clave}`) : []
+      },
       elegir(coleccion, cantidad = {}, filtros = {}) {
         const { n = 1, nivel, filtro } = typeof cantidad === 'number' ? { ...filtros, n: cantidad } : cantidad
         const clave = clavePara(coleccion)
@@ -86,7 +101,12 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
   }
 
   return {
-    ...adaptar(coleccion => coleccion, bancos.colecciones, true),
+    ...adaptar(coleccion => coleccion, colecciones, true),
+    cargarExtra(clave, elementos) {
+      if (!extra.has(clave)) return
+      extra.set(clave, elementos)
+      obtenerServicio().cargar(clave, elementos)
+    },
     // Genera un tablero que no se haya jugado antes; la firma exacta queda en el historial.
     recorrido(id, crear) {
       const servicio = obtenerServicio()
@@ -102,6 +122,8 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
       throw new Error('No se pudo generar un recorrido nuevo')
     },
     restanteMinijuego(id) {
+      // Las fotos de bebé son pocas y se repiten entre noches: cuenta que haya bastantes, no que sean nuevas.
+      if (id === 'quien-es-el-bebe') return faltanBebes(extra.get(FOTOS_BEBE)) ? 0 : Infinity
       const colecciones = [...bancos.colecciones.keys()].filter(clave => clave.startsWith(bancoDe(id) + '/'))
       // Si un banco necesario se agota, el minijuego no debe arrancar sin contenido.
       if (!colecciones.length) return null
@@ -116,7 +138,12 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
     paraMinijuego(id, prueba) {
       // Las rondas de prueba solo leen la demo y no alteran el historial de la partida.
       return prueba ? adaptar(() => id, bancos.demos, false)
-        : adaptar(coleccion => `${bancoDe(id)}/${coleccion}`, bancos.colecciones, true)
+        : adaptar(coleccion => `${bancoDe(id)}/${coleccion}`, colecciones, true)
+    },
+    // Por qué un minijuego no se puede jugar ahora, si no es por contenido gastado.
+    motivoMinijuego(id) {
+      return id === 'quien-es-el-bebe' && faltanBebes(extra.get(FOTOS_BEBE))
+        ? `Sube al menos ${MIN_FOTOS_BEBE} fotos de bebé de dos personas (Fotos de familia).` : null
     },
   }
 }
@@ -139,12 +166,15 @@ export class Sesion {
     // guardar(): escribe el checkpoint de sesión ahora (el servidor ya lo hace solo al cambiar a una fase segura).
     guardar = () => {},
     perfilesOcupados = () => [...sala.dispositivos.keys()],
-    eventoHost = () => {}, eventoJugador = () => {}, ahora = () => performance.now(), aleatorio = Math.random, contenido }) {
+    eventoHost = () => {}, eventoJugador = () => {}, ahora = () => performance.now(), aleatorio = Math.random, contenido,
+    familia }) {
     Object.assign(this, { sala, apps, registro, partidaRapida, publicar, liberar, guardar, eventoHost, eventoJugador, ahora, aleatorio })
     this.perfilesOcupados = perfilesOcupados
     this.dirDatos = dirDatos
     this.recuerdos = crearRecuerdos(dirDatos)
+    this.familia = familia
     this.contenido = contenido ?? crearContenidoDeSesion({ aleatorio, dirSaves: dirDatos })
+    this.refrescarFamilia()
     this.fase = FASE.SALA
     this.seleccion = apps.keys().next().value ?? null
     this.app = null
@@ -241,6 +271,19 @@ export class Sesion {
       !this.participantes.includes(jugadorId) && !this.cpus.some(({ id }) => id === jugadorId)
   }
 
+  // Las fotos de familia cambian mientras se prepara la noche: el contenido se recarga con cada cambio.
+  refrescarFamilia() {
+    if (!this.familia) return
+    this.contenido.cargarExtra?.(CARAS_FAMILIA, this.familia.caras())
+    this.contenido.cargarExtra?.(FOTOS_BEBE, this.familia.bebes())
+  }
+
+  // Cuántas caras hay para el tablero «Familia» y si todas tienen rasgos (los necesita la CPU).
+  carasFamilia() {
+    const { caras = 0, conRasgos = false } = this.familia?.recuento() ?? {}
+    return { caras, minimo: MIN_CARAS_QUIEN, conRasgos }
+  }
+
   admiteCpu(cantidad, opciones = this.opciones, numCpu = Math.max(1, this.cpus.length)) {
     if (!this.app || cantidad > this.app.manifest.jugadores_max) return false
     const { manifest, Clase } = this.app
@@ -259,6 +302,7 @@ export class Sesion {
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
       ...(['bingo', 'parchis', 'carriles'].includes(this.app?.manifest.id) ? this.opciones : {}),
       ...(this.app?.manifest.id === 'buzzi' ? { porEquipos: Boolean(this.opciones.porEquipos), bomba: Boolean(this.opciones.bomba) } : {}),
+      ...(this.app?.manifest.id === 'quien-es-quien' ? { coleccion: this.opciones.coleccion, familia: this.carasFamilia() } : {}),
       admiteCpu: this.admiteCpu(Math.min(5, cantidad + Math.max(1, this.cpus.length))),
       errorPreparacion: this.errorPreparacion,
     }
@@ -291,6 +335,7 @@ export class Sesion {
       app: this.app?.manifest ?? null, apps: [...this.apps.values()].map(({ manifest }) => manifest),
       yaJugado: this.appsJugadas.has(this.app?.manifest.id),
       seleccion: this.seleccion, participantes: [...this.participantes], opciones: this.opciones,
+      ...(this.fase === FASE.PREPARAR && this.app?.manifest.id === 'quien-es-quien' ? { familia: this.carasFamilia() } : {}),
       ...(plan ? { planBuzzi: {
         modo: plan.modo, avisos: plan.avisos, porEquipos: Boolean(this.opciones.porEquipos), cantidad: plan.juegos.length,
       } } : {}),
@@ -388,6 +433,8 @@ export class Sesion {
     }
     // Huida por carriles se gana por meta o por monedas, a elección del anfitrión.
     if (app.manifest.id === 'carriles') this.opciones = { modoCarrera: 'meta' }
+    // Quién es quién empieza con los dibujos; las fotos de familia se eligen si hay bastantes.
+    if (app.manifest.id === 'quien-es-quien') this.opciones = { coleccion: 'personajes' }
     this.seleccionManual = false
     this.participantes = this.sala.jugadores.filter(jugador => jugador.conectado).map(({ id }) => id)
     this.revisarGuardado()
@@ -482,6 +529,11 @@ export class Sesion {
     } else if (this.app.manifest.id === 'carriles') {
       if (!esRegistro(datos) || Object.keys(datos).length !== 1 || !['meta', 'monedas'].includes(datos.modoCarrera)) return
       opciones = { modoCarrera: datos.modoCarrera }
+    } else if (this.app.manifest.id === 'quien-es-quien') {
+      if (!['personajes', 'familia'].includes(datos?.coleccion)) return
+      opciones = { coleccion: datos.coleccion }
+      const error = this.errorFamilia(opciones)
+      if (error) return this.rechazarPreparacion(error)
     } else if (this.app.manifest.id === 'buzzi' && typeof datos?.porEquipos === 'boolean') {
       opciones = { ...this.opciones, porEquipos: datos.porEquipos }
     } else if (this.app.manifest.id === 'buzzi' && typeof datos?.bomba === 'boolean') {
@@ -502,6 +554,15 @@ export class Sesion {
     this.notificar()
   }
 
+  // Por qué no se puede jugar con las fotos de familia (null si se puede o no se han elegido).
+  errorFamilia(opciones = this.opciones) {
+    if (opciones.coleccion !== 'familia') return null
+    const { caras, minimo, conRasgos } = this.carasFamilia()
+    if (caras < minimo) return `Sube al menos ${minimo} fotos de familia (tienes ${caras}).`
+    if (this.cpus.length && !conRasgos) return 'Para jugar contra la CPU, pon rasgos a todas las fotos de familia.'
+    return null
+  }
+
   validarPreparacion(humanos) {
     const { manifest, Clase } = this.app
     const cantidad = humanos + this.cpus.length
@@ -510,6 +571,7 @@ export class Sesion {
       return 'Elige cuántos jugadores van a jugar.'
     }
     if (this.cpus.length && !this.admiteCpu(cantidad)) return 'Esta selección no admite CPU.'
+    if (manifest.id === 'quien-es-quien' && this.opciones.coleccion === 'familia') return this.errorFamilia()
     if (manifest.id === 'quien-es-quien' && (this.contenido.restante?.('quien-es-quien/personajes') ?? 0) < 2) {
       return 'No quedan dos personajes secretos nuevos. Reinicia el historial para volver a jugar.'
     }

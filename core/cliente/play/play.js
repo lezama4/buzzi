@@ -3,6 +3,7 @@ import { boton, crearPintorMando } from './mando.js'
 import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
 import { crearGrabadora } from './grabadora.js'
 import { INTERVALO_REACCION, puedeReaccionar, REACCIONES } from '/core/compartido/reacciones.js'
+import { montarFotosFamilia, reducirFoto } from '/core/cliente/comun/fotos-familia.js'
 
 const socket = window.io({ autoConnect: false })
 socket.on(EV.PING, (_datos, ack) => ack())
@@ -253,26 +254,6 @@ function fotoVigente(operacion) {
     socket.connected && estado?.yo.id === identidad.perfilId
 }
 
-async function prepararFoto(archivo) {
-  const imagen = await createImageBitmap(archivo)
-  const lienzo = document.createElement('canvas')
-  lienzo.width = 256
-  lienzo.height = 256
-  try {
-    const lado = Math.min(imagen.width, imagen.height)
-    lienzo.getContext('2d').drawImage(imagen, (imagen.width - lado) / 2, (imagen.height - lado) / 2,
-      lado, lado, 0, 0, lienzo.width, lienzo.height)
-  } finally {
-    imagen.close()
-  }
-  // El transporte de sondeo añade base64; este margen mantiene el paquete por debajo de 64 KiB.
-  for (const calidad of [0.8, 0.65, 0.5, 0.35, 0.2]) {
-    const jpeg = await new Promise(resolve => lienzo.toBlob(resolve, 'image/jpeg', calidad))
-    if (jpeg?.type === 'image/jpeg' && jpeg.size <= 47 * 1024) return jpeg.arrayBuffer()
-  }
-  return null
-}
-
 hacerFoto.addEventListener('click', () => {
   if (!identidad || !socket.connected || !permiteFoto() || envioFoto) return
   seleccionFoto = operacionFoto()
@@ -300,7 +281,7 @@ archivoFoto.addEventListener('change', async () => {
   pintarFoto()
   let mensajeError = 'No se pudo leer la imagen. Prueba con otra foto.'
   try {
-    const datos = await prepararFoto(archivo)
+    const datos = await reducirFoto(archivo)
     if (!fotoVigente(operacion)) return
     if (!permiteFoto()) {
       estadoFoto.textContent = ''
@@ -491,6 +472,16 @@ function crearPreparacionAnfitrion() {
     etiquetaBomba.append(usarBomba, ' 💣 La bomba (sorpresa final)')
     panel.append(etiquetaBomba)
   }
+  const coleccion = document.createElement('select')
+  const avisoColeccion = document.createElement('p')
+  if (estado.app.id === 'quien-es-quien') {
+    const caras = document.createElement('label')
+    coleccion.id = 'coleccion-anfitrion'
+    coleccion.append(new Option('Personajes dibujados', 'personajes'), new Option('Fotos de familia', 'familia'))
+    coleccion.addEventListener('change', () => accionAnfitrion(ACCION.OPCIONES_APP, { coleccion: coleccion.value }))
+    caras.append('Caras', coleccion)
+    panel.append(caras, avisoColeccion)
+  }
   const carrera = document.createElement('select')
   if (estado.app.id === 'carriles') {
     const regla = document.createElement('label')
@@ -517,7 +508,15 @@ function crearPreparacionAnfitrion() {
     if (controles().includes(evento.target)) ultimoControl = evento.target
   })
 
-  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas, partidas: total, porEquipos: grupos, bomba, modoCarrera }) {
+  function actualizar({ perfiles, participantes, cpu, admiteCpu, errorPreparacion, bolas: cantidadBolas, partidas: total, porEquipos: grupos, bomba, modoCarrera, coleccion: caras, familia }) {
+    if (caras) {
+      coleccion.value = caras
+      // Sin bastantes fotos la opción se ve, pero no se puede elegir, y se dice cuántas faltan.
+      const faltan = familia.caras < familia.minimo
+      coleccion.options[1].disabled = faltan
+      avisoColeccion.textContent = faltan
+        ? `Para jugar con fotos de familia, sube al menos ${familia.minimo} (hay ${familia.caras}).` : ''
+    }
     actualizarParchis?.(estado.preparacion)
     if (modoCarrera) carrera.value = modoCarrera
     if (cantidadBolas) {
@@ -650,6 +649,56 @@ function crearControlBorradoFoto() {
   return bloque
 }
 
+// Fotos de familia en el mando: llegan por el socket (solo a mandos unidos) y se guardan como
+// direcciones locales del navegador mientras dure la página.
+const fotosFamilia = new Map()
+function fotoFamilia(id) {
+  if (!fotosFamilia.has(id)) {
+    fotosFamilia.set(id, socket.timeout(5000).emitWithAck(EV.FAMILIA_FOTO, { id })
+      .then(respuesta => {
+        if (!respuesta?.ok) throw new Error('Sin foto')
+        return URL.createObjectURL(new Blob([respuesta.datos], { type: 'image/jpeg' }))
+      })
+      .catch(() => {
+        // Se podrá volver a pedir (p. ej. tras reconectar).
+        fotosFamilia.delete(id)
+        return ''
+      }))
+  }
+  return fotosFamilia.get(id)
+}
+
+// Gestor de fotos de familia del anfitrión: una ventana aparte para no alargar el mando.
+function crearControlFotosFamilia() {
+  const pedir = (evento, datos) => socket.timeout(8000).emitWithAck(evento, datos)
+  const dialogo = document.createElement('dialog')
+  dialogo.className = 'dialogo-familia'
+  const zona = document.createElement('div')
+  let gestor
+  const cerrar = boton('Cerrar', () => dialogo.close())
+  dialogo.append(cerrar, zona)
+  dialogo.addEventListener('close', () => {
+    gestor?.desmontar()
+    gestor = undefined
+  })
+  const abrir = boton('📷 Fotos de familia', () => {
+    gestor = montarFotosFamilia(zona, {
+      lista: () => pedir(EV.FAMILIA_LISTA, {}),
+      guardar: ficha => pedir(EV.FAMILIA_GUARDAR, ficha),
+      editar: (id, ficha) => pedir(EV.FAMILIA_EDITAR, { id, ...ficha }),
+      borrar: id => {
+        fotosFamilia.delete(id)
+        return pedir(EV.FAMILIA_BORRAR, { id })
+      },
+      foto: fotoFamilia,
+    })
+    dialogo.showModal()
+  })
+  const bloque = document.createElement('div')
+  bloque.append(abrir, dialogo)
+  return bloque
+}
+
 function pintarAnfitrion() {
   const fase = estado.esAnfitrion ? (estado.faseJuego ?? estado.fase) : null
   const bingo = fase === FASE.JUGANDO && estado.app?.id === 'bingo'
@@ -666,7 +715,7 @@ function pintarAnfitrion() {
   if (!fase) return
 
   if (fase === FASE.MENU) {
-    anfitrion.append(crearCruceta(), crearControlBorradoFoto())
+    anfitrion.append(crearCruceta(), crearControlFotosFamilia(), crearControlBorradoFoto())
     return
   }
 
@@ -762,6 +811,7 @@ async function cargarMandoPersonalizado(actual, id, esApp) {
       enviar: enviarInput,
       mando: crearPintorMando(contenedor, { enviar: enviarInput, entendido: () => {}, crearGrabadora: grabadora }),
       vibrar,
+      fotoFamilia,
     }) ?? {}
   } catch (error) {
     volverAlMandoEstandar(actual, error)

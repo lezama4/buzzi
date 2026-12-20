@@ -493,3 +493,7 @@ select {
   min-height: 4.25rem;
   font-size: 2.2rem;
 }
+
+/* Fotos de familia del anfitrión: ventana a pantalla completa con su propio desplazamiento. */
+.dialogo-familia { box-sizing: border-box; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: .8rem; border: 0; background: #111522; color: #f4f1ea; overflow-y: auto; }
+.dialogo-familia > button { width: 100%; min-height: 3rem; margin-bottom: .8rem; }

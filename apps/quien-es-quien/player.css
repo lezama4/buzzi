@@ -140,3 +140,17 @@
 }
 .app-quien-es-quien .quien-confirmacion::backdrop { background: #071121d4; }
 .app-quien-es-quien .quien-confirmacion .quien-boton { margin: .18rem; }
+
+/* Colección «Familia»: la foto ocupa el sitio del dibujo, con las mismas proporciones. */
+.app-quien-es-quien .quien-foto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 116 / 122;
+  object-fit: cover;
+  border-radius: .5rem;
+  background: #24465a;
+}
+.app-quien-es-quien [data-descartado="true"] .quien-foto {
+  filter: grayscale(1) brightness(.53);
+  transform: scaleY(.53) translateY(28%);
+}

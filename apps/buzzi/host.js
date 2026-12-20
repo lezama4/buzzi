@@ -42,7 +42,12 @@ export function textoPlanBuzzi(plan, rapida) {
   if (!plan) return ''
   const etiquetas = { reto: 'Reto', duelo: 'Duelo', normal: 'Normal' }
   const mensajes = [plan.porEquipos ? 'Equipos · ' + plan.cantidad + (plan.cantidad === 1 ? ' juego' : ' juegos') : 'Modo ' + etiquetas[plan.modo] + '.']
-  for (const { nombre, restante } of plan.avisos) {
+  for (const { nombre, restante, motivo } of plan.avisos) {
+    // Un juego que espera fotos de familia no es un aviso de cada noche: solo se explica si se elige a mano.
+    if (motivo) {
+      if (!rapida) mensajes.push(nombre + ': ' + motivo)
+      continue
+    }
     if (restante > 1) mensajes.push(nombre + ': quedan ' + restante + ' elementos nuevos, menos de dos partidas completas.')
     else if (restante === 1) mensajes.push(nombre + ': queda un solo elemento nuevo.')
     else mensajes.push(nombre + ': Sin contenido nuevo.' + (rapida ? ' Se omite en partida rápida.' : ' Elige otro minijuego.'))

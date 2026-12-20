@@ -3,7 +3,9 @@ import { io } from 'socket.io-client'
 import { EV, ACCION, FASE, FASE_CARGA, INPUT, MANDO } from '../core/compartido/eventos.js'
 import { normalizarAccion } from '../core/entrada/acciones.js'
 import { INTERVALO_REACCION, puedeReaccionar, REACCIONES } from '../core/compartido/reacciones.js'
-import { coincide, PREGUNTAS } from '../apps/quien-es-quien/personajes.js'
+import { coincide, PREGUNTAS, PREGUNTAS_FAMILIA } from '../apps/quien-es-quien/personajes.js'
+import { RASGOS_FAMILIA } from '../core/compartido/familia.js'
+import { caraSintetica } from './jpeg-sintetico.js'
 import { arrancar } from '../core/servidor/index.js'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -22,7 +24,7 @@ export function leerArgumentos(argv) {
   }
   for (let indice = 0; indice < argv.length; indice++) {
     const argumento = argv[indice]
-    if (['--prueba', '--lento', '--equipos', '--dormido'].includes(argumento)) {
+    if (['--prueba', '--lento', '--equipos', '--dormido', '--familia'].includes(argumento)) {
       opciones[argumento.slice(2)] = true
       continue
     }
@@ -35,7 +37,12 @@ export function leerArgumentos(argv) {
   return opciones
 }
 
-function validarOpciones({ jugadores, cpu, app, minijuego, semilla, bolas, equipos }) {
+function validarOpciones({ jugadores, cpu, app, minijuego, semilla, bolas, equipos, familia, url }) {
+  if (familia && app !== 'quien-es-quien') throw new Error('--familia solo vale para Quién es quién')
+  // Las fotos de prueba se suben a un directorio de datos temporal, nunca al de una casa de verdad.
+  if (url && (familia || minijuego === 'quien-es-el-bebe')) {
+    throw new Error('Las fotos de familia de prueba no se suben a un servidor ya arrancado (--url)')
+  }
   if (equipos && (app !== 'buzzi' || jugadores + cpu < 2)) {
     throw new Error('El modo por equipos necesita al menos dos participantes de KabiBuzzi')
   }
@@ -197,10 +204,21 @@ export function elegirCara({ mando, estado }, azar) {
     const carta = visibles[Math.floor(azar() * visibles.length)]
     return { tipo: INPUT.VOTO, valor: 'adivinar:' + carta.id }
   }
-  const pregunta = PREGUNTAS.find(p => p.etiqueta === mando.texto)
+  const pregunta = [...PREGUNTAS, ...PREGUNTAS_FAMILIA].find(p => p.etiqueta === mando.texto)
   const propio = estado.tablero.find(p => p.id === estado.secreto)
   if (!pregunta || !propio) return null
   return { tipo: INPUT.VOTO, valor: coincide(propio, pregunta) ? 'respuesta:si' : 'respuesta:no' }
+}
+
+// Fotos de familia de PRUEBA (caras de dibujo generadas aquí): diez caras con rasgos y una de bebé por perfil.
+export function fotosDePrueba(perfiles) {
+  const rasgos = numero => Object.fromEntries(Object.entries(RASGOS_FAMILIA).map(([campo, valores], indice) =>
+    [campo, valores === true ? Boolean((numero >> indice) & 1) : valores[(numero + indice) % valores.length]]))
+  const caras = Array.from({ length: 10 }, (_, numero) => (
+    { datos: caraSintetica(numero), nombre: 'Prueba ' + (numero + 1), rasgos: rasgos(numero) }))
+  const bebes = perfiles.map((perfilId, numero) => (
+    { datos: caraSintetica(numero + 3, { bebe: true }), nombre: 'Bebé de prueba ' + (numero + 1), bebeDe: perfilId }))
+  return [...caras, ...bebes]
 }
 
 // Comprueba el contrato recibido por cada jugador.
@@ -364,6 +382,8 @@ export async function jugarPartida(opciones = {}) {
     if (!sala.ok) throw new Error(`No se pudo crear la sala: ${sala.error}`)
     const bots = []
     let iniciado = false
+    // Con fotos de familia, el anfitrión las sube antes de abrir el menú (como haría en casa).
+    let fotosListas = !config.familia && config.minijuego !== 'quien-es-el-bebe'
     let pruebaPedida = false
     let estabaEnMarcador = false
     let faseAnterior
@@ -385,7 +405,7 @@ export async function jugarPartida(opciones = {}) {
 
     // La última conexión puede confirmarse después de llegar el estado de sala.
     function empezar() {
-      if (iniciado || bots.length !== config.jugadores || estadoTele?.jugadores?.length !== config.jugadores) return
+      if (!fotosListas || iniciado || bots.length !== config.jugadores || estadoTele?.jugadores?.length !== config.jugadores) return
       iniciado = true
       dirigir(ACCION.EMPEZAR)
     }
@@ -395,6 +415,7 @@ export async function jugarPartida(opciones = {}) {
       const manual = config.minijuego !== 'rapida'
       if (cambioFase && config.equipos) dirigir(ACCION.OPCIONES_APP, { porEquipos: true })
       if (cambioFase && config.bolas) dirigir(ACCION.OPCIONES_APP, { bolas: config.bolas })
+      if (cambioFase && config.familia) dirigir(ACCION.OPCIONES_APP, { coleccion: 'familia' })
       if (cambioFase && manual) dirigir(ACCION.OPCIONES_APP, { modo: 'manual', juegos: [config.minijuego] })
       if (!config.cpu) {
         if (cambioFase) dirigir(ACCION.MENU_OK)
@@ -521,6 +542,16 @@ export async function jugarPartida(opciones = {}) {
       })
       if (!ack.ok) throw new Error(`No se pudo unir ${perfil.nombre}: ${ack.error}`)
       token = ack.tokenDispositivo
+      empezar()
+    }
+    if (!fotosListas) {
+      const anfitrion = bots[0].socket
+      const tarjetas = await anfitrion.timeout(5000).emitWithAck(EV.JUGADOR_PERFILES, { sala: sala.sala })
+      for (const foto of fotosDePrueba(tarjetas.perfiles.slice(0, 4).map(({ id }) => id))) {
+        const subida = await anfitrion.timeout(5000).emitWithAck(EV.FAMILIA_GUARDAR, foto)
+        if (!subida.ok) throw new Error('No se pudo subir la foto de prueba: ' + subida.error)
+      }
+      fotosListas = true
       empezar()
     }
     const vigilancia = setInterval(() => {

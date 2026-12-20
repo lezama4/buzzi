@@ -1,0 +1,26 @@
+.juego-quien-es-el-bebe { width: 100%; }
+.juego-quien-es-el-bebe .bebe-escena { box-sizing: border-box; height: 46vh; display: flex; flex-direction: column; padding: 1vh 1vw; border: 1px solid #ffc96a66; border-radius: 1rem; color: #fff9ee; background: radial-gradient(circle at 25% 35%, #3f4a78, #121a33 70%); }
+.juego-quien-es-el-bebe .bebe-cabecera { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: clamp(1rem, 3vh, 2rem); }
+.juego-quien-es-el-bebe .bebe-ronda { color: #ffce75; letter-spacing: .12em; font-weight: 800; }
+/* El globo del presentador ocupa el borde derecho: los nombres se quedan a su izquierda. */
+.juego-quien-es-el-bebe .bebe-contenido { min-height: 0; flex: 1; display: grid; grid-template-columns: 34% 1fr; gap: 1.5vw; align-items: center; margin-right: 13vw; }
+/* El desenfoque va en proporción al lado del marco: se ve igual de borrosa en cualquier tele. */
+.juego-quien-es-el-bebe .bebe-marco { --borroso: 9; container-type: size; display: grid; place-items: center; justify-self: center; height: min(38vh, 100%); aspect-ratio: 1; border-radius: 1rem; overflow: hidden; background: #f9e9c4; box-shadow: 0 .4rem 1rem #0005; }
+.juego-quien-es-el-bebe .bebe-foto, .juego-quien-es-el-bebe .bebe-emoji { grid-area: 1 / 1; filter: blur(calc(var(--borroso) * 1cqw)); transition: filter 1.6s linear; }
+.juego-quien-es-el-bebe .bebe-sin-transicion > * { transition: none; }
+.juego-quien-es-el-bebe .bebe-foto { width: 100%; height: 100%; object-fit: cover; }
+.juego-quien-es-el-bebe .bebe-foto[hidden], .juego-quien-es-el-bebe .bebe-emoji[hidden] { display: none; }
+.juego-quien-es-el-bebe .bebe-emoji { font-size: 60cqw; line-height: 1; }
+.juego-quien-es-el-bebe .bebe-lado { display: grid; gap: 1.4vh; }
+.juego-quien-es-el-bebe .bebe-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vh .8vw; }
+/* Letra grande: se lee desde el sofá. */
+.juego-quien-es-el-bebe .bebe-opcion { min-width: 0; padding: 1.3vh .8vw; border-radius: .7rem; text-align: center; font-size: clamp(1.1rem, 3.2vh, 2.2rem); font-weight: 800; overflow-wrap: anywhere; color: #fff; background: #3452a4; }
+.juego-quien-es-el-bebe .bebe-opcion[data-correcta="true"] { background: #ffca70; color: #261b34; outline: .25rem solid #fff; }
+.juego-quien-es-el-bebe .bebe-estado { margin: 0; text-align: center; font-size: clamp(1.1rem, 2.8vh, 1.9rem); color: #e6dcef; }
+.juego-quien-es-el-bebe.bebe-demo .bebe-contenido { margin-right: 0; }
+.juego-quien-es-el-bebe.bebe-demo .bebe-escena { height: auto; min-height: 18vh; padding: .5rem; }
+.juego-quien-es-el-bebe.bebe-demo .bebe-cabecera { font-size: .85rem; }
+.juego-quien-es-el-bebe.bebe-demo .bebe-marco { height: 12vh; }
+.juego-quien-es-el-bebe.bebe-demo .bebe-opcion, .juego-quien-es-el-bebe.bebe-demo .bebe-estado { font-size: .75rem; padding: .3rem; }
+.juego-quien-es-el-bebe.bebe-demo { zoom: 1.5; }
+@media (prefers-reduced-motion: reduce) { .juego-quien-es-el-bebe .bebe-foto, .juego-quien-es-el-bebe .bebe-emoji { transition: none; } }

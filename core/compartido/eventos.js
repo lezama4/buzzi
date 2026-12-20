@@ -19,6 +19,12 @@ export const EV = {
   ANFITRION_ACCION: 'anfitrion:accion',   // datos: { accion, datos } (solo lo acepta del anfitrión)
   ANFITRION_BORRAR_FOTO: 'anfitrion:borrar-foto', // datos: { perfilId } -> ack { ok, error? }
   DIBUJO_TRAZOS: 'dibujo:trazos',         // datos: { trazos: [...] } (fase 3, cada ~50 ms)
+  // Fotos de familia (docs/GUIA-FAMILIA.md). Gestionan la tele y el anfitrión, y solo fuera de una partida.
+  FAMILIA_LISTA: 'familia:lista',         // datos: {} -> ack { ok, fotos: [{ id, nombre, rasgos, bebeDe }], max, perfiles }
+  FAMILIA_GUARDAR: 'familia:guardar',     // datos: { datos (JPEG ≤ 256 px), nombre, rasgos?, bebeDe? } -> ack { ok, id?, error? }
+  FAMILIA_EDITAR: 'familia:editar',       // datos: { id, nombre, rasgos?, bebeDe? } -> ack { ok, error? }
+  FAMILIA_BORRAR: 'familia:borrar',       // datos: { id } -> ack { ok, error? }
+  FAMILIA_FOTO: 'familia:foto',           // datos: { id } -> ack { ok, datos? } (cualquier mando unido: tablero de Quién es quién)
 
   PING: 'ping',
   PROTOCOLO: 'protocolo',                 // servidor -> tele y mando: { protocolo }

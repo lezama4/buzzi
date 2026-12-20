@@ -4,7 +4,7 @@ import { closeSync, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, readFi
 import { join } from 'node:path'
 import { directorioDatos } from './datos.js'
 
-const MAX_FOTO = 60 * 1024
+export const MAX_FOTO = 60 * 1024
 const MAX_LADO = 256
 const INTERVALO_FOTO = 5000
 const PREFIJO_JPEG = 'data:image/jpeg;base64,'
@@ -13,7 +13,7 @@ const ID_PERFIL = /^[a-z0-9][a-z0-9_-]{0,63}$/
 const fallo = error => ({ ok: false, error })
 const urlFoto = (id, version) => `/fotos/${id}.jpg?v=${Math.trunc(version)}`
 
-function convertir(datos) {
+export function convertir(datos) {
   if (Buffer.isBuffer(datos)) return datos
   if (datos instanceof ArrayBuffer) return Buffer.from(datos)
   if (typeof datos !== 'string' || !datos.startsWith(PREFIJO_JPEG)) return null
@@ -23,7 +23,7 @@ function convertir(datos) {
   return Buffer.from(base64, 'base64')
 }
 
-function jpegAcotado(datos) {
+export function jpegAcotado(datos) {
   const fin = datos.length - 2
   if (fin < 4 || datos[0] !== 0xff || datos[1] !== 0xd8 || datos[2] !== 0xff ||
       datos[fin] !== 0xff || datos[fin + 1] !== 0xd9) return false
@@ -55,7 +55,7 @@ function jpegAcotado(datos) {
   return false
 }
 
-function escribirFoto(ruta, datos) {
+export function escribirFoto(ruta, datos) {
   const temporal = `${ruta}.${randomBytes(8).toString('hex')}.tmp`
   const descriptor = openSync(temporal, 'wx', 0o600)
   let version

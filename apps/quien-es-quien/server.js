@@ -1,6 +1,7 @@
 import JuegoBase from '../../core/compartido/JuegoBase.js'
 import { ACCION, FASE, INPUT, MANDO } from '../../core/compartido/eventos.js'
-import { coincide, crearBancoPersonajes, nombrarPersonajes, PREGUNTAS } from './personajes.js'
+import { coincide, crearBancoPersonajes, nombrarPersonajes, PREGUNTAS, PREGUNTAS_FAMILIA } from './personajes.js'
+import { MAX_CARAS_QUIEN } from '../../core/compartido/familia.js'
 
 const ID = 'quien-es-quien'
 const LIMITES = { preguntar: 15000, responder: 9000, resolver: 4000 }
@@ -51,6 +52,9 @@ export default class QuienEsQuien extends JuegoBase {
     this.terminado = false
     if (jugadores.length < 2 || jugadores.length > 5) return this.finalizar()
     const azar = this.ctx.aleatorio
+    this.coleccion = 'quien-es-quien/personajes'
+    this.preguntas = PREGUNTAS
+    if (this.ctx.opciones?.coleccion === 'familia') return this.iniciarFamilia(jugadores)
     const secretos = this.ctx.contenido?.elegir('quien-es-quien/personajes', 2) ?? []
     if (secretos.length < 2) return this.finalizar()
     const idsSecretos = new Set(secretos.map(personaje => personaje.id))
@@ -58,16 +62,44 @@ export default class QuienEsQuien extends JuegoBase {
     this.bolsaPendiente = this.ctx.recorrido ? disponibles : null
     this.montarTablero(mezclar([...secretos, ...disponibles.slice(0, 22)], azar))
     const secretosEnTablero = secretos.map(personaje => this.porId.get(personaje.id))
-    this.equipos = formarEquipos(jugadores, secretosEnTablero, this.tablero)
+    this.empezar(jugadores, secretosEnTablero)
+  }
+
+  // Colección «Familia»: el tablero son las fotos que ha subido el anfitrión (como mucho 24).
+  // Son pocas y siempre las mismas: cuando ya han sido secreto todas, se vuelve a empezar.
+  iniciarFamilia(jugadores) {
+    const contenido = this.ctx.contenido
+    this.coleccion = 'quien-es-quien/familia'
+    this.familia = true
+    const caras = contenido?.todos?.(this.coleccion) ?? []
+    let secretos = contenido?.elegir(this.coleccion, 2) ?? []
+    if (secretos.length < 2 && caras.length >= 2) {
+      contenido.reiniciar(this.coleccion)
+      secretos = contenido.elegir(this.coleccion, 2)
+    }
+    if (secretos.length < 2) return this.finalizar()
+    const ids = new Set(secretos.map(({ id }) => id))
+    const resto = mezclar(caras.filter(({ id }) => !ids.has(id)), this.ctx.aleatorio)
+    this.bolsaPendiente = null
+    this.montarTablero(mezclar([...secretos, ...resto.slice(0, MAX_CARAS_QUIEN - 2)], this.ctx.aleatorio))
+    // La CPU y la lista de preguntas necesitan los rasgos de todas las caras del tablero.
+    const conRasgos = this.tablero.every(({ rasgos }) => Object.keys(rasgos).length)
+    this.preguntas = conRasgos ? PREGUNTAS_FAMILIA : []
+    this.empezar(jugadores, secretos.map(({ id }) => this.porId.get(id)))
+  }
+
+  empezar(jugadores, secretos) {
+    this.equipos = formarEquipos(jugadores, secretos, this.tablero)
     this.secretosMostrados = new Set()
     this.turno = 0
-    this.primero = Math.floor(azar() * 2)
+    this.primero = Math.floor(this.ctx.aleatorio() * 2)
     this.ultima = null
     this.iniciarTurno(this.ctx.ahora())
   }
 
   montarTablero(personajes) {
-    this.tablero = nombrarPersonajes(personajes)
+    // Las fotos de familia ya traen su nombre; los dibujos reciben uno gracioso.
+    this.tablero = this.familia ? personajes.map(cara => ({ ...cara, rasgos: { ...cara.rasgos } })) : nombrarPersonajes(personajes)
     this.porId = new Map(this.tablero.map(personaje => [personaje.id, personaje]))
   }
 
@@ -193,7 +225,7 @@ export default class QuienEsQuien extends JuegoBase {
       if (valor === 'oral' && this.admiteOral()) {
         return this.cambiarFase('responder', t)
       }
-      const pregunta = accion === 'pregunta' && PREGUNTAS.find(entrada => entrada.id === clave)
+      const pregunta = accion === 'pregunta' && this.preguntas.find(entrada => entrada.id === clave)
       if (pregunta && !equipo.usadas.has(clave)) {
         this.enCurso = pregunta
         return this.cambiarFase('responder', t)
@@ -262,7 +294,7 @@ export default class QuienEsQuien extends JuegoBase {
     }
     if (this.etapa !== 'preguntar') return null
     const { posibles, usadas } = this.atacante
-    const preguntas = PREGUNTAS.filter(pregunta => !usadas.has(pregunta.id)).map(pregunta => {
+    const preguntas = this.preguntas.filter(pregunta => !usadas.has(pregunta.id)).map(pregunta => {
       const si = posibles.filter(personaje => coincide(personaje, pregunta)).length
       return { pregunta, divide: Math.min(si, posibles.length - si) }
     }).filter(({ divide }) => divide > 0).sort((a, b) => b.divide - a.divide)
@@ -283,7 +315,7 @@ export default class QuienEsQuien extends JuegoBase {
       equipoActivo: (this.etapa === 'responder' ? this.defensor : this.atacante).id,
       pregunta: this.etapa === 'responder' ? this.enCurso?.etiqueta ?? 'Pregunta en voz alta' : null,
       ultima: this.ultima ? { ...this.ultima } : null,
-      ganador: this.ganador?.id ?? null, motivo: this.motivo ?? null,
+      ganador: this.ganador?.id ?? null, motivo: this.motivo ?? null, total: this.tablero.length,
       equipos: this.equipos.map(({ id, nombre, miembros, descartados }) => ({
         id, nombre, jugadores: miembros.map(jugador => jugador.nombre), levantadas: this.tablero.length - descartados.size,
       })),
@@ -299,13 +331,13 @@ export default class QuienEsQuien extends JuegoBase {
     // Solo se registra un secreto al enviarlo a su bando; el rival CPU ya participa en la partida.
     for (const mostrado of this.equipos.filter(entrada => entrada === equipo || entrada.miembros.every(jugador => jugador.cpu))) {
       if (this.secretosMostrados.has(mostrado.secreto.id)) continue
-      this.ctx.contenido.mostrado('quien-es-quien/personajes', mostrado.secreto.id)
+      this.ctx.contenido.mostrado(this.coleccion, mostrado.secreto.id)
       this.secretosMostrados.add(mostrado.secreto.id)
     }
     const pregunta = this.etapa === 'preguntar' && this.portavoz(this.atacante)?.id === id
     const responde = this.etapa === 'responder' && this.portavoz(this.defensor)?.id === id
     if (pregunta) {
-      const opciones = PREGUNTAS.filter(({ id }) => !equipo.usadas.has(id))
+      const opciones = this.preguntas.filter(({ id }) => !equipo.usadas.has(id))
         .map(({ id, etiqueta }) => cartel('pregunta:' + id, etiqueta))
       if (this.admiteOral()) opciones.unshift(cartel('oral', 'Ya hice mi pregunta en voz alta'))
       mando = { modo: MANDO.VOTAR, titulo: 'Tu turno', texto: 'Pregunta o intenta adivinar.', opciones }
