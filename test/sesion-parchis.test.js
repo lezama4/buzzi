@@ -102,3 +102,14 @@ for (const cantidad of [1, 2, 3, 4, 5]) {
     assert.equal(s.fase, FASE.MENU)
   })
 }
+
+// Decisión de Koldo: el Parchís vale por partida; sus puntos no suman a la noche.
+test('el Parchís no suma a los puntos de la noche', t => {
+  const { s, jugar } = preparar(directorio(t), 2)
+  s.accion(ACCION.OPCIONES_APP, { rapido: true })
+  jugar()
+  for (const j of s.jugadoresElegidos) j.puntos = 100
+  s.finalizar(undefined, true)
+  assert.equal(s.fase, FASE.RESULTADOS)
+  assert.deepEqual({ ...s.sala.puntosNoche }, {})
+})

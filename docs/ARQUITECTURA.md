@@ -183,7 +183,7 @@ CSS de cada app bajo `.app-<id>`; de cada minijuego bajo `.juego-<id>`. Cada app
 
 ### 7.3 Minijuegos de BUZZI: apps/buzzi/minijuegos/<id>/
 
-Igual que hasta ahora (`meta.json`, `server.js`, `host.*`, `player.*`), con estos campos nuevos en `meta.json`: `jugadores_min` (1-5), `jugadores_max` (5), `admite_cpu`, `usa_contenido`, `acciones`. Contenido en `apps/buzzi/data/<id>/`.
+Igual que hasta ahora (`meta.json`, `server.js`, `host.*`, `player.*`), con estos campos nuevos en `meta.json`: `jugadores_min` (1-5), `jugadores_max` (5), `admite_cpu`, `usa_contenido`, `acciones`. Opcional en el manifest de una app: `acumula_noche: false` (sus puntos no suman a `puntosNoche`; Parchís). Contenido en `apps/buzzi/data/<id>/`.
 
 ## 8. Entrada: acciones abstractas y mando
 

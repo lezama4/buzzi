@@ -139,7 +139,8 @@ test('Parchís normal de cinco continúa una elección guardada y termina una so
   assert.equal(reanudada.marcador.length, 5)
   assert.deepEqual(reanudada.marcador.map(j => j.puntos).sort((a, b) => a - b), [0, 0, 0, 0, 100])
   const puntos = { ...reanudada.sala.puntosNoche }
-  assert.equal(Object.values(puntos).reduce((a, b) => a + b, 0), 100)
+  // El Parchís vale por partida (decisión de Koldo): no suma a la noche.
+  assert.equal(Object.values(puntos).reduce((a, b) => a + b, 0), 0)
   assert.deepEqual(readdirSync(carpeta), [])
   reanudada.tick()
   reanudada.input(ids[turnoGuardado], elecciones[0].input, hora)

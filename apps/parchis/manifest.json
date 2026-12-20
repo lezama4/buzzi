@@ -7,6 +7,7 @@
   "jugadores_min": 1,
   "jugadores_max": 5,
   "admite_cpu": true,
+  "acumula_noche": false,
   "modos_por_numero_de_jugadores": {
     "1": "con CPU",
     "2-5": "normal"

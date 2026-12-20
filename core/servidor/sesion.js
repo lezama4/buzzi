@@ -699,7 +699,9 @@ export class Sesion {
     if (completada) {
       this.guardado?.terminar()
       this.appsJugadas.add(this.app.manifest.id)
-      for (const { id, puntos } of this.humanosElegidos) {
+      // Hay juegos que valen solo por partida (Parchís, decisión de Koldo): no suman a la noche.
+      const acumula = this.app.manifest.acumula_noche !== false
+      for (const { id, puntos } of acumula ? this.humanosElegidos : []) {
         this.sala.puntosNoche[id] = (this.sala.puntosNoche[id] ?? 0) + puntos
       }
     }

@@ -131,6 +131,7 @@ calma, antes de jugar (durante una partida no se pueden cambiar).
   mueve sola. Si tardas más de 20 segundos, el juego mueve por ti.
 - **Mando sencillo**: los mismos botones, más grandes.
 - La partida se guarda, así que se puede seguir otro día.
+- Vale **solo por partida**: sus puntos no suman a la clasificación de la noche.
 
 ### ⚽ Penaltis
 
