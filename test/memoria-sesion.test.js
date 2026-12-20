@@ -107,3 +107,28 @@ test('lo que queda se cuenta en la unidad del juego: rondas, vueltas, bolas, fic
   assert.equal(frase('tension', { ronda: 2, rondas: 5 }), 'Ronda 2.')
   assert.equal(frase('tension', { ronda: 2, rondas: 3, unidad: 'vuelta' }), undefined)
 })
+
+test('la victoria recién anotada entra en el checkpoint de la pantalla de resultados', t => {
+  const dirDatos = directorio(t)
+  const sala = crearSala(dirDatos)
+  // Como el servidor real: el punto seguro se guarda cuando lo pide la sesión.
+  sala.sesion = new Sesion({
+    sala, apps, registro, partidaRapida: [...registro.keys()], dirDatos, ahora: () => 0,
+    guardar: () => guardarCheckpoint(dirDatos, sala),
+  })
+  const { sesion } = sala
+  sesion.app = apps.get('bingo')
+  sesion.participantes = [...ids]
+  const marcador = ids.map((jugadorId, indice) => ({ jugadorId, puntos: 30 - 10 * indice, puntosAntes: 0 }))
+  sesion.finalizar(marcador, true)
+  // Si el portátil se cae ahora, en la pantalla de resultados, la noche recuerda quién acaba de ganar.
+  const { generador } = cargarCheckpoint(dirDatos).presentador
+  assert.equal(generador.noche.ganador, 'uno')
+  assert.equal(generador.jugadores.uno.victorias, 1)
+  assert.deepEqual(cargarCheckpoint(dirDatos).copa.appsJugadas, ['bingo'])
+  // Una partida abandonada no es un punto seguro nuevo ni una victoria.
+  rmSync(join(dirDatos, 'sesion.json'))
+  sesion.app = apps.get('bingo')
+  sesion.finalizar(marcador, false)
+  assert.equal(cargarCheckpoint(dirDatos), null)
+})

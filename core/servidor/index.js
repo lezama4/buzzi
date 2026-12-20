@@ -269,7 +269,7 @@ export async function arrancar({
       return true
     }
     sala.sesion = new Sesion({
-      sala, apps, registro, partidaRapida: config.partidaRapida, publicar, liberar, dirDatos,
+      sala, apps, registro, partidaRapida: config.partidaRapida, publicar, liberar, guardar, dirDatos,
       perfilesOcupados: () => salas.reservasVigentes(sala),
       eventoHost: (tipo, datos) => {
         if (tipo === EV.DIBUJO_TRAZOS) {
