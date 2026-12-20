@@ -55,7 +55,7 @@ test('el banco completo cumple el formato, los mínimos y no repite textos', () 
     assert.ok(archivos.includes(`${tipo}.json`), `Falta ${tipo}.json`)
   }
   for (const archivo of archivos) {
-    if (archivo === 'rimas.json') continue
+    if (archivo === 'rimas.json' || archivo === 'rimas-bingo.json') continue
     const tipo = archivo.slice(0, -5)
     const minimo = minimos[tipo] ?? 1
     const frases = leerJson(archivo)
@@ -73,5 +73,20 @@ test('el banco completo cumple el formato, los mínimos y no repite textos', () 
   for (const nombre of perfiles) {
     assert.ok(Array.isArray(rimas[nombre]) && rimas[nombre].length >= 10, nombre)
     rimas[nombre].forEach((rima, indice) => revisarTexto(rima, `rimas.json · ${nombre} #${indice + 1}`))
+  }
+
+  // Rimas del bingo: para la línea, el bingo y las calmas, con el nombre de cada perfil dentro.
+  const rimasBingo = leerJson('rimas-bingo.json')
+  assert.deepEqual(Object.keys(rimasBingo).sort(), ['bingo', 'bingo-calma', 'linea'])
+  const nombres = { amets: 'Amets', atxitxe: 'Atxitxe', belen: 'Belén', koldobika: 'Koldobika', leire: 'Leire' }
+  for (const [momento, porPerfil] of Object.entries(rimasBingo)) {
+    assert.deepEqual(Object.keys(porPerfil).sort(), perfiles, momento)
+    for (const perfil of perfiles) {
+      assert.ok(porPerfil[perfil].length >= 3, `${momento} · ${perfil}`)
+      porPerfil[perfil].forEach((rima, indice) => {
+        revisarTexto(rima, `rimas-bingo.json · ${momento} · ${perfil} #${indice + 1}`)
+        assert.ok(rima.includes(nombres[perfil]), rima)
+      })
+    }
   }
 })

@@ -59,8 +59,9 @@ export async function cargarApps(directorio) {
       if (id === 'bingo') {
         app.cantes = JSON.parse(await readFile(join(carpeta, 'presentador', 'cantes.json'), 'utf8'))
         if (!Array.isArray(app.cantes) || app.cantes.length !== 90 ||
-            app.cantes.some(texto => typeof texto !== 'string' || !texto.trim())) {
-          throw new Error('Bingo necesita un cante por cada bola.')
+            app.cantes.some(textos => !Array.isArray(textos) || textos.length < 3 ||
+              textos.some(texto => typeof texto !== 'string' || !texto.trim()))) {
+          throw new Error('Bingo necesita al menos tres cantes por cada bola.')
         }
       }
       apps.set(id, app)

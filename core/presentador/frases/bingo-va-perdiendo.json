@@ -1,0 +1,12 @@
+[
+  {"texto": "{nombre}, tu cartón está más limpio que una patena.", "tono": "burla"},
+  {"texto": "El cartón de {nombre} sigue de estreno. ¡Ya llegarán!", "tono": "animo"},
+  {"texto": "{nombre}, tus números vienen de camino… andando.", "tono": "chiste"},
+  {"texto": "Paciencia, {nombre}: el bombo guarda lo tuyo para el final.", "tono": "animo"},
+  {"texto": "{nombre}, a tu cartón le va a salir todo de golpe.", "tono": "animo"},
+  {"texto": "Los números de {nombre} se han quedado dormidos en el bombo.", "tono": "chiste"},
+  {"texto": "{nombre}, ese cartón está para enmarcar: ni una raya.", "tono": "burla"},
+  {"texto": "Tranquilidad, {nombre}: el que tacha el último tacha mejor.", "tono": "chiste"},
+  {"texto": "Hay un cartón muy limpito por ahí. El bombo ya lo sabe.", "tono": "chiste"},
+  {"texto": "A alguien le debe el bombo una buena racha.", "tono": "animo"}
+]

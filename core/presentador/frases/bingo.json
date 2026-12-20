@@ -1,0 +1,9 @@
+[
+  {"texto": "¡BINGO! ¡{nombre} ha llenado el cartón!", "tono": "animo"},
+  {"texto": "¡Bingo de {nombre}! ¡Confeti, que es gratis!", "tono": "chiste"},
+  {"texto": "¡Cartón completo! ¡{nombre} gana el bingo!", "tono": "animo"},
+  {"texto": "¡Bingo, bingo, bingo! ¡Enhorabuena, {nombre}!", "tono": "animo"},
+  {"texto": "¡{nombre} canta bingo y el bombo se rinde!", "tono": "animo"},
+  {"texto": "¡Bingo! Ese cartón ya no admite ni una raya más.", "tono": "chiste"},
+  {"texto": "¡Tenemos bingo! ¡Aplauso de los gordos!", "tono": "animo"}
+]

@@ -254,6 +254,45 @@
       { "texto": "Qué tensión. Hasta los cojines del sofá están mirando.", "tono": "chiste" },
       { "texto": "Qué tensión, qué emoción; aquí cada punto vale un montón.", "tono": "rima" },
       { "texto": "{nombre} defiende {ventaja} de ventaja. Que nadie parpadee.", "tono": "animo" }
+    ],
+    "bingo-va-ganando": [
+      {"texto": "{nombre} ya lleva {llevados} tachados. ¡Qué ritmo!", "tono": "dato"},
+      {"texto": "Han salido {bolas} y {nombre} ya tiene {llevados}. ¡Casi nada!", "tono": "dato"},
+      {"texto": "A {nombre} le faltan {faltan} para el bingo. ¡Ojo!", "tono": "dato"},
+      {"texto": "{nombre} manda en el bombo con {llevados}.", "tono": "dato"},
+      {"texto": "{nombre} ya sabe lo que es ganar esta noche y vuelve a mandar con {llevados}.", "tono": "dato", "si": ["victorias"]},
+      {"texto": "{llevados} lleva {nombre}. El boli echa humo.", "tono": "chiste"},
+      {"texto": "Con {bolas} fuera, el cartón de {nombre} es el más pintado.", "tono": "dato"},
+      {"texto": "Solo {faltan} separan a {nombre} del bingo.", "tono": "animo"},
+      {"texto": "Tras {bolas}, hay un cartón que va claramente por delante.", "tono": "dato"},
+      {"texto": "{nombre} suma {victorias} esta noche y su cartón pide otra.", "tono": "dato"},
+      {"texto": "En la {partida} partida de la noche, {nombre} tacha más que nadie.", "tono": "dato"},
+      {"texto": "Van {bolas} y el bombo ya tiene cartón favorito.", "tono": "chiste"}
+    ],
+    "bingo-va-perdiendo": [
+      {"texto": "{nombre} solo lleva {llevados}, pero quedan bolas de sobra.", "tono": "animo"},
+      {"texto": "Han salido {bolas} y a {nombre} le han tocado {llevados}. Ya vendrán.", "tono": "animo"},
+      {"texto": "A {nombre} le faltan {faltan}. El bombo le debe una racha.", "tono": "animo"},
+      {"texto": "{llevados} lleva {nombre}. Ese cartón guarda fuerzas para el final.", "tono": "chiste"},
+      {"texto": "Con {bolas} fuera, los números de {nombre} siguen de siesta.", "tono": "chiste"},
+      {"texto": "{nombre} suma {victorias} esta noche, así que el bombo reparte suerte.", "tono": "dato"},
+      {"texto": "Tras {bolas}, hay un cartón casi de estreno. ¡Ánimo!", "tono": "animo"},
+      {"texto": "{nombre}, {faltan} por tachar: una buena racha y lo arreglas.", "tono": "animo"},
+      {"texto": "El bombo lleva {bolas} y aún no ha mirado a {nombre}.", "tono": "chiste"},
+      {"texto": "{nombre} tiene {llevados}. Lo bueno se hace esperar.", "tono": "animo"},
+      {"texto": "Van {bolas} y a algún cartón le toca empezar a sonreír.", "tono": "animo"}
+    ],
+    "bingo-falta-una": [
+      {"texto": "¡A {nombre} le falta UNA! Y solo han salido {bolas}.", "tono": "dato"},
+      {"texto": "¡{nombre} lleva {llevados} y le falta una sola!", "tono": "dato"},
+      {"texto": "¡Silencio! Tras {bolas}, a {nombre} le falta una.", "tono": "animo"},
+      {"texto": "¡{nombre} está a una bola! ¿Será la siguiente?", "tono": "animo"},
+      {"texto": "¡Una bola separa a {nombre} del bingo!", "tono": "animo"},
+      {"texto": "¡A un cartón le falta una y van {bolas}! ¡Qué nervios!", "tono": "animo"},
+      {"texto": "¡{nombre}, con {victorias} esta noche, está a una bola de otra!", "tono": "dato"},
+      {"texto": "¡Dedo al botón, {nombre}! Con {llevados}, solo falta una.", "tono": "animo"},
+      {"texto": "¡Que nadie parpadee! {nombre} necesita una bola más.", "tono": "animo"},
+      {"texto": "¡El bombo tiembla: a {nombre} le falta la última!", "tono": "animo"}
     ]
   }
 }

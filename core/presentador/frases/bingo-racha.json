@@ -1,0 +1,10 @@
+[
+  {"texto": "¡{numero} seguidas para {nombre}! El bombo le tiene cariño.", "tono": "animo"},
+  {"texto": "{nombre} lleva {numero} bolas seguidas. ¡Menuda racha!", "tono": "dato"},
+  {"texto": "¡Otra para {nombre}! Esto ya es una racha de las buenas.", "tono": "animo"},
+  {"texto": "El bombo solo canta números de {nombre}. ¡Qué casualidad!", "tono": "chiste"},
+  {"texto": "{nombre}, ¿le has dado propina al bombo? ¡Otra más!", "tono": "burla"},
+  {"texto": "¡Racha en la sala! Hay un cartón que no para de tachar.", "tono": "animo"},
+  {"texto": "A {nombre} le llueven los números. ¡Paraguas para los demás!", "tono": "chiste"},
+  {"texto": "¡Y otra! {nombre} tacha sin descanso.", "tono": "animo"}
+]

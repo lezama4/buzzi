@@ -30,6 +30,7 @@ const AMBIENTE = {
   'acierto-espectacular': 'bueno', 'racha-buena': 'bueno', 'va-ganando': 'bueno', remontada: 'bueno', podio: 'bueno',
   'fallo-tonto': 'malo', 'racha-mala': 'malo', 'va-perdiendo': 'malo', casi: 'malo',
   empate: 'tenso', tension: 'tenso', inicio: 'neutro', final: 'neutro',
+  'bingo-va-ganando': 'bueno', 'bingo-va-perdiendo': 'malo', 'bingo-falta-una': 'tenso',
 }
 const ACIERTOS = new Set(['acierto-espectacular', 'racha-buena', 'bingo'])
 const FALLOS = new Set(['fallo-tonto', 'racha-mala'])
@@ -182,7 +183,15 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
       ultima: quedan === 0 ? 'la última ronda' : undefined,
       partida: ORDINALES[noche.partidas] ?? undefined,
       empates: noche.empates >= 2 ? noche.empates : undefined,
+      // Bingo: bolas que han salido ya.
+      bolas: contar(datos.bolas, 'bola'),
     }
+  }
+
+  // Bingo: lo que lleva tachado el jugador aludido y lo que le falta para completar el cartón.
+  function valoresDelCarton(datos, aludido) {
+    if (!aludido) return {}
+    return { llevados: contar(datos.llevados, 'número'), faltan: contar(datos.faltan, 'número') }
   }
 
   // Todos los datos que una plantilla puede pedir. Lo que no se sabe queda sin valor y descarta la plantilla.
@@ -197,6 +206,7 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
       ...valoresDelMarcador(orden, aludido, nombres),
       ...valoresDeLaMemoria(orden, aludido, perfiles),
       ...valoresDeLaPartida(datos ?? {}, partida ?? {}),
+      ...valoresDelCarton(datos ?? {}, aludido),
       nombre: yo?.nombre,
       puntos: contar(yo?.puntos, 'punto'),
       campeon,
@@ -225,9 +235,11 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
   }
 
   // Formas: n (núcleo solo), an (arranque + núcleo), nr (núcleo + remate) y anr. Nunca dos veces seguidas la misma.
-  function componer(nucleo, texto, ambiente) {
+  function componer(nucleo, texto, tipo) {
+    const ambiente = AMBIENTE[tipo] ?? 'neutro'
     const formas = ['n', 'an', 'nr', 'anr'].filter(forma => forma !== formaAnterior)
-    const forma = nucleo.tono === 'rima' ? 'n' : sortear(formas)
+    // Los comentarios del bingo se dicen en voz alta entre bola y bola: van sin arranque ni remate.
+    const forma = nucleo.tono === 'rima' || tipo.startsWith('bingo-') ? 'n' : sortear(formas)
     let arranque = forma.includes('a') ? elegirPieza('arranques', ambiente) : undefined
     let remate = forma.includes('r') ? elegirPieza('remates', ambiente) : undefined
     const unir = () => [arranque, texto, remate].filter(Boolean).join(' ')
@@ -247,7 +259,7 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
     const texto = nucleo.texto.replace(MARCADOR, (_, clave) => datos[clave])
     if (texto.length > LIMITE) return undefined
     recordar('nucleos', nucleo.texto)
-    return { texto: componer(nucleo, texto, AMBIENTE[tipo] ?? 'neutro'), tono: nucleo.tono }
+    return { texto: componer(nucleo, texto, tipo), tono: nucleo.tono }
   }
 
   // Una frase aportada desde fuera (NaN) tiene preferencia si es de este tipo, de este jugador y aún es reciente.

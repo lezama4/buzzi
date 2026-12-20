@@ -5,12 +5,29 @@ import { ACCION, FASE, INPUT, NIVEL } from '../core/compartido/eventos.js'
 import { Sesion } from '../core/servidor/sesion.js'
 import { crearCtxFalso } from './ayudas/ctx-falso.js'
 import { cargarApps } from '../core/servidor/registro.js'
+import { validarCantes } from '../scripts/validar.js'
+import { nombreDelNumero, rimaCon } from './ayudas/rima.js'
 
-test('hay un cante breve diferente para cada una de las 90 bolas', async () => {
+test('cada bola tiene al menos tres cantes breves, sin repetir, y dos o más riman con el número', async () => {
   const { cantes } = (await cargarApps('apps')).get('bingo')
   assert.equal(cantes.length, 90)
-  assert.equal(new Set(cantes).size, 90)
-  assert.ok(cantes.every(texto => texto.trim().length > 0 && texto.length < 60))
+  assert.deepEqual(validarCantes(cantes), [])
+  cantes.forEach((textos, indice) => {
+    const numero = indice + 1
+    const riman = textos.filter(texto => rimaCon(numero, texto))
+    // El resto son cantes de toda la vida o de la forma del número («la niña bonita», «los dos patitos»).
+    assert.ok(riman.length >= 2, `${numero} (${nombreDelNumero(numero)}): ${textos.join(' | ')}`)
+  })
+  assert.ok(cantes[14].includes('¡La niña bonita!') && cantes[21].includes('¡Los dos patitos!'))
+})
+
+test('el validador de cantes rechaza bolas con pocos cantes, repetidos o demasiado largos', () => {
+  const buenos = Array.from({ length: 90 }, (_, i) => [`a${i}`, `b${i}`, `c${i}`])
+  assert.deepEqual(validarCantes(buenos), [])
+  assert.equal(validarCantes(buenos.slice(1)).length, 1)
+  assert.equal(validarCantes(buenos.with(3, ['solo', 'dos'])).length, 1)
+  assert.equal(validarCantes(buenos.with(3, ['a0', 'x', 'y'])).length, 1)
+  assert.equal(validarCantes(buenos.with(3, ['x'.repeat(60), 'x', 'y'])).length, 1)
 })
 
 function partida(bolas = 30, jugadores = [{ id: 'a', nombre: 'Ana', conectado: true }], memoria = new Map(), opciones = {}) {
@@ -81,7 +98,7 @@ test('línea y bingo se validan y suman puntos; fin no depende del canto', () =>
   assert.equal(registro.puntos[1].puntos, 100)
   assert.equal(juego.getHostState().juego.estado.jugadores[0].premio, '¡Cartón de oro!')
   assert.equal(registro.presentador.at(-1).tipo, 'bingo')
-  avanzar(4000)
+  avanzar(6500)
   assert.equal(registro.terminado, true)
   const otra = partida()
   for (let i = 0; i < 30; i++) otra.avanzar(4500)
@@ -115,7 +132,7 @@ test('la CPU espera antes de cantar, termina la partida y avisa al faltar una bo
   }
   assert.ok(registro.eventosJugador.some(evento => evento.tipo === 'susurro' && evento.datos.texto === '¡Te falta una!'))
   assert.equal(juego.ganador, 'cpu')
-  avanzar(4000)
+  avanzar(6500)
   assert.equal(registro.terminado, true)
 })
 
@@ -148,7 +165,7 @@ test('una serie de tres partidas mantiene puntos, renueva cartones y cambia la r
     juego.onPlayerInput('a', { tipo: INPUT.ELEGIR, valor: 'linea' })
     juego.onPlayerInput('a', { tipo: INPUT.ELEGIR, valor: 'bingo' })
     assert.equal(juego.getHostState().juego.estado.ganador, 'a')
-    avanzar(3999)
+    avanzar(6499)
     assert.equal(juego.ronda, partidaActual)
     avanzar(1)
     assert.equal(registro.terminado, partidaActual === 3)
@@ -198,7 +215,7 @@ test('terminar durante la celebración de una serie va directamente al podio', (
 })
 
 
-test('la pausa conserva los cuatro segundos de celebración de bingo', () => {
+test('la pausa conserva el tiempo de celebración del bingo', () => {
   const { juego, avanzar } = partida(30, undefined, new Map(), { partidas: 3 })
   const datos = juego.jugadores.get('a')
   juego.salidos = datos.carton.flat()
@@ -210,9 +227,86 @@ test('la pausa conserva los cuatro segundos de celebración de bingo', () => {
   avanzar(10000)
   assert.equal(juego.ronda, 1)
   juego.accion(ACCION.OPCIONES_APP, { pausa: false })
-  avanzar(2999)
+  avanzar(5499)
   assert.equal(juego.ronda, 1)
   avanzar(1)
   assert.equal(juego.ronda, 2)
   assert.equal(juego.jugadores.get('a').automatico, true)
+})
+
+test('el presentador recibe los comentarios del bingo: falta una, nadie la lleva, calmas, mejor y peor, y cante falso', () => {
+  const jugadores = ['a', 'b', 'c'].map(id => ({ id, nombre: id.toUpperCase(), conectado: true, nivel: NIVEL.NINO }))
+  const { juego, registro, avanzar } = partida(30, jugadores)
+  for (let i = 0; i < 30; i++) avanzar(4500)
+  const tipos = registro.presentador.map(({ tipo }) => tipo)
+  const bolas = registro.presentador.filter(({ tipo }) => tipo === 'numero')
+  assert.equal(bolas.length, 30)
+  // Cada bola avisa de cuánto falta para la siguiente; la última, del plazo para cantar.
+  assert.ok(bolas.slice(0, 29).every(({ opciones }) => opciones.datos.siguiente === 4500))
+  assert.equal(bolas[29].opciones.datos.siguiente, 15000)
+  for (const tipo of ['bingo-falta-una', 'bingo-calma', 'bingo-va-perdiendo']) {
+    assert.ok(tipos.includes(tipo), `falta ${tipo}: ${[...new Set(tipos)]}`)
+  }
+  const falta = registro.presentador.find(({ tipo }) => tipo === 'bingo-falta-una').opciones
+  assert.equal(falta.datos.faltan, 1)
+  assert.equal(falta.datos.llevados, 8)
+  // Bola 8 con «a» por delante: toca hablar de quien va mejor, con los datos de su cartón.
+  const otra = partida(30, jugadores)
+  const cartonA = otra.juego.jugadores.get('a').carton.flat()
+  otra.juego.salidos = cartonA.slice(0, 8)
+  for (const datos of otra.juego.jugadores.values()) datos.racha = 0
+  otra.juego.comentar(cartonA[7], 1, undefined)
+  const mejor = otra.registro.presentador.at(-1)
+  assert.equal(mejor.tipo, 'bingo-va-ganando')
+  assert.deepEqual(mejor.opciones, { jugadorId: 'a', prioridad: 'baja', datos: { bolas: 8, llevados: 8, faltan: 1 } })
+  // Nadie la lleva: se comenta con el número de la bola.
+  const libre = registro.presentador.find(({ tipo }) => tipo === 'sin-marca')
+  if (libre) assert.ok(Number.isInteger(libre.opciones.datos.numero))
+  juego.onPlayerInput('a', { tipo: INPUT.ELEGIR, valor: 'linea' })
+  juego.jugadores.get('b').marcados.clear()
+  juego.jugadores.get('b').bloqueoHasta = 0
+  juego.onPlayerInput('b', { tipo: INPUT.ELEGIR, valor: 'bingo' })
+  assert.deepEqual(registro.presentador.slice(-2).map(({ tipo, opciones }) => [tipo, opciones.jugadorId]),
+    [['linea', 'a'], ['bingo-falso', 'b']])
+})
+
+test('al cantar bingo en la última partida se dan los premios de broma y la celebración se alarga para oírlos', () => {
+  const jugadores = ['a', 'b', 'c', 'd'].map(id => ({ id, nombre: id.toUpperCase(), conectado: true }))
+  const { juego, registro, avanzar } = partida(30, jugadores)
+  const de = id => juego.jugadores.get(id)
+  // «a» gana; «b» ha cantado en falso; «c» lleva 2 números y «d» ninguno.
+  juego.salidos = [...de('a').carton.flat(), ...de('c').carton.flat().filter(n => !de('d').carton.flat().includes(n)).slice(0, 2)]
+  juego.salidos = juego.salidos.filter(n => !de('d').carton.flat().includes(n) || de('a').carton.flat().includes(n))
+  de('a').marcados = new Set(de('a').carton.flat())
+  de('b').cantosFalsos = 2
+  const llevaC = juego.llevados(de('c'))
+  const llevaD = juego.llevados(de('d'))
+  juego.onPlayerInput('a', { tipo: INPUT.ELEGIR, valor: 'bingo' })
+  const dichos = registro.presentador.map(({ tipo, opciones }) => [tipo, opciones.jugadorId ?? opciones.datos?.nombre])
+  const esperados = [['bingo', 'a'], ['bingo-premio-falso', 'B']]
+  if (llevaC > llevaD) esperados.push(['bingo-premio-gafe', 'D'], ['bingo-premio-numeros', 'C'])
+  else if (llevaD > llevaC) esperados.push(['bingo-premio-gafe', 'C'], ['bingo-premio-numeros', 'D'])
+  assert.deepEqual(dichos, esperados)
+  assert.equal(esperados.length, 4, 'el montaje debe dejar a «c» y «d» con distinto número de aciertos')
+  const premios = Object.fromEntries(juego.getHostState().juego.estado.jugadores.map(j => [j.id, j.premio]))
+  assert.equal(premios.a, '¡Cartón de oro!')
+  assert.equal(premios.b, '¡Voz de ensayo!')
+  assert.deepEqual([premios.c, premios.d].sort(), ['¡Imán de bolas!', '¡Paciencia de campeón!'])
+  avanzar(6500 + 3 * 5000 - 1)
+  assert.equal(registro.terminado, false)
+  avanzar(1)
+  assert.equal(registro.terminado, true)
+})
+
+test('entre partidas de una serie no hay ceremonia de premios: la siguiente empieza tras la celebración', () => {
+  const jugadores = ['a', 'b'].map(id => ({ id, nombre: id, conectado: true }))
+  const { juego, registro, avanzar } = partida(30, jugadores, new Map(), { partidas: 3 })
+  juego.salidos = juego.jugadores.get('a').carton.flat()
+  juego.jugadores.get('a').marcados = new Set(juego.salidos)
+  juego.onPlayerInput('a', { tipo: INPUT.ELEGIR, valor: 'bingo' })
+  assert.deepEqual(registro.presentador.map(({ tipo }) => tipo), ['bingo'])
+  avanzar(6499)
+  assert.equal(juego.ronda, 1)
+  avanzar(1)
+  assert.equal(juego.ronda, 2)
 })

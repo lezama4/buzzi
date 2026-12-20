@@ -12,9 +12,10 @@ const piezas = JSON.parse(readFileSync(new URL('../../core/presentador/piezas.js
 const TIPOS = Object.keys(piezas.nucleos)
 const TONOS = ['burla', 'animo', 'chiste', 'rima', 'dato']
 const PERMITIDOS = ['nombre', 'lider', 'margen', 'ventaja', 'perseguidor', 'distancia', 'igualados', 'racha', 'malas',
-  'rota', 'aciertos', 'victorias', 'desde', 'juego', 'ronda', 'restan', 'ultima', 'partida', 'empates', 'puntos', 'campeon']
+  'rota', 'aciertos', 'victorias', 'desde', 'juego', 'ronda', 'restan', 'ultima', 'partida', 'empates', 'puntos', 'campeon',
+  'bolas', 'llevados', 'faltan']
 // Datos que hablan del jugador aludido: sin su nombre en la frase no se sabría de quién son.
-const PROPIOS = ['ventaja', 'perseguidor', 'distancia', 'racha', 'malas', 'rota', 'aciertos', 'victorias', 'desde', 'puntos']
+const PROPIOS = ['ventaja', 'perseguidor', 'distancia', 'racha', 'malas', 'rota', 'aciertos', 'victorias', 'desde', 'puntos', 'llevados', 'faltan']
 const marcadores = texto => [...texto.matchAll(/\{([a-z]+)\}/g)].map(([, clave]) => clave)
 
 // Aleatorio sembrado: la misma semilla da siempre la misma noche.
@@ -257,4 +258,31 @@ test('el presentador usa la frase aportada y, con un banco inyectado o generador
   soloBanco.decir('empate')
   assert.equal(soloBanco.mensajes[0].texto, 'Del banco')
   assert.equal(soloBanco.motor.aportar({ tipo: 'empate', texto: 'No hay quien la reciba.' }), false)
+})
+
+test('los comentarios del bingo cuentan el cartón de verdad y van sin arranque ni remate, para decirlos en voz alta', () => {
+  const generador = crearGenerador({ aleatorio: sembrado(5) })
+  const perfiles = [{ id: 'leire', nombre: 'Leire', puntos: 0 }, { id: 'amets', nombre: 'Amets', puntos: 0 }]
+  const vistos = new Set()
+  for (const tipo of ['bingo-va-ganando', 'bingo-va-perdiendo', 'bingo-falta-una']) {
+    const propios = piezas.nucleos[tipo].map(({ texto }) => texto)
+    for (let i = 0; i < 30; i++) {
+      const datos = { bolas: 12, llevados: 7, faltan: tipo === 'bingo-falta-una' ? 1 : 2 }
+      // Cuando todos sus núcleos son recientes no compone nada y el presentador tira del banco.
+      const texto = generador.generar(tipo, { jugadorId: 'leire', perfiles, datos })?.texto
+      if (!texto) continue
+      vistos.add(texto)
+      assert.doesNotMatch(texto, /[{}]|undefined/)
+      assert.ok(texto.length <= 75, texto)
+      // Solo el núcleo: tiene que coincidir con una plantilla una vez puestos los datos.
+      const plantilla = propios.find(nucleo => nucleo
+        .replace('{nombre}', 'Leire').replace('{bolas}', '12 bolas').replace('{llevados}', '7 números')
+        .replace('{faltan}', datos.faltan === 1 ? '1 número' : '2 números') === texto)
+      assert.ok(plantilla, texto)
+    }
+  }
+  assert.ok(vistos.size >= 18, `solo ${vistos.size} frases distintas`)
+  assert.ok(vistos.has('Han salido 12 bolas y Leire ya tiene 7 números. ¡Casi nada!'))
+  // Sin datos del cartón solo valen los núcleos que no los piden.
+  assert.equal(generador.generar('bingo-va-ganando', { perfiles }), undefined)
 })

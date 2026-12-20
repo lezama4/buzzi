@@ -9,6 +9,10 @@ const LIMITE_COLA = 24
 const PRIORIDAD = { alta: 2, normal: 1, baja: 0 }
 const CHARLA = { poco: 0.25, normal: 0.5, mucho: 0.85 }
 const CON_RIMA = new Set(['inicio', 'va-ganando', 'podio'])
+// Momentos del bingo con rimas hechas para cada nombre (frases/rimas-bingo.json).
+// En la línea y en el bingo siempre se nombra a quien canta; en las calmas se alternan con los chistes.
+const NOMBRA_SIEMPRE = new Set(['linea', 'bingo'])
+const CHISTES = { aburrimiento: 'chistes', pausa: 'chistes', 'bingo-calma': 'bingo-calma' }
 const CELEBRAR = new Set(['podio', 'racha-buena', 'remontada', 'acierto-espectacular'])
 const MARCADOR = /\{([a-z]+)\}/g
 const coleccion = tipo => `presentador:${tipo}`
@@ -44,6 +48,8 @@ export function crearPresentador({
 } = {}) {
   const compositor = generador === undefined ? (banco ? null : crearGenerador({ aleatorio })) : generador
   const cola = []
+  // Cantes ya dichos de cada bola, del más antiguo al más reciente, para reciclar cuando se agotan.
+  const cantados = new Map()
   const menciones = new Map()
   const colecciones = new Set()
   const probabilidadBaja = Object.hasOwn(CHARLA, charla) ? CHARLA[charla] : CHARLA.normal
@@ -68,11 +74,16 @@ export function crearPresentador({
   function prepararContenido() {
     if (cargado) return true
     return usarDatos(() => {
-      const { rimas = {}, ...frases } = banco ?? cargarBanco()
+      const { rimas = {}, 'rimas-bingo': rimasBingo = {}, ...frases } = banco ?? cargarBanco()
       // Sin directorio explícito se usa el de datos del servidor (BUZZI_DATOS o saves/).
       contenido ??= crearContenido({ perfilHistorial, aleatorio, dirSaves: dirDatos })
       for (const [tipo, elementos] of Object.entries(frases)) cargar(tipo, elementos)
-      cargar('numero', cantes.map((texto, indice) => ({ texto, numero: indice + 1 })))
+      cargar('numero', cantes.flatMap((textos, indice) => textos.map(texto => ({ texto, numero: indice + 1 }))))
+      for (const [momento, porPerfil] of Object.entries(rimasBingo)) {
+        for (const [id, textos] of Object.entries(porPerfil)) {
+          cargar(`rima:${momento}:${id}`, textos.map(texto => ({ texto, tono: 'rima' })))
+        }
+      }
       for (const [id, textos] of Object.entries(rimas)) {
         cargar(`rima:${id}`, textos.map(texto => ({ texto, tono: 'rima' })))
       }
@@ -131,7 +142,7 @@ export function crearPresentador({
   function seleccionar({ tipo, jugadorId, datos }) {
     const perfiles = jugadores()
     const perfil = perfiles.find(jugador => jugador.id === jugadorId)
-    const mencionar = admiteMencion(jugadorId, perfiles)
+    const mencionar = (NOMBRA_SIEMPRE.has(tipo) && Boolean(perfil)) || admiteMencion(jugadorId, perfiles)
     const valores = {
       nombre: mencionar || !jugadorId ? perfil?.nombre ?? datos.nombre : undefined,
       rival: perfiles.find(jugador => jugador.id === (datos.rivalId ?? datos.rival))?.nombre ?? datos.rival,
@@ -140,10 +151,14 @@ export function crearPresentador({
     }
     const filtro = ({ texto }) => [...texto.matchAll(MARCADOR)].every(([, clave]) =>
       Object.hasOwn(valores, clave) && tieneValor(valores[clave]))
+    const rimaPropia = `rima:${tipo}:${jugadorId}`
+    const propia = mencionar && colecciones.has(coleccion(rimaPropia)) &&
+      (NOMBRA_SIEMPRE.has(tipo) || aleatorio() < 0.5) && elegir(rimaPropia, filtro)
     const rimar = tipo === 'bingo' || (CON_RIMA.has(tipo) && aleatorio() < 0.2)
-    const rima = mencionar && rimar && elegir(`rima:${jugadorId}`, filtro)
-    const chiste = (tipo === 'aburrimiento' || tipo === 'pausa') && elegir('chistes', filtro)
-    const tipoBanco = tipo === 'bingo' ? 'acierto-espectacular' : tipo
+    const rima = propia || (mencionar && rimar && elegir(`rima:${jugadorId}`, filtro))
+    const chiste = !rima && Object.hasOwn(CHISTES, tipo) && elegir(CHISTES[tipo], filtro)
+    // Sin banco propio del bingo (bancos antiguos o inyectados), el bingo se celebra como un gran acierto.
+    const tipoBanco = tipo === 'bingo' && !colecciones.has(coleccion('bingo')) ? 'acierto-espectacular' : tipo
     const generada = !rima && !chiste && generar(tipoBanco, { jugadorId, mencionar, perfiles, datos, partida: partida() })
     const seleccion = rima || chiste || generada || elegir(tipoBanco, filtro)
     if (!seleccion) return undefined
@@ -186,20 +201,31 @@ export function crearPresentador({
     }
   }
 
+  // Cante de una bola: primero los que no se han oído esta noche; agotados, vuelve el más antiguo.
+  function cante(numero) {
+    const clave = coleccion('numero')
+    const dichos = cantados.get(numero) ?? []
+    cantados.set(numero, dichos)
+    const nuevo = prepararContenido() && contenido.elegir(clave, 1, { filtro: frase => frase.numero === numero })[0]
+    // Si el historial no se puede guardar, el cante se dice igual: nunca sale una bola sin rima.
+    if (nuevo) usarDatos(() => contenido.mostrado(clave, nuevo.id))
+    const texto = nuevo?.texto ?? cantes[numero - 1].find(candidato => !dichos.includes(candidato)) ?? dichos[0]
+    const repetido = dichos.indexOf(texto)
+    if (repetido >= 0) dichos.splice(repetido, 1)
+    dichos.push(texto)
+    return texto
+  }
+
   function decir(tipo, opciones) {
     const { jugadorId, datos = {}, prioridad = 'normal' } = opciones ?? {}
     const t = ahora()
     // El bombo puede ir más rápido que la cola de comentarios. Nunca anunciar la bola anterior.
     if (tipo === 'numero' && Number.isInteger(datos.numero) && datos.numero >= 1 && datos.numero <= cantes.length) {
-      const clave = coleccion(tipo)
-      const rima = prepararContenido() && contenido.elegir(clave, 1, { filtro: f => f.numero === datos.numero })[0]
-      const remate = rima && usarDatos(() => {
-        contenido.mostrado(clave, rima.id)
-        return rima.texto
-      })
-      const voz = '¡El ' + datos.numero + '!' + (remate ? ' ' + remate : '')
+      const voz = '¡El ' + datos.numero + '! ' + cante(datos.numero)
       disponibleDesde = t + 2400
-      eventoHost(EV.PRESENTADOR, { animacion: 'hablar', voz, numero: datos.numero })
+      // `siguiente`: cuánto falta para la próxima bola; la tele lo usa para no pisar su canto con un comentario.
+      const siguiente = Number.isFinite(datos.siguiente) && datos.siguiente > 0 ? { siguiente: datos.siguiente } : {}
+      eventoHost(EV.PRESENTADOR, { animacion: 'hablar', voz, numero: datos.numero, ...siguiente })
       return
     }
     if (prioridad === 'silencio') {
@@ -210,6 +236,11 @@ export function crearPresentador({
       return
     }
     if (typeof tipo !== 'string' || !Object.hasOwn(PRIORIDAD, prioridad)) return
+    // Con el bingo cantado, lo que quedaba por comentar ya es viejo y la celebración no espera turno.
+    if (tipo === 'bingo') {
+      cola.length = 0
+      disponibleDesde = -Infinity
+    }
     // El generador apunta lo ocurrido aunque después no se comente.
     compositor?.anotar(tipo, jugadorId, jugadores())
     if (prioridad === 'baja' && aleatorio() >= probabilidadBaja) return

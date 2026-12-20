@@ -1,0 +1,83 @@
+{
+  "linea": {
+    "atxitxe": [
+      "¡Línea para Atxitxe! Y no es ningún chiste.",
+      "¡Canta línea Atxitxe! Que nadie se despiste.",
+      "¡Fila completa, Atxitxe! El bombo ni se resiste."
+    ],
+    "leire": [
+      "¡Línea para Leire! Ha llegado como un cohete.",
+      "¡Canta línea Leire! El bombo no le miente.",
+      "¡Fila de Leire! Qué bien suena y qué bien se siente."
+    ],
+    "belen": [
+      "¡Línea para Belén! ¡Qué bien, qué bien!",
+      "¡Canta línea Belén! Va más rápida que un tren.",
+      "¡Fila completa, Belén! Y el bombo dice: amén."
+    ],
+    "amets": [
+      "¡Línea para Amets! ¡Una, dos y tres!",
+      "¡Canta línea Amets! El bombo baila con los pies.",
+      "¡Fila completa, Amets! Ahora el cartón, de una vez."
+    ],
+    "koldobika": [
+      "¡Línea para Koldobika! ¡Esa fila no se complica!",
+      "¡Canta línea Koldobika! El bombo lo certifica.",
+      "¡Fila de Koldobika! La emoción se multiplica."
+    ]
+  },
+  "bingo": {
+    "atxitxe": [
+      "¡Bingo de Atxitxe! Esto sí que no es un chiste.",
+      "¡Gana Atxitxe! El confeti cae y nadie está triste.",
+      "¡Bingo para Atxitxe! El bombo insiste: ¡qué bien lo hiciste!"
+    ],
+    "leire": [
+      "¡Bingo de Leire! ¡Que lo sepa toda la gente!",
+      "¡Cartón lleno, Leire! El bombo aplaude, sonriente.",
+      "¡Gana Leire! Un bingo así se celebra siempre."
+    ],
+    "belen": [
+      "¡Bingo de Belén! ¡Un aplauso, y otros cien!",
+      "¡Cartón lleno, Belén! Ha llegado la primera al andén.",
+      "¡Gana Belén! Y el confeti también."
+    ],
+    "amets": [
+      "¡Bingo de Amets! ¡Dilo otra vez!",
+      "¡Cartón lleno, Amets! Lo ha puesto todo del revés.",
+      "¡Gana Amets! Más rápido que un pez."
+    ],
+    "koldobika": [
+      "¡Bingo de Koldobika! ¡El bombo lo publica!",
+      "¡Cartón lleno, Koldobika! Y nadie se lo explica.",
+      "¡Gana Koldobika! ¡Menuda fiesta, qué risa!"
+    ]
+  },
+  "bingo-calma": {
+    "atxitxe": [
+      "Mira el cartón Atxitxe, a ver si el bombo le cuenta un chiste.",
+      "Tranquilidad, Atxitxe: quien espera su bola nunca está triste.",
+      "Que Atxitxe no se despiste: la bola buena existe."
+    ],
+    "leire": [
+      "Leire mira el cartón como quien mira un billete.",
+      "Ojo con Leire, que tacha y calla, prudente.",
+      "El bombo gira y Leire espera, paciente."
+    ],
+    "belen": [
+      "Belén mira su cartón; el cartón la mira también.",
+      "¿Quién tacha con calma? Belén, que va en su tren.",
+      "Belén espera su bola: llegará en un santiamén."
+    ],
+    "amets": [
+      "Amets mira el bombo y el bombo a Amets: ¿quién gana esta vez?",
+      "Calma, Amets: la bola buena llega después.",
+      "¿Quién vigila el cartón? Amets, de la cabeza a los pies."
+    ],
+    "koldobika": [
+      "Koldobika mira el cartón y el cartón no se explica.",
+      "Paciencia, Koldobika: la bola buena no tiene prisa.",
+      "El bombo da vueltas y Koldobika sonríe: ¡qué risa!"
+    ]
+  }
+}

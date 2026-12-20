@@ -302,6 +302,24 @@ export function validarFrasesVoces(lista) {
   })
 }
 
+// Cantes del bingo: una lista por bola (1-90) con al menos tres remates cortos y ninguno repetido.
+export function validarCantes(lista) {
+  if (!Array.isArray(lista) || lista.length !== 90) return ['debe tener una lista de cantes por cada una de las 90 bolas']
+  const errores = []
+  const vistos = new Set()
+  lista.forEach((cantes, indice) => {
+    const bola = `[bola ${indice + 1}]`
+    if (!Array.isArray(cantes) || cantes.length < 3) return errores.push(`${bola}: necesita al menos 3 cantes`)
+    for (const cante of cantes) {
+      if (!esTexto(cante)) errores.push(`${bola}: hay un cante vacío`)
+      else if (cante.length >= 60) errores.push(`${bola}: cante demasiado largo: ${cante}`)
+      else if (vistos.has(normalizar(cante))) errores.push(`${bola}: cante repetido: ${cante}`)
+      else vistos.add(normalizar(cante))
+    }
+  })
+  return errores
+}
+
 export const VALIDADORES = {
   'dibujo-a-ciegas/cosas.json': validarCosasDibujo,
   'dibujo-a-ciegas/demo.json': validarCosasDibujo,
@@ -422,6 +440,8 @@ export function validarTodo(raiz = process.cwd()) {
       }
     }
   }
+  const cantes = 'apps/bingo/presentador/cantes.json'
+  if (existsSync(join(raiz, cantes))) revisar(cantes, validarCantes)
   return { errores, revisados, avisos, correctos }
 }
 

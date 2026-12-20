@@ -1,0 +1,6 @@
+[
+  {"texto": "Premio Voz de Ensayo para {nombre}: ¡cantar, canta!", "tono": "burla"},
+  {"texto": "El premio al canto más creativo es para {nombre}.", "tono": "chiste"},
+  {"texto": "Medalla Falsa Alarma para {nombre}. ¡Qué emoción nos diste!", "tono": "burla"},
+  {"texto": "Premio Gallo Madrugador para {nombre}: cantó antes de hora.", "tono": "burla"}
+]
