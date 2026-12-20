@@ -184,7 +184,7 @@ export default class SeAcercaMas extends JuegoBase {
     if (this.puedeEstimar(this.ctx.ahora()) && this.participantes.has(id)) {
       const texto = this.invalidos.has(id) ? 'Escribe solo un número, con hasta dos decimales.' : this.dato.pregunta
       return { mando: {
-        modo: MANDO.ESCRIBIR, titulo: 'Tu estimación · ' + this.dato.unidad, texto,
+        modo: MANDO.ESCRIBIR, titulo: 'Tu número · ' + this.dato.unidad, texto,
         hecho: this.envios.has(id), sugerencias: [...this.sugerencias], maxLength: MAX_TEXTO,
       } }
     }

@@ -50,7 +50,7 @@ export function textoPlanBuzzi(plan, rapida) {
     }
     if (restante > 1) mensajes.push(nombre + ': quedan ' + restante + ' cosas nuevas: no llega para dos partidas.')
     else if (restante === 1) mensajes.push(nombre + ': solo le queda una cosa nueva.')
-    else mensajes.push(nombre + ': Sin contenido nuevo.' + (rapida ? ' No saldrá en la partida rápida.' : ' Elige otro minijuego.'))
+    else mensajes.push(nombre + ': ya no le quedan cosas nuevas.' + (rapida ? ' No saldrá en la partida rápida.' : ' Elige otro minijuego.'))
   }
   return mensajes.join(' ')
 }

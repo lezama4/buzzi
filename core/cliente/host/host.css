@@ -53,7 +53,17 @@ body {
 #nombre-plataforma { display: block; color: var(--suave); font-size: var(--tam-pequeno); letter-spacing: .12em; text-transform: uppercase; }
 #nombre-juego { white-space: nowrap; letter-spacing: .01em; }
 .cabecera > div:first-child { min-width: 0; }
-#conexion { grid-row: 2; margin: 0; }
+/* Aviso flotante sobre el pie: si ocupara una fila, con el menú lleno la tele tendría barra de scroll. */
+#conexion {
+  position: absolute;
+  z-index: 5;
+  inset: auto clamp(1.25rem, 3vw, 4rem) clamp(0.75rem, 2vh, 1.5rem);
+  margin: 0;
+  padding: .3em .7em;
+  border: 2px solid var(--borde);
+  border-radius: .5em;
+  background: var(--panel);
+}
 #conexion:empty { display: none; }
 h1, h2 {
   margin: 0;

@@ -24,7 +24,7 @@ export function crearApp(id, { nombre, raiz = process.cwd() } = {}) {
     acciones: { accion: { normal: 'boton', sencillo: 'boton', movimiento: 'boton' } },
     explicacion: ['Mira la tele para descubrir cómo jugar.', 'Usa tu mando para participar.'],
     explicacion_corta: 'Mira la tele y prepara tu mando.',
-    frase_mando: 'Mira la tele y pulsa «Entendido» para empezar.',
+    frase_mando: 'Mira la tele y pulsa «¡Entendido!» para empezar.',
   }
   writeFileSync(join(directorio, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' })
   writeFileSync(join(directorio, 'server.js'), `import JuegoBase from '../../core/compartido/JuegoBase.js'

@@ -359,7 +359,7 @@ export default class Duelo extends JuegoBase {
 
   getPlayerState(id) {
     const equipo = this.equipoDe(id)
-    let mando = { modo: MANDO.ESPERA, texto: 'Mira la tele; puedes repasar tus descartes.' }
+    let mando = { modo: MANDO.ESPERA, texto: 'Mira la tele; puedes repasar tus caras tumbadas.' }
     if (!equipo) return { mando: { modo: MANDO.ESPERA, texto: 'Mira la partida en la tele.' } }
     // No se registra un tablero si la partida se cancela antes de publicar el primer mando.
     this.fijarTablero()
@@ -379,11 +379,11 @@ export default class Duelo extends JuegoBase {
     } else if (responde) {
       mando = {
         modo: MANDO.VOTAR, titulo: 'Responde sí o no',
-        texto: this.aviso === id ? 'Revisa tu personaje y responde otra vez.' : this.enCurso?.etiqueta ?? 'Escucha al otro equipo.',
+        texto: this.aviso === id ? 'Revisa tu personaje y responde otra vez.' : this.enCurso?.etiqueta ?? 'Escucha al rival.',
         opciones: [cartel(SI, 'Sí'), cartel(NO, 'No')],
       }
     } else if (this.etapa === 'resolver') {
-      mando = { modo: MANDO.ESPERA, texto: this.ganador === equipo ? '¡Ganaste!' : this.ganador ? 'Ganó el otro lado.' : '¡Empate!' }
+      mando = { modo: MANDO.ESPERA, texto: this.ganador === equipo ? '¡Ganaste!' : this.ganador ? 'Ganó el rival.' : '¡Empate!' }
     }
     return { fase: this.fase, mando, estado: {
       equipo: equipo.nombre, etapa: this.etapa, segundos: this.segundos, puedeAdivinar: pregunta,

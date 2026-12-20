@@ -164,7 +164,7 @@ export default class Semaforo extends JuegoBase {
     if (pulsacion?.enRojo) return { mando: { modo: MANDO.BLOQUEADO, texto: '¡Pulsaste en rojo!' } }
     if (pulsacion) {
       // El shell muestra el título en lugar del texto cuando la respuesta ya está hecha.
-      const texto = `Tu tiempo: ${pulsacion.ms} ms`
+      const texto = `Tardaste ${(pulsacion.ms / 1000).toFixed(2).replace('.', ',')} s`
       return { mando: { modo: MANDO.ESPERA, texto, titulo: texto, hecho: true } }
     }
     return { mando: { modo: MANDO.PULSADOR, texto: this.luz === 'rojo' ? '¡Espera al verde!' : '¡PULSA!' } }
