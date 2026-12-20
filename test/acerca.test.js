@@ -101,7 +101,7 @@ test('distancias decimales equidistantes comparten puesto y ambos reciben 100 pu
   const p = preparar()
   p.enviar('p0', '49.90')
   p.enviar('p1', '50,10')
-  p.enviar('p2', '47,50')
+  p.enviar('p2', '40')
   const revelado = p.host()
   assert.equal(revelado.fase, 'revelar')
   assert.equal(revelado.respuesta, 50)
@@ -109,7 +109,7 @@ test('distancias decimales equidistantes comparten puesto y ambos reciben 100 pu
   assert.deepEqual(revelado.resultados, [
     { id: 'p0', estimacion: 49.9, distancia: .1, puesto: 1, puntos: 100 },
     { id: 'p1', estimacion: 50.1, distancia: .1, puesto: 1, puntos: 100 },
-    { id: 'p2', estimacion: 47.5, distancia: 2.5, puesto: 3, puntos: 0 },
+    { id: 'p2', estimacion: 40, distancia: 10, puesto: 3, puntos: 0 },
   ])
   p.enviar('p2', '50')
   p.avanzar(5999)
@@ -118,6 +118,15 @@ test('distancias decimales equidistantes comparten puesto y ambos reciben 100 pu
   assert.equal(p.host().ronda, 2)
   assert.equal(p.mando('p0').hecho, false)
   assert.equal(p.mando('p0').titulo, 'Tu estimación · fichas')
+})
+
+test('quien se queda a un 10 % de la cifra comparte el primer puesto sin el bono de exacto', () => {
+  const p = preparar()
+  p.enviar('p0', '50')
+  p.enviar('p1', '45')
+  p.enviar('p2', '56')
+  assert.deepEqual(p.host().resultados.map(({ id, puesto, puntos }) => [id, puesto, puntos]),
+    [['p0', 1, 150], ['p1', 1, 100], ['p2', 3, 0]])
 })
 
 test('juega en solitario: valida formato, premia un exacto y no da puntos por omisión', () => {

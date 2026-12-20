@@ -12,11 +12,11 @@
   "icono": "📊",
   "frase_mando": "Elige de menor a mayor.",
   "explicacion": [
-    "Ordena cuatro cantidades de menor a mayor.",
+    "Mira los dibujos de las cuatro tarjetas y ordénalas de menos a más. No hay que hacer cuentas.",
     "Usa los colores para escoger una a una."
   ],
   "explicacion_corta": "Elige de menor a mayor.",
-  "consejo_nino": "Cuenta con calma: puedes hacerlo.",
+  "consejo_nino": "Empieza por la tarjeta que tiene menos dibujos.",
   "demo": {
     "segundos": 8
   },

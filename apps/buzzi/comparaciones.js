@@ -1,61 +1,71 @@
-// Cada objeto describe una cantidad exacta construida con grupos iguales.
+// Cada tarjeta enseña dibujos sueltos: se compara a ojo o contando, sin multiplicar ni sumar de cabeza
+// (decisión de Koldo: nada de premiar a quien calcula más rápido).
 export const CATEGORIAS = [
-  { id: 'lapices', pregunta: '¿Qué grupo tiene más lápices?', orden: 'Ordena de menos a más lápices',
-    unidad: 'lápices', icono: '✏️', tipo: 'cantidad' },
-  { id: 'galletas', pregunta: '¿Qué grupo tiene más galletas?', orden: 'Ordena de menos a más galletas',
-    unidad: 'galletas', icono: '🍪', tipo: 'cantidad' },
-  { id: 'figuras', pregunta: '¿Qué grupo tiene más lados?', orden: 'Ordena de menos a más lados',
-    unidad: 'lados', icono: '🔺', tipo: 'figuras' },
-  { id: 'distancias', pregunta: '¿Qué recorrido es más largo?', orden: 'Ordena de menor a mayor distancia',
-    unidad: 'metros', icono: '📏', tipo: 'distancia' },
-  { id: 'duraciones', pregunta: '¿Qué tiempo es mayor?', orden: 'Ordena de menor a mayor duración',
-    unidad: 'minutos', icono: '⏱️', tipo: 'duracion' },
+  { id: 'galletas', unidad: 'galletas', icono: '🍪' },
+  { id: 'lapices', unidad: 'lápices', icono: '✏️' },
+  { id: 'balones', unidad: 'balones', icono: '⚽' },
+  { id: 'estrellas', unidad: 'estrellas', icono: '⭐' },
+  { id: 'ranas', unidad: 'ranas de chocolate', icono: '🐸' },
+  { id: 'escobas', unidad: 'escobas voladoras', icono: '🧹' },
+  { id: 'manzanas', unidad: 'manzanas', icono: '🍎' },
+  { id: 'globos', unidad: 'globos', icono: '🎈' },
 ]
 
-const GRUPOS = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 3], [6, 4], [7, 5], [8, 4]]
-const FIGURAS = [[1, 3], [1, 4], [1, 5], [1, 6], [2, 4], [2, 5], [2, 6], [3, 5]]
-const NOMBRES_FIGURAS = {
-  3: ['triángulo', 'triángulos'], 4: ['cuadrado', 'cuadrados'],
-  5: ['pentágono', 'pentágonos'], 6: ['hexágono', 'hexágonos'],
+const MINIMO = 4
+const MAXIMO = 15
+// Dos de diferencia como poco: se distingue desde el sofá sin contar uno a uno con el dedo.
+const DIFERENCIA = 2
+const POR_CATEGORIA = 8
+// Montoncitos desiguales: así no gana quien solo mira qué fila es más larga.
+const MONTONES = [[3, 2, 4], [2, 4, 3], [4, 3, 2], [2, 3, 2]]
+
+// Todas las selecciones de cuatro cantidades distintas, de menor a mayor y bien separadas.
+function crearSelecciones() {
+  const selecciones = []
+  for (let a = MINIMO; a <= MAXIMO; a++) {
+    for (let b = a + DIFERENCIA; b <= MAXIMO; b++) {
+      for (let c = b + DIFERENCIA; c <= MAXIMO; c++) {
+        for (let d = c + DIFERENCIA; d <= MAXIMO; d++) {
+          selecciones.push([a, b, c, d])
+        }
+      }
+    }
+  }
+  return selecciones
 }
 
-function crearObjeto(categoria, grupos, porGrupo) {
-  let etiqueta
-  if (categoria.tipo === 'figuras') {
-    etiqueta = `${grupos} ${NOMBRES_FIGURAS[porGrupo][grupos === 1 ? 0 : 1]} ${grupos === 1 ? 'separado' : 'separados'}`
-  } else {
-    const envase = categoria.tipo === 'cantidad' ? (grupos === 1 ? 'caja' : 'cajas') : (grupos === 1 ? 'tramo' : 'tramos')
-    etiqueta = `${grupos} ${envase} de ${porGrupo} ${categoria.unidad}`
+// Dibuja la cantidad en montoncitos separados por un hueco ancho (el espacio normal casi no se ve en la tele).
+function dibujar(icono, cantidad, patron) {
+  const montones = []
+  let quedan = cantidad
+  for (let i = 0; quedan > 0; i++) {
+    const tamano = Math.min(quedan, patron[i % patron.length])
+    montones.push(icono.repeat(tamano))
+    quedan -= tamano
   }
-  return { id: `${categoria.id}-${grupos}-${porGrupo}`, etiqueta, grupos, porGrupo,
-    valor: grupos * porGrupo, unidad: categoria.unidad }
+  return montones.join('\u2003')
+}
+
+function crearObjeto(categoria, cantidad, posicion) {
+  return { id: `${categoria.id}-${cantidad}`, etiqueta: dibujar(categoria.icono, cantidad, MONTONES[posicion]),
+    valor: cantidad, unidad: categoria.unidad }
 }
 
 export function crearCombinaciones(juego) {
   if (!['cual-es-mas', 'ordenalos'].includes(juego)) throw new Error('Juego de comparación desconocido')
+  const selecciones = crearSelecciones()
+  // Cada juego recorre selecciones distintas para que no compartan combinaciones.
+  const desplazamiento = juego === 'cual-es-mas' ? 0 : 3
   const combinaciones = []
-  for (const categoria of CATEGORIAS) {
-    const objetos = (categoria.tipo === 'figuras' ? FIGURAS : GRUPOS)
-      .map(([grupos, porGrupo]) => crearObjeto(categoria, grupos, porGrupo))
-    const selecciones = []
-    for (let a = 0; a < 5; a++) {
-      for (let b = a + 1; b < 6; b++) {
-        for (let c = b + 1; c < 7; c++) {
-          for (let d = c + 1; d < 8; d++) {
-            selecciones.push([a, b, c, d])
-          }
-        }
-      }
+  CATEGORIAS.forEach((categoria, numero) => {
+    for (let i = 0; i < POR_CATEGORIA; i++) {
+      const cantidades = selecciones[(i * 19 + numero * 11 + desplazamiento) % selecciones.length]
+      combinaciones.push({ id: `${categoria.id}-${cantidades.join('-')}`,
+        pregunta: juego === 'cual-es-mas' ? `¿Dónde hay más ${categoria.unidad}?` : `Ordena de menos a más ${categoria.unidad}`,
+        icono: categoria.icono, objetos: cantidades.map((cantidad, posicion) => crearObjeto(categoria, cantidad, posicion)),
+        fuente: 'Recuento de los dibujos de cada tarjeta', verificado: true })
     }
-    const desplazamiento = juego === 'cual-es-mas' ? 0 : 1
-    for (let i = 0; i < 8; i++) {
-      const indices = selecciones[(i * 19 + desplazamiento) % selecciones.length]
-      combinaciones.push({ id: `${categoria.id}-${indices.map(indice => indice + 1).join('-')}`,
-        pregunta: juego === 'cual-es-mas' ? categoria.pregunta : categoria.orden,
-        icono: categoria.icono, objetos: indices.map(indice => objetos[indice]),
-        fuente: 'Cálculo aritmético: grupos por cantidad de cada grupo', verificado: true })
-    }
-  }
+  })
   return combinaciones
 }
 

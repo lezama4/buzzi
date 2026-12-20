@@ -57,11 +57,11 @@ test('con 2 personas la cadena tiene dos pasos y llega a la galería', () => {
   assert.equal(entorno.final, 1)
 })
 
-test('el banco conserva 60 frases y el generador reproduce las 81 plantillas de hasta 60 caracteres', async () => {
+test('el banco tiene 84 frases y el generador reproduce las 81 plantillas de hasta 60 caracteres', async () => {
   const banco = nombre => new URL('../apps/buzzi/data/telefono-escacharrado/' + nombre, import.meta.url)
   const frases = JSON.parse(await readFile(banco('frases.json'), 'utf8'))
   const plantillas = JSON.parse(await readFile(banco('plantillas.json'), 'utf8'))
-  assert.equal(new Set(frases.map(({ texto }) => texto)).size, 60)
+  assert.equal(new Set(frases.map(({ texto }) => texto)).size, 84)
   assert.equal(frases[0].texto, 'Un pingüino hace surf en una sopa')
   assert.equal(frases[19].texto, 'Un canguro prepara limonada en el desierto')
   assert.deepEqual(plantillas, generarPlantillas())

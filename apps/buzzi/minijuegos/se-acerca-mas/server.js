@@ -7,6 +7,9 @@ const PRECISION = 100
 const MAX_TEXTO = 9
 const ESTIMAR_MS = 18000
 const REVELAR_MS = 6000
+// Quien se queda a un 10 % de la cifra hace diana: nadie sabe el número exacto y el mando sencillo
+// solo ofrece tres botones, así que acercarse mucho vale lo mismo que clavarlo casi.
+const TOLERANCIA = 0.1
 const ERROR_CPU = { facil: 0.55, normal: 0.33, dificil: 0.18 }
 
 function leerNumero(valor) {
@@ -130,12 +133,15 @@ export default class SeAcercaMas extends JuegoBase {
 
   revelar(ahora) {
     const referencia = this.dato.respuesta * PRECISION
-    const enviados = [...this.envios].map(([id, estimacion]) => ({
-      id, estimacion, distancia: Math.abs(estimacion - referencia),
-    })).sort((a, b) => a.distancia - b.distancia)
+    const margen = Math.round(referencia * TOLERANCIA)
+    const enviados = [...this.envios].map(([id, estimacion]) => {
+      const distancia = Math.abs(estimacion - referencia)
+      // Dentro del margen todos empatan en el primer puesto; la tele sigue enseñando la distancia real.
+      return { id, estimacion, distancia, orden: distancia <= margen ? 0 : distancia }
+    }).sort((a, b) => a.orden - b.orden || a.distancia - b.distancia)
     let puesto = 0
-    this.resultados = enviados.map(({ id, estimacion, distancia }, indice) => {
-      if (indice === 0 || distancia !== enviados[indice - 1].distancia) puesto = indice + 1
+    this.resultados = enviados.map(({ id, estimacion, distancia, orden }, indice) => {
+      if (indice === 0 || orden !== enviados[indice - 1].orden) puesto = indice + 1
       const puntos = puesto === 1 ? 100 + (distancia === 0 ? 50 : 0) : 0
       if (puntos && !this.ctx.opciones.prueba) {
         this.ctx.sumarPuntos(id, puntos, distancia === 0 ? 'Estimación exacta' : 'Estimación más cercana')

@@ -24,32 +24,24 @@ function preparar(t, id, jugadores = [{ id: 'a', conectado: true }], prueba = fa
   return { ctx, registro, servicio, avanzar(juego, ms) { hora += ms; juego.tick(hora) }, ahora: () => hora }
 }
 
-test('generador determinista: cantidades exactas, variables y combinaciones diferentes entre juegos', () => {
+test('generador determinista: dibujos contables, sin cuentas, y combinaciones diferentes entre juegos', () => {
   const bancos = ['cual-es-mas', 'ordenalos'].map(crearCombinaciones)
   assert.deepEqual(bancos[0], crearCombinaciones('cual-es-mas'))
-  assert.deepEqual(bancos.map(banco => banco.length), [40, 40])
+  assert.deepEqual(bancos.map(banco => banco.length), [64, 64])
   const ids = bancos.flat().map(combinacion => combinacion.id)
-  assert.equal(new Set(ids).size, 80)
+  assert.equal(new Set(ids).size, 128)
   for (const combinacion of bancos.flat()) {
     assert.equal(combinacion.verificado, true)
-    assert.ok(combinacion.fuente.includes('aritmético'))
+    assert.ok(combinacion.fuente.includes('Recuento'))
     assert.equal(combinacion.objetos.length, 4)
-    assert.equal(new Set(combinacion.objetos.map(objeto => objeto.valor)).size, 4)
-    assert.ok(new Set(combinacion.objetos.map(objeto => objeto.porGrupo)).size > 1)
+    const valores = combinacion.objetos.map(objeto => objeto.valor).sort((a, b) => a - b)
+    // Se compara a ojo: nunca hay dos tarjetas con menos de dos dibujos de diferencia.
+    for (let i = 1; i < 4; i++) assert.ok(valores[i] - valores[i - 1] >= 2)
     for (const objeto of combinacion.objetos) {
-      assert.equal(objeto.valor, objeto.grupos * objeto.porGrupo)
-      assert.ok(objeto.etiqueta.includes(String(objeto.grupos)))
-      if (objeto.id.startsWith('figuras-')) {
-        const lados = { triángulo: 3, cuadrado: 4, pentágono: 5, hexágono: 6 }
-        const nombre = Object.keys(lados).find(figura => objeto.etiqueta.includes(figura))
-        assert.equal(objeto.porGrupo, lados[nombre])
-      } else assert.ok(objeto.etiqueta.includes(`de ${objeto.porGrupo} ${objeto.unidad}`))
+      // La tarjeta no lleva números ni operaciones: solo los dibujos, y son exactamente los que valen.
+      assert.doesNotMatch(objeto.etiqueta, /\d/u)
+      assert.equal(objeto.etiqueta.split(combinacion.icono).length - 1, objeto.valor)
     }
-  }
-  for (const banco of bancos) {
-    const lapices = banco.filter(c => c.id.startsWith('lapices-'))
-    assert.ok(lapices.some(c => !c.objetos.some(o => o.grupos === 1)))
-    assert.ok(lapices.some(c => !c.objetos.some(o => o.grupos === 2)))
   }
 })
 
@@ -73,12 +65,12 @@ test('diez partidas por juego usan treinta combinaciones distintas y respetan de
       assert.equal(juego.terminado, true)
     }
     assert.equal(vistos.size, 30)
-    assert.equal(p.ctx.contenido.restante('combinaciones'), 10)
+    assert.equal(p.ctx.contenido.restante('combinaciones'), 34)
     const demo = p.servicio.paraMinijuego(id, true)
     const demostracion = demo.elegir('combinaciones', 1)[0]
     assert.equal(demostracion.id, `demo-${id}`)
     demo.mostrado('combinaciones', demostracion.id)
-    assert.equal(p.ctx.contenido.restante('combinaciones'), 10)
+    assert.equal(p.ctx.contenido.restante('combinaciones'), 34)
   }
 })
 

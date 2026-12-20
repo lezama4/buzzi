@@ -42,8 +42,8 @@ export function montar(contenedor) {
 export function demo(contenedor) {
   contenedor.classList.add('compara-demo')
   const vista = montar(contenedor)
-  vista.actualizar({ ronda: 1, total: 1, fase: 'jugando', icono: '🌟', pregunta: '¿Qué grupo tiene más estrellas?',
-    objetos: [{ etiqueta: '1 paquete de 2 estrellas' }, { etiqueta: '2 paquetes de 3 estrellas' },
-      { etiqueta: '3 paquetes de 3 estrellas' }, { etiqueta: '2 paquetes de 5 estrellas' }] })
+  vista.actualizar({ ronda: 1, total: 1, fase: 'jugando', icono: '🌟', pregunta: '¿Dónde hay más estrellas?',
+    objetos: [{ etiqueta: '🌟🌟🌟' }, { etiqueta: '🌟🌟\u2003🌟🌟🌟' },
+      { etiqueta: '🌟🌟🌟🌟\u2003🌟🌟🌟' }, { etiqueta: '🌟🌟\u2003🌟🌟🌟\u2003🌟🌟\u2003🌟🌟' }] })
   return { desmontar() { contenedor.classList.remove('compara-demo'); vista.desmontar() } }
 }

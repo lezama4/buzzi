@@ -338,5 +338,305 @@
       "Un libro",
       "Una cometa"
     ]
+  },
+  {
+    "id": "contestado-35",
+    "pregunta": "¿Qué pizza pediría?",
+    "opciones": [
+      "De jamón y queso",
+      "De cuatro quesos",
+      "Con piña",
+      "De todo un poco"
+    ]
+  },
+  {
+    "id": "contestado-36",
+    "pregunta": "¿Qué haría primero al despertarse?",
+    "opciones": [
+      "Desayunar",
+      "Mirar el móvil",
+      "Quedarse cinco minutos más",
+      "Ducharse"
+    ]
+  },
+  {
+    "id": "contestado-37",
+    "pregunta": "¿Qué se llevaría a la playa?",
+    "opciones": [
+      "Un balón",
+      "Un libro",
+      "Palas",
+      "Un flotador gigante"
+    ]
+  },
+  {
+    "id": "contestado-38",
+    "pregunta": "¿Qué animal de granja cuidaría?",
+    "opciones": [
+      "Gallinas",
+      "Ovejas",
+      "Un burro",
+      "Vacas"
+    ]
+  },
+  {
+    "id": "contestado-39",
+    "pregunta": "¿Qué disfraz elegiría?",
+    "opciones": [
+      "De pirata",
+      "De mago",
+      "De futbolista",
+      "De dinosaurio"
+    ]
+  },
+  {
+    "id": "contestado-40",
+    "pregunta": "¿Qué tarea de casa le gusta menos?",
+    "opciones": [
+      "Barrer",
+      "Sacar la basura",
+      "Tender la ropa",
+      "Hacer la cama"
+    ]
+  },
+  {
+    "id": "contestado-41",
+    "pregunta": "¿Qué merendaría hoy?",
+    "opciones": [
+      "Bocadillo de chocolate",
+      "Fruta",
+      "Galletas con leche",
+      "Bocadillo de jamón"
+    ]
+  },
+  {
+    "id": "contestado-42",
+    "pregunta": "¿Qué asignatura de Hogwarts elegiría?",
+    "opciones": [
+      "Pociones",
+      "Vuelo en escoba",
+      "Hechizos",
+      "Cuidar criaturas mágicas"
+    ]
+  },
+  {
+    "id": "contestado-43",
+    "pregunta": "¿Qué compraría en una tienda de magia?",
+    "opciones": [
+      "Una varita",
+      "Una capa invisible",
+      "Una escoba voladora",
+      "Chuches mágicas"
+    ]
+  },
+  {
+    "id": "contestado-44",
+    "pregunta": "¿Qué mascota llevaría a Hogwarts?",
+    "opciones": [
+      "Una lechuza",
+      "Un gato",
+      "Un sapo",
+      "Una rata"
+    ]
+  },
+  {
+    "id": "contestado-45",
+    "pregunta": "¿Cómo entrenaría para ser más fuerte?",
+    "opciones": [
+      "Corriendo por el monte",
+      "Haciendo flexiones",
+      "Comiendo muchísimo",
+      "Durmiendo la siesta"
+    ]
+  },
+  {
+    "id": "contestado-46",
+    "pregunta": "¿Qué haría con una nube voladora?",
+    "opciones": [
+      "Ir al cole",
+      "Dar la vuelta al mundo",
+      "Echar carreras",
+      "Dormir encima"
+    ]
+  },
+  {
+    "id": "contestado-47",
+    "pregunta": "¿Qué preferiría en un partido?",
+    "opciones": [
+      "Marcar un gol",
+      "Parar un penalti",
+      "Dar el pase de gol",
+      "Ser el árbitro"
+    ]
+  },
+  {
+    "id": "contestado-48",
+    "pregunta": "¿De qué color sería la camiseta de su equipo?",
+    "opciones": [
+      "Roja y blanca",
+      "Azul",
+      "Verde",
+      "De todos los colores"
+    ]
+  },
+  {
+    "id": "contestado-49",
+    "pregunta": "¿Qué haría en el descanso de un partido?",
+    "opciones": [
+      "Comer pipas",
+      "Ir al baño",
+      "Comentar las jugadas",
+      "Un bocadillo"
+    ]
+  },
+  {
+    "id": "contestado-50",
+    "pregunta": "¿Qué pondría en un bocadillo?",
+    "opciones": [
+      "Tortilla",
+      "Jamón",
+      "Chocolate",
+      "Queso"
+    ]
+  },
+  {
+    "id": "contestado-51",
+    "pregunta": "¿Qué juego de mesa elegiría?",
+    "opciones": [
+      "Parchís",
+      "Cartas",
+      "Dominó",
+      "Ajedrez"
+    ]
+  },
+  {
+    "id": "contestado-52",
+    "pregunta": "¿Qué le gustaría encontrar en el buzón?",
+    "opciones": [
+      "Una carta de un amigo",
+      "Un paquete sorpresa",
+      "Una invitación a una fiesta",
+      "Un mapa del tesoro"
+    ]
+  },
+  {
+    "id": "contestado-53",
+    "pregunta": "¿Dónde dormiría una noche?",
+    "opciones": [
+      "En una tienda de campaña",
+      "En un castillo",
+      "En una casa en un árbol",
+      "En un barco"
+    ]
+  },
+  {
+    "id": "contestado-54",
+    "pregunta": "¿Qué haría en la nieve?",
+    "opciones": [
+      "Un muñeco",
+      "Tirarse en trineo",
+      "Guerra de bolas",
+      "Mirarla desde casa"
+    ]
+  },
+  {
+    "id": "contestado-55",
+    "pregunta": "¿Qué prefiere para cenar?",
+    "opciones": [
+      "Tortilla de patatas",
+      "Sopa",
+      "Pasta",
+      "Pescado"
+    ]
+  },
+  {
+    "id": "contestado-56",
+    "pregunta": "¿Qué fruta elegiría?",
+    "opciones": [
+      "Fresas",
+      "Sandía",
+      "Plátano",
+      "Mandarinas"
+    ]
+  },
+  {
+    "id": "contestado-57",
+    "pregunta": "¿Qué haría en un parque de atracciones?",
+    "opciones": [
+      "La montaña rusa",
+      "Los coches de choque",
+      "La noria",
+      "Comer algodón de azúcar"
+    ]
+  },
+  {
+    "id": "contestado-58",
+    "pregunta": "¿Qué inventaría?",
+    "opciones": [
+      "Un robot que recoge",
+      "Una cama que hace los deberes",
+      "Zapatillas voladoras",
+      "Una máquina de pizzas"
+    ]
+  },
+  {
+    "id": "contestado-59",
+    "pregunta": "¿Qué le haría reír más?",
+    "opciones": [
+      "Un chiste malo",
+      "Una caída tonta",
+      "Unas cosquillas",
+      "Una cara rara"
+    ]
+  },
+  {
+    "id": "contestado-60",
+    "pregunta": "¿En qué transporte iría de viaje?",
+    "opciones": [
+      "En tren",
+      "En avión",
+      "En barco",
+      "En autocaravana"
+    ]
+  },
+  {
+    "id": "contestado-61",
+    "pregunta": "¿Qué haría si le tocara un premio?",
+    "opciones": [
+      "Un viaje con toda la familia",
+      "Una fiesta",
+      "Guardarlo en la hucha",
+      "Comprar chuches para todos"
+    ]
+  },
+  {
+    "id": "contestado-62",
+    "pregunta": "¿Qué canción cantaría en un karaoke?",
+    "opciones": [
+      "Una de dibujos",
+      "Una de fiesta",
+      "Una de fútbol",
+      "Una inventada"
+    ]
+  },
+  {
+    "id": "contestado-63",
+    "pregunta": "¿Qué animal le da más risa?",
+    "opciones": [
+      "El pingüino",
+      "El mono",
+      "La cabra",
+      "El pato"
+    ]
+  },
+  {
+    "id": "contestado-64",
+    "pregunta": "¿Qué haría en una tarde sin pantallas?",
+    "opciones": [
+      "Jugar a las cartas",
+      "Salir en bici",
+      "Dibujar",
+      "Cocinar un bizcocho"
+    ]
   }
 ]
