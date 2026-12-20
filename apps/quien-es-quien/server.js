@@ -5,6 +5,10 @@ import { coincide, crearBancoPersonajes, nombrarPersonajes, PREGUNTAS } from './
 const ID = 'quien-es-quien'
 const LIMITES = { preguntar: 15000, responder: 9000, resolver: 4000 }
 const MAX_TURNOS = 24
+// Margen para que vuelva un móvil que se ha quedado sin conexión antes de saltar el turno de su equipo.
+// Si el equipo sigue sin aparecer en sus turnos siguientes, el margen es mínimo: nadie espera por un equipo vacío.
+const AUSENTE_MS = 4000
+const AUSENTE_REPETIDO_MS = 1000
 const PUNTOS = 100
 const SI = 'respuesta:si'
 const NO = 'respuesta:no'
@@ -130,7 +134,7 @@ export default class QuienEsQuien extends JuegoBase {
 
   tick(ahora) {
     if (this.terminado) return
-    if (ahora >= this.hasta) {
+    if (ahora >= this.hasta || this.equipoAusente(ahora)) {
       if (this.etapa === 'resolver') return this.finalizar()
       if (this.etapa === 'responder') {
         const respuesta = this.enCurso ? coincide(this.defensor.secreto, this.enCurso) : null
@@ -142,6 +146,17 @@ export default class QuienEsQuien extends JuegoBase {
     if (segundos === this.segundos) return
     this.segundos = segundos
     this.ctx.actualizar()
+  }
+
+  // ¿Le toca a un equipo sin ningún móvil conectado y ya ha pasado su margen para volver?
+  // Su pregunta se salta y su respuesta la da el servidor, que conoce el personaje.
+  equipoAusente(ahora) {
+    if (this.etapa === 'resolver') return false
+    const equipo = this.etapa === 'responder' ? this.defensor : this.atacante
+    if (this.portavoz(equipo)) return false
+    if (ahora < this.desde + (equipo.ausente ? AUSENTE_REPETIDO_MS : AUSENTE_MS)) return false
+    equipo.ausente = true
+    return true
   }
 
   siguienteTurno(ahora) {
@@ -158,6 +173,8 @@ export default class QuienEsQuien extends JuegoBase {
         !this.ctx.jugadores().some(jugador => jugador.id === id && jugador.conectado)) return
     const equipo = this.equipoDe(id)
     if (!equipo) return
+    // Quien vuelve a jugar recupera el margen completo si se le cae otra vez la conexión.
+    equipo.ausente = false
     const [accion, clave, extra] = valor.split(':')
     if (extra !== undefined) return
     if ((accion === 'descartar' || accion === 'restaurar') && this.porId.has(clave)) {
@@ -170,6 +187,7 @@ export default class QuienEsQuien extends JuegoBase {
     if (this.etapa === 'preguntar' && id === this.portavoz(this.atacante)?.id) {
       if (accion === 'adivinar' && this.porId.has(clave)) {
         const acierto = clave === this.defensor.secreto.id
+        this.ctx.presentador?.(acierto ? 'acierto-espectacular' : 'fallo-tonto', { jugadorId: id, prioridad: 'alta' })
         return this.resolver(acierto ? this.atacante : this.defensor, acierto ? 'acierto' : 'fallo', t)
       }
       if (valor === 'oral' && this.admiteOral()) {

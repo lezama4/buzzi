@@ -3,6 +3,8 @@ import { EV, FASE, INPUT, MANDO } from '../../core/compartido/eventos.js'
 
 const COLORES = ['amarillo', 'azul', 'rojo', 'verde', 'morado', 'naranja']
 const PLAZO = 20000
+// Si a quien le toca se le cae el móvil a mitad de turno, se le espera esto y después se juega por él.
+const AUSENTE_MS = 5000
 const PASILLO = 7
 const PUNTOS_VICTORIA = 100
 
@@ -199,7 +201,11 @@ export default class Parchis extends JuegoBase {
   }
 
   tick(ahora) {
-    if (this.finalizada || ahora < this.hasta) return
+    if (this.finalizada) return
+    const id = this.jugadores[this.turno].id
+    const presente = this.ctx.jugadores().some(jugador => jugador.id === id && (jugador.conectado || jugador.cpu))
+    const ausente = !presente && ahora >= this.hasta - PLAZO + AUSENTE_MS
+    if (ahora < this.hasta && !ausente) return
     if (this.fase === 'tirar') this.tirar()
     else {
       const [movimiento] = this.movimientos()
