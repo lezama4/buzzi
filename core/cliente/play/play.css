@@ -268,6 +268,15 @@ select {
   font-weight: 600;
 }
 
+/* Hasta tres botones por fila («Saltar ronda», «Terminar partida», «Volver al menú») en vez de dos filas. */
+.controles-anfitrion > button {
+  flex: 1 1 28%;
+  min-width: 0;
+  padding: 0.35rem 0.3rem;
+  font-size: 0.95rem;
+  line-height: 1.15;
+}
+
 .controles-anfitrion summary {
   box-sizing: border-box;
   min-height: 2.75rem;
@@ -299,7 +308,8 @@ select {
 }
 #preparacion-anfitrion :is(label, button, select) { min-height: 3rem; }
 #preparacion-anfitrion label { display: flex; align-items: center; gap: 0.3rem; }
-#preparacion-anfitrion input { width: 1.2rem; height: 1.2rem; }
+/* Casilla del tamaño de un dedo (44 px), no de un puntero de ratón. */
+#preparacion-anfitrion input { flex: none; width: 2.75rem; height: 2.75rem; margin: 0; }
 #preparacion-anfitrion select { flex: 1; min-width: 0; padding-inline: 0.35rem; }
 #preparacion-anfitrion .acciones-cpu { display: flex; gap: 0.35rem; margin-block: 0.4rem; }
 #preparacion-anfitrion .acciones-cpu button { flex: 1; }
@@ -340,8 +350,14 @@ select {
 .tarjeta-perfil > span { font-size: 2.4rem; }
 .tarjeta-perfil > small { margin-inline-start: auto; font-size: 1rem; color: #aab4d4; }
 
+/* Dentro de la ficha, a la derecha del nombre: en una fila propia quitaba 52 px a todos los mandos. */
 .mando #cambiar-perfil {
-  align-self: end;
+  flex: none;
+  align-self: center;
+  max-width: 7.5rem;
+  margin-inline-start: auto;
+  padding: 0.3rem 0.6rem;
+  line-height: 1.15;
   min-height: 2.75rem;
   background: transparent;
   border: 2px solid #3a4170;
@@ -366,7 +382,8 @@ select {
 .controles-anfitrion .cruceta button { font-size: 1.35rem; }
 
 .controles-mando .mando-sencillo button {
-  min-height: clamp(9rem, 30svh, 16rem);
+  /* Dos botones de 30svh más una pregunta de cuatro líneas no cabían en 915 px de alto. */
+  min-height: clamp(8rem, 26svh, 16rem);
   width: 100%;
   font-size: clamp(2rem, 9vw, 3.2rem);
 }

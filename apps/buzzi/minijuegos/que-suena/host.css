@@ -37,3 +37,5 @@
   .juego-que-suena [data-sonando="true"] .oido-disco { animation: oido-giro 3s linear infinite; }
   @keyframes oido-giro { to { transform: rotate(360deg); } }
 }
+/* La demostración de la explicación se leía con letra de 17 px: se amplía entera para verla desde el sofá. */
+.juego-que-suena.oido-demo { zoom: 1.1; }

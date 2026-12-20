@@ -23,3 +23,5 @@
 .app-parchis:not(.parchis-demo) .parchis-mensaje { font-size: 2.8vh; }
 .app-parchis:not(.parchis-demo) .parchis-jugadores { width: min(100%, 36rem); }
 .app-parchis:not(.parchis-demo) .parchis-jugador { font-size: 2.6vh; }
+/* La demostración de la explicación se leía con letra de 13 px: se amplía entera para verla desde el sofá. */
+.app-parchis.parchis-demo { zoom: 1.4; }

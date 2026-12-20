@@ -104,3 +104,5 @@
 .app-quien-es-quien:not(.quien-demo) .quien-silueta { height: clamp(1.6rem, 6.2vh, 4.4rem); }
 .app-quien-es-quien:not(.quien-demo) :is(.quien-personas, .quien-contador) { font-size: clamp(.95rem, 2.4vh, 1.7rem); }
 .app-quien-es-quien:not(.quien-demo) :is(.quien-turno, .quien-reloj, .quien-detalle, .quien-publica-ultima) { font-size: clamp(1rem, 2.6vh, 1.9rem); }
+/* La demostración de la explicación se leía con letra de 16 px: se amplía entera para verla desde el sofá. */
+.app-quien-es-quien.quien-demo { zoom: 1.25; }

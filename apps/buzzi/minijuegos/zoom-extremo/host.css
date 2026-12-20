@@ -20,3 +20,5 @@
 .juego-zoom-extremo.zoom-demo .zoom-imagen { font-size: 7vh; }
 .juego-zoom-extremo.zoom-demo .zoom-opcion { font-size: .75rem; padding: .3rem; }
 @media (prefers-reduced-motion: reduce) { .juego-zoom-extremo .zoom-imagen { transition: none; } }
+/* La demostración de la explicación se leía con letra de 12-14 px: se amplía entera para verla desde el sofá. */
+.juego-zoom-extremo.zoom-demo { zoom: 1.5; }

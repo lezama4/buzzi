@@ -13,3 +13,5 @@
 :is(.juego-cual-es-mas,.juego-ordenalos).compara-demo .compara-escena { height: 23vh; padding: .5rem; }
 :is(.juego-cual-es-mas,.juego-ordenalos).compara-demo .compara-pregunta, :is(.juego-cual-es-mas,.juego-ordenalos).compara-demo .compara-opcion { font-size: 1rem; margin: .25rem 0; }
 :is(.juego-cual-es-mas,.juego-ordenalos) .compara-opcion.correcta { outline: .3rem solid #fff4bf; box-shadow: 0 0 1.2rem #ffd86a; }
+/* La demostración de la explicación se leía con letra de 16 px: se amplía entera para verla desde el sofá. */
+:is(.juego-cual-es-mas,.juego-ordenalos).compara-demo { zoom: 1.15; }
