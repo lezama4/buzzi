@@ -158,7 +158,8 @@ export default class IslaQueSeHunde extends JuegoBase {
   getHostState() {
     return {
       fase: this.fase, ronda: this.ronda, segundos: this.segundos,
-      jugadores: this.jugadores.map(jugador => ({ ...jugador })),
+      // `trampa`: quién puede hundir la plataforma iluminada (fantasmas y, en el duelo, heridos).
+      jugadores: this.jugadores.map(jugador => ({ ...jugador, trampa: this.puedeSabotear(jugador) })),
       objetivo: this.objetivo, caida: this.caida, eliminadoId: this.eliminadoId, autorTrampaId: this.autorTrampaId,
     }
   }
