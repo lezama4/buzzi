@@ -109,7 +109,7 @@ Ids fijos: `atxitxe`, `leire`, `belen`, `amets`, `koldobika`. Perfiles iniciales
 
 ```js
 ctx.id, ctx.meta                 // id y manifest/meta
-ctx.memoria                      // Map privado por app y sesión, en memoria; p. ej., cartones de Bingo ya repartidos
+ctx.memoria                      // Map privado por app y sesión (clave → Set de textos o números); va en el checkpoint. P. ej., cartones de Bingo ya repartidos, minijuegos de KabiBuzzi ya explicados
 ctx.opciones                     // { prueba, rondaFinal, modo, numJugadores, ...opciones elegidas por el anfitrión }
 ctx.jugadores()                  // [Jugador] que juegan (copia), incluidas CPU
 ctx.sumarPuntos(id, puntos, motivo?)   // x2 en ronda final, 0 en prueba
@@ -216,6 +216,25 @@ El trazo no se difunde por defecto. El autor recupera su estado en `mando.dibujo
 ## 10. Presentador interactivo [F2 motor]
 
 `ctx.presentador(tipo, { jugadorId, datos, prioridad })`. Tipos comunes: `inicio`, `va-ganando`, `va-perdiendo`, `remontada`, `racha-buena`, `racha-mala`, `casi`, `fallo-tonto`, `acierto-espectacular`, `empate`, `tension`, `aburrimiento`, `final`, `podio`, `bateria-baja`; cada app añade los suyos en `apps/<id>/presentador/`. El motor decide si habla (cola con prioridad, nivel de charla, nunca encima de lo importante, reparto justo, sin repetir frases en la noche) y emite `host:evento` `presentador {animacion, texto, voz, jugadorId}` y, si toca, `jugador:evento` `susurro {texto}`. Frases en `core/presentador/frases/<tipo>.json`: `[{ "texto": "{nombre}, …", "tono": "burla|animo|chiste|rima|dato" }]`. Humor blanco, nunca sobre físico, edad ni temas delicados.
+
+**Generador local** (`core/presentador/generador.js`). Además del banco fijo, el presentador compone frases nuevas: `[arranque] + núcleo + [remate]`. Las piezas están en `core/presentador/piezas.json`: `nucleos.<tipo>` = `[{ "texto", "tono", "si"?: [marcadores exigidos] }]` (mínimo 10 por tipo y al menos uno sin `{nombre}`), y `arranques`/`remates` por ambiente (`bueno`, `malo`, `tenso`, `neutro`). Un núcleo solo se usa si todos sus marcadores tienen valor, así nunca se dice algo que no ha ocurrido. Marcadores: `{nombre}`, `{puntos}`, `{lider}`, `{margen}`, `{ventaja}`, `{perseguidor}`, `{distancia}`, `{igualados}` (marcador); `{racha}`, `{malas}`, `{rota}`, `{aciertos}`, `{victorias}`, `{desde}`, `{campeon}`, `{partida}`, `{empates}` (memoria de la noche); `{juego}`, `{ronda}`, `{restan}`, `{ultima}` (partida); `{bolas}`, `{llevados}`, `{faltan}` (Bingo). Cuanto más avanza la noche, más frases compuestas y menos del banco. Las piezas son neutras en género (los perfiles no lo guardan). Las frases compuestas comparten el historial de la noche: no se repite una frase exacta.
+
+**`datos` que entiende el generador** (todos opcionales; lo que falta descarta los núcleos que lo piden):
+
+| Campo | Significado |
+|---|---|
+| `datos.juego` | Nombre corto del juego o minijuego (≤ 30 caracteres). Si falta, el nombre de la app. |
+| `datos.ronda`, `datos.rondas` | Por dónde va (desde 1) y el total. Dan `{ronda}`, `{restan}` ("quedan 2 rondas") y `{ultima}` ("la última ronda"). |
+| `datos.unidad` | En qué se cuenta lo que queda: `ronda` (por defecto), `vuelta`, `bola`, `ficha` o `tiro`. `{ronda}` ("Ronda 3") solo se rellena con rondas. |
+| `datos.bolas`, `datos.llevados`, `datos.faltan` | Bingo: bolas salidas y números llevados/pendientes del cartón aludido. |
+
+Quién lo envía: KabiBuzzi añade `juego`, `ronda` y `rondas` a todos los eventos de sus minijuegos; Bingo (`unidad: 'bola'`, salidas de total) y Parchís (`'ficha'`, fichas en casa del jugador del turno). Las unidades `vuelta` y `tiro` están listas para las carreras y los Penaltis, que todavía no las envían. Con `ronda > rondas` (muerte súbita) no se dice cuánto queda.
+
+**Frases externas (IA de NaN, aún sin llamada).** `presentador.contexto()` devuelve el resumen de la noche para pedir frases fuera: `{ partidas, eventos, empates, campeon, jugadores: [{ id, nombre, puntos, puesto, racha, aciertos, victorias }] }` (solo nombres y marcador; nunca fotos ni audio). `presentador.aportar({ tipo, texto, jugadorId?, tono? })` entrega una frase: se valida (≤ 110 caracteres, sin `{}<>`), se guardan como mucho 20 y la siguiente frase generada de ese tipo (y de ese jugador, si lo trae) la usa; caduca a los 3 eventos. Si no llega nada, compone el generador local: es el respaldo. Nada de esto bloquea el bucle.
+
+**Memoria de la noche y checkpoint.** El generador recuerda rachas, aciertos, victorias, número de partida, empates y quién ganó la anterior; el motor, cuántas veces ha nombrado a cada uno. `presentador.memoria()` lo exporta y `presentador.restaurar()` lo recupera. `Sesion.memoria()` → `{ copa: { appsJugadas, apps: { <appId>: { <clave>: [valores] } } }, presentador }` va en `sesion.json` (AMPLIACION_03 §B6) en cada punto seguro; al arrancar, `Sesion.restaurarMemoria(checkpoint)` lo valida (apps conocidas, tamaños acotados, solo textos y números) y tolera checkpoints antiguos sin esos campos. Así, tras un reinicio no vuelven las explicaciones largas ya vistas, el Bingo no repite cartones y el presentador sigue la noche.
+
+**Voz de la tele** (`core/cliente/host/voz.js`). Una sola voz local en español (`speechSynthesis`, `localService`); sin ella, solo texto. Dos clases de frase: **anuncio** (explicación de un juego, canto de una bola: `presentador {voz, numero, siguiente}`), que no espera y solo guarda el último, y **comentario** (el `texto` del globo), que va detrás, no empieza si no cabe antes de la siguiente bola (`siguiente` = ms que faltan) y caduca a los 6 s. Un comentario que ya suena no se corta en seco: el anuncio le espera hasta 3 s. Un anuncio que ha esperado se dice en su forma breve (la bola sin su cante). Los comentarios del Bingo se componen sin arranque ni remate para que quepan entre bola y bola.
 
 ## 11. Red, HTTPS y mandos [D5 HTTPS · F9 movimiento y batería]
 

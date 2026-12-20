@@ -51,9 +51,15 @@ con `Math.random`. La demo y la ronda de prueba usan contenido de demostración.
   alternando niveles y usando el otro si se agota uno. Hay 24 partidas completas.
 - **¿Quién es más probable que…?**: 120 frases, cinco por partida, para 24 partidas
   con un mínimo de tres participantes humanos.
-- **Bingo**: un remate por bola del 1 al 90 en `apps/bingo/presentador/cantes.json`.
-  Si ya se usó el remate, se anuncia solo el número. La voz depende de que haya
+- **Bingo**: `apps/bingo/presentador/cantes.json` es una lista de 90 listas, una por
+  bola (la posición 0 es la bola 1), con **al menos 3 cantes** cada una: remates
+  cortos (menos de 60 caracteres), con rima o chiste blanco, y ninguno repetido en
+  todo el archivo (`npm run validar` lo comprueba). La tele dice "¡El N!" y el cante.
+  Primero salen los que no se han oído esa noche; agotados los de una bola, vuelve
+  el más antiguo, así que nunca sale una bola sin cante. La voz depende de que haya
   una voz española local; el texto de la bola no necesita conexión.
+  Los comentarios entre bola y bola salen de `core/presentador/frases/bingo-*.json`
+  y de los núcleos `bingo-*` de `core/presentador/piezas.json` (ARQUITECTURA §10).
 
 Cada minijuego con banco declara `elementosPorPartida`. La preparación avisa
 cuando quedan menos de dos partidas completas. Si se agota, la partida rápida

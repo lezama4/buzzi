@@ -43,7 +43,10 @@ export default class Partida extends JuegoBase {
     Object.assign(this, { sala, registro, partidaRapida, ahora, aleatorio, notificar, eventoHost, eventoJugador })
     this.secuencia = []
     this.indice = -1
-    this.jugados = new Set()
+    // Minijuegos ya explicados esta noche: en la memoria de la sesión, que sobrevive a la partida y al reinicio.
+    const memoria = ctx.memoria ?? new Map()
+    if (!memoria.has('minijuegos')) memoria.set('minijuegos', new Set())
+    this.jugados = memoria.get('minijuegos')
     this.entendidos = new Set()
     this.puntosAntes = new Map()
     this.ronda = null

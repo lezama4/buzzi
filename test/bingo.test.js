@@ -258,7 +258,7 @@ test('el presentador recibe los comentarios del bingo: falta una, nadie la lleva
   otra.juego.comentar(cartonA[7], 1, undefined)
   const mejor = otra.registro.presentador.at(-1)
   assert.equal(mejor.tipo, 'bingo-va-ganando')
-  assert.deepEqual(mejor.opciones, { jugadorId: 'a', prioridad: 'baja', datos: { bolas: 8, llevados: 8, faltan: 1 } })
+  assert.deepEqual(mejor.opciones, { jugadorId: 'a', prioridad: 'baja', datos: { bolas: 8, llevados: 8, faltan: 1, ronda: 8, rondas: 30, unidad: 'bola' } })
   // Nadie la lleva: se comenta con el número de la bola.
   const libre = registro.presentador.find(({ tipo }) => tipo === 'sin-marca')
   if (libre) assert.ok(Number.isInteger(libre.opciones.datos.numero))
