@@ -37,6 +37,10 @@ Cada perfil tiene su tipo de mando. Lo cambia Koldo en el portátil.
   puede jugar inclinando un poquito el móvil. Si el móvil no deja usar los
   sensores, salen las flechas y se juega igual.
 
+**Mientras esperas tu turno**, abajo del móvil salen seis caritas
+(👏 😂 😮 😍 👍 🎉). Toca una y sale en la tele encima de tu sitio. No da ni quita
+puntos: es para animar o para reírse. Como mucho una cada dos segundos.
+
 ## 2. Los juegos grandes
 
 ### 🏆 KabiBuzzi
