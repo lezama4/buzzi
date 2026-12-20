@@ -18,3 +18,5 @@
 .juego-que-ha-contestado.qc-demo .qc-escena { min-height: 0; padding: .5rem; }
 .juego-que-ha-contestado.qc-demo .qc-pregunta { font-size: 1.1rem; }
 .juego-que-ha-contestado.qc-demo .qc-opcion { min-height: 0; font-size: .9rem; }
+/* La demostración de la explicación se leía con letra de 14-18 px: se amplía entera para verla desde el sofá. */
+.juego-que-ha-contestado.qc-demo { zoom: 1.3; }

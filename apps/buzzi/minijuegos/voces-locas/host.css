@@ -50,3 +50,6 @@
 .juego-voces-locas .voces-ganadora { background: #ffd44738; outline: .2rem solid var(--oro); }
 
 .juego-voces-locas.voces-demo .voces-plato { min-height: 0; height: 100%; }
+/* En la demostración el micro gigante hacía la escena tan alta que encogía toda la explicación. */
+.juego-voces-locas.voces-demo .voces-micro { font-size: 8vh; }
+.juego-voces-locas.voces-demo .voces-grande { width: 12vh; font-size: 8vh; }

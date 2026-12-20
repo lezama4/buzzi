@@ -16,3 +16,5 @@
 .juego-dibuja-y-acierta .dibuja-tarjeta span { color: #e4d7bf; }
 .juego-dibuja-y-acierta.dibuja-demo .dibuja-escena { height: 24vh; padding: .5rem; }
 .juego-dibuja-y-acierta.dibuja-demo .dibuja-mensaje { font-size: 1rem; }
+/* La demostración de la explicación se leía con letra de 16 px: se amplía entera para verla desde el sofá. */
+.juego-dibuja-y-acierta.dibuja-demo { zoom: 1.15; }

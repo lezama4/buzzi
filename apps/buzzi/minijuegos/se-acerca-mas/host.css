@@ -221,3 +221,6 @@
 @media (prefers-reduced-motion: reduce) {
   .juego-se-acerca-mas .acerca-pieza { animation: none; }
 }
+/* La demostración de la explicación se leía con letra de 12-15 px: se amplía entera para verla desde el sofá. */
+.juego-se-acerca-mas.acerca-demo { zoom: 1.3; }
+.juego-se-acerca-mas.acerca-demo :is(small, .acerca-pista, .acerca-distancia) { font-size: 1em; }

@@ -8,3 +8,5 @@
 .juego-quien-es-mas-probable .qp-resultado[data-mayoria="true"] { background: #ffca70; color: #261b34; }
 .juego-quien-es-mas-probable.qp-demo .qp-escena { min-height: 0; padding: .5rem; }
 .juego-quien-es-mas-probable.qp-demo .qp-frase, .juego-quien-es-mas-probable.qp-demo .qp-estado { font-size: 1rem; margin: .4rem; }
+/* La demostración de la explicación se leía con letra de 16 px: se amplía entera para verla desde el sofá. */
+.juego-quien-es-mas-probable.qp-demo { zoom: 1.15; }

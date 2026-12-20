@@ -152,3 +152,6 @@
   min-width: 5.5em;
   text-align: end;
 }
+
+/* La demostración usa la escena a tamaño real y era tan alta que encogía toda la explicación. */
+.demo-juego .juego-cuenta-a-ciegas { zoom: .85; }

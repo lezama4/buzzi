@@ -86,16 +86,20 @@ function escenaActual() {
 function ajustarEscena() {
   const escena = vistas[escenaActual()]
   if (!escena || escena.hidden) return
-  for (let intento = 0; intento < 4; intento++) {
-    const sobra = document.documentElement.scrollHeight - window.innerHeight
-    if (sobra <= 1) return
-    const alto = escena.getBoundingClientRect().height
-    const actual = Number(escena.style.zoom) || 1
-    // Por debajo de 0,55 el texto ya no se leería desde el sofá: mejor recortar que encoger más.
-    const nuevo = Math.max(.55, actual * (alto - sobra - 2) / alto)
-    if (nuevo >= actual) return
-    escena.style.zoom = nuevo.toFixed(3)
+  const cabe = () => document.documentElement.scrollHeight - window.innerHeight <= 1
+  if (cabe()) return
+  // Al encoger, la escena gana ancho útil y el texto ocupa menos líneas: el alto no baja en proporción.
+  // Una regla de tres encogía de más (0,76 donde bastaba 0,9); se busca por mitades el mayor tamaño que cabe.
+  // Por debajo de 0,55 el texto ya no se leería desde el sofá: mejor recortar que encoger más.
+  let minimo = .55
+  let maximo = Number(escena.style.zoom) || 1
+  for (let intento = 0; intento < 6; intento++) {
+    const medio = (minimo + maximo) / 2
+    escena.style.zoom = medio.toFixed(3)
+    if (cabe()) minimo = medio
+    else maximo = medio
   }
+  escena.style.zoom = minimo.toFixed(3)
 }
 
 function reiniciarAjuste() {
@@ -704,9 +708,11 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   const desplazarMenu = estado?.fase !== FASE.MENU || estado.seleccion !== nuevoEstado.seleccion || estado.sala !== nuevoEstado.sala
   estado = nuevoEstado
   el('conexion').textContent = ''
-  el('nombre-plataforma').textContent = estado.plataforma
-  el('nombre-juego').textContent = estado.nombreJuego
-  document.title = `${estado.nombreJuego} — ${estado.plataforma}`
+  // La cabecera dice a qué se está jugando (Bingo, Parchís, KabiBuzzi…); sin juego elegido, la plataforma.
+  const enCurso = estado.app?.nombre
+  el('nombre-plataforma').textContent = enCurso ? estado.plataforma : '\u00a0'
+  el('nombre-juego').textContent = enCurso ?? estado.plataforma
+  document.title = enCurso ? `${enCurso} — ${estado.plataforma}` : estado.plataforma
   const { fase, juego } = estado
   // Bingo en pausa o ya cantado: no viene ninguna bola y los comentarios no tienen que hacerle hueco.
   if (estado.app?.id === 'bingo' && (juego?.estado?.pausa || juego?.estado?.ganador)) voz?.sinPlazo()
@@ -734,6 +740,8 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
 })
 // El plató solo cambia de alto cuando algo desborda (mide 100vh como mínimo) o cambia la ventana.
 new ResizeObserver(ajustarEscena).observe(plato)
+// Con la fuente de reserva las líneas son más largas: al llegar la buena se vuelve a medir desde 1.
+document.fonts?.ready.then(reajustarEscena)
 window.addEventListener('resize', reajustarEscena)
 
 socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {

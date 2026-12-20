@@ -140,6 +140,8 @@ footer small { font-size: 1em; }
   gap: .55em;
 }
 .explicacion h2, #entendidos { grid-column: 1 / -1; }
+/* Título algo menor que en la cortinilla: deja sitio a explicaciones largas y a la demostración. */
+.explicacion h2 { font-size: calc(var(--tam-titulo) * .8); }
 .bocadillo {
   position: relative;
   padding: .55em .75em;

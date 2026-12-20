@@ -245,3 +245,6 @@
 /* H16: las fichas de los concursantes y el autor de cada coartada se leían a 15-18 px. */
 .juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-concursantes { font-size: clamp(1rem, 2.4vh, 1.7rem); }
 .juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-autor { font-size: .82em; }
+/* La demostración de la explicación se leía con letra de 11-15 px: se amplía entera para verla desde el sofá. */
+.juego-el-mentiroso.mentiroso-demo { zoom: 1.25; }
+.juego-el-mentiroso.mentiroso-demo :is(small, .mentiroso-autor) { font-size: 1em; }

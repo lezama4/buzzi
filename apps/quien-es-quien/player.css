@@ -31,7 +31,14 @@
 }
 
 .app-quien-es-quien .quien-etiqueta { color: #b6ffe5; }
-.app-quien-es-quien .quien-acciones { position: relative; }
+/* El tablero de caras es largo por diseño: el panel con el botón principal (preguntar, responder,
+   «¡Ya lo sé!») se queda pegado arriba al desplazarse, siempre a la vista. */
+.app-quien-es-quien .quien-acciones {
+  position: sticky;
+  top: .25rem;
+  z-index: 2;
+  box-shadow: 0 .5rem .8rem #0b0e18;
+}
 .app-quien-es-quien .quien-tiempo {
   float: right;
   color: #ffe091;

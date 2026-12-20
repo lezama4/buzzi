@@ -91,3 +91,6 @@
 .juego-tararea .tararea-acierto { background: #43c46366; }
 
 .juego-tararea.tararea-demo .tararea-plato { min-height: 0; height: 100%; }
+/* En la demostración el micro gigante hacía la escena tan alta que encogía toda la explicación. */
+.juego-tararea.tararea-demo .tararea-micro { font-size: 9vh; }
+.juego-tararea.tararea-demo .tararea-nota { font-size: 8vh; }
