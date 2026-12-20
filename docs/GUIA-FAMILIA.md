@@ -33,8 +33,8 @@ Cada perfil tiene su tipo de mando. Lo cambia Koldo en el portátil.
 - **Sencillo**: botones grandes y pocos pasos. Las respuestas salen de una en
   una, con «Elegir» y «Otra opción». En algunos juegos el mando hace cosas
   solo (lo decimos en cada juego).
-- **Movimiento**: igual que el normal, pero en *Equilibrio* y *Caja fuerte* se
-  puede jugar inclinando un poquito el móvil. Si el móvil no deja usar los
+- **Movimiento**: igual que el normal, pero en los juegos de inclinar (como *Equilibrio*,
+  *Caja fuerte* o *Pulso firme*) se juega moviendo un poquito el móvil. Si el móvil no deja usar los
   sensores, salen las flechas y se juega igual.
 
 **Mientras esperas tu turno**, abajo del móvil salen seis caritas
@@ -193,8 +193,8 @@ Una feria con varios puestos. Uno de vosotros (el anfitrión) elige el puesto.
 
 En casi todos, el mando tiene **cuatro botones de colores** (azul, naranja,
 verde y amarillo) con una respuesta en cada uno. Con el **mando sencillo**
-las respuestas salen de una en una. Con el **mando de movimiento** solo
-cambian *Equilibrio* y *Caja fuerte*.
+las respuestas salen de una en una. Con el **mando de movimiento** cambian
+los juegos de inclinar el móvil (lo dice cada juego).
 
 ### Rápidos y de reflejos
 
