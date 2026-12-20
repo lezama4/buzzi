@@ -1,0 +1,84 @@
+.juego-ponlo-asi { text-align: center; }
+
+.juego-ponlo-asi .ponlo-aviso {
+  margin: 0 0 0.2em;
+  font-size: clamp(1.5rem, 4vh, 2.8rem);
+  font-weight: 700;
+  text-shadow: 0 0.07em #13132e;
+}
+
+.juego-ponlo-asi .ponlo-escena:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 0 0.8em;
+  height: 29vh;
+}
+
+.juego-ponlo-asi .ponlo-postura { font-size: clamp(2.4rem, 8vh, 5.6rem); color: #ffe14d; text-shadow: 0 0.06em #13132e; }
+
+/* El móvil: un rectángulo con pantalla. `em` propio para reutilizarlo en grande y en pequeño. */
+.juego-ponlo-asi .ponlo-movil {
+  display: inline-grid;
+  width: 5em;
+  height: 9.4em;
+  padding: 0.7em 0.35em;
+  border-radius: 0.8em;
+  background: #2b3050;
+  box-shadow: 0 0 0 0.18em #aebafa;
+  transition: transform 200ms ease-out;
+}
+.juego-ponlo-asi .ponlo-pantalla { border-radius: 0.3em; background: linear-gradient(160deg, #8fe3ff, #4d7cff); }
+.juego-ponlo-asi .ponlo-grande { font-size: 2.8vh; }
+.juego-ponlo-asi .ponlo-mini { font-size: 0.75vh; }
+
+/* Boca arriba y boca abajo: tumbado en la mesa, visto en perspectiva. */
+.juego-ponlo-asi .ponlo-movil[data-postura="0"],
+.juego-ponlo-asi .ponlo-movil[data-postura="1"] { transform: perspective(40em) rotateX(64deg); }
+/* Boca abajo: se ve la espalda del móvil, con su cámara. */
+.juego-ponlo-asi .ponlo-movil[data-postura="1"] .ponlo-pantalla {
+  background: radial-gradient(circle at 26% 12%, #10122a 0 0.55em, #8d95c4 0.6em 0.8em, transparent 0.85em), #4a5080;
+}
+.juego-ponlo-asi .ponlo-movil[data-postura="3"] { transform: rotate(90deg); }
+.juego-ponlo-asi .ponlo-grande[data-postura="ninguna"] { opacity: 0.25; }
+/* Sin postura conocida no se dibuja móvil en la ficha: un móvil de pie confundiría. */
+.juego-ponlo-asi .ponlo-mini[data-postura="ninguna"] { visibility: hidden; }
+.juego-ponlo-asi .ponlo-grande[data-postura="ninguna"] .ponlo-pantalla { background: #4a5080; }
+
+.juego-ponlo-asi .ponlo-fila {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+  margin-top: 0.4em;
+  font-size: clamp(1rem, 2.5vh, 1.7rem);
+}
+
+.juego-ponlo-asi .ponlo-ficha {
+  --color-jugador: #73b9ff;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 0.6em;
+  min-width: 8.5em;
+  padding: 0.3em 0.6em;
+  border: 0.14em solid color-mix(in srgb, var(--color-jugador) 70%, transparent);
+  border-radius: 0.6em;
+  background: #192450;
+  text-align: start;
+}
+.juego-ponlo-asi .ponlo-ficha .ponlo-mini:not([hidden]) { grid-row: 1 / 3; margin: 0 1.6em; }
+.juego-ponlo-asi .ponlo-marca { color: #d3d9fa; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.juego-ponlo-asi .ponlo-ficha[data-acierto="true"] { background: #1c5236; border-color: #46d369; }
+.juego-ponlo-asi .ponlo-ficha[data-acierto="true"] .ponlo-marca { color: #fff; }
+
+/* Final: lista grande con los puntos de cada uno. */
+.juego-ponlo-asi[data-final="true"] .ponlo-fila { flex-direction: column; align-items: center; font-size: clamp(1.4rem, 4vh, 2.6rem); }
+.juego-ponlo-asi[data-final="true"] .ponlo-ficha { grid-template-columns: 1fr auto; min-width: 16em; }
+
+.juego-ponlo-asi.ponlo-demo .ponlo-aviso { font-size: 1.05em; }
+.juego-ponlo-asi.ponlo-demo .ponlo-escena:not([hidden]) { height: 15vh; }
+.juego-ponlo-asi.ponlo-demo .ponlo-postura { font-size: 1.5em; }
+.juego-ponlo-asi.ponlo-demo .ponlo-grande { font-size: 1.3vh; }
+.juego-ponlo-asi.ponlo-demo .ponlo-fila { font-size: 0.72em; }
+.juego-ponlo-asi.ponlo-demo .ponlo-ficha { min-width: 0; }
