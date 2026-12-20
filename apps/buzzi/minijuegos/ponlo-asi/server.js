@@ -1,9 +1,11 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { POSTURAS } from '../../../../core/compartido/calibracion.js'
 
 // Posturas del móvil. El índice es el valor que viaja en el estado; el mando las detecta con el
 // sensor de gravedad (o con un botón por postura) y solo avisa cuando cambia.
-export const POSTURAS = ['Boca arriba', 'Boca abajo', 'De pie', 'Tumbado']
+export { POSTURAS }
+
 const RONDAS = 8
 const ESPERA_MS = [1500, 3000] // rato de "atentos" antes de cada postura
 const POSTURA_MS = 5000

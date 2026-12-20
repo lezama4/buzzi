@@ -336,6 +336,10 @@ select {
 #perfil-recordado:not(:empty) { margin-block-end: 1rem; }
 #perfil-recordado > p { margin: 0; font-size: 1.35rem; }
 #actualizar-perfiles { margin-block-start: 1rem; width: 100%; }
+/* Enlace discreto a la página de calibración: es para adultos, no debe competir con los perfiles. */
+.probar-movil { display: block; margin-block-start: auto; padding: 1rem 0.6rem 0.6rem; color: #aab4d4; font-size: 1rem; }
+/* Dentro de una partida no se ofrece: salir del mando sería abandonarla. */
+#partida:not([hidden]) ~ .probar-movil { display: none; }
 
 .mando .tarjeta-perfil {
   display: flex;

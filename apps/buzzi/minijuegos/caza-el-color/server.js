@@ -1,24 +1,14 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { COLORES, parecido, tonoDeColor } from '../../../../core/compartido/calibracion.js'
 
-// Colores que se piden: el tono es el ángulo (0..360) en la rueda de color.
-export const COLORES = [
-  { nombre: 'rojo', tono: 0 },
-  { nombre: 'naranja', tono: 28 },
-  { nombre: 'amarillo', tono: 55 },
-  { nombre: 'verde', tono: 120 },
-  { nombre: 'azul', tono: 220 },
-  { nombre: 'morado', tono: 275 },
-  { nombre: 'rosa', tono: 325 },
-]
+// Los colores, sus tolerancias y el cálculo del parecido viven en core/compartido/calibracion.js.
+export { COLORES, parecido, tonoDeColor }
+
 const RONDAS = 3
 const BUSCAR_MS = 28000 // abrir la cámara del móvil y hacer la foto lleva su rato
 const RESULTADO_MS = 6000
 const FINAL_MS = 4000
-// Parecido: cuenta sobre todo el tono; un color apagado o muy oscuro vale menos.
-const TOLERANCIA_TONO = 60 // a 60° de distancia en la rueda el parecido ya es 0
-const VIVEZA_PLENA = 0.45
-const BRILLO_PLENO = 0.35
 // Tonos para quien juega sin cámara: desviaciones (grados) respecto al color pedido. El mejor se
 // queda en un 75 %: con una buena foto se puede sacar más.
 const DESVIOS = [15, 27, 39, 51]
@@ -37,27 +27,6 @@ export function colorDesdeTono(tono, viveza = 0.85, brillo = 0.95) {
     return Math.round(255 * (brillo - brillo * viveza * Math.max(0, Math.min(k, 4 - k, 1))))
   }
   return canal(5) << 16 | canal(3) << 8 | canal(1)
-}
-
-export function tonoDeColor(color) {
-  const [r, g, b] = [color >> 16 & 255, color >> 8 & 255, color & 255].map(canal => canal / 255)
-  const maximo = Math.max(r, g, b)
-  const rango = maximo - Math.min(r, g, b)
-  let tono = 0
-  if (rango > 0) {
-    if (maximo === r) tono = ((g - b) / rango + 6) % 6
-    else if (maximo === g) tono = (b - r) / rango + 2
-    else tono = (r - g) / rango + 4
-  }
-  return { tono: tono * 60, viveza: maximo ? rango / maximo : 0, brillo: maximo }
-}
-
-// Parecido (0..100) entre un color 0xRRGGBB y el tono pedido.
-export function parecido(color, tonoPedido) {
-  const { tono, viveza, brillo } = tonoDeColor(color)
-  const distancia = Math.abs(tono - tonoPedido)
-  const cerca = Math.max(0, 1 - Math.min(distancia, 360 - distancia) / TOLERANCIA_TONO)
-  return Math.round(100 * cerca * Math.min(1, viveza / VIVEZA_PLENA) * Math.min(1, brillo / BRILLO_PLENO))
 }
 
 const css = color => '#' + color.toString(16).padStart(6, '0')

@@ -186,6 +186,83 @@ botón y habla o canta», «Grabar», «Sin micro, solo voto»). Si se ve en cas
 anótalo; el arreglo es de una línea y está pendiente de decisión del
 orquestador.
 
+## 6 bis. Calibrar cada móvil (página «Probar mi móvil»)
+
+Cada móvil tiene un micro y unos sensores distintos. Para no tocar código ni
+leer consolas hay una página de prueba **para adultos** que enseña, en grande y
+con barras, lo que mide el móvil y las mismas rayas (umbrales) que usan los
+minijuegos. No entra en ninguna sala y nada sale del móvil.
+
+Cómo abrirla, en cada móvil y **antes de empezar a jugar**:
+
+1. Escanea el QR de la tele (pantalla del mando, sin elegir perfil todavía) y
+   pulsa abajo **«🔧 Probar mi móvil (para adultos)»**. También vale escribir
+   la dirección del mando terminada en `/play/prueba`.
+2. Mira el cartel de arriba: **🔒 Conexión segura** o **🔓 Sin HTTPS**. Sin
+   HTTPS Chrome no da micro ni sensores (los juegos usan botones) y solo se
+   puede probar la cámara. Anótalo.
+3. Pulsa **«▶ Empezar la prueba»** y acepta el permiso del micro si lo pide.
+   Cada bloque dice su estado: **✅ Funciona**, **⛔ Sin permiso** (candado de
+   la barra de direcciones → Permisos), **🔓 No hay HTTPS** o **❌ No
+   disponible** (el móvil no tiene ese sensor o no da lecturas).
+4. Al terminar pulsa **«⏹ Parar la prueba»** o **«← Volver al mando»**. El
+   micro y los sensores solo están encendidos mientras dura la prueba y se
+   apagan solos al bloquear el móvil o cambiar de pestaña.
+
+Qué mirar y qué apuntar por móvil:
+
+| Bloque | Qué hacer | Qué debe verse | Apunta |
+|---|---|---|---|
+| 🎤 Micro | Callados, con el ruido normal del salón | La barra se queda **a la izquierda de la raya «empieza»** e «inflaría al 0 %» | Nivel en silencio |
+| 🎤 Micro | Hablar normal a un palmo | Sigue sin pasar la raya «empieza» (si la pasa, el globo se inflará solo) | Nivel hablando |
+| 🎤 Micro | «Borrar máximo» y soplar fuerte y de cerca 2 s | La barra llega a la raya «máximo» (inflaría al 100 %) | Máximo visto |
+| 📱 Postura | Dejar el móvil boca arriba, boca abajo, de pie y tumbado de lado | «Tu móvil está:» dice la postura y la barra de ese eje pasa la raya de 7,5 y se pone verde | Posturas que fallan |
+| ↔️ Inclinación | Sentado, sujetar cómodo, «Poner a cero» y girar la muñeca | Quieto marca «mando 0 %»; con un gesto pequeño llega al 100 % (raya de 15°) | Grados cómodos de muñeca |
+| 📷 Cámara | «Hacer foto de cerca» de algo rojo, verde y azul | El cuadro y el nombre coinciden con el color; viveza y brillo pasan su raya | Color que confunde |
+
+**Ajuste del micro de cada móvil (sin tocar código).** Si al soplar fuerte la
+barra no llega a «máximo» (o se pasa con solo hablar): «Borrar máximo», sopla
+fuerte y de cerca 2 segundos y pulsa **«Guardar como ajuste de este móvil»**.
+El móvil guarda un multiplicador (entre ×0,25 y ×4) en su propio Chrome y
+**Infla el globo** lo aplica desde la siguiente partida. Comprueba después que
+en silencio y hablando la barra sigue por debajo de «empieza». «Quitar ajuste»
+lo deja como estaba. El ajuste no viaja al servidor y se pierde si se borran
+los datos de navegación de ese móvil.
+
+| Móvil | HTTPS | Micro: silencio / hablando / soplando | Ajuste guardado (×) | Posturas OK | Grados cómodos | Cámara OK |
+|---|---|---|---|---|---|---|
+| 1 | | | | | | |
+| 2 | | | | | | |
+| 3 | | | | | | |
+| 4 | | | | | | |
+| 5 | | | | | | |
+
+**Si hay que cambiar un valor para todos los móviles**, están todos en un
+único archivo, `core/compartido/calibracion.js`. Lo leen los minijuegos y la
+página de prueba, así que las rayas de la página son siempre las del juego.
+Díselo al orquestador con los números apuntados arriba:
+
+| Constante | Valor | Qué es | Quién la usa | Síntoma para cambiarla |
+|---|---|---|---|---|
+| `SOPLIDO.UMBRAL` | 0,12 | Volumen a partir del que empieza a inflar | Infla el globo | El globo se infla con el ruido del salón → subir; hay que soplar demasiado para que empiece → bajar |
+| `SOPLIDO.TOPE` | 0,5 | Volumen que infla al máximo | Infla el globo | Ningún móvil llega al máximo → bajar |
+| `POSTURA.GRAVEDAD_MINIMA` | 7,5 m/s² | Gravedad sobre un eje para dar la postura por buena (unos 40° de margen) | ¡Ponlo así! | Cuesta que reconozca la postura → bajar; la da por buena a medias → subir |
+| `INCLINAR.GRADOS_MAXIMOS` | 15° | Giro de muñeca que da el 100 % | Equilibrio, Pulso firme, Caja fuerte, Brújula del tesoro, carreras | Hay que girar demasiado → bajar; va muy nervioso → subir |
+| `INCLINAR.ZONA_MUERTA` | 0,12 (±1,8°) | Temblor de la mano que no cuenta | Los mismos | Se mueve solo estando quieto → subir |
+| `INCLINAR.SUAVIZADO` | 0,35 | Cuánto se suaviza el movimiento (0 lento, 1 directo) | Los mismos | Responde tarde → subir; tiembla → bajar |
+| `INCLINAR.UMBRAL` | 0,04 | Cambio mínimo para volver a enviar | Los mismos | Normalmente no se toca |
+| `COLOR.TOLERANCIA_TONO` | 60° | Distancia en la rueda de color a la que el parecido es 0 | Caza el color | Puntúa poco con fotos buenas → subir |
+| `COLOR.VIVEZA_PLENA` | 0,45 | Viveza desde la que el color vale todo | Caza el color | Las fotos salen apagadas y puntúan poco → bajar |
+| `COLOR.BRILLO_PLENO` | 0,35 | Brillo desde el que el color vale todo | Caza el color | Con poca luz puntúa poco → bajar |
+| `COLOR.LADO_FOTO` | 32 | Puntos a los que se reduce la foto | Caza el color | No se toca |
+
+No hay nada que calibrar en el móvil para Ritmo loco (se juega tocando la
+pantalla, no con el micro), Tararea y Voces locas (graban un clip; ver §5) ni
+Brújula del tesoro (no usa la brújula del móvil, sino la inclinación). La
+física de Equilibrio, Pulso firme, Caja fuerte y Brújula (velocidades,
+holguras) se calcula en el servidor, en el `server.js` de cada minijuego, y no
+depende del móvil.
+
 ## 7. Reconexión
 
 | # | Qué probar | Cómo | Resultado | Notas |

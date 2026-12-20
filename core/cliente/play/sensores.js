@@ -3,24 +3,15 @@
 // Chrome únicamente da sensores en contexto seguro (HTTPS o localhost): si no hay, avisa para
 // que el mando pinte flechas.
 import { INPUT } from '../../compartido/eventos.js'
+import { INCLINAR, normalizarInclinacion } from '../../compartido/calibracion.js'
 
-export const GRADOS_MAXIMOS = 15 // con ±15° de muñeca se alcanza el máximo: se juega sentado
-export const ZONA_MUERTA = 0.12 // temblor de la mano: no cuenta
-export const SUAVIZADO = 0.35 // 0..1: cuánto avanza el valor suave hacia la lectura en cada muestra
-export const UMBRAL = 0.04 // cambio mínimo para volver a enviar
+// Los valores que dependen del móvil viven en core/compartido/calibracion.js (los enseña /play/prueba).
+export const { GRADOS_MAXIMOS, ZONA_MUERTA, SUAVIZADO, UMBRAL } = INCLINAR
+export const normalizar = normalizarInclinacion
 export const INTERVALO_MS = 50 // 20 Hz como máximo (el servidor admite 30 acciones por segundo)
 export const ESPERA_SENSORES_MS = 1500
 
-const recortar = (valor, minimo, maximo) => Math.min(maximo, Math.max(minimo, valor))
 const redondear = valor => Math.round(valor * 100) / 100
-
-// Grados respecto a la posición de calma -> -1..1, con zona muerta que no deja un salto al salir de ella.
-export function normalizar(grados) {
-  const valor = recortar(grados / GRADOS_MAXIMOS, -1, 1)
-  const magnitud = Math.abs(valor)
-  if (magnitud <= ZONA_MUERTA) return 0
-  return Math.sign(valor) * (magnitud - ZONA_MUERTA) / (1 - ZONA_MUERTA)
-}
 
 // Lógica pura (sin DOM): recibe lecturas y decide qué enviar. eje: 'mover' | 'girar'.
 export function crearSeguidor({ eje, enviar }) {
