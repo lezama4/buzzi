@@ -346,6 +346,8 @@ export const VALIDADORES = {
   'que-es-esto/elementos.json': validarQueEsEsto,
   'que-es-esto/demo.json': validarQueEsEsto,
   'quien-es-mas-probable/demo.json': validarQuienEsMasProbable,
+  // Las fotos reales están en el directorio de datos; en el repo solo va el ejemplo de la ronda de prueba.
+  'quien-es-el-bebe/demo.json': validarQuienEsMasProbable,
   'quien-es-mas-probable/frases.json': validarQuienEsMasProbable,
   'que-ha-contestado/preguntas.json': validarQueHaContestado,
   'que-ha-contestado/demo.json': validarQueHaContestado,

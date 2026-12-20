@@ -236,13 +236,15 @@ export default class Partida extends JuegoBase {
       if (meta.usa_contenido === false) return true
       const restante = contenido?.restanteMinijuego?.(meta.id) ?? (meta.usa_contenido ? 0 : null)
       if (restante === null || restante >= 2 * (Clase?.elementosPorPartida ?? 1)) return true
-      avisos.push({ id: meta.id, nombre: meta.nombre, restante })
+      const motivo = contenido?.motivoMinijuego?.(meta.id) ?? undefined
+      avisos.push({ id: meta.id, nombre: meta.nombre, restante, ...(motivo ? { motivo } : {}) })
       return restante > 0
     })
     const agotados = avisos.filter(({ restante }) => restante === 0)
     // La rápida puede omitir agotados; una selección explícita no se cambia a escondidas.
     const error = agotados.length && (datos?.modo === 'manual' || !juegos.length)
-      ? 'Sin contenido nuevo: ' + agotados.map(({ nombre }) => nombre).join(', ') + '. Elige otro minijuego.'
+      ? agotados.find(({ motivo }) => motivo)?.motivo ??
+        'Sin contenido nuevo: ' + agotados.map(({ nombre }) => nombre).join(', ') + '. Elige otro minijuego.'
       : null
     return { modo: modoDeJuego(cantidad), juegos: error ? [] : juegos, avisos, error }
   }

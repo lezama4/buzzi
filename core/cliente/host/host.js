@@ -307,6 +307,18 @@ function pintarPreparacion() {
   el('opciones-parchis').hidden = app.id !== 'parchis'
   if (app.id === 'parchis') actualizarParchis(opciones)
   el('opciones-carriles').hidden = app.id !== 'carriles'
+  el('opciones-quien').hidden = app.id !== 'quien-es-quien'
+  if (app.id === 'quien-es-quien' && estado.familia) {
+    const { caras, minimo, conRasgos } = estado.familia
+    const faltan = caras < minimo
+    el('coleccion-quien').value = opciones.coleccion
+    // Sin bastantes fotos la opción se ve, pero no se puede elegir, y se dice cuántas faltan.
+    el('coleccion-quien').querySelector('[value="familia"]').disabled = faltan
+    el('aviso-familia').textContent = faltan
+      ? `Sube al menos ${minimo} fotos de familia (hay ${caras}): en el móvil del anfitrión, «📷 Fotos de familia».`
+      : conRasgos ? `${caras} fotos listas, con rasgos: también vale contra la CPU.`
+        : `${caras} fotos listas. Sin rasgos en todas no se puede jugar contra la CPU.`
+  }
   if (app.id === 'carriles') el('modo-carrera').value = opciones.modoCarrera
   if (app.id === 'bingo') {
     el('bolas-bingo').value = opciones.bolas
@@ -811,6 +823,9 @@ el('por-equipos').addEventListener('change', evento => {
 })
 el('modo-carrera').addEventListener('change', evento => {
   enviarAccion(ACCION.OPCIONES_APP, { modoCarrera: evento.target.value })
+})
+el('coleccion-quien').addEventListener('change', evento => {
+  enviarAccion(ACCION.OPCIONES_APP, { coleccion: evento.target.value })
 })
 el('usar-bomba').addEventListener('change', evento => {
   enviarAccion(ACCION.OPCIONES_APP, { bomba: evento.target.checked })

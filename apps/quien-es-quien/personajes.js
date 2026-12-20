@@ -55,3 +55,21 @@ export const PREGUNTAS = Object.freeze([
 ].map(([id, campo, valor, etiqueta]) => Object.freeze({ id, campo, valor, etiqueta })))
 
 export const coincide = (personaje, pregunta) => personaje.rasgos[pregunta.campo] === pregunta.valor
+
+// Preguntas para la colección «Familia»: los rasgos que el anfitrión puede poner a cada foto
+// (core/compartido/familia.js). Sin rasgos solo se pregunta en voz alta.
+export const PREGUNTAS_FAMILIA = Object.freeze([
+  ['nino', 'nino', true, '¿Es un niño o una niña?'],
+  ['gafas', 'gafas', true, '¿Lleva gafas?'],
+  ['barba', 'barba', true, '¿Tiene barba?'],
+  ['pendiente', 'pendiente', true, '¿Lleva pendientes?'],
+  ['sonrie', 'gesto', 'sonríe', '¿Está sonriendo?'],
+  ['ojos-verdes', 'ojos', 'verdes', '¿Tiene los ojos verdes?'],
+  ['ojos-azules', 'ojos', 'azules', '¿Tiene los ojos azules?'],
+  ['pelo-negro', 'pelo', 'negro', '¿Tiene el pelo negro?'],
+  ['pelo-castano', 'pelo', 'castaño', '¿Tiene el pelo castaño?'],
+  ['pelo-rubio', 'pelo', 'rubio', '¿Tiene el pelo rubio?'],
+  ['pelirrojo', 'pelo', 'pelirrojo', '¿Es pelirrojo?'],
+  ['pelo-blanco', 'pelo', 'blanco', '¿Tiene el pelo blanco?'],
+  ['rizado', 'peinado', 'rizado', '¿Tiene el pelo rizado?'],
+].map(([id, campo, valor, etiqueta]) => Object.freeze({ id, campo, valor, etiqueta })))

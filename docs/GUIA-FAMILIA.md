@@ -77,6 +77,34 @@ Los minijuegos están explicados uno a uno en el apartado 3.
   Lupa y Equipo Faro) y cada turno pregunta una persona distinta.
 - **Niños**: tienen un botón de «Sugerencias de preguntas».
 - **Mando sencillo**: las caras salen más grandes.
+- **Con nuestras caras**: en lugar de los dibujos se puede jugar con fotos de
+  la familia. Al preparar la partida, en «Caras del tablero», elige **«Fotos
+  de familia»** (hacen falta al menos 8 fotos; mira «Fotos de familia» más
+  abajo). Contra la CPU solo se puede si todas las fotos tienen sus rasgos.
+
+### 📷 Fotos de familia
+
+Sirven para dos cosas: jugar a **Quién es quién** con nuestras caras y al
+minijuego **¿Quién es el bebé?** de KabiBuzzi. Las sube **el anfitrión**, con
+calma, antes de jugar (durante una partida no se pueden cambiar).
+
+- **Desde el móvil del anfitrión**: en el menú de juegos, pulsa **«📷 Fotos
+  de familia»**. Toca «Foto», haz la foto con la cámara o elígela de la
+  galería, escribe el nombre y pulsa **«Guardar foto»**. Sale mejor si la cara
+  está en el centro: la foto se recorta cuadrada.
+- **Desde el portátil**: abre en Chrome `http://localhost:3000/familia`. Es
+  la misma pantalla, más cómoda para subir muchas seguidas.
+- **Caras para Quién es quién**: una foto por persona (abuelos, primos, la
+  mascota...). Con **8 caras** ya se puede jugar; caben hasta 24 en el tablero.
+- **Rasgos (opcional)**: marca «Poner rasgos» y di si lleva gafas, de qué
+  color tiene el pelo, etc. Solo hacen falta para jugar contra la CPU.
+- **Fotos de bebé**: en «¿Es una foto de bebé?» elige de quién es (Atxitxe,
+  Leire, Belén, Amets o Koldobika). Con **3 fotos de bebé de 2 personas
+  distintas** aparece el minijuego ¿Quién es el bebé?
+- **Cambiar o borrar**: cada foto tiene sus botones «Cambiar» (nombre, rasgos
+  o de quién es) y «Borrar». Caben 40 fotos en total.
+- **Las fotos no salen de casa**: se guardan solo en el portátil. No van a
+  Internet ni a ninguna otra parte.
 
 ### 🎲 Parchís
 
@@ -344,6 +372,17 @@ cambian *Equilibrio* y *Caja fuerte*.
   que le acierte.
 - Mando: cuatro respuestas de colores. Sencillo: de una en una.
 - Del móvil usa: solo tocar.
+
+**👶 ¿Quién es el bebé?**
+- Qué hay que hacer: en la tele sale una foto de bebé de alguien de la
+  familia, muy borrosa, y poco a poco se ve mejor. Vota de quién es: cuanto
+  antes aciertes, más puntos. Si la foto es tuya, tu móvil te avisa: vota a
+  cualquiera para disimular y ganas puntos por cada uno que falle. Son 3
+  fotos.
+- Mando: un botón por persona. Sencillo: de una en una.
+- Del móvil usa: solo tocar.
+- Solo aparece si el anfitrión ha subido fotos de bebé (mira «Fotos de
+  familia»).
 
 ## 4. Si algo falla
 

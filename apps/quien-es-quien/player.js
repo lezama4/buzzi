@@ -16,7 +16,17 @@ function figura(tipo, atributos) {
   return pieza
 }
 
-export function retrato(personaje) {
+// Las fotos de familia llegan por el socket del mando (nunca por una dirección web) y se pintan al recibirlas.
+function retratoFoto(personaje, pedirFoto) {
+  const foto = document.createElement('img')
+  foto.className = 'quien-foto'
+  foto.alt = ''
+  pedirFoto?.(personaje.id).then(url => { if (url) foto.src = url })
+  return foto
+}
+
+export function retrato(personaje, pedirFoto) {
+  if (personaje.foto) return retratoFoto(personaje, pedirFoto)
   const { rasgos } = personaje
   const fondo = FONDOS[personaje.paleta] ?? FONDOS[0]
   const piel = PIELES[personaje.piel] ?? PIELES[0]
@@ -60,7 +70,9 @@ export function retrato(personaje) {
   return svg
 }
 
-function descripcion({ rasgos }) {
+function descripcion({ rasgos, foto }) {
+  // La foto ya se ve; sus rasgos solo sirven para las preguntas.
+  if (foto) return 'Foto de familia'
   const accesorios = [
     rasgos.gafas ? 'gafas' : 'sin gafas', rasgos.sombrero ? 'sombrero' : 'sin sombrero',
     rasgos.barba ? 'barba' : 'sin barba', rasgos.pendiente ? 'pendiente' : 'sin pendiente',
@@ -97,6 +109,10 @@ const RASGOS_PREGUNTAS = new Map([
   ['pregunta:liso', ['peinado', 'liso']],
   ['pregunta:rizado', ['peinado', 'rizado']],
   ['pregunta:puntas', ['peinado', 'en puntas']],
+  ['pregunta:nino', ['nino', true]],
+  ['pregunta:ojos-azules', ['ojos', 'azules']],
+  ['pregunta:pelo-rubio', ['pelo', 'rubio']],
+  ['pregunta:pelo-blanco', ['pelo', 'blanco']],
 ])
 
 function sugerir(tablero, preguntas) {
@@ -118,7 +134,7 @@ function sugerir(tablero, preguntas) {
   return mejor
 }
 
-export function montar(contenedor, { enviar }) {
+export function montar(contenedor, { enviar, fotoFamilia }) {
   const input = valor => enviar({ tipo: INPUT.VOTO, valor })
   const vista = nodo('section', 'quien-mando')
   const secreto = nodo('section', 'quien-secreto')
@@ -245,7 +261,7 @@ export function montar(contenedor, { enviar }) {
       })
       ficha.classList.add('quien-ficha')
       const operacion = nodo('span', 'quien-operacion')
-      ficha.append(retrato(personaje), nodo('span', 'quien-nombre', personaje.nombre), operacion)
+      ficha.append(retrato(personaje, fotoFamilia), nodo('span', 'quien-nombre', personaje.nombre), operacion)
       fichas.set(personaje.id, { ficha, operacion })
       return ficha
     }))
@@ -270,8 +286,8 @@ export function montar(contenedor, { enviar }) {
         claveSecreto = propio.id
         const nota = nodo('div', 'quien-secreto-nota')
         nota.append(nodo('strong', 'quien-etiqueta', 'Tu secreto: ' + propio.nombre),
-          nodo('span', 'quien-rasgos', descripcion(propio)))
-        secreto.replaceChildren(retrato(propio), nota)
+          nodo('span', 'quien-rasgos', propio.foto ? '' : descripcion(propio)))
+        secreto.replaceChildren(retrato(propio, fotoFamilia), nota)
       }
       if (!actual.puedeAdivinar) {
         adivinar = false

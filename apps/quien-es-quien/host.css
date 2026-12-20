@@ -106,3 +106,5 @@
 .app-quien-es-quien:not(.quien-demo) :is(.quien-turno, .quien-reloj, .quien-detalle, .quien-publica-ultima) { font-size: clamp(1rem, 2.6vh, 1.9rem); }
 /* La demostración de la explicación se leía con letra de 16 px: se amplía entera para verla desde el sofá. */
 .app-quien-es-quien.quien-demo { zoom: 1.25; }
+/* Con fotos de familia puede haber menos de 24 caras: las siluetas que sobran no ocupan sitio. */
+.app-quien-es-quien .quien-silueta[hidden] { display: none; }

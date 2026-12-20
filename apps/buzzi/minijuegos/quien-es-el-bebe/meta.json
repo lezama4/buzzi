@@ -1,0 +1,23 @@
+{
+  "id": "quien-es-el-bebe",
+  "nombre": "¿Quién es el bebé?",
+  "tipo": "familia",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 90,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "usa_contenido": true,
+  "icono": "👶",
+  "frase_mando": "Vota de quién crees que es la foto de bebé.",
+  "explicacion": [
+    "En la tele aparece una foto de bebé de alguien de la familia, muy borrosa.",
+    "Poco a poco se ve mejor: vota quién crees que es. ¡Cuanto antes aciertes, más puntos!",
+    "Si la foto es tuya, disimula: ganas puntos por cada uno que falle."
+  ],
+  "explicacion_corta": "¿De quién es la foto de bebé? ¡Vota rápido!",
+  "consejo_nino": "Fíjate en los ojos y en la sonrisa: cambian poco al crecer.",
+  "demo": { "segundos": 8 },
+  "acciones": { "voto": { "normal": "boton", "sencillo": "boton", "movimiento": "boton" } }
+}
