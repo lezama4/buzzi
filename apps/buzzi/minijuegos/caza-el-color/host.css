@@ -27,6 +27,10 @@
   font-weight: 800;
   text-shadow: 0 0 0.25em #000, 0 0.06em 0 #000;
 }
+/* H27 · Nombre del color y letras de los tonos sobre etiqueta oscura: 17:1 con cualquier color detrás. */
+.juego-caza-el-color .caza-rotulo { padding: 0 .4em; border-radius: .3em; background: #0b1030; color: #fff; text-shadow: none; }
+/* En los tonos la letra es más pequeña para que se siga viendo el color. */
+.juego-caza-el-color .caza-muestra .caza-rotulo { font-size: .65em; }
 .juego-caza-el-color[data-fase="resultado"] .caza-pedido { width: 26vh; height: 10vh; font-size: clamp(1.5rem, 4vh, 3rem); }
 
 .juego-caza-el-color .caza-ayuda { margin: 0 0 0.4em; color: #d3d9fa; font-size: clamp(1.1rem, 2.6vh, 1.8rem); }

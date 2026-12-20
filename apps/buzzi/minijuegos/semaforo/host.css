@@ -99,3 +99,16 @@
   width: clamp(3.5rem, 8vh, 5.5rem);
   margin: 0.3rem auto;
 }
+
+/* H27 · Daltonismo: la luz encendida lleva además un símbolo (✕ espera, ✓ pulsa); quien confunde
+   rojo y verde, o ve el rojo apagado, no depende solo del color ni de la posición. */
+.juego-semaforo .luces-semaforo span {
+  display: grid;
+  place-items: center;
+  color: #0b1030;
+  font-size: 4vh;
+  font-weight: 700;
+  line-height: 1;
+}
+.juego-semaforo .luces-semaforo[data-luz="rojo"] [data-color="rojo"]::after { content: "✕"; color: #fff; }
+.juego-semaforo .luces-semaforo[data-luz="verde"] [data-color="verde"]::after { content: "✓"; }

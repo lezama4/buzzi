@@ -19,6 +19,8 @@ function pintarOpciones(estado) {
   const lista = nodo('ol', 'tararea-opciones')
   estado.opciones.forEach((texto, i) => {
     const opcion = nodo('li', 'tararea-opcion tararea-' + COLORES[i], texto)
+    // La misma forma que el botón del mando (estilo.css).
+    opcion.dataset.forma = i
     if (revelar) opcion.classList.add(texto === estado.respuesta ? 'tararea-correcta' : 'tararea-apagada')
     lista.append(opcion)
   })

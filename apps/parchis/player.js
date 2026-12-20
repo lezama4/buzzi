@@ -47,6 +47,8 @@ export function montar(contenedor, api) {
       raiz.hidden = false
       raiz.dataset.control = jugador.yo?.control || 'normal'
       raiz.style.setProperty('--color-ficha', COLORES[informacion.color] || '#fff')
+      // El CSS dibuja junto al título la misma forma que llevan sus fichas en la tele: el color no va solo.
+      raiz.dataset.color = informacion.color || ''
       titulo.textContent = `Tus fichas · ${informacion.color || 'Parchís'}`
       estado.textContent = mando?.texto || 'Mira la tele'
       const valor = Number.isInteger(informacion.dado) ? informacion.dado : null

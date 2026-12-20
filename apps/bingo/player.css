@@ -32,3 +32,6 @@
 .app-bingo .bingo-controles button:disabled { opacity: .55; }
 .app-bingo .bingo-controles .bingo-cantar { background: #f66c86; }
 .app-bingo .bingo-controles .bingo-auto { grid-column: 1 / -1; color: white; background: #384365; font-size: 1rem; }
+/* H27 · El número marcado lleva además una ✓: con algún daltonismo el ámbar y el crema se parecen. */
+.app-bingo .bingo-casilla.marcada { position: relative; }
+.app-bingo .bingo-casilla.marcada::after { content: "✓" / ""; position: absolute; top: .1rem; right: .3rem; font-size: .8em; color: #6b3310; }

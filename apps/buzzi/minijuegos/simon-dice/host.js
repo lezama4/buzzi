@@ -1,5 +1,4 @@
 const COLORES = ['Azul', 'Naranja', 'Verde', 'Amarillo']
-const SIMBOLOS = ['●', '▲', '■', '★']
 
 export function montar(contenedor) {
   const estado = document.createElement('p')
@@ -11,7 +10,9 @@ export function montar(contenedor) {
     const casilla = document.createElement('div')
     casilla.className = 'simon-casilla'
     casilla.dataset.color = i
-    casilla.textContent = SIMBOLOS[i] + ' ' + nombre
+    // La forma la pone estilo.css: la misma que lleva el botón del mando.
+    casilla.dataset.forma = i
+    casilla.textContent = nombre
     return casilla
   })
   tablero.append(...casillas)

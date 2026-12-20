@@ -8,6 +8,8 @@
 :is(.juego-cual-es-mas,.juego-ordenalos) .color-2 { background: #216d3a; }
 :is(.juego-cual-es-mas,.juego-ordenalos) .color-3 { background: #d3a729; color: #1c1824; }
 :is(.juego-cual-es-mas,.juego-ordenalos) .compara-numero { flex: 0 0 auto; display: grid; place-items: center; width: 1.7em; aspect-ratio: 1; border-radius: 50%; background: #0004; font-weight: 800; }
+/* En la tarjeta amarilla el número va en oscuro: el redondel se aclara para que contraste (antes 4,3:1). */
+:is(.juego-cual-es-mas,.juego-ordenalos) .color-3 .compara-numero { background: #fff6; }
 :is(.juego-cual-es-mas,.juego-ordenalos) .compara-nombre { flex: 1; }
 :is(.juego-cual-es-mas,.juego-ordenalos) .compara-valor { flex: 0 0 100%; text-align: center; font-size: .7em; font-weight: 800; }
 :is(.juego-cual-es-mas,.juego-ordenalos).compara-demo .compara-escena { height: 23vh; padding: .5rem; }

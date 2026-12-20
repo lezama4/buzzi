@@ -8,11 +8,10 @@ export function montar(contenedor) {
   campo.className = 'cazador-campo'
   const casillas = COLORES.map((nombre, i) => {
     const casilla = document.createElement('div')
-    const luz = document.createElement('span')
-    luz.textContent = '✦'
-    luz.setAttribute('aria-hidden', 'true')
     casilla.dataset.color = i
-    casilla.append(luz, nombre)
+    // La forma (estilo.css) es la misma que lleva el botón del mando: la luz no depende solo del color.
+    casilla.dataset.forma = i
+    casilla.append(nombre)
     return casilla
   })
   campo.append(...casillas)

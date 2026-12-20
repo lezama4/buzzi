@@ -75,6 +75,8 @@ function crearVista(contenedor) {
           const pista = elemento('p', 'chivatazo-pista', de + ' chiva: ' + para + ', ¡')
           const nombreColor = elemento('b', 'chivatazo-color', COLORES[color].toUpperCase())
           nombreColor.dataset.color = COLORES[color]
+          // La misma forma que el botón del mando (estilo.css).
+          nombreColor.dataset.forma = color
           pista.append(nombreColor, '!')
           return pista
         }))

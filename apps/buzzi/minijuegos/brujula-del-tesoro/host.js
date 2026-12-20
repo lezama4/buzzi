@@ -90,6 +90,8 @@ function crearVista(contenedor) {
         if (cofre) {
           const tesoroVisto = elemento('span', 'brujula-cofre', '💰')
           if (color) tesoroVisto.style.setProperty('--color-jugador', color)
+          // El avatar de su dueño en una esquina: el aro de color no basta para saber de quién es.
+          tesoroVisto.dataset.de = avatar || nombre.slice(0, 1)
           colocar(tesoroVisto, cofre, ancho)
           nuevasMarcas.push(tesoroVisto)
         }

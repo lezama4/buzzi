@@ -19,7 +19,9 @@ function crearVista(contenedor) {
   contenedor.replaceChildren(aviso, escena, lista)
 
   function muestra(color, texto) {
-    const nodo = elemento('span', 'caza-muestra', texto)
+    const nodo = elemento('span', 'caza-muestra')
+    // La letra va en su propia etiqueta oscura: en blanco sobre un tono claro no se leía (1,5:1).
+    if (texto) nodo.append(elemento('span', 'caza-rotulo', texto))
     if (color) nodo.style.background = color
     else nodo.dataset.vacia = true
     return nodo
@@ -34,7 +36,9 @@ function crearVista(contenedor) {
       contenedor.dataset.fase = fase
       escena.hidden = final
       pedido.style.background = color.color
-      pedido.textContent = color.nombre.toUpperCase()
+      // El nombre del color siempre escrito y legible sea cual sea el color de fondo (etiqueta oscura).
+      const nombreColor = color.nombre.toUpperCase()
+      if (pedido.textContent !== nombreColor) pedido.replaceChildren(elemento('span', 'caza-rotulo', nombreColor))
       cajaTonos.hidden = fase !== 'buscar'
       tonos.replaceChildren(...opciones.map(({ letra, color: tono }) => muestra(tono, letra)))
       const filas = fase === 'buscar' ? jugadores.map(({ nombre, avatar, listo }) => {
