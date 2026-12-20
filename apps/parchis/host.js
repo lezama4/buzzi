@@ -42,6 +42,13 @@ function marcaJugador(jugador) {
   return icono
 }
 
+// H27 · Chapa con el nombre del color de SUS fichas: el atril de abajo lleva el color del perfil, que es otro.
+function chapaColor(jugador) {
+  const chapa = nodo('span', 'parchis-chapa', NOMBRES[jugador])
+  chapa.style.background = COLORES[jugador]
+  return chapa
+}
+
 function punto(anillo, indice) {
   if (anillo === 68) {
     const lado = Math.floor(indice / 17)
@@ -189,16 +196,19 @@ export function montar(contenedor) {
       ultimoEstado = estado
       const activo = estado.jugadores[estado.turno]
       // El nombre va en blanco (el color del jugador no daba contraste: 2,7:1) junto a su ficha con forma.
-      turno.replaceChildren(...(FORMAS[estado.turno] ? [marcaJugador(estado.turno), ' '] : []), activo?.nombre || 'Jugador')
+      turno.replaceChildren(...(FORMAS[estado.turno] ? [marcaJugador(estado.turno), ' '] : []), activo?.nombre || 'Jugador',
+        ...(FORMAS[estado.turno] ? [' ', chapaColor(estado.turno)] : []))
       dado.textContent = estado.dado ?? '🎲'
       mensaje.textContent = estado.ganador !== null ? `¡${estado.jugadores[estado.ganador]?.nombre || 'Jugador'} gana!`
         : estado.bono ? `Premio: avanza ${estado.bono}` : estado.fase === 'tirar' ? '¡Tira el dado!' : 'Elige una ficha'
       jugadores.replaceChildren(...estado.jugadores.map((jugador, i) => {
         const fila = nodo('div', 'parchis-jugador')
+        // La fila de quien tiene el turno se marca con el color de sus fichas.
+        fila.style.borderColor = i === estado.turno ? COLORES[i] : 'transparent'
         const marca = marcaJugador(i)
         const llegadas = jugador.fichas.filter(posicion => posicion === estado.meta).length
-        fila.append(marca, nodo('span', '', `${jugador.avatar || '●'} ${jugador.nombre || 'Jugador'}`),
-          nodo('strong', '', `${llegadas}/${jugador.fichas.length}`))
+        fila.append(marca, nodo('span', 'parchis-nombre', `${jugador.avatar || '●'} ${jugador.nombre || 'Jugador'}`),
+          chapaColor(i), nodo('strong', '', `${llegadas}/${jugador.fichas.length}`))
         return fila
       }))
     },
