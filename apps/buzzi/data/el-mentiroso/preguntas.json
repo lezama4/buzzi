@@ -140,26 +140,6 @@
     "verificado": true
   },
   {
-    "id": "mentiroso-09",
-    "pregunta": "¿Qué forma tienen las cacas del wombat?",
-    "respuesta": "De cubo",
-    "sugerencias_nino": [
-      "De bola",
-      "De estrella",
-      "De espiral"
-    ],
-    "falsas_cpu": [
-      "De bola",
-      "De estrella",
-      "De espiral",
-      "De triángulo",
-      "De corazón",
-      "De rosquilla"
-    ],
-    "fuente": "Yang y otros, Soft Matter, 2021: el intestino del wombat moldea cacas en forma de cubo",
-    "verificado": true
-  },
-  {
     "id": "mentiroso-10",
     "pregunta": "¿Con qué se envuelven las nutrias marinas para que el mar no se las lleve mientras descansan?",
     "respuesta": "Con algas",
@@ -717,6 +697,226 @@
       "Al ping-pong"
     ],
     "fuente": "Wikipedia (Apollo 14): Alan Shepard golpeó dos pelotas de golf en la Luna en 1971",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-43",
+    "pregunta": "¿Cuántos párpados tiene un camello en cada ojo?",
+    "respuesta": "Tres",
+    "sugerencias_nino": [
+      "Uno",
+      "Dos",
+      "Cuatro"
+    ],
+    "falsas_cpu": [
+      "Uno",
+      "Dos",
+      "Cuatro",
+      "Cinco",
+      "Ninguno",
+      "Seis"
+    ],
+    "fuente": "Wikipedia (Camel): además de los dos párpados, tiene un tercero translúcido para quitarse la arena",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-44",
+    "pregunta": "Uno de los inventores del algodón de azúcar tenía un trabajo muy curioso para eso. ¿Cuál?",
+    "respuesta": "Dentista",
+    "sugerencias_nino": [
+      "Bombero",
+      "Payaso",
+      "Granjero"
+    ],
+    "falsas_cpu": [
+      "Bombero",
+      "Payaso",
+      "Granjero",
+      "Peluquero",
+      "Cartero",
+      "Maestro"
+    ],
+    "fuente": "Wikipedia (Cotton candy): el dentista William Morrison y el confitero John Wharton inventaron la máquina en 1897",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-45",
+    "pregunta": "Antes de que existiera el frisbi de plástico, ¿qué se lanzaban los estudiantes para jugar?",
+    "respuesta": "Moldes de tarta vacíos",
+    "sugerencias_nino": [
+      "Tapas de cubos",
+      "Platos de cartón",
+      "Sombreros viejos"
+    ],
+    "falsas_cpu": [
+      "Tapas de cubos",
+      "Platos de cartón",
+      "Sombreros viejos",
+      "Discos de música",
+      "Tapas de cazuela",
+      "Ruedas de juguete"
+    ],
+    "fuente": "Wikipedia (Frisbee): los estudiantes de Yale se lanzaban los moldes vacíos de las tartas de la Frisbie Pie Company",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-46",
+    "pregunta": "¿De qué color son los dientes de delante de un castor?",
+    "respuesta": "Naranjas",
+    "sugerencias_nino": [
+      "Blancos",
+      "Negros",
+      "Verdes"
+    ],
+    "falsas_cpu": [
+      "Blancos",
+      "Negros",
+      "Verdes",
+      "Amarillo clarito",
+      "Marrones",
+      "Grises"
+    ],
+    "fuente": "Wikipedia (Beaver): el esmalte de los incisivos lleva hierro y es de color naranja o marrón rojizo",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-47",
+    "pregunta": "La jirafa tiene el cuello larguísimo. ¿Cuántos huesos tiene dentro del cuello?",
+    "respuesta": "Siete, como tú",
+    "sugerencias_nino": [
+      "Veinte",
+      "Cincuenta",
+      "Cien"
+    ],
+    "falsas_cpu": [
+      "Veinte",
+      "Cincuenta",
+      "Cien",
+      "Catorce",
+      "Treinta",
+      "Doce"
+    ],
+    "fuente": "Wikipedia (Giraffe): tiene siete vértebras cervicales, las mismas que casi todos los mamíferos",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-48",
+    "pregunta": "¿Cuántas horas duerme un koala cada día?",
+    "respuesta": "Unas 20 horas",
+    "sugerencias_nino": [
+      "Unas 8 horas",
+      "Unas 12 horas",
+      "Unas 5 horas"
+    ],
+    "falsas_cpu": [
+      "Unas 8 horas",
+      "Unas 12 horas",
+      "Unas 5 horas",
+      "Unas 15 horas",
+      "Unas 10 horas",
+      "Unas 3 horas"
+    ],
+    "fuente": "Wikipedia (Koala): su dieta da poca energía y duermen 20 horas al día",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-49",
+    "pregunta": "En los caballitos de mar, ¿quién lleva a los bebés en la barriga hasta que nacen?",
+    "respuesta": "El papá",
+    "sugerencias_nino": [
+      "La mamá",
+      "La abuela",
+      "Nadie: van en una concha"
+    ],
+    "falsas_cpu": [
+      "La mamá",
+      "La abuela",
+      "Nadie: van en una concha",
+      "Los hermanos mayores",
+      "Un pez vecino",
+      "Los dos a ratos"
+    ],
+    "fuente": "Wikipedia (Seahorse): la hembra pone los huevos en la bolsa del macho, que los lleva hasta que nacen",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-50",
+    "pregunta": "Los astronautas olieron el polvo de la Luna al volver a la nave. ¿A qué dijeron que olía?",
+    "respuesta": "A pólvora quemada",
+    "sugerencias_nino": [
+      "A queso",
+      "A calcetín sudado",
+      "A palomitas"
+    ],
+    "falsas_cpu": [
+      "A queso",
+      "A calcetín sudado",
+      "A palomitas",
+      "A huevo podrido",
+      "A tierra mojada",
+      "A goma de borrar"
+    ],
+    "fuente": "Wikipedia (Lunar regolith), con cita de NASA Science (2006): el polvo lunar olía a pólvora quemada",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-51",
+    "pregunta": "El perezoso de tres dedos vive en lo alto de un árbol. ¿Cada cuánto baja al suelo para hacer caca?",
+    "respuesta": "Una vez a la semana",
+    "sugerencias_nino": [
+      "Todos los días",
+      "Una vez al mes",
+      "Nunca baja"
+    ],
+    "falsas_cpu": [
+      "Todos los días",
+      "Una vez al mes",
+      "Nunca baja",
+      "Dos veces al día",
+      "Cada tres días",
+      "Una vez al año"
+    ],
+    "fuente": "Wikipedia (Sloth): los perezosos de tres dedos bajan al suelo más o menos una vez por semana para orinar y defecar",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-52",
+    "pregunta": "¿Cómo le cuenta una abeja a sus compañeras dónde hay flores?",
+    "respuesta": "Bailando",
+    "sugerencias_nino": [
+      "Zumbando una canción",
+      "Con un mapa de cera",
+      "Tocándoles las antenas"
+    ],
+    "falsas_cpu": [
+      "Zumbando una canción",
+      "Con un mapa de cera",
+      "Tocándoles las antenas",
+      "Dibujando en la miel",
+      "Cantando",
+      "Dando palmas con las alas"
+    ],
+    "fuente": "Wikipedia (Waggle dance): con la danza del meneo indican la dirección y la distancia de las flores",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-53",
+    "pregunta": "¿Cuántos ojos tienen casi todas las arañas?",
+    "respuesta": "Ocho",
+    "sugerencias_nino": [
+      "Dos",
+      "Cuatro",
+      "Seis"
+    ],
+    "falsas_cpu": [
+      "Dos",
+      "Cuatro",
+      "Seis",
+      "Diez",
+      "Doce",
+      "Cien"
+    ],
+    "fuente": "Wikipedia (Spider): casi todas tienen cuatro pares de ojos",
     "verificado": true
   }
 ]
