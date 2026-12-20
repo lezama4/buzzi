@@ -365,16 +365,13 @@ test('servidor: solo el anfitrión y la tele gestionan las fotos; los mandos las
   assert.deepEqual(await pedir(invitado, EV.FAMILIA_LISTA, {}), { ok: false, error: 'no-autorizado' })
   const alta = await pedir(anfitrion, EV.FAMILIA_GUARDAR, ficha)
   assert.equal(alta.ok, true)
+  // H25: desde el móvil solo se sube; la lista completa y los cambios van por la página del portátil.
   const lista = await pedir(anfitrion, EV.FAMILIA_LISTA, {})
-  assert.deepEqual(lista.fotos, [{ id: alta.id, nombre: 'Prueba', rasgos: RASGOS, bebeDe: null }])
-  assert.equal(lista.perfiles.length, 5)
-  assert.equal((await pedir(anfitrion, EV.FAMILIA_EDITAR, { id: alta.id, nombre: 'Otra' })).ok, true)
+  assert.deepEqual([lista.fotos, lista.total, lista.perfiles.length], [[], 1, 5])
   assert.deepEqual(await pedir(invitado, EV.FAMILIA_BORRAR, { id: alta.id }), { ok: false, error: 'no-autorizado' })
 
-  // La foto llega a los mandos unidos (tablero de Quién es quién), nunca a una conexión sin perfil.
-  const vista = await pedir(invitado, EV.FAMILIA_FOTO, { id: alta.id })
-  assert.equal(vista.ok, true)
-  assert.deepEqual(Buffer.from(vista.datos), caraSintetica(0))
+  // Fuera de una partida con fotos de familia no se sirve ninguna (test/h25-seguridad.test.js cubre el tablero).
+  assert.deepEqual(await pedir(invitado, EV.FAMILIA_FOTO, { id: alta.id }), { ok: false, error: 'foto-invalida' })
   assert.deepEqual(await pedir(ajeno, EV.FAMILIA_FOTO, { id: alta.id }), { ok: false, error: 'no-autorizado' })
   assert.equal((await pedir(invitado, EV.FAMILIA_FOTO, { id: '../indice' })).ok, false)
 
@@ -397,6 +394,7 @@ test('servidor: solo el anfitrión y la tele gestionan las fotos; los mandos las
   const enviar = (direccion, cuerpo, cabeceras = { 'X-KabiGames-Familia': '1' }) => fetch(origen + direccion, {
     method: 'POST', headers: { 'Content-Type': 'application/json', ...cabeceras }, body: JSON.stringify(cuerpo),
   })
+  assert.equal((await (await enviar(`/api/familia/${alta.id}`, { nombre: 'Otra' })).json()).ok, true)
   const bebe = { datos: 'data:image/jpeg;base64,' + caraSintetica(1, { bebe: true }).toString('base64'), nombre: 'Bebé', bebeDe: 'amets' }
   assert.equal((await enviar('/api/familia', bebe, {})).status, 403)
   const porWeb = await (await enviar('/api/familia', bebe)).json()
@@ -418,7 +416,7 @@ test('servidor: solo el anfitrión y la tele gestionan las fotos; los mandos las
   for await (const [estado] of on(tele, EV.HOST_ESTADO, { signal: AbortSignal.timeout(3000) })) {
     if (estado.fase === FASE.EXPLICACION || estado.fase === FASE.JUGANDO) break
   }
-  assert.deepEqual(await pedir(anfitrion, EV.FAMILIA_BORRAR, { id: alta.id }), { ok: false, error: 'en-partida' })
+  assert.deepEqual(await pedir(anfitrion, EV.FAMILIA_GUARDAR, ficha), { ok: false, error: 'en-partida' })
   assert.equal((await (await enviar(`/api/familia/${alta.id}/borrar`, {})).json()).error, 'en-partida')
 })
 

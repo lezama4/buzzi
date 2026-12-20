@@ -107,8 +107,9 @@ calma, antes de jugar (durante una partida no se pueden cambiar).
   de familia»**. Toca «Foto», haz la foto con la cámara o elígela de la
   galería, escribe el nombre y pulsa **«Guardar foto»**. Sale mejor si la cara
   está en el centro: la foto se recorta cuadrada.
-- **Desde el portátil**: abre en Chrome `http://localhost:3000/familia`. Es
-  la misma pantalla, más cómoda para subir muchas seguidas.
+  Desde el móvil solo se **suben** fotos: no se ven las que ya hay.
+- **Desde el portátil**: abre en Chrome `http://localhost:3000/familia`. Ahí
+  se ven todas las fotos, y es más cómodo para subir muchas seguidas.
 - **Caras para Quién es quién**: una foto por persona (abuelos, primos, la
   mascota...). Con **8 caras** ya se puede jugar; caben hasta 24 en el tablero.
 - **Rasgos (opcional)**: marca «Poner rasgos» y di si lleva gafas, de qué
@@ -116,8 +117,9 @@ calma, antes de jugar (durante una partida no se pueden cambiar).
 - **Fotos de bebé**: en «¿Es una foto de bebé?» elige de quién es (Atxitxe,
   Leire, Belén, Amets o Koldobika). Con **3 fotos de bebé de 2 personas
   distintas** aparece el minijuego ¿Quién es el bebé?
-- **Cambiar o borrar**: cada foto tiene sus botones «Cambiar» (nombre, rasgos
-  o de quién es) y «Borrar». Caben 40 fotos en total.
+- **Cambiar o borrar**: solo en el portátil (`http://localhost:3000/familia`).
+  Cada foto tiene sus botones «Cambiar» (nombre, rasgos o de quién es) y
+  «Borrar». Caben 40 fotos en total.
 - **Las fotos no salen de casa**: se guardan solo en el portátil. No van a
   Internet ni a ninguna otra parte.
 

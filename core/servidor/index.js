@@ -500,10 +500,12 @@ export async function arrancar({
       }
     })
 
-    // Fotos de familia: las gestionan la tele y el anfitrión; el resto de mandos solo las ve en su tablero.
-    const gestionaFamilia = () => esTele() || (esMando() && jugadorId === sala.anfitrionId)
-    function cambiarFamilia(datos, ack, operacion) {
-      if (!gestionaFamilia()) return responder(ack, { ok: false, error: 'no-autorizado' })
+    // Fotos de familia: el anfitrión las sube desde su móvil; verlas todas, cambiarlas y borrarlas es
+    // cosa de la tele (y de la página /familia). Los mandos solo ven las de su tablero.
+    const subeFamilia = () => esTele() || (esMando() && jugadorId === sala.anfitrionId)
+    const gestionaFamilia = () => esTele() || (MOVIL_GESTIONA_FAMILIA && subeFamilia())
+    function cambiarFamilia(datos, ack, operacion, permitido = gestionaFamilia) {
+      if (!permitido()) return responder(ack, { ok: false, error: 'no-autorizado' })
       if (!esRegistro(datos)) return responder(ack, { ok: false, error: 'foto-invalida' })
       if (!permiteAccion(performance.now())) return responder(ack, { ok: false, error: 'foto-frecuencia' })
       if (!familiaEditable()) return responder(ack, { ok: false, error: 'en-partida' })
@@ -512,16 +514,22 @@ export async function arrancar({
       if (resultado.ok) familiaCambiada()
     }
     socket.on(EV.FAMILIA_LISTA, (_datos, ack) => {
-      if (!gestionaFamilia()) return responder(ack, { ok: false, error: 'no-autorizado' })
-      responder(ack, { ok: true, ...familia.resumen() })
+      if (!subeFamilia()) return responder(ack, { ok: false, error: 'no-autorizado' })
+      const resumen = familia.resumen()
+      if (gestionaFamilia()) return responder(ack, { ok: true, ...resumen })
+      // Al móvil del anfitrión solo le hace falta lo justo para subir: cuántas hay y de quién puede ser un bebé.
+      responder(ack, { ok: true, soloSubir: true, fotos: [], total: resumen.fotos.length, max: resumen.max, perfiles: resumen.perfiles })
     })
-    socket.on(EV.FAMILIA_GUARDAR, (datos, ack) => cambiarFamilia(datos, ack, entrada => familia.guardar(entrada)))
+    socket.on(EV.FAMILIA_GUARDAR, (datos, ack) => cambiarFamilia(datos, ack, entrada => familia.guardar(entrada), subeFamilia))
     socket.on(EV.FAMILIA_EDITAR, (datos, ack) => cambiarFamilia(datos, ack, ({ id, ...ficha }) => familia.editar(id, ficha)))
     socket.on(EV.FAMILIA_BORRAR, (datos, ack) => cambiarFamilia(datos, ack, entrada =>
       Object.keys(entrada).length === 1 ? familia.borrar(entrada.id) : { ok: false, error: 'foto-invalida' }))
     socket.on(EV.FAMILIA_FOTO, (datos, ack) => {
       if (!esTele() && !esMando()) return responder(ack, { ok: false, error: 'no-autorizado' })
-      const foto = esRegistro(datos) && permiteFotoFamilia(performance.now()) ? familia.leer(datos.id) : null
+      // Solo las caras del tablero que este jugador tiene delante ahora; fuera de esa partida, ninguna.
+      const enUso = sala.sesion.juego?.fotosFamilia?.(jugadorId) ?? []
+      const foto = esRegistro(datos) && permiteFotoFamilia(performance.now()) && enUso.includes(datos.id)
+        ? familia.leer(datos.id) : null
       responder(ack, foto ? { ok: true, datos: foto } : { ok: false, error: 'foto-invalida' })
     })
 

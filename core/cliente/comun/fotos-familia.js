@@ -1,5 +1,5 @@
-// Gestor de fotos de familia: el mismo en el móvil del anfitrión (por el socket del mando) y en la
-// página del portátil (/familia, por HTTP local). Quien lo monta le da el transporte:
+// Gestor de fotos de familia: el mismo en el móvil del anfitrión (por el socket del mando, donde de
+// momento solo se suben fotos) y en la página del portátil (/familia, por HTTP local). Quien lo monta le da el transporte:
 //   { lista(), guardar(ficha), editar(id, ficha), borrar(id), foto(id) -> Promise<url> }
 // Las fotos se reducen aquí, en el dispositivo, antes de enviarlas: nunca sale el archivo original.
 import { ETIQUETAS_RASGOS, MAX_NOMBRE_FOTO, RASGOS_FAMILIA } from '/core/compartido/familia.js'
@@ -176,7 +176,10 @@ export function montarFotosFamilia(contenedor, transporte) {
     fotos = respuesta.fotos
     perfiles = respuesta.perfiles
     const caras = fotos.filter(({ bebeDe }) => !bebeDe).length
-    cuenta.textContent = `${fotos.length} de ${respuesta.max} fotos · ${caras} caras · ${fotos.length - caras} de bebé`
+    // En el móvil del anfitrión solo se suben fotos: el servidor no le manda la lista.
+    cuenta.textContent = respuesta.soloSubir
+      ? `Hay ${respuesta.total} de ${respuesta.max} fotos. Para verlas, cambiarlas o borrarlas, usa el portátil.`
+      : `${fotos.length} de ${respuesta.max} fotos · ${caras} caras · ${fotos.length - caras} de bebé`
     const elegido = bebe.value
     bebe.replaceChildren(new Option('No, es una cara para Quién es quién', ''),
       ...perfiles.map(({ id, nombre }) => new Option(`Sí, de ${nombre}`, id)))

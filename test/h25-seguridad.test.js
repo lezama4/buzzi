@@ -101,6 +101,71 @@ test('1a. probar códigos de sala desde varios sockets de una IP acaba en rechaz
   assert.deepEqual(await pedir(tercero, EV.JUGADOR_UNIRSE, { sala, perfilId: 'leire' }), frenado)
 })
 
+test('1b y 1c. fotos de familia: el móvil solo sube, y solo se sirven las caras del tablero en juego', { timeout: 15000 }, async t => {
+  let caras
+  let bebe
+  const { conectar } = await servidor(t, dirDatos => {
+    const familia = crearFamilia({ dirDatos, perfiles: cargarPerfiles() })
+    caras = Array.from({ length: 8 }, (_, numero) =>
+      familia.guardar({ datos: caraSintetica(numero), nombre: 'Cara ' + (numero + 1), rasgos: RASGOS }).id)
+    bebe = familia.guardar({ datos: caraSintetica(9, { bebe: true }), nombre: 'Bebé', bebeDe: 'amets' }).id
+  })
+  const tele = await conectar()
+  const { sala } = await pedir(tele, EV.HOST_CREAR_SALA, {})
+  const anfitrion = await conectar()
+  const invitado = await conectar()
+  assert.equal((await pedir(anfitrion, EV.JUGADOR_UNIRSE, { sala, perfilId: 'leire' })).ok, true)
+  assert.equal((await pedir(invitado, EV.JUGADOR_UNIRSE, { sala, perfilId: 'amets' })).ok, true)
+
+  // 1c. El anfitrión sube, pero ni ve las fichas ni puede cambiarlas o borrarlas desde el móvil.
+  const lista = await pedir(anfitrion, EV.FAMILIA_LISTA, {})
+  assert.deepEqual([lista.ok, lista.soloSubir, lista.fotos, lista.total, lista.perfiles.length], [true, true, [], 9, 5])
+  const sinPermiso = { ok: false, error: 'no-autorizado' }
+  assert.deepEqual(await pedir(anfitrion, EV.FAMILIA_EDITAR, { id: caras[0], nombre: 'Otra' }), sinPermiso)
+  assert.deepEqual(await pedir(anfitrion, EV.FAMILIA_BORRAR, { id: caras[0] }), sinPermiso)
+  assert.deepEqual(await pedir(invitado, EV.FAMILIA_LISTA, {}), sinPermiso)
+  assert.deepEqual(await pedir(invitado, EV.FAMILIA_GUARDAR, { datos: caraSintetica(10), nombre: 'Colada' }), sinPermiso)
+  const subida = await pedir(anfitrion, EV.FAMILIA_GUARDAR, { datos: caraSintetica(10), nombre: 'Nueva', rasgos: RASGOS })
+  assert.equal(subida.ok, true)
+
+  // 1b. Sin partida con fotos de familia no se sirve ninguna, ni al anfitrión.
+  for (const mando of [anfitrion, invitado]) {
+    assert.deepEqual(await pedir(mando, EV.FAMILIA_FOTO, { id: caras[0] }), { ok: false, error: 'foto-invalida' })
+  }
+
+  // La tele elige Quién es quién con la colección «Familia» y empieza el duelo.
+  const dirigir = (accion, datos) => tele.emit(EV.HOST_ACCION, { accion, datos })
+  const estados = on(tele, EV.HOST_ESTADO, { signal: AbortSignal.timeout(10000) })
+  let faseAnterior
+  dirigir(ACCION.EMPEZAR)
+  for await (const [estado] of estados) {
+    const cambio = estado.fase !== faseAnterior
+    faseAnterior = estado.fase
+    if (estado.fase === FASE.JUGANDO && estado.faseJuego !== FASE.EXPLICACION) break
+    if (estado.fase === FASE.MENU) {
+      if (estado.seleccion === 'quien-es-quien') dirigir(ACCION.MENU_OK)
+      else dirigir(ACCION.MENU_MOVER, { dx: 1, dy: 0 })
+    }
+    if (estado.fase === FASE.PREPARAR && cambio) {
+      dirigir(ACCION.OPCIONES_APP, { coleccion: 'familia' })
+      dirigir(ACCION.MENU_OK)
+    }
+    if ((estado.faseJuego ?? estado.fase) === FASE.EXPLICACION && cambio) dirigir(ACCION.SALTAR)
+  }
+  const cara = await pedir(invitado, EV.FAMILIA_FOTO, { id: caras[0] })
+  assert.equal(cara.ok, true)
+  assert.deepEqual(Buffer.from(cara.datos), caraSintetica(0))
+  assert.equal((await pedir(invitado, EV.FAMILIA_FOTO, { id: subida.id })).ok, true)
+  // La foto de bebé existe, pero no está en este tablero.
+  assert.deepEqual(await pedir(invitado, EV.FAMILIA_FOTO, { id: bebe }), { ok: false, error: 'foto-invalida' })
+  assert.deepEqual(await pedir(anfitrion, EV.FAMILIA_FOTO, { id: bebe }), { ok: false, error: 'foto-invalida' })
+
+  // Al volver al menú las caras dejan de servirse.
+  dirigir(ACCION.VOLVER_MENU)
+  for await (const [estado] of estados) if (estado.fase === FASE.MENU) break
+  assert.deepEqual(await pedir(invitado, EV.FAMILIA_FOTO, { id: caras[0] }), { ok: false, error: 'foto-invalida' })
+})
+
 test('2. Host: solo el portátil y sus IP de la LAN, con nuestro puerto', () => {
   const ips = ['192.168.1.20']
   for (const host of ['localhost:3000', 'LOCALHOST:3000', '127.0.0.1:3000', '[::1]:3000', '192.168.1.20:3000', 'localhost']) {

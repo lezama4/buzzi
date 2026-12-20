@@ -96,6 +96,11 @@ export default class Duelo extends JuegoBase {
     this.empezar(jugadores, secretos.map(({ id }) => this.porId.get(id)))
   }
 
+  // Ids de las fotos de familia que este tablero enseña (el núcleo solo sirve esas a los mandos).
+  fotosFamilia() {
+    return this.familia ? (this.tablero ?? []).map(({ id }) => id) : []
+  }
+
   empezar(jugadores, secretos) {
     this.equipos = formarEquipos(jugadores, secretos, this.tablero, Boolean(this.corto))
     this.secretosMostrados = new Set()
