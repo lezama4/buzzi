@@ -6,5 +6,15 @@
   {"texto": "{nombre}, ¿le has dado propina al bombo? ¡Otra más!", "tono": "burla"},
   {"texto": "¡Racha en la sala! Hay un cartón que no para de tachar.", "tono": "animo"},
   {"texto": "A {nombre} le llueven los números. ¡Paraguas para los demás!", "tono": "chiste"},
-  {"texto": "¡Y otra! {nombre} tacha sin descanso.", "tono": "animo"}
+  {"texto": "¡Y otra! {nombre} tacha sin descanso.", "tono": "animo"},
+  {"texto": "¡{numero} bolas seguidas para {nombre}! El boli no descansa.", "tono": "animo"},
+  {"texto": "{nombre} tacha otra. ¿Quién le ha chivado los números al bombo?", "tono": "burla"},
+  {"texto": "¡Qué racha, {nombre}! Van {numero} y el cartón pide más.", "tono": "animo"},
+  {"texto": "El bombo y {nombre} se han hecho amigos. ¡Otra más!", "tono": "chiste"},
+  {"texto": "¡Otra bola buena para {nombre}! Los demás cartones miran de reojo.", "tono": "burla"},
+  {"texto": "{nombre} no levanta el boli del cartón. ¡Menuda racha!", "tono": "animo"},
+  {"texto": "¡Hay un cartón que tacha bola sí, bola también!", "tono": "chiste"},
+  {"texto": "{numero} seguidas, {nombre}. ¡Deja alguna para el resto!", "tono": "burla"},
+  {"texto": "Al boli de {nombre} le va a salir humo. ¡Otra!", "tono": "chiste"},
+  {"texto": "¡{nombre} encadena {numero}! Ese cartón está de dulce.", "tono": "animo"}
 ]

@@ -6,5 +6,13 @@
   {"texto": "¡{nombre} canta línea! Y ahora, a por el cartón entero.", "tono": "animo"},
   {"texto": "¡Línea, línea! {nombre} ya tiene media sonrisa de bingo.", "tono": "animo"},
   {"texto": "¡Fila completa para {nombre}! ¡Que suene la fanfarria!", "tono": "animo"},
-  {"texto": "¡Línea buena! El bombo la da por válida.", "tono": "animo"}
+  {"texto": "¡Línea buena! El bombo la da por válida.", "tono": "animo"},
+  {"texto": "¡Línea! {nombre} ha tachado una fila de punta a punta.", "tono": "animo"},
+  {"texto": "¡{nombre} tiene línea! El cartón ya enseña los dientes.", "tono": "chiste"},
+  {"texto": "¡Línea cantada! Ahora empieza lo bueno: a por el bingo.", "tono": "animo"},
+  {"texto": "¡Fila llena para {nombre}! Y el boli pidiendo más.", "tono": "animo"},
+  {"texto": "¡Línea! El bombo saluda y sigue girando.", "tono": "chiste"},
+  {"texto": "¡{nombre} completa una fila! Primer aplauso de la partida.", "tono": "animo"},
+  {"texto": "¡Tenemos línea! Los demás cartones aprietan el boli.", "tono": "animo"},
+  {"texto": "¡Línea de las buenas, {nombre}! Lo que falta ya es para el bingo.", "tono": "animo"}
 ]

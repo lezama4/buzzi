@@ -5,5 +5,12 @@
   {"texto": "¡Bingo, bingo, bingo! ¡Enhorabuena, {nombre}!", "tono": "animo"},
   {"texto": "¡{nombre} canta bingo y el bombo se rinde!", "tono": "animo"},
   {"texto": "¡Bingo! Ese cartón ya no admite ni una raya más.", "tono": "chiste"},
-  {"texto": "¡Tenemos bingo! ¡Aplauso de los gordos!", "tono": "animo"}
+  {"texto": "¡Tenemos bingo! ¡Aplauso de los gordos!", "tono": "animo"},
+  {"texto": "¡Bingo! {nombre} se queda sin números que tachar.", "tono": "animo"},
+  {"texto": "¡{nombre} lo ha llenado todo! ¡Bingo y fiesta!", "tono": "animo"},
+  {"texto": "¡Bingo de los grandes! El bombo ya puede descansar.", "tono": "chiste"},
+  {"texto": "¡Cartón lleno, {nombre}! Ni un huequito libre.", "tono": "animo"},
+  {"texto": "¡Bingo! Que alguien le dé un abanico a ese boli.", "tono": "chiste"},
+  {"texto": "¡{nombre} canta bingo y esta vez sí que vale!", "tono": "burla"},
+  {"texto": "¡Bingo, señoras y señores! El sofá entero en pie.", "tono": "animo"}
 ]

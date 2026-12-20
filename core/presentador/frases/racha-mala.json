@@ -6,7 +6,7 @@
   { "texto": "Hazlo fácil, {nombre}. A veces una buena decisión es esperar un poquito más.", "tono": "animo" },
   { "texto": "Tengo un cajón para los intentos que no salieron. Estos van directos ahí, {nombre}.", "tono": "chiste" },
   { "texto": "{nombre}, prueba algo distinto. No te hace falta una jugada de película para volver a sumar.", "tono": "animo" },
-  { "texto": "Si la racha fuera una canción, ya le habría levantado la aguja. ¡Turno nuevo, {nombre}!", "tono": "chiste" },
+  { "texto": "Si la racha fuera una canción, ya habría pulsado «siguiente». ¡Turno nuevo, {nombre}!", "tono": "chiste" },
   { "texto": "Tener una mala racha no borra lo que sabes hacer, {nombre}.", "tono": "animo" },
   { "texto": "Menuda reunión de fallos. {nombre}, ¿les decimos que ya se ha acabado la merienda?", "tono": "burla" },
   { "texto": "No cargues con las jugadas de antes, {nombre}. La que viene cabe en el bolsillo.", "tono": "animo" },

@@ -18,5 +18,5 @@
   { "texto": "La ventaja de {rival} no está escrita en piedra. Está en una pantalla, {nombre}.", "tono": "animo" },
   { "texto": "A veces basta con esperar el momento en vez de correr detrás de él. Tú puedes, {nombre}.", "tono": "animo" },
   { "texto": "{nombre}, hay mil formas de disfrutar la partida. Vamos a por esa buena jugada.", "tono": "animo" },
-  { "texto": "Atrás se ve todo el pelotón, {nombre}. Eso viene de perlas para planear por dónde adelantar.", "tono": "chiste" }
+  { "texto": "Desde atrás se ve a todo el grupo, {nombre}. Así se elige mejor por dónde adelantar.", "tono": "chiste" }
 ]

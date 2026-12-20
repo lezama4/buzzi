@@ -2,5 +2,9 @@
   {"texto": "Premio Trébol al Revés para {nombre}: ¡el bombo te debe una!", "tono": "chiste"},
   {"texto": "El premio al cartón más limpio es para {nombre}. ¡Reluce!", "tono": "chiste"},
   {"texto": "Medalla de la paciencia para {nombre}. ¡La próxima es tuya!", "tono": "animo"},
-  {"texto": "Premio Gafe Simpático para {nombre}: los números huyeron.", "tono": "burla"}
+  {"texto": "Premio Números Tímidos para {nombre}: se escondieron todos.", "tono": "burla"},
+  {"texto": "Trofeo Boli Descansado para {nombre}. ¡Mañana trabaja más!", "tono": "chiste"},
+  {"texto": "Premio a la Mejor Sonrisa sin Tachar para {nombre}.", "tono": "animo"},
+  {"texto": "Diploma Bombo Despistado para {nombre}: se olvidó de tus números.", "tono": "chiste"},
+  {"texto": "Medalla Suerte en Camino para {nombre}. ¡Llega en la próxima!", "tono": "animo"}
 ]

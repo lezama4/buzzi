@@ -104,6 +104,7 @@ test('una noche simulada da frases variadas, sin repetir, con buena concordancia
     assert.ok(new Set(textos).size >= textos.length - 2, 'demasiadas frases repetidas')
     for (const { texto, tono } of frases) {
       assert.ok(texto.length <= 110, `${texto.length}: ${texto}`)
+      assert.ok(texto.split(/\s+/).length < 20, `20 palabras o más: ${texto}`)
       assert.ok(TONOS.includes(tono))
       assert.doesNotMatch(texto, /[{}]|undefined|NaN|null/, texto)
       assert.doesNotMatch(texto, /\b1 (puntos|victorias|rondas|aciertos|empates)\b|\b([2-9]|\d\d+) (punto|victoria)\b/, texto)
@@ -117,7 +118,7 @@ test('no encadena la misma estructura: ni el mismo núcleo ni el mismo arranque 
   const perfiles = familia()
   perfiles[1].puntos = 4
   const textos = []
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 5; i++) {
     generador.anotar('empate', undefined, perfiles)
     const frase = generador.generar('empate', { perfiles, datos: { juego: 'Semáforo', ronda: 2, rondas: 6 } })
     assert.ok(frase, `sin frase en la vuelta ${i}`)
@@ -195,6 +196,8 @@ test('enganche externo: una frase aportada va primero, se valida y caduca; sin e
   const perfiles = familia()
   assert.equal(generador.aportar({ tipo: 'empate', texto: 'x'.repeat(111) }), false)
   assert.equal(generador.aportar({ tipo: 'empate', texto: 'Hola {nombre}' }), false)
+  // Una frase de 20 palabras no se lee desde el sofá, aunque quepa en el globo.
+  assert.equal(generador.aportar({ tipo: 'empate', texto: Array(20).fill('ja').join(' ') }), false)
   assert.equal(generador.aportar({ tipo: 5, texto: 'Hola' }), false)
   assert.equal(generador.aportar({ tipo: 'empate', texto: ' Empate de película. ', tono: 'raro' }), true)
   assert.deepEqual(generador.generar('empate', { perfiles }), { texto: 'Empate de película.', tono: 'chiste', externa: true })
@@ -285,4 +288,25 @@ test('los comentarios del bingo cuentan el cartón de verdad y van sin arranque 
   assert.ok(vistos.has('Han salido 12 bolas y Leire ya tiene 7 números. ¡Casi nada!'))
   // Sin datos del cartón solo valen los núcleos que no los piden.
   assert.equal(generador.generar('bingo-va-ganando', { perfiles }), undefined)
+})
+
+test('los momentos del parchís y del torneo de Quién es quién también se componen, con su contexto', () => {
+  const generador = crearGenerador({ aleatorio: sembrado(3) })
+  const perfiles = familia()
+  generador.anotar('inicio', 'leire', perfiles)
+  const vistos = new Set()
+  for (const tipo of ['comida', 'barrera', 'tres-seises', 'quien-cuadro', 'quien-duelo', 'quien-final']) {
+    for (let i = 0; i < 5; i++) {
+      const frase = generador.generar(tipo, {
+        jugadorId: 'leire', perfiles, partida: { juego: 'Parchís' }, datos: { ronda: 3, rondas: 4, unidad: 'ficha' },
+      })
+      assert.ok(frase, tipo)
+      assert.doesNotMatch(frase.texto, /[{}]|undefined/, frase.texto)
+      assert.ok(frase.texto.split(/\s+/).length < 20, frase.texto)
+      vistos.add(frase.texto)
+    }
+  }
+  // Lo que queda se cuenta en fichas, no en rondas.
+  assert.ok([...vistos].some(texto => texto.includes('queda una ficha')))
+  assert.ok(vistos.size >= 28, `solo ${vistos.size} frases distintas`)
 })

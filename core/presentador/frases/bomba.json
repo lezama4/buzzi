@@ -4,5 +4,11 @@
   { "texto": "Cuidado, bomba de confeti: {nombre} se lleva el premio de la suerte.", "tono": "chiste" },
   { "texto": "{nombre} ha tenido suerte: la bomba solo trae puntos y confeti.", "tono": "animo" },
   { "texto": "La suerte ha hablado y ha dicho {nombre}. ¡Menudo estallido de puntos!", "tono": "chiste" },
-  { "texto": "¡Pum! La bomba no daña a nadie: reparte puntos a {nombre}.", "tono": "chiste" }
+  { "texto": "¡Pum! La bomba no daña a nadie: reparte puntos a {nombre}.", "tono": "chiste" },
+  { "texto": "¡Cataplum! A {nombre} le llueven puntos de colores.", "tono": "animo" },
+  { "texto": "¡Bomba de la suerte para {nombre}! Aquí lo único que estalla es la fiesta.", "tono": "chiste" },
+  { "texto": "¡Bum! Regalo sorpresa para {nombre}. Los demás, a aplaudir con envidia sana.", "tono": "chiste" },
+  { "texto": "La bomba ha elegido: ¡{nombre}! Puntos por el aire.", "tono": "animo" },
+  { "texto": "¡Explosión de confeti! {nombre} no se lo esperaba ni un poquito.", "tono": "chiste" },
+  { "texto": "¡Pim, pam, pum! Puntos de regalo para {nombre}.", "tono": "animo" }
 ]

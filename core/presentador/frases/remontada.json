@@ -18,5 +18,5 @@
   { "texto": "¡Has vuelto a meterte de lleno en la partida, {nombre}! Era cuestión de insistir.", "tono": "animo" },
   { "texto": "El marcador pensaba echarse la siesta. {nombre} le ha cambiado todos los planes.", "tono": "burla" },
   { "texto": "La distancia se ha esfumado. {nombre} vuelve a estar en la pelea.", "tono": "animo" },
-  { "texto": "He pedido un segundo para asimilar la remontada, {nombre}. Ni ese segundo me has dejado.", "tono": "chiste" }
+  { "texto": "He pedido un segundo para creerme la remontada, {nombre}. Ni ese segundo me has dejado.", "tono": "chiste" }
 ]

@@ -1,5 +1,16 @@
 [
   { "texto": "¡Una ficha ha llegado a la meta!", "tono": "animo" },
   { "texto": "¡Directo al centro del tablero!", "tono": "animo" },
-  { "texto": "¡Otra ficha completa su viaje!", "tono": "animo" }
+  { "texto": "¡Otra ficha completa su viaje!", "tono": "animo" },
+  { "texto": "¡{nombre} lleva una ficha a la meta! Esa ya descansa.", "tono": "animo" },
+  { "texto": "¡Ficha a salvo! Ya no hay quien la coma.", "tono": "animo" },
+  { "texto": "¡Meta! Esa ficha cuelga las zapatillas por hoy.", "tono": "chiste" },
+  { "texto": "{nombre} aparca una ficha en el centro. ¡Bien conducido!", "tono": "animo" },
+  { "texto": "¡Llegó! Después de tanta vuelta, esa ficha se merece un sofá.", "tono": "chiste" },
+  { "texto": "Una ficha de {nombre} termina el viaje. ¡Las demás, a seguirla!", "tono": "animo" },
+  { "texto": "¡Ficha en la meta! El tablero aplaude con todas sus casillas.", "tono": "chiste" },
+  { "texto": "¡Viaje terminado! Esa ficha ya solo mira cómo corren las otras.", "tono": "chiste" },
+  { "texto": "{nombre} mete ficha. ¡Así se va ganando un parchís!", "tono": "animo" },
+  { "texto": "¡Ficha a casa y diez casillas de premio! Buen negocio.", "tono": "animo" },
+  { "texto": "Esa ficha ha dado la vuelta entera sin marearse. ¡Meta!", "tono": "chiste" }
 ]

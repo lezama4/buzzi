@@ -6,5 +6,15 @@
   {"texto": "¡Una! ¡Solo una le falta a {nombre}!", "tono": "animo"},
   {"texto": "{nombre} ya tiene el dedo en el botón. ¡Le falta una!", "tono": "chiste"},
   {"texto": "¡Alguien está a una bola del bingo! ¡Agarraos!", "tono": "animo"},
-  {"texto": "¡Huele a bingo! A un cartón le falta una sola.", "tono": "animo"}
+  {"texto": "¡Huele a bingo! A un cartón le falta una sola.", "tono": "animo"},
+  {"texto": "¡{nombre} solo necesita un número! ¿Estará arriba del bombo?", "tono": "animo"},
+  {"texto": "¡Una y bingo para {nombre}! Los demás, a cruzar los dedos.", "tono": "animo"},
+  {"texto": "A {nombre} le queda un hueco en el cartón. ¡Solo uno!", "tono": "animo"},
+  {"texto": "¡Atención al cartón de {nombre}! Un número más y se acaba.", "tono": "animo"},
+  {"texto": "¡Hay un cartón a punto de estallar de alegría! Le falta una.", "tono": "chiste"},
+  {"texto": "{nombre} mira el bombo sin pestañear. ¡Le falta una!", "tono": "animo"},
+  {"texto": "¡Falta una! El bombo se lo está pensando mucho.", "tono": "chiste"},
+  {"texto": "¡Un número! ¡Uno solo! Qué nervios en este sofá.", "tono": "animo"},
+  {"texto": "El cartón de {nombre} tiene un hueco y mucha prisa.", "tono": "chiste"},
+  {"texto": "¡Bombo, pórtate bien! A {nombre} le falta un número.", "tono": "animo"}
 ]

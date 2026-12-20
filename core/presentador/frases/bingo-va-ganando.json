@@ -8,5 +8,13 @@
   {"texto": "{nombre} lleva el cartón más pintado de la sala.", "tono": "dato"},
   {"texto": "¡Qué manera de tachar, {nombre}! El bombo te hace caso.", "tono": "animo"},
   {"texto": "Hay un cartón que va lanzado, y los demás lo miran de reojo.", "tono": "chiste"},
-  {"texto": "Alguien va muy bien por ahí. No digo quién, pero sonríe mucho.", "tono": "chiste"}
+  {"texto": "Alguien va muy bien por ahí. No digo quién, pero sonríe mucho.", "tono": "chiste"},
+  {"texto": "El cartón de {nombre} tiene ya más rayas que una cebra.", "tono": "chiste"},
+  {"texto": "{nombre} tacha y tacha. ¡El boli ya va solo!", "tono": "animo"},
+  {"texto": "¡Cuidado, que {nombre} se escapa! Ese cartón tiene prisa.", "tono": "animo"},
+  {"texto": "A {nombre} el bombo le canta al oído.", "tono": "chiste"},
+  {"texto": "Hay un cartón que se está quedando sin números libres.", "tono": "chiste"},
+  {"texto": "{nombre}, ¿ese cartón venía ya tachado de casa?", "tono": "burla"},
+  {"texto": "El boli de {nombre} pide horas extra.", "tono": "chiste"},
+  {"texto": "Ese cartón de {nombre} va en bici y cuesta abajo.", "tono": "animo"}
 ]
