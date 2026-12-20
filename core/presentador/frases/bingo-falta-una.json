@@ -1,0 +1,10 @@
+[
+  {"texto": "¡Silencio en la sala… a {nombre} le falta UNA!", "tono": "animo"},
+  {"texto": "¡A {nombre} le falta una sola bola! ¡Qué nervios!", "tono": "animo"},
+  {"texto": "¡Atención: {nombre} está a un número del bingo!", "tono": "dato"},
+  {"texto": "¡Que nadie respire! {nombre} solo necesita una.", "tono": "animo"},
+  {"texto": "¡Una! ¡Solo una le falta a {nombre}!", "tono": "animo"},
+  {"texto": "{nombre} ya tiene el dedo en el botón. ¡Le falta una!", "tono": "chiste"},
+  {"texto": "¡Alguien está a una bola del bingo! ¡Agarraos!", "tono": "animo"},
+  {"texto": "¡Huele a bingo! A un cartón le falta una sola.", "tono": "animo"}
+]

@@ -1,0 +1,12 @@
+[
+  {"texto": "¡Falsa alarma! {nombre}, ese bingo aún está en el horno.", "tono": "burla"},
+  {"texto": "{nombre} ha cantado… ¡pero una canción que no era!", "tono": "burla"},
+  {"texto": "¡Casi cuela, {nombre}! El bombo lo ha visto todo.", "tono": "burla"},
+  {"texto": "{nombre}, ese canto era de ensayo. ¡El de verdad, luego!", "tono": "burla"},
+  {"texto": "¡Alto! A {nombre} se le ha escapado el dedo.", "tono": "chiste"},
+  {"texto": "{nombre} tenía tantas ganas que ha cantado antes de tiempo.", "tono": "burla"},
+  {"texto": "¡Cante falso! {nombre} se queda una bola calentando la voz.", "tono": "burla"},
+  {"texto": "Eso ha sido un bingo de mentirijilla, {nombre}. ¡Me parto!", "tono": "burla"},
+  {"texto": "¡Uy! Alguien ha cantado sin tenerlo. Una bola de descanso.", "tono": "chiste"},
+  {"texto": "Ese canto no vale, pero la emoción sí. ¡Una bola sin cantar!", "tono": "animo"}
+]

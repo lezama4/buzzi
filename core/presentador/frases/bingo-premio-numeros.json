@@ -1,0 +1,6 @@
+[
+  {"texto": "Premio Imán de Bolas para {nombre}: ¡casi, casi!", "tono": "animo"},
+  {"texto": "El premio al más tachador se lo lleva {nombre}.", "tono": "dato"},
+  {"texto": "Medalla de plata del bombo para {nombre}: ¡qué cerquita!", "tono": "animo"},
+  {"texto": "Premio Boli Gastado para {nombre}, de tanto tachar.", "tono": "chiste"}
+]

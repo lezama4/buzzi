@@ -3,6 +3,7 @@ import { animarPuntosMarcador, pintarEquipos, textoPlanBuzzi } from '/apps/buzzi
 import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
 import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
+import { crearVoz } from './voz.js'
 
 const el = (id) => document.getElementById(id)
 const vistas = {
@@ -47,8 +48,12 @@ el('aviso-minijuegos').after(avisoPlanBuzzi)
 let audio
 const avisoAudio = el('aviso-audio')
 const sintesis = window.speechSynthesis
-let textoVoz
-let temporizadorVoz
+// Toda la voz de la tele pasa por una sola cola (voz.js) para que nunca suenen dos frases a la vez.
+const voz = sintesis ? crearVoz({
+  sintesis,
+  crearMensaje: (texto) => new SpeechSynthesisUtterance(texto),
+  silenciada: () => silencio,
+}) : null
 const avisoActualizacion = nodo('p', 'rotulo aviso-actualizacion')
 avisoActualizacion.setAttribute('role', 'status')
 avisoActualizacion.hidden = true
@@ -439,26 +444,6 @@ function pintarAtriles() {
   }
 }
 
-function hablar() {
-  if (silencio || !sintesis || !textoVoz || temporizadorVoz !== undefined) return
-  const idioma = ({ lang }) => lang.replace('_', '-').toLowerCase()
-  // Las voces remotas pueden necesitar conexión a internet.
-  const voces = sintesis.getVoices().filter((voz) => voz.localService && idioma(voz).startsWith('es'))
-  const voz = voces.find((voz) => idioma(voz) === 'es-es') ?? voces[0]
-  if (!voz) return
-
-  // Algunos motores ignoran speak() si llega justo después de cancel().
-  temporizadorVoz = setTimeout(() => {
-    temporizadorVoz = undefined
-    if (silencio) return
-    const mensaje = new SpeechSynthesisUtterance(textoVoz)
-    mensaje.voice = voz
-    mensaje.lang = idioma(voz)
-    textoVoz = undefined
-    sintesis.speak(mensaje)
-  }, 50)
-}
-
 function sonido(nombre) {
   const notas = {
     pulsar: [440], acierto: [523, 659], fallo: [220, 165], tic: [660],
@@ -572,10 +557,7 @@ function montarJuego(juego, esDemo) {
 }
 
 function limpiarVista() {
-  clearTimeout(temporizadorVoz)
-  temporizadorVoz = undefined
-  textoVoz = undefined
-  sintesis?.cancel()
+  voz?.vaciar()
   if (vistaJuego) {
     const anterior = vistaJuego
     vistaJuego = null
@@ -642,8 +624,7 @@ function cambiarVista(juego) {
       const demo = minijuego ?? (estado.app.id !== 'buzzi' ? estado.app : null)
       el('demo-juego').hidden = !demo || yaJugado
       presentador('hablar')
-      textoVoz = frases.join(' ')
-      hablar()
+      voz?.anunciar(frases.join(' '))
       if (demo && !yaJugado) montarJuego(demo, true)
       break
     }
@@ -726,6 +707,8 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   el('nombre-juego').textContent = estado.nombreJuego
   document.title = `${estado.nombreJuego} — ${estado.plataforma}`
   const { fase, juego } = estado
+  // Bingo en pausa o ya cantado: no viene ninguna bola y los comentarios no tienen que hacerle hueco.
+  if (estado.app?.id === 'bingo' && (juego?.estado?.pausa || juego?.estado?.ganador)) voz?.sinPlazo()
   pintarAtriles()
   const clave = JSON.stringify([estado.sala, fase, estado.faseJuego, estado.app?.id, juego?.id, juego?.numero, juego?.prueba, juego?.yaJugado])
   if (clave !== claveVista) {
@@ -763,12 +746,16 @@ socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
       sonido(datos?.nombre)
       break
     case EV.PRESENTADOR:
-      if (datos?.voz && estado?.app?.id === 'bingo' && escenaActual() === FASE.JUGANDO) {
-        ocultarMensajePresentador()
-        sintesis?.cancel()
-        textoVoz = datos.voz
-        hablar()
-        vistaJuego?.modulo?.evento?.(tipo, datos)
+      if (estado?.app?.id === 'bingo' && escenaActual() === FASE.JUGANDO) {
+        if (datos?.voz) {
+          ocultarMensajePresentador()
+          voz?.anunciar(datos.voz, { siguienteEn: datos.siguiente, breve: '¡El ' + datos.numero + '!' })
+          vistaJuego?.modulo?.evento?.(tipo, datos)
+        } else if (datos?.texto) {
+          // En el bingo los comentarios también se oyen; la cola no deja que pisen el canto de una bola.
+          // En las demás apps solo se leen: hay minijuegos con clips de voz y sonidos que no deben taparse.
+          voz?.comentar(datos.texto)
+        }
       }
       presentador(datos?.animacion, datos?.texto)
       break
@@ -864,10 +851,10 @@ botonSilencio.addEventListener('click', () => {
   silencio = !silencio
   localStorage.setItem(claveSilencio, silencio ? '1' : '0')
   pintarSilencio()
-  if (silencio) sintesis?.cancel()
+  if (silencio) voz?.callar()
   else {
     activarAudio()
-    hablar()
+    voz?.reanudar()
   }
 })
 pintarSilencio()
@@ -912,6 +899,6 @@ document.addEventListener('keydown', (evento) => {
 })
 
 // El catálogo inicial puede estar vacío y completarse durante la explicación.
-sintesis?.addEventListener('voiceschanged', hablar)
+sintesis?.addEventListener('voiceschanged', () => voz.reanudar())
 sintesis?.getVoices()
 socket.connect()

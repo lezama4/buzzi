@@ -1,5 +1,12 @@
 [
-  { "texto": "¡Esa bola ha venido de paseo! Nadie la tenía.", "tono": "chiste" },
-  { "texto": "¡Ni una marca! Esta se ha equivocado de fiesta.", "tono": "burla" },
-  { "texto": "¿Alguien ha visto ese número? El bombo lo busca.", "tono": "chiste" }
+  {"texto": "¡Esa bola ha venido de paseo! Nadie la tenía.", "tono": "chiste"},
+  {"texto": "¡Ni una marca! Esta se ha equivocado de fiesta.", "tono": "burla"},
+  {"texto": "¿Alguien ha visto ese número? El bombo lo busca.", "tono": "chiste"},
+  {"texto": "El {numero} no lo quiere nadie, como las acelgas.", "tono": "chiste"},
+  {"texto": "¿Nadie lleva el {numero}? Pobrecito, se vuelve al bombo.", "tono": "chiste"},
+  {"texto": "El {numero} ha venido a saludar y se va sin amigos.", "tono": "chiste"},
+  {"texto": "Nadie tacha. El {numero} se ha colado en la fiesta.", "tono": "chiste"},
+  {"texto": "Ese número era para el vecino. Aquí no lo lleva nadie.", "tono": "chiste"},
+  {"texto": "¡Bola de regalo para nadie! Seguimos.", "tono": "chiste"},
+  {"texto": "El {numero} pasa de largo, como un tren sin parada.", "tono": "chiste"}
 ]

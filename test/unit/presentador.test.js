@@ -34,14 +34,46 @@ function entorno(t, { banco, aleatorio = () => 0, ...opciones } = {}) {
 
 const textos = mensajes => mensajes.map(({ texto }) => texto)
 
-test('el bingo canta cada bola en el acto, sin reciclar la rima al repetir el número', t => {
-  const { motor, mensajes, avanzar } = entorno(t, { banco: {}, cantes: ['Uno', 'Dos'] })
-  motor.decir('numero', { datos: { numero: 2 } })
-  avanzar(2500)
-  motor.decir('numero', { datos: { numero: 1 } })
-  avanzar(2500)
-  motor.decir('numero', { datos: { numero: 2 } })
-  assert.deepEqual(mensajes.map(m => m.voz), ['¡El 2! Dos', '¡El 1! Uno', '¡El 2!'])
+test('el bingo canta cada bola en el acto con un cante distinto y, agotados, recicla el más antiguo', t => {
+  const { motor, mensajes } = entorno(t, { banco: {}, cantes: [['Uno', 'Otro uno'], ['Dos', 'Par', 'Patito']] })
+  motor.decir('numero', { datos: { numero: 1, siguiente: 4500 } })
+  for (let i = 0; i < 8; i++) motor.decir('numero', { datos: { numero: 2 } })
+  const voces = mensajes.map(m => m.voz)
+  assert.match(voces[0], /^¡El 1! (Uno|Otro uno)$/)
+  assert.equal(mensajes[0].siguiente, 4500)
+  assert.equal(mensajes[1].siguiente, undefined)
+  const delDos = voces.slice(1).map(voz => voz.replace('¡El 2! ', ''))
+  // Primera vuelta: los tres, sin repetir. Después vuelven en el mismo orden: siempre el que hace más que no suena.
+  assert.deepEqual([...delDos.slice(0, 3)].sort(), ['Dos', 'Par', 'Patito'])
+  assert.deepEqual(delDos.slice(3, 6), delDos.slice(0, 3))
+  assert.deepEqual(delDos.slice(6), delDos.slice(0, 2))
+})
+
+test('si el historial no se puede usar, la bola sale igualmente con su rima', t => {
+  const roto = { cargar() { throw Object.assign(new Error('disco'), { code: 'EACCES' }) } }
+  const { motor, mensajes } = entorno(t, { banco: {}, cantes: [['Uno', 'Otro uno', 'Unito']], contenido: roto })
+  for (let i = 0; i < 4; i++) motor.decir('numero', { datos: { numero: 1 } })
+  assert.deepEqual(mensajes.map(m => m.voz), ['¡El 1! Uno', '¡El 1! Otro uno', '¡El 1! Unito', '¡El 1! Uno'])
+})
+
+test('en el bingo, línea y bingo nombran siempre a quien canta con una rima hecha para su nombre', t => {
+  const banco = {
+    linea: [frase('Línea de {nombre}')], bingo: [frase('Bingo de {nombre}')], 'bingo-calma': [frase('Chiste de bombo', 'chiste')],
+    'rimas-bingo': { linea: { leire: ['Línea para Leire, cohete'] }, bingo: { leire: ['Bingo de Leire, gente'] } },
+  }
+  const { motor, mensajes, avanzar } = entorno(t, { banco, jugadores: () => perfiles })
+  // Aunque el reparto de menciones ya no le tocase, quien canta sale por su nombre.
+  for (let i = 0; i < 3; i++) {
+    motor.decir('linea', { jugadorId: 'leire' })
+    avanzar(4000)
+  }
+  motor.decir('bingo', { jugadorId: 'leire', prioridad: 'alta' })
+  avanzar(4000)
+  motor.decir('linea', { jugadorId: 'amets' })
+  avanzar(4000)
+  motor.decir('bingo-calma', { jugadorId: 'amets' })
+  assert.deepEqual(textos(mensajes), ['Línea para Leire, cohete', 'Línea para Leire, cohete', 'Línea para Leire, cohete',
+    'Bingo de Leire, gente', 'Línea de Amets', 'Chiste de bombo'])
 })
 
 test('respeta cuatro segundos, prioridad y FIFO entre frases de igual prioridad', t => {
@@ -176,4 +208,16 @@ test('ignora colecciones sin cargar y un fallo de escritura no interrumpe el jue
   contenido.mostrado = () => { throw Object.assign(new Error('Disco lleno'), { code: 'ENOSPC' }) }
   assert.doesNotThrow(() => motor.decir('inicio'))
   assert.equal(mensajes.length, 0)
+})
+
+test('al cantarse bingo la celebración sale en el acto y lo que quedaba por comentar se descarta', t => {
+  const banco = { inicio: [frase('Inicio')], 'bingo-falta-una': [frase('Falta una')], bingo: [frase('¡Bingo!')], final: [frase('Final')] }
+  const { motor, mensajes, avanzar } = entorno(t, { banco })
+  motor.decir('inicio')
+  motor.decir('bingo-falta-una')
+  avanzar(1000)
+  motor.decir('bingo', { prioridad: 'alta' })
+  motor.decir('final')
+  avanzar(4000)
+  assert.deepEqual(textos(mensajes), ['Inicio', '¡Bingo!', 'Final'])
 })
