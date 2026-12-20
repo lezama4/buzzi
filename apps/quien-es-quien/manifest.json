@@ -23,11 +23,11 @@
     }
   },
   "explicacion": [
-    "Tu personaje secreto solo aparece en tu mando. Pregunta por el del rival y escucha si la respuesta es sí o no.",
-    "Toca una cara de tu tablero para tumbarla cuando sepas que no es. Tócala otra vez para levantarla.",
-    "Si crees saber la respuesta, elige una cara para adivinar. Si fallas, gana el otro lado. Con 3 o más: torneo de duelos cortos."
+    "Tu personaje secreto solo sale en tu mando. Pregunta por el del rival: te dirá sí o no.",
+    "Toca una cara para tumbarla cuando sepas que no es. Tócala otra vez para levantarla.",
+    "Cuando lo sepas, pulsa «¡Ya lo sé!» y elige la cara. Truco: asegúrate antes, porque si fallas gana el rival."
   ],
   "explicacion_corta": "Pregunta, descarta y adivina al personaje del rival.",
-  "frase_mando": "Prepara tu tablero y pulsa «Entendido».",
+  "frase_mando": "Prepara tu tablero y pulsa «¡Entendido!».",
   "demo": { "segundos": 8 }
 }

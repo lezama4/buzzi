@@ -196,7 +196,7 @@ export function montar(contenedor, { enviar, fotoFamilia, mando: mandoEstandar }
     const candidata = sugerir(actual.tablero, preguntas)
     const texto = candidata
       ? 'Sugerencia: ' + candidata.etiqueta + ' Quedan ' + candidata.si + ' con Sí y ' + candidata.no + ' con No.'
-      : 'No hay una pregunta que separe las caras que quedan.'
+      : 'Ya no hay más pistas. ¡Intenta adivinar!'
     if (sugerencia.textContent !== texto) sugerencia.textContent = texto
   }
 
@@ -206,12 +206,12 @@ export function montar(contenedor, { enviar, fotoFamilia, mando: mandoEstandar }
     vista.dataset.adivinar = adivinar
     const final = actual.etapa === 'resolver'
     encabezado.textContent = final ? 'Tablero final'
-      : adivinar ? 'Elige a quién vas a adivinar' : 'Toca una cara para descartarla o restaurarla'
+      : adivinar ? 'Elige a quién vas a adivinar' : 'Toca una cara para tumbarla o levantarla'
     pintarAyuda()
     for (const personaje of actual.tablero) {
       const { ficha, operacion } = fichas.get(personaje.id)
-      const estado = personaje.descartado ? 'Descartada' : 'En pie'
-      const accion = adivinar ? 'Adivinar' : personaje.descartado ? 'Restaurar' : 'Descartar'
+      const estado = personaje.descartado ? 'Tumbada' : 'En pie'
+      const accion = adivinar ? 'Adivinar' : personaje.descartado ? 'Levantar' : 'Tumbar'
       // Al desplazarse hasta las últimas filas ya no se ve la leyenda del tablero.
       const texto = final ? estado : accion
       if (operacion.textContent !== texto) operacion.textContent = texto
@@ -219,7 +219,7 @@ export function montar(contenedor, { enviar, fotoFamilia, mando: mandoEstandar }
       ficha.disabled = final
       if (final || adivinar) ficha.ariaPressed = null
       else ficha.setAttribute('aria-pressed', String(personaje.descartado))
-      const nota = adivinar && personaje.descartado ? 'Descartada. ' : ''
+      const nota = adivinar && personaje.descartado ? 'Tumbada. ' : ''
       ficha.setAttribute('aria-label', texto + ' ' + personaje.nombre + '. ' + nota + descripcion(personaje))
     }
   }

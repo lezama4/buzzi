@@ -5,7 +5,7 @@ const TAREAS = {
   dibujo: 'Dibuja lo que te llegó',
   interpretacion: 'Decide qué ves en tu dibujo',
 }
-const TITULOS = { frase: 'Frase inicial', dibujo: 'Dibujo', interpretacion: 'Interpretación' }
+const TITULOS = { frase: 'Frase inicial', dibujo: 'Dibujo', interpretacion: 'Lo que vio' }
 
 function nodo(etiqueta, clase, texto = '') {
   const elemento = document.createElement(etiqueta)
@@ -61,7 +61,7 @@ export function montar(contenedor) {
     if (cantidadPasos !== estado.pasos) {
       cantidadPasos = estado.pasos
       pasos.replaceChildren(...Array.from({ length: estado.pasos }, (_, indice) =>
-        nodo('li', 'telefono-paso', indice === 0 ? 'Frase' : indice % 2 ? 'Dibujo' : 'Interpretación')))
+        nodo('li', 'telefono-paso', indice === 0 ? 'Frase' : indice % 2 ? 'Dibujo' : 'Lo que vio')))
     }
     for (const [indice, paso] of Array.from(pasos.children).entries()) paso.dataset.activo = indice + 1 === estado.paso
     const resumen = estado.listos + ' de ' + estado.total + ' listos · ' + estado.segundos + ' s'

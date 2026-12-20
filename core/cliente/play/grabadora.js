@@ -63,9 +63,9 @@ export function crearGrabadora(contenedor, mando, { subirAudio, enviar }) {
     mostrar('Enviando…')
     try {
       const resultado = await subirAudio(blob, tipo)
-      mostrar(resultado.ok ? '¡Enviado!' : 'Ahora no se puede enviar. Vota sin micro.')
+      mostrar(resultado.ok ? '¡Enviado!' : 'Ahora no se puede enviar. Pulsa «Sin micro, solo voto».')
     } catch {
-      mostrar('No se pudo enviar. Vota sin micro.')
+      mostrar('No se pudo enviar. Pulsa «Sin micro, solo voto».')
     } finally {
       subiendo = false
     }
@@ -83,7 +83,7 @@ export function crearGrabadora(contenedor, mando, { subirAudio, enviar }) {
     try {
       flujo = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch {
-      mostrar('No has dado permiso al micro. Usa «Sin micro, solo voto».')
+      mostrar('El micro no está activado. Pulsa «Sin micro, solo voto» para seguir jugando.')
       return
     }
     if (!vivo) return pararMicro()
@@ -121,8 +121,8 @@ export function crearGrabadora(contenedor, mando, { subirAudio, enviar }) {
     archivo.value = ''
     if (!elegido) return
     const tipo = tipoDe(elegido)
-    if (!tipo) return mostrar('Este móvil no deja grabar aquí. Vota sin micro.')
-    if (elegido.size > MAX_BYTES) return mostrar('El audio es muy largo. Graba menos tiempo.')
+    if (!tipo) return mostrar('Este móvil no deja grabar. Pulsa «Sin micro, solo voto».')
+    if (elegido.size > MAX_BYTES) return mostrar('La grabación es muy larga. Graba otra más corta.')
     enviarClip(elegido, tipo)
   })
 

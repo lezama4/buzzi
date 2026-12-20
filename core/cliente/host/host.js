@@ -63,8 +63,8 @@ let actualizacionLista = false
 let mejorando = false
 
 function pintarAvisoActualizacion() {
-  const texto = mejorando ? '¡BUZZI mejora! Vuestros puntos están a salvo.' :
-    actualizacionLista ? 'Actualización lista' : ''
+  const texto = mejorando ? '¡KabiGames mejora! Vuestros puntos están a salvo.' :
+    actualizacionLista ? 'Hay una mejora lista' : ''
   avisoActualizacion.hidden = !texto
   avisoActualizacion.classList.toggle('aviso-mejorando', mejorando)
   if (avisoActualizacion.textContent !== texto) avisoActualizacion.textContent = texto
@@ -315,9 +315,9 @@ function pintarPreparacion() {
     // Sin bastantes fotos la opción se ve, pero no se puede elegir, y se dice cuántas faltan.
     el('coleccion-quien').querySelector('[value="familia"]').disabled = faltan
     el('aviso-familia').textContent = faltan
-      ? `Sube al menos ${minimo} fotos de familia (hay ${caras}): en el móvil del anfitrión, «📷 Fotos de familia».`
-      : conRasgos ? `${caras} fotos listas, con rasgos: también vale contra la CPU.`
-        : `${caras} fotos listas. Sin rasgos en todas no se puede jugar contra la CPU.`
+      ? `Faltan fotos de familia: hay ${caras} y hacen falta ${minimo}. Súbelas en el móvil del anfitrión, en «📷 Fotos de familia».`
+      : conRasgos ? `${caras} fotos listas. También se puede jugar contra la CPU.`
+        : `${caras} fotos listas. Para jugar contra la CPU, pon los rasgos a todas las fotos.`
   }
   if (app.id === 'carriles') el('modo-carrera').value = opciones.modoCarrera
   if (app.id === 'bingo') {
@@ -353,7 +353,7 @@ async function cargarMinijuegos() {
     minijuegos = await respuesta.json()
     aviso.textContent = ''
   } catch {
-    aviso.textContent = 'No se pudieron cargar los minijuegos. Puedes probar la partida rápida.'
+    aviso.textContent = 'No se pudo cargar la lista de minijuegos. Elige «Partida rápida».'
   } finally {
     cargandoMinijuegos = false
     if (estado?.fase === FASE.PREPARAR) pintarPreparacion()
@@ -653,7 +653,7 @@ function cambiarVista(juego) {
       presentador('entrar')
       el('marcador-equipos').hidden = !juego?.equipos?.length
       el('clasificacion').hidden = !el('marcador-equipos').hidden
-      el('titulo-marcador').textContent = juego?.cooperativo ? 'Marcador cooperativo'
+      el('titulo-marcador').textContent = juego?.cooperativo ? 'Marcador en pareja'
         : juego?.equipos?.length ? 'Marcador por equipos' : 'Marcador'
       if (juego?.equipos?.length) pintarEquipos(el('marcador-equipos'), juego.equipos, estado.jugadores, false)
       else pintarClasificacion(el('clasificacion'), false)
@@ -679,12 +679,12 @@ socket.on(EV.PROTOCOLO, ({ protocolo: nuevo }) => {
     return
   }
   protocolo = nuevo
-  el('conexion').textContent = 'Conectando con la sala…'
+  el('conexion').textContent = 'Preparando la sala…'
   const sala = localStorage.getItem(claveSala) || undefined
   const tokenTele = localStorage.getItem(claveTokenTele) || undefined
   socket.emit(EV.HOST_CREAR_SALA, { sala, tokenTele }, (respuesta) => {
     if (!respuesta?.ok) {
-      el('conexion').textContent = 'No se pudo abrir la sala.'
+      el('conexion').textContent = 'No se pudo abrir la sala. Recarga la tele con la tecla F5.'
       return
     }
     localStorage.setItem(claveSala, respuesta.sala)
@@ -700,11 +700,11 @@ socket.on('disconnect', (motivo) => {
   limpiarVista()
   ocultarMensajePresentador()
   el('conexion').textContent = motivo === 'io server disconnect'
-    ? 'La tele se abrió en otra pestaña'
-    : 'Sin conexión. Reconectando…'
+    ? 'La tele está abierta en otra pestaña. Usa aquella o recarga esta con F5.'
+    : 'La tele ha perdido el juego. Volviendo a entrar… Si no vuelve, avisa a un adulto.'
 })
 socket.on('connect_error', () => {
-  el('conexion').textContent = 'No se pudo conectar. Volviendo a intentar…'
+  el('conexion').textContent = 'La tele no encuentra el juego. Probando otra vez… Si no vuelve, avisa a un adulto.'
 })
 
 socket.on(EV.HOST_ACTUALIZACION_LISTA, () => {
@@ -848,7 +848,7 @@ pantallaCompleta.addEventListener('click', async () => {
     if (document.fullscreenElement) await document.exitFullscreen()
     else await document.documentElement.requestFullscreen()
   } catch {
-    el('conexion').textContent = 'La pantalla completa no está disponible.'
+    el('conexion').textContent = 'No se pudo poner la pantalla completa. Prueba con la tecla F11.'
   }
 })
 document.addEventListener('fullscreenchange', () => {

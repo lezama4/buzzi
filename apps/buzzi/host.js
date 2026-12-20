@@ -48,9 +48,9 @@ export function textoPlanBuzzi(plan, rapida) {
       if (!rapida) mensajes.push(nombre + ': ' + motivo)
       continue
     }
-    if (restante > 1) mensajes.push(nombre + ': quedan ' + restante + ' elementos nuevos, menos de dos partidas completas.')
-    else if (restante === 1) mensajes.push(nombre + ': queda un solo elemento nuevo.')
-    else mensajes.push(nombre + ': Sin contenido nuevo.' + (rapida ? ' Se omite en partida rápida.' : ' Elige otro minijuego.'))
+    if (restante > 1) mensajes.push(nombre + ': quedan ' + restante + ' cosas nuevas: no llega para dos partidas.')
+    else if (restante === 1) mensajes.push(nombre + ': solo le queda una cosa nueva.')
+    else mensajes.push(nombre + ': Sin contenido nuevo.' + (rapida ? ' No saldrá en la partida rápida.' : ' Elige otro minijuego.'))
   }
   return mensajes.join(' ')
 }
@@ -103,7 +103,7 @@ export function pintarEquipos(contenedor, equipos, jugadores, sorteo) {
   } else {
     const lider = equipos.find(e => e.lider)
     const resultado = lider ? 'Gana el ' + lider.nombre : '¡Empate!'
-    const texto = equipos.length === 1 ? 'Puntos compartidos de esta ronda' : resultado + ' · Media por jugador'
+    const texto = equipos.length === 1 ? 'Puntos compartidos de esta ronda' : resultado + ' · Puntos de media por jugador'
     contenedor.replaceChildren(escena, pieza('p', 'ganador', texto))
   }
 }

@@ -108,7 +108,7 @@ test('descartes compartidos y opciones vigentes cambian la división; el secreto
   datos.estado.tablero[2].descartado = true
   datos.estado.tablero[3].descartado = true
   vista.actualizar(datos)
-  assert.match(texto.textContent, /No hay una pregunta que separe/u)
+  assert.match(texto.textContent, /Ya no hay más pistas/u)
   assert.deepEqual(entradas, [])
 })
 

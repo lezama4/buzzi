@@ -12,11 +12,11 @@
   "icono": "🏝️",
   "frase_mando": "Elige una plataforma de color. ¡Que no se hunda la tuya!",
   "explicacion": [
-    "Elige una plataforma de color. Una de las ocupadas se hundirá.",
-    "Si compartís plataforma, solo cae quien subió último. El último en pie gana. Si sois dos, tenéis dos vidas.",
-    "Quien cae no se queda mirando: como fantasma (o herido, si sois dos) hundes la plataforma iluminada con un botón."
+    "Elige una plataforma de color. Una de las ocupadas se hundirá: gana el último en pie.",
+    "Si hay varios en la misma, solo cae quien subió el último. Con dos jugadores, tienes dos vidas.",
+    "Si caes, sigues jugando como fantasma: pulsa el botón para hundir la plataforma iluminada."
   ],
-  "explicacion_corta": "¡La isla se hunde otra vez! Elegid bien.",
+  "explicacion_corta": "¡La isla se hunde otra vez! Elige bien.",
   "consejo_nino": "Como fantasma, mira la luz antes de pulsar.",
   "demo": {
     "segundos": 8

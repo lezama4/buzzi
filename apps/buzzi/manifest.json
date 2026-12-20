@@ -21,8 +21,9 @@
   },
   "explicacion": [
     "Jugaremos a uno o más minijuegos.",
-    "Mira la tele y usa tu mando para conseguir puntos."
+    "Mira la tele y usa tu mando para conseguir puntos.",
+    "Truco: lee con calma lo que pone tu mando antes de pulsar «¡Entendido!»."
   ],
   "explicacion_corta": "Otra ronda de KabiBuzzi. Mira la tele y prepara tu mando.",
-  "frase_mando": "Mira la tele y pulsa «Entendido» para empezar."
+  "frase_mando": "Mira la tele y pulsa «¡Entendido!» para empezar."
 }

@@ -65,13 +65,13 @@ export function montar(contenedor) {
       ronda.textContent = `RONDA ${estado.ronda}`
       reloj.textContent = Number.isFinite(estado.segundos) ? `${Math.max(0, Math.ceil(estado.segundos))} s` : ''
       if (ganador) mensaje.textContent = `🏆 ¡${ganador.nombre || 'Jugador'} gana!`
-      else if (estado.fase === 'elegir') mensaje.textContent = '¡ELIGE TU ISLA!'
+      else if (estado.fase === 'elegir') mensaje.textContent = '¡ELIGE TU PLATAFORMA!'
       else if (estado.fase === 'trampa') {
         // En el duelo no hay fantasmas, pero el herido tiene el mismo botón: tampoco es un sorteo.
         const aviso = jugadores.some(j => j.trampa ?? j.fantasma) ? '👻 Trampa' : 'Sorteo'
         mensaje.textContent = aviso + ' · ' + COLORES[estado.objetivo]
       }
-      else if (estado.fase === 'caida') mensaje.textContent = estado.eliminadoId ? `💦 ¡${nombre(estado.eliminadoId)} ${quedaFuera ? 'cae al agua' : 'pierde una vida'}!` : '💦 ¡UNA ISLA SE HUNDE!'
+      else if (estado.fase === 'caida') mensaje.textContent = estado.eliminadoId ? `💦 ¡${nombre(estado.eliminadoId)} ${quedaFuera ? 'cae al agua' : 'pierde una vida'}!` : '💦 ¡UNA PLATAFORMA SE HUNDE!'
       else mensaje.textContent = '¡PREPARADOS PARA LA ISLA!'
 
       const clave = JSON.stringify([estado.fase, estado.ronda, estado.objetivo, estado.caida,
@@ -93,9 +93,9 @@ export function montar(contenedor) {
       fantasmas.replaceChildren(...(eliminados.length
         ? eliminados.map(jugador => nodo('span', 'isla-fantasma', `${jugador.fantasma ? '👻' : '🩹'} ${jugador.nombre || 'Jugador'}`))
         : [nodo('span', 'isla-sin-fantasmas', duelo ? 'Quien caiga tendrá la trampa' : 'Aún no hay fantasmas')]))
-      if (estado.autorTrampaId) detalle.textContent = `${nombre(estado.autorTrampaId)} hundió la isla ${COLORES[estado.caida].toLowerCase()}`
-      else if (estado.fase === 'trampa') detalle.textContent = '¡La isla iluminada está en peligro!'
-      else if (estado.fase === 'caida' && estado.caida !== null && COLORES[estado.caida]) detalle.textContent = `Se hunde la isla ${COLORES[estado.caida].toLowerCase()}`
+      if (estado.autorTrampaId) detalle.textContent = `${nombre(estado.autorTrampaId)} hundió la plataforma de color ${COLORES[estado.caida].toLowerCase()}`
+      else if (estado.fase === 'trampa') detalle.textContent = '¡La plataforma iluminada está en peligro!'
+      else if (estado.fase === 'caida' && estado.caida !== null && COLORES[estado.caida]) detalle.textContent = `Se hunde la plataforma de color ${COLORES[estado.caida].toLowerCase()}`
       else detalle.textContent = '¡Sobrevive y no te mojes!'
     },
     desmontar() { contenedor.replaceChildren() },

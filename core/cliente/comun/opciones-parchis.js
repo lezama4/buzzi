@@ -3,7 +3,7 @@ export function opcionesParchis(panel, enviar) {
   const campos = [
     ['reanudar', 'Continuar la partida guardada'],
     ['rapido', 'Rápido: dos fichas por persona'],
-    ['seisComoSiete', 'El 6 vale 7 con todas fuera'],
+    ['seisComoSiete', 'El 6 vale 7 si no te quedan fichas en casa'],
     ['barreras', 'Activar barreras'],
     ['seguras', 'Activar casillas seguras'],
   ]

@@ -41,7 +41,7 @@ function crearVista(contenedor, nombre, todos = () => []) {
       // Quien no pulsó en toda la ronda también sale, para que nadie piense que falla algo.
       const sinPulsar = mostrarResultados ? todos().filter(id => !resultados.some(({ jugadorId }) => jugadorId === id)) : []
       lista.replaceChildren(...(mostrarResultados ? [...resultados.map(({ jugadorId, ms, puntos, enRojo, empate }) => {
-        const tiempo = enRojo ? 'Pulsó en rojo' : empate ? '¡Empate técnico! · ' + ms + ' ms' : ms + ' ms'
+        const tiempo = enRojo ? 'Pulsó en rojo' : empate ? '¡Empate! · ' + ms + ' ms' : ms + ' ms'
         const fila = elemento('li')
         fila.append(
           elemento('span', nombre(jugadorId)),
