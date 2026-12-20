@@ -134,3 +134,59 @@ test('POST /api/audio exige identidad, tamaño y tipo, y todo se borra al termin
   assert.equal((await fetch(origen + url)).status, 404)
   assert.deepEqual((await readdir(dirDatos)).filter(nombre => /wav|webm|audio/.test(nombre)), [], 'nada de audio en disco')
 })
+
+test('POST /api/audio rechaza por identidad, turno y frecuencia antes de leer el cuerpo', async t => {
+  const { default: express } = await import('express')
+  const { montarAudio } = await import('../core/servidor/audio.js')
+  let hora = 0
+  let pide = false
+  const guardados = []
+  const sala = {
+    codigo: 'ABCD', dispositivos: new Map([['uno', { token: 'a'.repeat(32) }], ['dos', { token: 'b'.repeat(32) }]]),
+    mandos: new Map([['uno', {}], ['dos', {}]]),
+    sesion: {
+      aceptaAudio: () => pide, recibirAudio() {},
+      audio: { guardar: (id, datos) => { guardados.push(id); return { id: 'x', bytes: datos.length } } },
+    },
+  }
+  const app = express()
+  // Si algo llega a leer el cuerpo antes de tiempo, este contador lo delata.
+  let leidos = 0
+  app.use((req, _res, next) => {
+    const escuchar = req.on
+    req.on = function (evento, ...resto) {
+      if (evento === 'data') leidos++
+      return escuchar.call(this, evento, ...resto)
+    }
+    next()
+  })
+  montarAudio(app, { obtenerSala: () => sala, ahora: () => hora })
+  const servidor = app.listen(0, '127.0.0.1')
+  await once(servidor, 'listening')
+  t.after(() => servidor.close())
+  const origen = `http://127.0.0.1:${servidor.address().port}`
+  const subir = (id = 'uno', tipo = 'audio/wav') => fetch(origen + '/api/audio', {
+    method: 'POST', body: wavDePrueba(),
+    headers: { 'Content-Type': tipo, 'X-Sala': 'ABCD', 'X-Jugador': id, 'X-Token': (id === 'uno' ? 'a' : 'b').repeat(32) },
+  }).then(respuesta => respuesta.status)
+
+  // Sin turno de micrófono manda el 409, aunque el tipo tampoco valga: ni se mira ni se lee el cuerpo.
+  assert.equal(await subir('uno', 'text/plain'), 409)
+  assert.equal(await subir('uno'), 409)
+  assert.equal(leidos, 0, 'no se lee el cuerpo de quien no tiene el turno')
+  pide = true
+  assert.equal(await subir('uno', 'text/plain'), 415)
+  assert.equal(leidos, 0)
+  assert.equal(await subir('uno'), 200)
+  assert.ok(leidos > 0)
+
+  // Diez peticiones en diez segundos por jugador; la undécima espera, y no afecta a los demás.
+  const estados = []
+  for (let i = 0; i < 8; i++) estados.push(await subir('uno'))
+  assert.deepEqual(estados.slice(0, 6), Array(6).fill(200))
+  assert.deepEqual(estados.slice(6), [429, 429])
+  assert.equal(guardados.length, 7)
+  assert.equal(await subir('dos'), 200)
+  hora += 10_000
+  assert.equal(await subir('uno'), 200)
+})

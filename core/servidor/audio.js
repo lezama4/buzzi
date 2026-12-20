@@ -6,6 +6,9 @@ import { coincideToken, textoAcotado } from './seguridad.js'
 // partida en curso; nunca se escriben en disco ni en los registros.
 export const MAX_AUDIO = 400 * 1024
 const MAX_CLIPS = 12
+// Un turno de micrófono es un clip cada varios segundos: diez subidas en diez segundos ya es un mando loco.
+const MAX_SUBIDAS = 10
+const VENTANA_SUBIDAS = 10_000
 
 // Formatos que reproduce Chrome de escritorio (la tele). Todo lo demás (AMR, 3GP...) se rechaza.
 const TIPOS = new Set([
@@ -48,7 +51,9 @@ export function crearAudio() {
 
 // POST /api/audio (mando -> servidor) y GET /api/audio/:id (tele). Ver docs en AGENTS.md: el servidor
 // manda, así que la identidad se comprueba con el token de dispositivo que dio JUGADOR_UNIRSE.
-export function montarAudio(app, { obtenerSala }) {
+export function montarAudio(app, { obtenerSala, ahora = () => performance.now() }) {
+  // Momentos de las últimas subidas de cada jugador (solo perfiles identificados: como mucho cinco claves).
+  const subidas = new Map()
   const identificar = (req, res, next) => {
     const sala = obtenerSala()
     const codigo = req.get('x-sala')
@@ -64,17 +69,31 @@ export function montarAudio(app, { obtenerSala }) {
     req.jugadorId = jugadorId
     next()
   }
+  // Todo lo que sigue se decide con las cabeceras: el cuerpo (hasta 400 KB) solo se lee si va a servir.
+  const frenar = (req, res, next) => {
+    const t = ahora()
+    const recientes = (subidas.get(req.jugadorId) ?? []).filter(antes => t - antes < VENTANA_SUBIDAS)
+    subidas.set(req.jugadorId, recientes)
+    if (recientes.length >= MAX_SUBIDAS) return res.sendStatus(429)
+    recientes.push(t)
+    next()
+  }
+  // Solo se acepta mientras el minijuego pide audio a este jugador.
+  const turno = (req, res, next) => {
+    if (!req.sala.sesion.aceptaAudio(req.jugadorId)) return res.sendStatus(409)
+    next()
+  }
   const comprobarTipo = (req, res, next) => {
     if (!tipoPermitido(req.get('content-type'))) return res.sendStatus(415)
     if (Number(req.get('content-length')) > MAX_AUDIO) return res.sendStatus(413)
     next()
   }
   const subida = express.raw({ type: () => true, limit: MAX_AUDIO })
-  app.post('/api/audio', identificar, comprobarTipo, subida, (req, res) => {
+  app.post('/api/audio', identificar, frenar, turno, comprobarTipo, subida, (req, res) => {
     const { sala, jugadorId } = req
     if (!Buffer.isBuffer(req.body) || !req.body.length) return res.sendStatus(400)
     if (!pareceAudio(req.body)) return res.sendStatus(415)
-    // Solo se acepta mientras el minijuego pide audio a este jugador.
+    // El turno pudo acabar mientras llegaba el cuerpo: se vuelve a preguntar.
     if (!sala.sesion.aceptaAudio(jugadorId)) return res.sendStatus(409)
     const clip = sala.sesion.audio.guardar(jugadorId, req.body, req.get('content-type'))
     sala.sesion.recibirAudio(jugadorId, clip)
