@@ -61,6 +61,17 @@ test('la forma y descripción identifican al propietario sin alterar las fichas'
     assert.notEqual(pareja[0].forma.atributos['data-forma'], pareja[1].forma.atributos['data-forma'])
     for (const ficha of barrera) assert.equal(ficha.forma.atributos['data-forma'], lista[2].children[1].atributos['data-forma'])
     assert.equal(new Set(lista.map(icono => icono.children[1].atributos['data-forma'])).size, cantidad)
+    // H27 · La chapa de cada fila nombra el color de SUS fichas y va pintada con ese mismo color.
+    const nombres = ['Amarillo', 'Azul', 'Rojo', 'Verde', 'Morado', 'Naranja']
+    panel.children[4].children.forEach((fila, indice) => {
+      const chapa = fila.children[2]
+      assert.equal(chapa.textContent, nombres[indice])
+      assert.equal(chapa.style.background, fila.children[0].children[0].atributos.fill)
+      const ficha = fichas.find(({ base }) => base.atributos['aria-label'].startsWith(`Jugador ${indice + 1},`))
+      assert.equal(ficha.base.atributos.fill, chapa.style.background)
+    })
+    // El turno (jugador 0) enseña su ficha con forma, su nombre y la misma chapa.
+    assert.equal(panel.children[1].children.at(-1).textContent, 'Amarillo')
   }
 })
 
@@ -92,7 +103,7 @@ test('cada ficha mantiene dueño, forma y número sin taparse en casa, barrera y
       assert.equal(fichas.length, cantidad * 4)
       const centros = []
       for (const [i, jugador] of jugadores.entries()) {
-        const [icono, etiqueta, total] = panel.children[4].children[i].children
+        const [icono, etiqueta, , total] = panel.children[4].children[i].children
         const simbolo = icono.children[1].atributos['data-forma']
         assert.ok(etiqueta.textContent.includes(jugador.nombre))
         assert.equal(total.textContent, caso.filter(p => p === meta).length + '/4')

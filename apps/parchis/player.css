@@ -3,12 +3,12 @@
 .app-parchis .parchis-mando-titulo { margin: 0; color: var(--color-ficha); text-align: center; font-size: 1.4rem; text-transform: capitalize; }
 /* H27 · La forma del jugador, igual que en el tablero de la tele (FORMAS de host.js):
    amarillo círculo, azul cuadrado, rojo rombo, verde triángulo, morado pentágono, naranja triángulo invertido. */
-.app-parchis .parchis-mando[data-color]:not([data-color=""]) .parchis-mando-titulo::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-inline-end: .4em; vertical-align: -.12em; background: var(--color-ficha); }
-.app-parchis .parchis-mando[data-color="amarillo"] .parchis-mando-titulo::before { border-radius: 50%; }
-.app-parchis .parchis-mando[data-color="rojo"] .parchis-mando-titulo::before { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.app-parchis .parchis-mando[data-color="verde"] .parchis-mando-titulo::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.app-parchis .parchis-mando[data-color="morado"] .parchis-mando-titulo::before { clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
-.app-parchis .parchis-mando[data-color="naranja"] .parchis-mando-titulo::before { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.app-parchis .parchis-mando[data-color]:not([data-color=""]) :is(.parchis-mando-titulo, .parchis-mando-detalle)::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-inline-end: .4em; vertical-align: -.12em; background: var(--color-ficha); }
+.app-parchis .parchis-mando[data-color="amarillo"] :is(.parchis-mando-titulo, .parchis-mando-detalle)::before { border-radius: 50%; }
+.app-parchis .parchis-mando[data-color="rojo"] :is(.parchis-mando-titulo, .parchis-mando-detalle)::before { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.app-parchis .parchis-mando[data-color="verde"] :is(.parchis-mando-titulo, .parchis-mando-detalle)::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.app-parchis .parchis-mando[data-color="morado"] :is(.parchis-mando-titulo, .parchis-mando-detalle)::before { clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
+.app-parchis .parchis-mando[data-color="naranja"] :is(.parchis-mando-titulo, .parchis-mando-detalle)::before { clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .app-parchis .parchis-mando-estado { margin: 0; text-align: center; color: #d7def1; }
 .app-parchis .parchis-mando-resumen { display: flex; align-items: center; justify-content: center; gap: .8rem; min-height: 4.3rem; }
 .app-parchis .parchis-mando-dado { display: grid; place-items: center; width: 3.8rem; height: 3.8rem; color: #1d2340; border: .2rem solid #dbcba9; border-radius: .75rem; background: #fff5dc; box-shadow: 0 .25rem #9d8b7b; font-size: 2rem; font-weight: 900; }

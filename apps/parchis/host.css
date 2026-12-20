@@ -7,8 +7,12 @@
 .app-parchis .parchis-dado { display: grid; place-items: center; width: 7vh; height: 7vh; border-radius: 1rem; color: #22213a; background: #fff5d9; font-size: 4vh; font-weight: 900; box-shadow: 0 .4rem #aa927c; }
 .app-parchis .parchis-mensaje { margin: .4vh 0; font-size: 2vh; text-align: center; }
 .app-parchis .parchis-jugadores { width: min(100%, 30rem); display: grid; gap: .3vh; }
-.app-parchis .parchis-jugador { display: flex; gap: .5rem; justify-content: space-between; padding: .3vh .6vw; border-radius: .4rem; background: #ffffff10; font-size: 1.7vh; }
+.app-parchis .parchis-jugador { display: flex; align-items: center; gap: .5rem; border: 2px solid transparent; padding: .3vh .6vw; border-radius: .4rem; background: #ffffff10; font-size: 1.7vh; }
 .app-parchis .parchis-color { display: block; width: 1.3em; height: 1.3em; flex: none; }
+/* H27 · Ficha, nombre, chapa del color de sus fichas y llegadas: se lee de un vistazo qué fichas son de quién. */
+.app-parchis .parchis-nombre { flex: 1; min-width: 0; text-align: left; }
+.app-parchis .parchis-chapa { flex: none; padding: 0 .5em; border-radius: 1em; color: #142039; font-size: .8em; font-weight: 900; }
+.app-parchis .parchis-turno .parchis-chapa { font-size: .55em; vertical-align: .25em; }
 .app-parchis .parchis-turno .parchis-color { display: inline-block; vertical-align: -.25em; }
 .app-parchis.parchis-demo .parchis-escena { height: 23vh; padding: .3rem; }
 .app-parchis.parchis-demo .parchis-tablero { flex-basis: 21vh; }
