@@ -39,5 +39,30 @@ export function pintarReaccion(datos, jugador, atril) {
   quien.textContent = jugador?.foto ? (jugador.nombre ?? '').slice(0, 1) : jugador?.avatar ?? ''
   globo.append(emoji, quien)
   capa.append(globo)
+  if (caja) esquivarPresentador(globo, caja)
   setTimeout(() => globo.remove(), DURACION)
+}
+
+// Los atriles de la derecha quedan debajo del presentador: ahí el globo subiría por encima del micro
+// y de su bocadillo. Sube solo hasta donde hay sitio y, si no lo hay, se queda sobre su propio atril.
+function esquivarPresentador(globo, caja) {
+  const ancho = globo.offsetWidth
+  const alto = globo.offsetHeight
+  const izquierda = parseFloat(globo.style.left)
+  // El globo crece un 15 % al aparecer: ese margen cuenta como suyo.
+  const margen = ancho * 0.15
+  let techo = 0
+  for (const pieza of document.querySelectorAll('#presentador .micro, #presentador .bocadillo')) {
+    if (!pieza.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+    const zona = pieza.getBoundingClientRect()
+    if (zona.width === 0 || zona.right < izquierda - margen || zona.left > izquierda + ancho + margen) continue
+    techo = Math.max(techo, zona.bottom)
+  }
+  if (techo === 0) return
+  // Mismo margen en vertical, y algo más porque el micro se mueve al hablar.
+  const libre = caja.top - alto - techo - alto * 0.15
+  // Con sitio de sobra sube lo normal (24vh, como en reacciones.css).
+  if (libre >= window.innerHeight * 0.24) return
+  globo.style.setProperty('--subida', Math.max(0, libre) + 'px')
+  if (libre < 0) globo.style.bottom = window.innerHeight - caja.top + libre + 'px'
 }
