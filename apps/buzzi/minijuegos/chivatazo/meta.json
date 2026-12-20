@@ -1,0 +1,22 @@
+{
+  "id": "chivatazo",
+  "nombre": "El chivatazo",
+  "tipo": "familia",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 90,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "usa_contenido": false,
+  "icono": "🤫",
+  "frase_mando": "Tu móvil sabe el color que tiene que tocar OTRO. Chívaselo en voz alta y pregunta el tuyo.",
+  "explicacion": [
+    "Jugáis todos juntos contra el reloj. Cada cofre tiene un cerrojo por persona.",
+    "Tu móvil no sabe tu color: sabe el de otro. ¡Chívaselo en voz alta! Y pregunta quién sabe el tuyo.",
+    "Toca tu color para abrir tu cerrojo. Si fallas, se pierden 5 segundos. Con 6 cofres, ¡premio para todos! Hay 10."
+  ],
+  "explicacion_corta": "Chívale su color a otro y pregunta el tuyo. ¡Todos juntos!",
+  "consejo_nino": "Di bien alto el nombre y el color: «¡Leire, verde!».",
+  "demo": { "segundos": 8 }
+}

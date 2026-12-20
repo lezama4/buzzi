@@ -172,3 +172,9 @@ export function parecido(color, tonoPedido) {
   const cerca = Math.max(0, 1 - Math.min(distancia, 360 - distancia) / COLOR.TOLERANCIA_TONO)
   return Math.round(100 * cerca * Math.min(1, viveza / COLOR.VIVEZA_PLENA) * Math.min(1, brillo / COLOR.BRILLO_PLENO))
 }
+
+// --- Vibración como pista (Cosquillas): hay que poder contar los pulsos con la mano ---
+export const VIBRACION = {
+  PULSO_MS: 35, // el máximo del mando son 40 ms
+  PAUSA_MINIMA_MS: 300, // con menos, el motor de algunos móviles junta dos pulsos en uno
+}

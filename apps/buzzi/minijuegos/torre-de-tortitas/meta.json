@@ -1,0 +1,22 @@
+{
+  "id": "torre-de-tortitas",
+  "nombre": "Torre de tortitas",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 60,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "usa_contenido": false,
+  "icono": "🥞",
+  "frase_mando": "Tu tortita va de lado a lado: toca ¡Suelta! justo cuando pase por encima de tu torre.",
+  "explicacion": [
+    "Cada uno tiene un plato en la tele. Tu tortita pasea de lado a lado por encima.",
+    "Toca ¡Suelta! cuando esté justo encima de tu torre. Cuanto más centrada caiga, más puntos.",
+    "Si cae fuera, ¡plof!, al suelo. Son 10 tortitas y cada vez van más deprisa."
+  ],
+  "explicacion_corta": "Suelta cada tortita justo encima de tu torre.",
+  "consejo_nino": "Mira solo tu plato y suelta un pelín antes de que llegue al centro.",
+  "demo": { "segundos": 8 }
+}

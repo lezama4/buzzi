@@ -1,0 +1,53 @@
+.juego-cosquillas { text-align: center; }
+
+.juego-cosquillas .cosquillas-aviso {
+  margin: 0 0 0.2em;
+  font-size: clamp(1.5rem, 4vh, 2.8rem);
+  font-weight: 700;
+  text-shadow: 0 0.07em #13132e;
+}
+
+.juego-cosquillas .cosquillas-escena:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  height: 30vh;
+}
+
+.juego-cosquillas .cosquillas-dibujo { font-size: 14vh; line-height: 1.1; }
+.juego-cosquillas .cosquillas-frase { font-size: clamp(2rem, 6vh, 4.4rem); color: #ffe14d; text-shadow: 0 0.06em #13132e; }
+
+.juego-cosquillas .cosquillas-fila {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+  margin-top: 0.5em;
+  font-size: clamp(1rem, 2.6vh, 1.8rem);
+}
+
+.juego-cosquillas .cosquillas-ficha {
+  --color-jugador: #73b9ff;
+  display: grid;
+  gap: 0.1em;
+  min-width: 8em;
+  padding: 0.35em 0.6em;
+  border: 0.14em solid color-mix(in srgb, var(--color-jugador) 70%, transparent);
+  border-radius: 0.6em;
+  background: #192450;
+}
+.juego-cosquillas .cosquillas-marca { font-size: 1.5em; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.juego-cosquillas .cosquillas-detalle { min-height: 1.3em; color: #d3d9fa; white-space: nowrap; }
+.juego-cosquillas .cosquillas-ficha[data-acierto="true"] { background: #1c5236; border-color: #46d369; }
+
+/* Final: lista grande con los puntos de cada uno. */
+.juego-cosquillas[data-final="true"] .cosquillas-fila { flex-direction: column; align-items: center; font-size: clamp(1.4rem, 3.4vh, 2.6rem); }
+.juego-cosquillas[data-final="true"] .cosquillas-ficha { grid-template-columns: 1fr auto; min-width: 16em; text-align: start; }
+.juego-cosquillas[data-final="true"] .cosquillas-marca { font-size: 1em; }
+.juego-cosquillas[data-final="true"] .cosquillas-detalle { display: none; }
+
+.juego-cosquillas.cosquillas-demo .cosquillas-aviso { font-size: 1.05em; }
+.juego-cosquillas.cosquillas-demo .cosquillas-escena:not([hidden]) { height: 14vh; }
+.juego-cosquillas.cosquillas-demo .cosquillas-dibujo { font-size: 6vh; }
+.juego-cosquillas.cosquillas-demo .cosquillas-frase { font-size: 1.3em; }
+.juego-cosquillas.cosquillas-demo .cosquillas-fila { font-size: 0.72em; }
+.juego-cosquillas.cosquillas-demo .cosquillas-ficha { min-width: 0; }
