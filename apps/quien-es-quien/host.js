@@ -33,32 +33,37 @@ function bando() {
   }
 }
 
-export function montar(contenedor) {
-  const plato = nodo('section', 'quien-plato')
-  const cabeza = nodo('header', 'quien-cabeza')
-  const marca = nodo('strong', 'quien-marca', 'Quién es quién')
-  const turno = nodo('span', 'quien-turno')
-  const reloj = nodo('span', 'quien-reloj')
-  cabeza.append(marca, turno, reloj)
+const MOTIVOS = {
+  acierto: '¡Personaje adivinado!',
+  fallo: 'El otro lado falló su intento.',
+  caras: 'Se acabaron los turnos: gana quien tenía menos caras en pie.',
+  sorteo: 'Empate a caras en pie: pasa el de mejor sorteo.',
+  ausente: 'El rival se quedó sin conexión.',
+}
+
+// Un duelo: quién pregunta o responde, la última respuesta y las caras en pie de cada lado.
+// En el torneo hay uno o dos a la vez, cada uno con su turno y su reloj.
+function panelDuelo() {
+  const caja = nodo('article', 'quien-duelo')
+  const marcha = nodo('p', 'quien-marcha')
   const anuncio = nodo('h2', 'quien-anuncio')
   const detalle = nodo('p', 'quien-detalle')
   const ultima = nodo('p', 'quien-publica-ultima')
   const lados = [bando(), bando()]
   const mesas = nodo('div', 'quien-mesas')
   mesas.append(...lados.map(({ zona }) => zona))
-  plato.append(cabeza, anuncio, detalle, ultima, mesas)
-  contenedor.replaceChildren(plato)
-
+  caja.append(marcha, anuncio, detalle, ultima, mesas)
   return {
+    caja,
     actualizar(estado) {
-      if (!estado) return
       const ganador = estado.equipos.find(equipo => equipo.id === estado.ganador)
-      turno.textContent = 'Turno ' + estado.turno
-      reloj.textContent = estado.segundos + ' s'
-      if (estado.etapa === 'resolver') {
+      const resuelto = estado.etapa === 'resolver'
+      // Solo los duelos cortos del torneo tienen un número fijo de turnos.
+      marcha.textContent = !estado.turnos ? '' : resuelto ? 'Duelo terminado'
+        : 'Turno ' + estado.turno + ' de ' + estado.turnos + ' · ' + estado.segundos + ' s'
+      if (resuelto) {
         anuncio.textContent = ganador ? '¡Gana ' + ganador.nombre + '!' : '¡Empate!'
-        detalle.textContent = estado.motivo === 'acierto' ? '¡Personaje adivinado!' :
-          estado.motivo === 'fallo' ? 'El otro lado falló su intento.' : 'Se acabaron los turnos.'
+        detalle.textContent = MOTIVOS[estado.motivo] ?? 'Se acabaron los turnos.'
       } else {
         const accion = estado.etapa === 'responder' ? 'responde' : 'pregunta'
         anuncio.textContent = estado.jugador ? estado.jugador + ' ' + accion : 'Esperando al equipo'
@@ -69,8 +74,94 @@ export function montar(contenedor) {
         ultima.textContent = 'Última: ' + estado.ultima.pregunta + ' · ' + respuesta
       } else ultima.textContent = ''
       estado.equipos.forEach((equipo, indice) => {
-        lados[indice].actualizar(equipo, estado.etapa !== 'resolver' && estado.equipoActivo === equipo.id, equipo === ganador, estado.total)
+        lados[indice].actualizar(equipo, !resuelto && estado.equipoActivo === equipo.id, equipo === ganador, estado.total)
       })
+    },
+  }
+}
+
+// El cuadro del torneo: una columna por ronda, con sus duelos, el pase directo y quién ha ganado.
+function pintarCuadro(cuadro, rondas) {
+  cuadro.replaceChildren(...rondas.map(ronda => {
+    const columna = nodo('section', 'quien-ronda')
+    columna.append(nodo('h3', 'quien-ronda-nombre', ronda.nombre))
+    for (const { jugadores, ganador } of ronda.duelos) {
+      const cruce = nodo('p', 'quien-cruce')
+      jugadores.forEach((jugador, indice) => {
+        if (indice) cruce.append(' contra ')
+        const nombre = nodo('span', 'quien-cruce-nombre', jugador)
+        nombre.dataset.ganador = jugador === ganador
+        nombre.dataset.eliminado = Boolean(ganador) && jugador !== ganador
+        cruce.append(nombre)
+      })
+      columna.append(cruce)
+    }
+    if (ronda.pase) columna.append(nodo('p', 'quien-pase', ronda.pase + ' pasa directo'))
+    return columna
+  }))
+}
+
+function vistaTorneo(plato, turno, reloj) {
+  const anuncio = nodo('h2', 'quien-anuncio')
+  const detalle = nodo('p', 'quien-detalle')
+  const cuadro = nodo('div', 'quien-cuadro')
+  const apuestas = nodo('p', 'quien-apuestas')
+  const zona = nodo('div', 'quien-duelos')
+  const paneles = [panelDuelo(), panelDuelo()]
+  plato.classList.add('quien-torneo')
+  plato.append(anuncio, detalle, cuadro, apuestas, zona)
+  let claveCuadro
+  return estado => {
+    plato.dataset.etapa = estado.etapa
+    turno.textContent = 'Torneo · ' + estado.ronda
+    const presentando = estado.etapa === 'cuadro'
+    reloj.textContent = presentando ? estado.segundos + ' s' : ''
+    reloj.hidden = !presentando
+    anuncio.hidden = detalle.hidden = !presentando
+    anuncio.textContent = estado.final ? '¡La gran final!' : estado.ronda
+    detalle.textContent = 'Duelos cortos: 5 turnos por jugador. Si nadie acierta, gana quien tenga menos caras en pie.'
+    const clave = JSON.stringify(estado.cuadro)
+    if (clave !== claveCuadro) {
+      claveCuadro = clave
+      pintarCuadro(cuadro, estado.cuadro)
+    }
+    const lista = estado.apuestas.map(({ jugador, por }) => jugador + ' apuesta por ' + por).join(' · ')
+    apuestas.textContent = lista || (estado.apuestasAbiertas && estado.cuadro.length > 1 || estado.pase
+      ? 'Los que miran pueden apostar en su mando quién gana: +10 puntos.' : '')
+    zona.dataset.cantidad = estado.duelos.length
+    zona.replaceChildren(...estado.duelos.map((duelo, indice) => {
+      paneles[indice].actualizar(duelo)
+      return paneles[indice].caja
+    }))
+  }
+}
+
+export function montar(contenedor) {
+  const plato = nodo('section', 'quien-plato')
+  const cabeza = nodo('header', 'quien-cabeza')
+  const marca = nodo('strong', 'quien-marca', 'Quién es quién')
+  const turno = nodo('span', 'quien-turno')
+  const reloj = nodo('span', 'quien-reloj')
+  cabeza.append(marca, turno, reloj)
+  plato.append(cabeza)
+  contenedor.replaceChildren(plato)
+  let duelo
+  let torneo
+
+  return {
+    actualizar(estado) {
+      if (!estado) return
+      if (estado.torneo) {
+        torneo ??= vistaTorneo(plato, turno, reloj)
+        return torneo(estado)
+      }
+      if (!duelo) {
+        duelo = panelDuelo()
+        plato.append(duelo.caja)
+      }
+      turno.textContent = 'Turno ' + estado.turno
+      reloj.textContent = estado.segundos + ' s'
+      duelo.actualizar(estado)
     },
     desmontar() { contenedor.replaceChildren() },
   }

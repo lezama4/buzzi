@@ -73,8 +73,23 @@ Los minijuegos están explicados uno a uno en el apartado 3.
   con sí o no. Toca una cara para tumbarla cuando sepas que no es; tócala otra
   vez para levantarla. Cuando lo sepas, pulsa **«¡Ya lo sé!»** y elige la cara.
 - **Ojo**: si fallas al adivinar, gana el otro lado.
-- **Cuántos**: con 2 es un duelo. Con 3, 4 o 5 se hacen dos equipos (Equipo
-  Lupa y Equipo Faro) y cada turno pregunta una persona distinta.
+- **Cuántos**: con 2 es un duelo. Con 3, 4 o 5 es un **torneo rápido por
+  parejas**: la tele sortea el cuadro y se juegan duelos cortos, uno contra
+  uno. Quien gana su duelo sigue; el último que queda es el campeón.
+  - **Duelos cortos**: tablero de 16 caras y 5 turnos para cada uno. Si se
+    acaban los turnos y nadie ha adivinado, gana quien tenga **menos caras en
+    pie** (sin haber tumbado la del rival), así que ¡ve tumbando caras!
+  - **Con 4**: dos semifinales a la vez en la tele y luego la final.
+  - **Con 3 o con 5**: uno pasa directo a la ronda siguiente por sorteo
+    (nadie descansa dos veces). Si no queréis que nadie descanse, añadid una
+    CPU al preparar la partida para ser 4.
+  - **Mientras miras**: si no te toca jugar, puedes **apostar** en tu móvil
+    quién va a ganar (aciertas: +10 puntos) y animar con los emojis.
+  - **Puntos**: campeón 100, finalista 60 y los demás 30.
+  - **Si un móvil se queda sin conexión** en mitad de su duelo, se le espera
+    unos segundos; si no vuelve, pierde ese duelo y el torneo sigue.
+  - **Cuánto dura**: unos 4 minutos con 3 o 4 jugadores y unos 5 o 6 con 5;
+    como mucho 8 minutos (con 3 o 4) u 11 y medio (con 5).
 - **Niños**: tienen un botón de «Sugerencias de preguntas».
 - **Mando sencillo**: las caras salen más grandes.
 - **Con nuestras caras**: en lugar de los dibujos se puede jugar con fotos de

@@ -10,10 +10,10 @@
   "modos_por_numero_de_jugadores": {
     "1": "con CPU",
     "2": "duelo",
-    "3-5": "dos equipos"
+    "3-5": "torneo por parejas"
   },
   "duracion_aprox": 180,
-  "admite_equipos": true,
+  "admite_equipos": false,
   "usa_contenido": false,
   "acciones": {
     "voto": {
@@ -25,7 +25,7 @@
   "explicacion": [
     "Tu personaje secreto solo aparece en tu mando. Pregunta por el del rival y escucha si la respuesta es sí o no.",
     "Toca una cara de tu tablero para tumbarla cuando sepas que no es. Tócala otra vez para levantarla.",
-    "Si crees saber la respuesta, elige una cara para adivinar. Si fallas, gana el otro lado."
+    "Si crees saber la respuesta, elige una cara para adivinar. Si fallas, gana el otro lado. Con 3 o más: torneo de duelos cortos."
   ],
   "explicacion_corta": "Pregunta, descarta y adivina al personaje del rival.",
   "frase_mando": "Prepara tu tablero y pulsa «Entendido».",

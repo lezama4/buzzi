@@ -150,26 +150,3 @@ test('la CPU contesta por rasgos, deduce del tablero y acaba un duelo sin leer e
   p.avanzar(4000)
   assert.equal(p.finales.length, 1)
 })
-
-test('con 3–5 hay equipos equilibrados, descartes comunes del bando y portavoces rotativos', () => {
-  for (const cantidad of [3, 4, 5]) {
-    const p = preparar({ cantidad })
-    assert.deepEqual(p.host().equipos.map(({ jugadores }) => jugadores.length), [Math.ceil(cantidad / 2), Math.floor(cantidad / 2)])
-    const propia = p.jugador('m0').estado
-    const aliado = p.jugador('m2').estado
-    assert.equal(propia.secreto, aliado.secreto)
-    assert.notEqual(propia.secreto, p.jugador('m1').estado.secreto)
-    const id = propia.tablero[0].id
-    p.enviar('m2', 'descartar:' + id)
-    assert.ok(p.jugador('m0').estado.tablero[0].descartado)
-    assert.ok(!p.jugador('m1').estado.tablero[0].descartado)
-    p.enviar('m2', 'adivinar:' + p.jugador('m1').estado.secreto)
-    assert.equal(p.host().etapa, 'preguntar')
-    p.avanzar(15000)
-    p.avanzar(15000)
-    assert.equal(p.host().jugador, 'Perfil 2')
-    p.enviar('m2', 'adivinar:' + p.jugador('m1').estado.secreto)
-    assert.equal(p.host().ganador, 'lupa')
-    assert.deepEqual(p.premios.map(([id]) => id), cantidad === 5 ? ['m0', 'm2', 'm4'] : ['m0', 'm2'])
-  }
-})

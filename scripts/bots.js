@@ -316,7 +316,8 @@ export function crearBot({ indice, semilla, azar, lento = false, dormido = false
     const dibujo = mando.modo === MANDO.DIBUJAR && Number.isSafeInteger(ronda) && dibujoEnviado !== marcaDibujo
     const grabacion = mando.modo === MANDO.GRABAR && audioEnviado !== mando.clave
     let input = elegirInput(mando, azar)
-    if (app() === 'quien-es-quien' && mando.modo === MANDO.VOTAR) input = elegirCara(bot.estado, azar)
+    // En el torneo, quien no juega un duelo no tiene tablero: vota su apuesta como cualquier otra lista.
+    if (app() === 'quien-es-quien' && mando.modo === MANDO.VOTAR && bot.estado.estado?.tablero) input = elegirCara(bot.estado, azar)
     if (app() === 'barracas') input = entradaBarracas(mando, azar, atraccion, bot.estado.estado?.visitas)
     if (!entendido && !dibujo && !grabacion && !input) return
     const espera = input?.tipo === INPUT.CARGAR && input.fase === FASE_CARGA.FIN ? 400 + Math.floor(azar() * 800)

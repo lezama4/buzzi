@@ -60,9 +60,9 @@ test('comenta una vez tras la respuesta aceptada, no al preguntar ni al intentar
   assert.equal(p.host().segundos, 15)
 })
 
-test('el comentario no cambia con la respuesta contraria, descartes privados, nivel, CPU o equipo', () => {
+test('el comentario no cambia con la respuesta contraria, descartes privados, nivel o CPU', () => {
   const duelo = preparar()
-  const equipo = preparar({ cantidad: 5, cpu: [4], intercambiar: true })
+  const equipo = preparar({ cpu: [1], intercambiar: true })
   const pregunta = PREGUNTAS.find(({ id }) => id === 'gafas')
   const repartos = [duelo, equipo].map(partida => partida.tablero().filter(personaje => coincide(personaje, pregunta)).length)
   assert.deepEqual(repartos, [12, 12])

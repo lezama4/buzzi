@@ -31,7 +31,7 @@ Apps de la plataforma (`apps/<id>/`):
 |---|---|---|
 | 🏆 KabiBuzzi | `buzzi` | Concurso de minijuegos cortos con marcador y podio. La última ronda vale puntos dobles |
 | 🎱 Bingo | `bingo` | Cartón en el móvil y bombo en la tele; 30, 60 o 90 bolas |
-| 🕵️ Quién es quién | `quien-es-quien` | Adivinar el personaje del rival con preguntas de sí o no; por equipos con 3-5 |
+| 🕵️ Quién es quién | `quien-es-quien` | Adivinar el personaje del rival con preguntas de sí o no; torneo rápido por parejas con 3-5 |
 | 🎲 Parchís | `parchis` | Parchís clásico con partida guardada |
 | ⚽ Penaltis | `penaltis` | Tandas de penaltis en 3D; liguilla con 3-5 |
 | 🛤️ Huida por carriles | `carriles` | Carrera por tres carriles esquivando y cogiendo monedas, en 3D |
