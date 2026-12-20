@@ -81,10 +81,11 @@ export function crearVoz({
     despertar(entrada.vence - ahora())
   }
 
-  // Un comentario cabe si termina antes de la siguiente bola, o tan poco después que el canto puede esperarle.
+  // Un comentario cabe si termina antes de la siguiente bola, o tan poco después que la bola conserva su cante
+  // (Koldo quiere oír las rimas: el cante manda sobre el comentario).
   function cabe(texto, t) {
     if (plazo === undefined) return true
-    return duracionEstimada(texto, RITMO_COMENTARIO) <= Math.max(0, plazo - t) + ESPERA_ANUNCIO
+    return duracionEstimada(texto, RITMO_COMENTARIO) <= Math.max(0, plazo - t) + RETRASO_BREVE
   }
 
   function limpiarViejos(t) {
