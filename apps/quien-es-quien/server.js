@@ -197,6 +197,11 @@ export default class QuienEsQuien extends Duelo {
     return this.partidaDe(id)?.duelo?.turnoCpu(id, dificultad) ?? null
   }
 
+  fotosFamilia(id) {
+    if (!this.torneo) return super.fotosFamilia()
+    return this.partidaDe(id)?.duelo?.fotosFamilia() ?? []
+  }
+
   nombre(id) { return this.nombres.get(id) ?? null }
 
   getHostState() {

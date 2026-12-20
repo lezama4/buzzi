@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { escribirJsonAtomico } from './datos.js'
-import { esRegistro, esToken, VIGENCIA_TOKEN } from './seguridad.js'
+import { esRegistro, esToken, vigenciaReserva } from './seguridad.js'
 
 const VIGENCIA = 12 * 60 * 60 * 1000
 const archivoSesion = 'sesion.json'
@@ -29,9 +29,9 @@ export function recuperarSala(salas, datos, ahora = Date.now()) {
     if (Number.isFinite(puntos)) sala.puntosNoche[id] = puntos
     const dispositivo = Object.hasOwn(datos.dispositivos, id) ? datos.dispositivos[id] : undefined
     if (!esToken(dispositivo?.token) || !Number.isSafeInteger(dispositivo.usado) ||
-        dispositivo.usado > ahora || ahora - dispositivo.usado >= VIGENCIA_TOKEN) continue
+        dispositivo.usado > ahora || ahora - dispositivo.usado >= vigenciaReserva(dispositivo)) continue
     const anterior = datos.jugadores.find(jugador => jugador?.id === id)
-    sala.dispositivos.set(id, { token: dispositivo.token, usado: dispositivo.usado })
+    sala.dispositivos.set(id, { token: dispositivo.token, usado: dispositivo.usado, jugo: dispositivo.jugo !== false })
     sala.jugadores.push({
       ...perfil, puntos: Number.isFinite(anterior?.puntos) ? anterior.puntos : 0,
       conectado: false, cpu: false, dificultad: null, equipo: null, fantasma: false,
@@ -45,6 +45,7 @@ export function guardarCheckpoint(dirDatos, sala, ahora = Date.now()) {
     id, {
       token: dispositivo.token,
       usado: sala.mandos.has(id) ? ahora : dispositivo.usado,
+      jugo: dispositivo.jugo !== false,
     },
   ]))
   try {

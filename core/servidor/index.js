@@ -22,7 +22,7 @@ import { ipsLan } from './red.js'
 import { cargarApps, cargarJuegos, ID_JUEGO } from './registro.js'
 import { Salas } from './salas.js'
 import {
-  admiteOrden, esLoopback, esRegistro, limitarAcciones, MAX_CONEXIONES, MAX_MENSAJE,
+  admiteOrden, esRegistro, frenarFallos, hayCupo, hostPermitido, limitarAcciones, MAX_MENSAJE,
   normalizarEnvioDibujo, originPermitido,
   puedeSerTele, textoAcotado, validaAccion, validaReaccion,
 } from './seguridad.js'
@@ -36,6 +36,11 @@ const config = JSON.parse(readFileSync(join(raiz, 'config.json'), 'utf8'))
 const archivosApp = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'manifest.json', 'escena3d.js'])
 const archivosJuego = new Set(['host.js', 'host.css', 'player.js', 'player.css', 'meta.json'])
 const HOST_LOCAL = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
+// Fases sin partida en marcha: se pueden cambiar las fotos y las reservas de perfil aún son cortas.
+const FASES_SIN_PARTIDA = [FASE.SALA, FASE.MENU, FASE.PREPARAR]
+// Provisional (H25, hasta que Koldo decida): desde el móvil del anfitrión solo se SUBEN fotos de
+// familia; verlas, cambiarlas y borrarlas queda en la página /familia del portátil. Con `true` vuelve lo anterior.
+const MOVIL_GESTIONA_FAMILIA = false
 
 function cargarVersion() {
   try {
@@ -122,16 +127,19 @@ export async function arrancar({
   })
 
   const servidor = createServer(app)
+  const ipsLocales = ipsLan(networkInterfaces())
+  // Origin y Host deben ser los nuestros: ni otra web ni un nombre ajeno que apunte al portátil.
+  const cabecerasPermitidas = req => originPermitido(req.headers.origin, req.headers.host) &&
+    hostPermitido(req.headers.host, ipsLocales, puerto)
   const io = new Server(servidor, {
     maxHttpBufferSize: MAX_MENSAJE,
     allowRequest: (req, continuar) => {
-      const remotos = Object.values(io.engine.clients).filter(cliente => !esLoopback(cliente.remoteAddress)).length
-      continuar(null, originPermitido(req.headers.origin, req.headers.host) &&
-        (esLoopback(req.socket.remoteAddress) || remotos < MAX_CONEXIONES))
+      const conectadas = Object.values(io.engine.clients).map(cliente => cliente.remoteAddress)
+      continuar(null, cabecerasPermitidas(req) && hayCupo(conectadas, req.socket.remoteAddress))
     },
   })
   io.engine.use((req, res, next) => {
-    if (!originPermitido(req.headers.origin, req.headers.host)) {
+    if (!cabecerasPermitidas(req)) {
       res.writeHead(403)
       return res.end()
     }
@@ -148,7 +156,7 @@ export async function arrancar({
   await once(servidor, 'listening')
   puerto = servidor.address().port
 
-  const salas = new Salas({ plataforma: config.plataforma, ips: ipsLan(networkInterfaces()), puerto })
+  const salas = new Salas({ plataforma: config.plataforma, ips: ipsLocales, puerto })
   const fotos = crearFotos({ dirDatos, perfiles: salas.perfiles })
   app.get('/fotos/:perfilId.jpg', (req, res) => {
     res.set({ 'Cache-Control': 'no-store', 'Cross-Origin-Resource-Policy': 'same-origin',
@@ -161,7 +169,7 @@ export async function arrancar({
   })
   const familia = crearFamilia({ dirDatos, perfiles: salas.perfiles })
   // Las fotos de familia no se tocan con una partida en marcha: el tablero o la ronda las están usando.
-  const familiaEditable = () => !salaActiva || [FASE.SALA, FASE.MENU, FASE.PREPARAR].includes(salaActiva.sesion.fase)
+  const familiaEditable = () => !salaActiva || FASES_SIN_PARTIDA.includes(salaActiva.sesion.fase)
   const familiaCambiada = () => {
     salaActiva?.sesion.refrescarFamilia()
     salaActiva?.sesion.notificar()
@@ -187,6 +195,7 @@ export async function arrancar({
   function comprobarFase() {
     const fase = salaActiva?.sesion.fase
     const seguro = estadoSeguro(fase)
+    if (fase && !FASES_SIN_PARTIDA.includes(fase)) salas.marcarJugando(salaActiva)
     if (seguro && fase !== faseAnterior) guardar()
     faseAnterior = fase
     if (seguro !== seguroAnterior) enviarIPC({ tipo: 'seguro', seguro })
@@ -311,6 +320,7 @@ export async function arrancar({
   comprobarFase()
 
   let cerrando
+  const frenoSalas = frenarFallos()
   io.on('connection', socket => {
     clearTimeout(esperasTransporte.get(socket.conn))
     let sala
@@ -411,8 +421,18 @@ export async function arrancar({
       sala.sesion.notificar()
     })
 
+    // Quien falla muchos códigos de sala desde una misma IP espera un rato, cambie o no de socket.
+    const ip = socket.handshake.address
+    const frenada = ack => {
+      if (!frenoSalas.frenada(ip, performance.now())) return false
+      responder(ack, { ok: false, error: 'demasiados-intentos' })
+      return true
+    }
     socket.on(EV.JUGADOR_PERFILES, (datos, ack) => {
-      if (esRegistro(datos) && textoAcotado(datos.sala, 16)) responder(ack, salas.tarjetas(datos.sala))
+      if (!esRegistro(datos) || !textoAcotado(datos.sala, 16) || frenada(ack)) return
+      const tarjetas = salas.tarjetas(datos.sala)
+      if (!tarjetas.ok) frenoSalas.fallo(ip, performance.now())
+      responder(ack, tarjetas)
     })
     socket.on(EV.JUGADOR_SALIR, datos => {
       if (esMando() && esRegistro(datos) && Object.keys(datos).length === 0) {
@@ -426,8 +446,12 @@ export async function arrancar({
       if (!esRegistro(datos) || !textoAcotado(datos.sala, 16) || !textoAcotado(datos.perfilId, 64) ||
           (datos.tokenDispositivo !== undefined && !textoAcotado(datos.tokenDispositivo, 64))) return
       if (esTele()) return responder(ack, { ok: false, error: 'sala-no-existe' })
+      if (frenada(ack)) return
       const destino = salas.buscar(datos.sala)
-      if (!destino) return responder(ack, { ok: false, error: 'sala-no-existe' })
+      if (!destino) {
+        frenoSalas.fallo(ip, performance.now())
+        return responder(ack, { ok: false, error: 'sala-no-existe' })
+      }
       if (esMando() && (destino !== sala || datos.perfilId !== jugadorId)) {
         return responder(ack, { ok: false, error: 'perfil-ocupado' })
       }
@@ -476,10 +500,12 @@ export async function arrancar({
       }
     })
 
-    // Fotos de familia: las gestionan la tele y el anfitrión; el resto de mandos solo las ve en su tablero.
-    const gestionaFamilia = () => esTele() || (esMando() && jugadorId === sala.anfitrionId)
-    function cambiarFamilia(datos, ack, operacion) {
-      if (!gestionaFamilia()) return responder(ack, { ok: false, error: 'no-autorizado' })
+    // Fotos de familia: el anfitrión las sube desde su móvil; verlas todas, cambiarlas y borrarlas es
+    // cosa de la tele (y de la página /familia). Los mandos solo ven las de su tablero.
+    const subeFamilia = () => esTele() || (esMando() && jugadorId === sala.anfitrionId)
+    const gestionaFamilia = () => esTele() || (MOVIL_GESTIONA_FAMILIA && subeFamilia())
+    function cambiarFamilia(datos, ack, operacion, permitido = gestionaFamilia) {
+      if (!permitido()) return responder(ack, { ok: false, error: 'no-autorizado' })
       if (!esRegistro(datos)) return responder(ack, { ok: false, error: 'foto-invalida' })
       if (!permiteAccion(performance.now())) return responder(ack, { ok: false, error: 'foto-frecuencia' })
       if (!familiaEditable()) return responder(ack, { ok: false, error: 'en-partida' })
@@ -488,16 +514,22 @@ export async function arrancar({
       if (resultado.ok) familiaCambiada()
     }
     socket.on(EV.FAMILIA_LISTA, (_datos, ack) => {
-      if (!gestionaFamilia()) return responder(ack, { ok: false, error: 'no-autorizado' })
-      responder(ack, { ok: true, ...familia.resumen() })
+      if (!subeFamilia()) return responder(ack, { ok: false, error: 'no-autorizado' })
+      const resumen = familia.resumen()
+      if (gestionaFamilia()) return responder(ack, { ok: true, ...resumen })
+      // Al móvil del anfitrión solo le hace falta lo justo para subir: cuántas hay y de quién puede ser un bebé.
+      responder(ack, { ok: true, soloSubir: true, fotos: [], total: resumen.fotos.length, max: resumen.max, perfiles: resumen.perfiles })
     })
-    socket.on(EV.FAMILIA_GUARDAR, (datos, ack) => cambiarFamilia(datos, ack, entrada => familia.guardar(entrada)))
+    socket.on(EV.FAMILIA_GUARDAR, (datos, ack) => cambiarFamilia(datos, ack, entrada => familia.guardar(entrada), subeFamilia))
     socket.on(EV.FAMILIA_EDITAR, (datos, ack) => cambiarFamilia(datos, ack, ({ id, ...ficha }) => familia.editar(id, ficha)))
     socket.on(EV.FAMILIA_BORRAR, (datos, ack) => cambiarFamilia(datos, ack, entrada =>
       Object.keys(entrada).length === 1 ? familia.borrar(entrada.id) : { ok: false, error: 'foto-invalida' }))
     socket.on(EV.FAMILIA_FOTO, (datos, ack) => {
       if (!esTele() && !esMando()) return responder(ack, { ok: false, error: 'no-autorizado' })
-      const foto = esRegistro(datos) && permiteFotoFamilia(performance.now()) ? familia.leer(datos.id) : null
+      // Solo las caras del tablero que este jugador tiene delante ahora; fuera de esa partida, ninguna.
+      const enUso = sala.sesion.juego?.fotosFamilia?.(jugadorId) ?? []
+      const foto = esRegistro(datos) && permiteFotoFamilia(performance.now()) && enUso.includes(datos.id)
+        ? familia.leer(datos.id) : null
       responder(ack, foto ? { ok: true, datos: foto } : { ok: false, error: 'foto-invalida' })
     })
 

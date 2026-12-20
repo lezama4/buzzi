@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto'
 import { cargarPerfiles } from './perfiles.js'
-import { coincideToken, nuevoToken, VIGENCIA_TOKEN } from './seguridad.js'
+import { coincideToken, nuevoToken, vigenciaReserva } from './seguridad.js'
 
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 
@@ -53,9 +53,24 @@ export class Salas {
   }
 
   reservasVigentes(sala, ahora = this.fecha()) {
-    return [...sala.dispositivos].filter(([id, dueño]) =>
-      ahora - dueño.usado < VIGENCIA_TOKEN || sala.jugadores.some(jugador => jugador.id === id && jugador.conectado),
-    ).map(([id]) => id)
+    return [...sala.dispositivos.keys()].filter(id => this.reservaVigente(sala, id, ahora))
+  }
+
+  // Un mando conectado conserva su perfil; desconectado, la reserva dura según si llegó a jugar.
+  reservaVigente(sala, id, ahora = this.fecha()) {
+    const dueño = sala.dispositivos.get(id)
+    if (!dueño) return false
+    return ahora - dueño.usado < vigenciaReserva(dueño) ||
+      sala.jugadores.some(jugador => jugador.id === id && jugador.conectado)
+  }
+
+  // Con una partida en marcha, la reserva de los mandos conectados pasa a ser la larga:
+  // quien se caiga a mitad de partida recupera su perfil como siempre.
+  marcarJugando(sala) {
+    for (const jugador of sala.jugadores) {
+      const dueño = sala.dispositivos.get(jugador.id)
+      if (jugador.conectado && dueño) dueño.jugo = true
+    }
   }
 
   unirse({ sala: codigo, perfilId, tokenDispositivo } = {}) {
@@ -68,17 +83,20 @@ export class Salas {
 
     const ahora = this.fecha()
     const dueño = sala.dispositivos.get(perfilId)
+    // Un dispositivo nuevo aún no ha jugado; el que vuelve con su token conserva lo que tenía.
+    let jugo = false
     if (tokenDispositivo !== undefined) {
-      if (!dueño || ahora - dueño.usado >= VIGENCIA_TOKEN || !coincideToken(tokenDispositivo, dueño.token)) {
+      if (!this.reservaVigente(sala, perfilId, ahora) || !coincideToken(tokenDispositivo, dueño.token)) {
         return { ok: false, error: 'perfil-ocupado' }
       }
+      jugo = dueño.jugo !== false
     } else {
       const ocupados = this.reservasVigentes(sala, ahora)
       if (ocupados.includes(perfilId) || ocupados.length >= 5) return { ok: false, error: 'perfil-ocupado' }
       tokenDispositivo = nuevoToken()
     }
 
-    sala.dispositivos.set(perfilId, { token: tokenDispositivo, usado: ahora })
+    sala.dispositivos.set(perfilId, { token: tokenDispositivo, usado: ahora, jugo })
     if (existente) existente.conectado = true
     else sala.jugadores.push({
       ...perfil, puntos: 0, conectado: true, cpu: false, dificultad: null, equipo: null, fantasma: false,

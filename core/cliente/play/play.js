@@ -32,6 +32,7 @@ const claveToken = 'jec:tokenDispositivo'
 const errores = {
   'sala-no-existe': 'Esa sala no existe. Mira el código en la tele.',
   'perfil-ocupado': 'Ese perfil está ocupado. Elige otro.',
+  'demasiados-intentos': 'Demasiados intentos. Espera medio minuto y prueba otra vez.',
 }
 const erroresFoto = {
   'no-autorizado': 'Vuelve a entrar con tu perfil para usar la foto.',
@@ -148,7 +149,7 @@ function pedirPerfiles(sala, mensaje = '') {
     enviarFormulario.disabled = false
     if (!socket.connected) return
     if (error || !respuesta?.ok) {
-      aviso.textContent = error ? 'La sala no responde. Vuelve a intentarlo.' : errores['sala-no-existe']
+      aviso.textContent = error ? 'La sala no responde. Vuelve a intentarlo.' : errores[respuesta?.error] ?? errores['sala-no-existe']
       return
     }
     pintarPerfiles(sala, respuesta.perfiles)
