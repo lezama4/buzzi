@@ -7,7 +7,13 @@ import { esFotoDatos } from '../entrada/acciones.js'
 
 export const MAX_MENSAJE = 64 * 1024
 export const MAX_CONEXIONES = 10
+// Además del tope global: una sola IP de la LAN no puede quedarse con todas las conexiones.
+export const MAX_CONEXIONES_IP = 3
 export const VIGENCIA_TOKEN = 7 * 24 * 60 * 60 * 1000
+// Quien reservó un perfil y se fue sin llegar a jugar lo deja libre enseguida.
+export const VIGENCIA_SIN_JUGAR = 10 * 60 * 1000
+// Los dispositivos antiguos (sin el campo `jugo`) conservan la reserva larga de siempre.
+export const vigenciaReserva = dispositivo => dispositivo.jugo === false ? VIGENCIA_SIN_JUGAR : VIGENCIA_TOKEN
 
 export const nuevoToken = () => randomBytes(16).toString('hex')
 export const esToken = valor => typeof valor === 'string' && /^[a-f0-9]{32}$/.test(valor)
@@ -25,6 +31,44 @@ export function esLoopback(direccion) {
 
 export function puedeSerTele(direccion, tokenTele, tokenEsperado) {
   return esLoopback(direccion) || coincideToken(tokenTele, tokenEsperado)
+}
+
+// Contra el DNS rebinding: la cabecera Host debe nombrar al portátil o a una de sus IP de la LAN.
+export function hostPermitido(host, ips, puerto) {
+  if (typeof host !== 'string') return false
+  const nombres = ['localhost', '127.0.0.1', '[::1]', ...ips]
+  return nombres.some(nombre => host.toLowerCase() === nombre || host.toLowerCase() === `${nombre}:${puerto}`)
+}
+
+// ¿Cabe una conexión nueva desde `direccion`? `conectadas` son las direcciones de las ya abiertas.
+// El propio portátil (tele, pruebas) no cuenta para ningún tope.
+export function hayCupo(conectadas, direccion) {
+  if (esLoopback(direccion)) return true
+  const remotas = conectadas.filter(otra => !esLoopback(otra))
+  return remotas.length < MAX_CONEXIONES && remotas.filter(otra => otra === direccion).length < MAX_CONEXIONES_IP
+}
+
+// Freno por IP para quien prueba códigos de sala: tras `maximo` fallos en `ventana` ms, esa IP
+// queda rechazada `castigo` ms. Cambiar de socket no sirve: la cuenta va por dirección.
+// ponytail: quien cambie de IP lo esquiva; si importa, hacer el código de sala más largo.
+export function frenarFallos(maximo = 5, ventana = 10_000, castigo = 30_000) {
+  const fichas = new Map()
+  return {
+    frenada: (ip, t) => t < (fichas.get(ip)?.hasta ?? -Infinity),
+    fallo(ip, t) {
+      // La tabla no crece sin fin: se olvidan las IP que llevan un rato sin fallar.
+      if (fichas.size > 256) {
+        for (const [otra, ficha] of fichas) {
+          if (t >= ficha.hasta && t - ficha.tiempos.at(-1) >= ventana) fichas.delete(otra)
+        }
+      }
+      const ficha = fichas.get(ip) ?? { tiempos: [], hasta: -Infinity }
+      fichas.set(ip, ficha)
+      while (ficha.tiempos.length && t - ficha.tiempos[0] >= ventana) ficha.tiempos.shift()
+      ficha.tiempos.push(t)
+      if (ficha.tiempos.length >= maximo) ficha.hasta = t + castigo
+    },
+  }
 }
 
 export function originPermitido(origin, host) {
