@@ -250,7 +250,7 @@ export default class Partida extends JuegoBase {
     // La rápida puede omitir agotados; una selección explícita no se cambia a escondidas.
     const error = agotados.length && (datos?.modo === 'manual' || !juegos.length)
       ? agotados.find(({ motivo }) => motivo)?.motivo ??
-        'Sin contenido nuevo: ' + agotados.map(({ nombre }) => nombre).join(', ') + '. Elige otro minijuego.'
+        'Ya no quedan cosas nuevas en: ' + agotados.map(({ nombre }) => nombre).join(', ') + '. Elige otro minijuego.'
       : null
     return { modo: modoDeJuego(cantidad), juegos: error ? [] : juegos, avisos, error }
   }

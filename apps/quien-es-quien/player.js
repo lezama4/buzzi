@@ -256,7 +256,7 @@ export function montar(contenedor, { enviar, fotoFamilia, mando: mandoEstandar }
         if (actual.etapa === 'resolver') return
         if (adivinar && actual.puedeAdivinar) {
           candidato = tarjeta.id
-          pregunta.textContent = '¿Quieres adivinar a ' + tarjeta.nombre + '? Si fallas, gana el otro lado.'
+          pregunta.textContent = '¿Quieres adivinar a ' + tarjeta.nombre + '? Si fallas, gana el rival.'
           dialogo.showModal()
         } else input((tarjeta.descartado ? 'restaurar:' : 'descartar:') + tarjeta.id)
       })

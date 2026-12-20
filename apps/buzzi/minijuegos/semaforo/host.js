@@ -41,7 +41,9 @@ function crearVista(contenedor, nombre, todos = () => []) {
       // Quien no pulsó en toda la ronda también sale, para que nadie piense que falla algo.
       const sinPulsar = mostrarResultados ? todos().filter(id => !resultados.some(({ jugadorId }) => jugadorId === id)) : []
       lista.replaceChildren(...(mostrarResultados ? [...resultados.map(({ jugadorId, ms, puntos, enRojo, empate }) => {
-        const tiempo = enRojo ? 'Pulsó en rojo' : empate ? '¡Empate! · ' + ms + ' ms' : ms + ' ms'
+        // En segundos con coma, igual que el mando: «ms» no lo entiende un niño.
+        const segundos = (ms / 1000).toFixed(2).replace('.', ',') + ' s'
+        const tiempo = enRojo ? 'Pulsó en rojo' : empate ? '¡Empate! · ' + segundos : segundos
         const fila = elemento('li')
         fila.append(
           elemento('span', nombre(jugadorId)),
@@ -101,7 +103,7 @@ export function demo(contenedor, api = {}) {
       vista.actualizar(estado)
     }],
     [3520, () => {
-      vista.actualizar(estado, 'Verde: Leo pulsa en 220 ms')
+      vista.actualizar(estado, 'Verde: Leo pulsa en 0,22 s')
       api.sonido?.('pulsar')
     }],
     [3720, () => {

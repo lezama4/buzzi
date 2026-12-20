@@ -204,7 +204,7 @@ export default class IslaQueSeHunde extends JuegoBase {
       modo: MANDO.COLORES, texto: this.textoElegir(jugador), etiquetas: COLORES, hecho: jugador.plataforma !== null,
     } }
     if (this.fase === 'trampa' && this.ronda === 1) {
-      return { mando: { modo: MANDO.ESPERA, texto: 'Sorteo automático: mira qué plataforma se ilumina.' } }
+      return { mando: { modo: MANDO.ESPERA, texto: 'Esta vez toca a suertes: mira qué plataforma se ilumina.' } }
     }
     return { mando: { modo: MANDO.ESPERA, texto: 'Mira la isla en la tele.' } }
   }

@@ -35,7 +35,7 @@ function bando() {
 
 const MOTIVOS = {
   acierto: '¡Personaje adivinado!',
-  fallo: 'El otro lado falló su intento.',
+  fallo: 'El rival falló al adivinar.',
   caras: 'Se acabaron los turnos: gana quien tenía menos caras en pie.',
   sorteo: 'Empate a caras en pie: se decide a suertes.',
   ausente: 'El rival ha salido de la partida.',

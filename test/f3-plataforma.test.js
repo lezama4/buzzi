@@ -46,11 +46,11 @@ test('el plan advierte cuando hay poco contenido y no sustituye un minijuego ago
   assert.deepEqual(rapida.avisos.map(({ id, restante }) => [id, restante]), [
     ['agotado', 0], ['justo', 1], ['sin-banco', 0],
   ])
-  assert.match(textoPlanBuzzi(rapida, true), /agotado: Sin contenido nuevo\. No saldrá en la partida rápida\./)
+  assert.match(textoPlanBuzzi(rapida, true), /agotado: ya no le quedan cosas nuevas\. No saldrá en la partida rápida\./)
   assert.match(textoPlanBuzzi(rapida, true), /justo: solo le queda una cosa nueva/)
 
   const manual = Partida.planificar(registro, ids, 3, { modo: 'manual', juegos: ['semaforo', 'agotado'] }, false, contenido)
-  assert.match(manual.error, /Sin contenido nuevo: agotado/)
+  assert.match(manual.error, /Ya no quedan cosas nuevas en: agotado/)
   assert.deepEqual(manual.juegos, [])
 })
 
@@ -86,7 +86,7 @@ test('la preparación consulta el historial real y no deja arrancar una selecci�
   assert.equal(sesion.estadoHost().planBuzzi.avisos[0]?.restante, 0)
   sesion.accion(ACCION.MENU_OK)
   assert.equal(sesion.fase, FASE.PREPARAR)
-  assert.match(sesion.errorPreparacion, /Sin contenido nuevo: que-es-esto/)
+  assert.match(sesion.errorPreparacion, /Ya no quedan cosas nuevas en: que-es-esto/)
   assert.deepEqual(sesion.opciones.juegos, ['que-es-esto'])
   assert.deepEqual(contenido.elegir(clave, { n: 1 }), [])
 })

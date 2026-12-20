@@ -117,7 +117,7 @@ test('distancias decimales equidistantes comparten puesto y ambos reciben 100 pu
   p.avanzar(1)
   assert.equal(p.host().ronda, 2)
   assert.equal(p.mando('p0').hecho, false)
-  assert.equal(p.mando('p0').titulo, 'Tu estimación · fichas')
+  assert.equal(p.mando('p0').titulo, 'Tu número · fichas')
 })
 
 test('quien se queda a un 10 % de la cifra comparte el primer puesto sin el bono de exacto', () => {

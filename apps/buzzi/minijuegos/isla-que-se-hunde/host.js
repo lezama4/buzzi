@@ -68,7 +68,7 @@ export function montar(contenedor) {
       else if (estado.fase === 'elegir') mensaje.textContent = '¡ELIGE TU PLATAFORMA!'
       else if (estado.fase === 'trampa') {
         // En el duelo no hay fantasmas, pero el herido tiene el mismo botón: tampoco es un sorteo.
-        const aviso = jugadores.some(j => j.trampa ?? j.fantasma) ? '👻 Trampa' : 'Sorteo'
+        const aviso = jugadores.some(j => j.trampa ?? j.fantasma) ? '👻 Trampa' : 'A suertes'
         mensaje.textContent = aviso + ' · ' + COLORES[estado.objetivo]
       }
       else if (estado.fase === 'caida') mensaje.textContent = estado.eliminadoId ? `💦 ¡${nombre(estado.eliminadoId)} ${quedaFuera ? 'cae al agua' : 'pierde una vida'}!` : '💦 ¡UNA PLATAFORMA SE HUNDE!'

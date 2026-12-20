@@ -42,7 +42,7 @@ test('mide desde el verde real y reparte los puntos por t, no por orden de llama
   pulsar('a', 2430)
   assert.equal(mando('a').modo, MANDO.ESPERA)
   assert.equal(mando('a').hecho, true)
-  assert.match(mando('a').texto, /350 ms/)
+  assert.match(mando('a').texto, /0,35 s/)
   pulsar('a', 2081)
   pulsar('b', 2280)
   pulsar('c', 2180)
