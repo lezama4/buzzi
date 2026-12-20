@@ -56,7 +56,7 @@
       "El dingo",
       "El loro"
     ],
-    "fuente": "Henneberg y otros, 1997 (Universidad de Adelaida); PBS NOVA: huellas del koala casi iguales a las humanas",
+    "fuente": "Henneberg, Lambert y Leigh, 1997 (Universidad de Adelaida); PBS NOVA: huellas del koala casi iguales a las humanas",
     "verificado": true
   },
   {
@@ -381,7 +381,7 @@
   },
   {
     "id": "mentiroso-25",
-    "pregunta": "Hace casi 200 años, un médico vendía kétchup de tomate. ¿Como qué lo vendía?",
+    "pregunta": "Hace casi 200 años, un médico recomendaba tomar kétchup de tomate. ¿Como qué lo recomendaba?",
     "respuesta": "Como medicina",
     "sugerencias_nino": [
       "Como pintura",
@@ -396,7 +396,7 @@
       "Como perfume",
       "Como jabón"
     ],
-    "fuente": "Popular Science y JSTOR Daily: hacia 1834 el doctor John Cook Bennett vendía kétchup y píldoras de tomate como remedio",
+    "fuente": "Popular Science y JSTOR Daily: en la década de 1830 el doctor John Cook Bennett recomendaba el tomate, también en kétchup, como remedio; otros vendieron después píldoras de tomate",
     "verificado": true
   },
   {
