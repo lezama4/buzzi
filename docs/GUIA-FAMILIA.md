@@ -287,7 +287,7 @@ cambian *Equilibrio* y *Caja fuerte*.
 - Mando: escribir o dibujar, según el paso. Sencillo: se elige entre frases
   ya hechas.
 - Del móvil usa: **dibujar con el dedo** y el teclado.
-- No tiene jugadores automáticos.
+- Si falta gente, se puede jugar con la CPU (sus dibujos son garabatos).
 
 ### De risas y de familia
 
