@@ -1,0 +1,10 @@
+[
+  { "texto": "¡Cuadro del torneo en pantalla! Buscad vuestro nombre y preparad las preguntas.", "tono": "animo" },
+  { "texto": "¡Sorteo hecho! Duelos cortos, uno contra uno. Quien gana, sigue adelante.", "tono": "animo" },
+  { "texto": "Mirad el cuadro: ya sabéis contra quién os toca. ¡Lupas preparadas!", "tono": "animo" },
+  { "texto": "¡Empieza la ronda! Pocas preguntas y muy bien pensadas, detectives.", "tono": "animo" },
+  { "texto": "El cuadro está servido. Los que miran pueden apostar: ¡a ver quién tiene mejor ojo!", "tono": "chiste" },
+  { "texto": "Duelos a la vez en la tele. ¡No vale copiar las preguntas del vecino! Bueno, un poquito sí.", "tono": "chiste" },
+  { "texto": "¡Nueva ronda del torneo! Cada duelo es cortito, así que no os durmáis.", "tono": "animo" },
+  { "texto": "Detectives, a vuestros puestos. El cuadro manda y las caras esperan.", "tono": "animo" }
+]

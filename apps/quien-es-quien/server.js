@@ -1,361 +1,250 @@
-import JuegoBase from '../../core/compartido/JuegoBase.js'
-import { ACCION, FASE, INPUT, MANDO } from '../../core/compartido/eventos.js'
-import { coincide, crearBancoPersonajes, nombrarPersonajes, PREGUNTAS, PREGUNTAS_FAMILIA } from './personajes.js'
-import { MAX_CARAS_QUIEN } from '../../core/compartido/familia.js'
+import { FASE, INPUT, MANDO } from '../../core/compartido/eventos.js'
+import Duelo, { mezclar } from './duelo.js'
 
-const ID = 'quien-es-quien'
-const LIMITES = { preguntar: 15000, responder: 9000, resolver: 4000 }
-const MAX_TURNOS = 24
-// Margen para que vuelva un móvil que se ha quedado sin conexión antes de saltar el turno de su equipo.
-// Si el equipo sigue sin aparecer en sus turnos siguientes, el margen es mínimo: nadie espera por un equipo vacío.
-const AUSENTE_MS = 4000
-const AUSENTE_REPETIDO_MS = 1000
-const PUNTOS = 100
-const SI = 'respuesta:si'
-const NO = 'respuesta:no'
+// Con 2 jugadores la partida es un duelo (duelo.js, sin cambios). Con 3 a 5 es un «torneo rápido por
+// parejas»: duelos cortos uno contra uno, los de una misma ronda a la vez, hasta que queda un campeón.
+
+// El cuadro se enseña unos segundos antes de cada ronda: da tiempo a leerlo y a apostar.
+const CUADRO_MS = 6000
+// Las apuestas siguen abiertas al empezar los duelos, pero se cierran antes de que se vea quién va a ganar.
+const APUESTA_MS = 20000
+// Duelo corto: 16 caras y 5 turnos por lado (4 preguntas buenas dejan una cara y el quinto turno la adivina).
+// Responder sí o no es rápido: 7 s. Como mucho 10 × (15 + 7) s = 3 min 40 s por duelo.
+const DUELO_CORTO = { caras: 16, turnos: 10, responder: 7000 }
+const PODIO = [100, 60, 30]
+const PUNTOS_APUESTA = 10
 const cartel = (valor, etiqueta) => ({ valor, etiqueta })
 
-function comentarioPregunta(tablero, pregunta) {
-  const si = tablero.filter(personaje => coincide(personaje, pregunta)).length
-  const menor = Math.min(si, tablero.length - si)
-  // El reparto se mide sobre el tablero completo: no revela la respuesta ni los descartes de un equipo.
-  return menor * 3 >= tablero.length ? 'quien-pregunta-equilibrada' : 'quien-pregunta-desigual'
-}
-
-function mezclar(lista, azar) {
-  const copia = [...lista]
-  for (let i = copia.length - 1; i > 0; i--) {
-    const j = Math.floor(azar() * (i + 1))
-    const valor = copia[i]
-    copia[i] = copia[j]
-    copia[j] = valor
+// Empareja a los que siguen en el torneo, en el orden del sorteo. Si son impares, pasa directo
+// el mejor del sorteo que todavía no haya tenido pase: nadie descansa dos veces.
+export function emparejar(vivos, conPase) {
+  const resto = [...vivos]
+  let pase = null
+  if (resto.length % 2) {
+    const indice = Math.max(0, resto.findIndex(id => !conPase.has(id)))
+    pase = resto.splice(indice, 1)[0]
   }
-  return copia
+  const duelos = []
+  for (let i = 0; i < resto.length; i += 2) duelos.push([resto[i], resto[i + 1]])
+  return { duelos, pase }
 }
 
-function formarEquipos(jugadores, secretos, tablero) {
-  const humanos = jugadores.filter(({ cpu }) => !cpu)
-  const cpu = jugadores.filter(jugador => jugador.cpu)
-  const orden = [...humanos, ...cpu]
-  const nombres = orden.length === 2 ? orden.map(({ nombre }) => nombre) : ['Equipo Lupa', 'Equipo Faro']
-  return nombres.map((nombre, i) => ({
-    id: i ? 'faro' : 'lupa', nombre, miembros: orden.filter((_, indice) => indice % 2 === i),
-    secreto: secretos[i], descartados: new Set(), posibles: [...tablero], usadas: new Set(),
-  }))
+function nombreDeRonda(vivos, duelos) {
+  if (vivos === 2) return 'Final'
+  if (vivos > 4) return 'Primera ronda'
+  return duelos > 1 ? 'Semifinales' : 'Semifinal'
 }
 
-export default class QuienEsQuien extends JuegoBase {
+export default class QuienEsQuien extends Duelo {
   init() {
     const jugadores = this.ctx.jugadores()
+    if (jugadores.length < 3 || jugadores.length > 5) return super.init()
+    this.torneo = true
     this.fase = FASE.JUGANDO
-    this.ronda = 0
     this.terminado = false
-    if (jugadores.length < 2 || jugadores.length > 5) return this.finalizar()
-    const azar = this.ctx.aleatorio
-    this.coleccion = 'quien-es-quien/personajes'
-    this.preguntas = PREGUNTAS
-    if (this.ctx.opciones?.coleccion === 'familia') return this.iniciarFamilia(jugadores)
-    const secretos = this.ctx.contenido?.elegir('quien-es-quien/personajes', 2) ?? []
-    if (secretos.length < 2) return this.finalizar()
-    const idsSecretos = new Set(secretos.map(personaje => personaje.id))
-    const disponibles = mezclar(crearBancoPersonajes().filter(personaje => !idsSecretos.has(personaje.id)), azar)
-    this.bolsaPendiente = this.ctx.recorrido ? disponibles : null
-    this.montarTablero(mezclar([...secretos, ...disponibles.slice(0, 22)], azar))
-    const secretosEnTablero = secretos.map(personaje => this.porId.get(personaje.id))
-    this.empezar(jugadores, secretosEnTablero)
+    this.orden = mezclar(jugadores.map(({ id }) => id), this.ctx.aleatorio)
+    this.nombres = new Map(jugadores.map(({ id, nombre }) => [id, nombre]))
+    this.vivos = [...this.orden]
+    this.conPase = new Set()
+    this.rondas = []
+    this.premios = new Map()
+    this.iniciarRonda(this.ctx.ahora())
   }
 
-  // Colección «Familia»: el tablero son las fotos que ha subido el anfitrión (como mucho 24).
-  // Son pocas y siempre las mismas: cuando ya han sido secreto todas, se vuelve a empezar.
-  iniciarFamilia(jugadores) {
-    const contenido = this.ctx.contenido
-    this.coleccion = 'quien-es-quien/familia'
-    this.familia = true
-    const caras = contenido?.todos?.(this.coleccion) ?? []
-    let secretos = contenido?.elegir(this.coleccion, 2) ?? []
-    if (secretos.length < 2 && caras.length >= 2) {
-      contenido.reiniciar(this.coleccion)
-      secretos = contenido.elegir(this.coleccion, 2)
+  iniciarRonda(ahora) {
+    const { duelos, pase } = emparejar(this.vivos, this.conPase)
+    if (pase) this.conPase.add(pase)
+    const final = this.vivos.length === 2
+    this.actual = {
+      nombre: nombreDeRonda(this.vivos.length, duelos.length), final, pase,
+      duelos: duelos.map(ids => ({ ids, duelo: null, ganador: null, cerrado: false })),
     }
-    if (secretos.length < 2) return this.finalizar()
-    const ids = new Set(secretos.map(({ id }) => id))
-    const resto = mezclar(caras.filter(({ id }) => !ids.has(id)), this.ctx.aleatorio)
-    this.bolsaPendiente = null
-    this.montarTablero(mezclar([...secretos, ...resto.slice(0, MAX_CARAS_QUIEN - 2)], this.ctx.aleatorio))
-    // La CPU y la lista de preguntas necesitan los rasgos de todas las caras del tablero.
-    const conRasgos = this.tablero.every(({ rasgos }) => Object.keys(rasgos).length)
-    this.preguntas = conRasgos ? PREGUNTAS_FAMILIA : []
-    this.empezar(jugadores, secretos.map(({ id }) => this.porId.get(id)))
-  }
-
-  empezar(jugadores, secretos) {
-    this.equipos = formarEquipos(jugadores, secretos, this.tablero)
-    this.secretosMostrados = new Set()
-    this.turno = 0
-    this.primero = Math.floor(this.ctx.aleatorio() * 2)
-    this.ultima = null
-    this.iniciarTurno(this.ctx.ahora())
-  }
-
-  montarTablero(personajes) {
-    // Las fotos de familia ya traen su nombre; los dibujos reciben uno gracioso.
-    this.tablero = this.familia ? personajes.map(cara => ({ ...cara, rasgos: { ...cara.rasgos } })) : nombrarPersonajes(personajes)
-    this.porId = new Map(this.tablero.map(personaje => [personaje.id, personaje]))
-  }
-
-  fijarTablero() {
-    if (!this.bolsaPendiente) return
-    const secretos = this.equipos.map(equipo => equipo.secreto)
-    let intento = 0
-    let propuesta
-    // Cada reintento cambia solo distractores, incluso si el azar inyectado es constante.
-    this.ctx.recorrido(() => {
-      propuesta = [...secretos, ...this.bolsaPendiente.slice(intento, intento + 22)]
-      intento++
-      // El historial recibe una firma del conjunto; no las posiciones ni los roles.
-      return propuesta.map(personaje => personaje.id).sort()
-    })
-    this.bolsaPendiente = null
-    if (intento === 1) return
-    this.montarTablero(mezclar(propuesta, this.ctx.aleatorio))
-    for (const equipo of this.equipos) {
-      equipo.secreto = this.porId.get(equipo.secreto.id)
-      equipo.posibles = [...this.tablero]
-    }
-  }
-
-  iniciarTurno(ahora) {
-    this.turno++
-    this.enCurso = null
-    this.aviso = null
-    this.cambiarFase('preguntar', ahora)
-  }
-
-  cambiarFase(etapa, ahora) {
-    this.etapa = etapa
-    this.ronda++
-    this.desde = ahora
-    this.hasta = ahora + LIMITES[etapa]
-    this.segundos = Math.ceil(LIMITES[etapa] / 1000)
-    this.cpuDesde = ahora + 1100 + Math.floor(this.ctx.aleatorio() * 700)
+    this.rondas.push(this.actual)
+    this.apuestas = new Map()
+    this.apuestasAbiertas = true
+    this.cierreApuestas = ahora + CUADRO_MS + APUESTA_MS
+    this.etapa = 'cuadro'
+    this.hasta = ahora + CUADRO_MS
+    this.segundos = Math.ceil(CUADRO_MS / 1000)
+    this.ctx.presentador?.(final ? 'quien-final' : 'quien-cuadro', { prioridad: 'alta' })
     this.ctx.actualizar()
   }
 
-  get atacante() {
-    return this.equipos[(this.primero + this.turno - 1) % 2]
-  }
-
-  get defensor() { return this.equipos.find(equipo => equipo !== this.atacante) }
-
-  portavoz(equipo) {
-    const activos = new Set(this.ctx.jugadores().filter(({ conectado }) => conectado).map(({ id }) => id))
-    const base = Math.floor((this.turno - 1) / 2)
-    for (let i = 0; i < equipo.miembros.length; i++) {
-      const miembro = equipo.miembros[(base + i) % equipo.miembros.length]
-      if (activos.has(miembro.id)) return miembro
-    }
-    return null
-  }
-
-  equipoDe(id) { return this.equipos?.find(equipo => equipo.miembros.some(jugador => jugador.id === id)) }
-
-  admiteOral() {
-    const rival = this.portavoz(this.defensor)
-    return Boolean(rival && !rival.cpu)
-  }
-
-  tick(ahora) {
-    if (this.terminado) return
-    if (ahora >= this.hasta || this.equipoAusente(ahora)) {
-      if (this.etapa === 'resolver') return this.finalizar()
-      if (this.etapa === 'responder') {
-        const respuesta = this.enCurso ? coincide(this.defensor.secreto, this.enCurso) : null
-        return this.responder(respuesta, ahora)
+  empezarDuelos() {
+    // Los duelos de una ronda se juegan a la vez: cada uno pide secretos distintos.
+    const reservados = new Set()
+    const contenido = this.ctx.contenido && Object.create(this.ctx.contenido)
+    if (contenido) {
+      contenido.elegir = (coleccion, cantidad) => {
+        const elegidos = this.ctx.contenido.elegir(coleccion, cantidad, { filtro: ({ id }) => !reservados.has(id) })
+        for (const { id } of elegidos) reservados.add(id)
+        return elegidos
       }
-      return this.siguienteTurno(ahora)
     }
-    const segundos = Math.ceil((this.hasta - ahora) / 1000)
-    if (segundos === this.segundos) return
-    this.segundos = segundos
+    this.etapa = 'duelos'
+    for (const partida of this.actual.duelos) {
+      partida.duelo = new Duelo({
+        ...this.ctx, duelo: DUELO_CORTO, contenido,
+        jugadores: () => {
+          const todos = this.ctx.jugadores()
+          return partida.ids.map(id => todos.find(jugador => jugador.id === id)).filter(Boolean)
+        },
+        // Los puntos del torneo son los del podio; ganar un duelo solo da el pase.
+        sumarPuntos() {},
+        terminar: () => {
+          this.anotar(partida)
+          partida.cerrado = true
+        },
+      })
+      partida.duelo.init()
+    }
     this.ctx.actualizar()
   }
 
-  // ¿Le toca a un equipo sin ningún móvil conectado y ya ha pasado su margen para volver?
-  // Su pregunta se salta y su respuesta la da el servidor, que conoce el personaje.
-  equipoAusente(ahora) {
-    if (this.etapa === 'resolver') return false
-    const equipo = this.etapa === 'responder' ? this.defensor : this.atacante
-    if (this.portavoz(equipo)) return false
-    if (ahora < this.desde + (equipo.ausente ? AUSENTE_REPETIDO_MS : AUSENTE_MS)) return false
-    equipo.ausente = true
-    return true
+  // Apunta al ganador en cuanto el duelo se resuelve, sin esperar a que se retire su tablero.
+  anotar(partida) {
+    if (partida.ganador) return
+    const { duelo, ids } = partida
+    if (!duelo || (!duelo.terminado && duelo.etapa !== 'resolver')) return
+    // Un duelo cortado sin ganador lo pasa el de mejor sorteo: el torneo nunca se queda parado.
+    partida.ganador = duelo.ganador?.miembros[0].id ?? ids[0]
+    for (const [apostador, elegido] of this.apuestas) {
+      if (elegido !== partida.ganador) continue
+      this.premios.set(apostador, (this.premios.get(apostador) ?? 0) + PUNTOS_APUESTA)
+      this.ctx.sumarPuntos(apostador, PUNTOS_APUESTA, 'Acertó la apuesta')
+    }
+    // El campeón lo celebra el podio de la sesión.
+    if (!this.actual.final) this.ctx.presentador?.('quien-duelo', { jugadorId: partida.ganador })
   }
 
-  siguienteTurno(ahora) {
-    if (this.turno >= MAX_TURNOS) return this.resolver(null, 'tiempo', ahora)
-    this.iniciarTurno(ahora)
+  cerrarRonda(ahora) {
+    const ganadores = new Set(this.actual.duelos.map(({ ganador }) => ganador))
+    this.vivos = this.vivos.filter(id => id === this.actual.pase || ganadores.has(id))
+    if (this.vivos.length > 1) return this.iniciarRonda(ahora)
+    this.campeon = this.vivos[0]
+    this.finalista = this.actual.duelos[0].ids.find(id => id !== this.campeon)
+    for (const id of this.orden) this.ctx.sumarPuntos(id, PODIO[this.puesto(id) - 1], 'Podio de Quién es quién')
+    this.finalizar()
   }
 
-  cambioJugadores() { this.ctx.actualizar() }
-
-  onPlayerInput(id, input, t) {
-    const { tipo, valor } = input ?? {}
-    if (this.terminado || this.bolsaPendiente || this.etapa === 'resolver' || !Number.isFinite(t) || t < this.desde || t >= this.hasta ||
-        tipo !== INPUT.VOTO || typeof valor !== 'string' || valor.length > 64 ||
-        !this.ctx.jugadores().some(jugador => jugador.id === id && jugador.conectado)) return
-    const equipo = this.equipoDe(id)
-    if (!equipo) return
-    // Quien vuelve a jugar recupera el margen completo si se le cae otra vez la conexión.
-    equipo.ausente = false
-    const [accion, clave, extra] = valor.split(':')
-    if (extra !== undefined) return
-    if ((accion === 'descartar' || accion === 'restaurar') && this.porId.has(clave)) {
-      const cambio = accion === 'descartar' ? !equipo.descartados.has(clave) : equipo.descartados.has(clave)
-      if (!cambio) return
-      if (accion === 'descartar') equipo.descartados.add(clave)
-      else equipo.descartados.delete(clave)
-      return this.ctx.actualizar()
-    }
-    if (this.etapa === 'preguntar' && id === this.portavoz(this.atacante)?.id) {
-      if (accion === 'adivinar' && this.porId.has(clave)) {
-        const acierto = clave === this.defensor.secreto.id
-        this.ctx.presentador?.(acierto ? 'acierto-espectacular' : 'fallo-tonto', { jugadorId: id, prioridad: 'alta' })
-        return this.resolver(acierto ? this.atacante : this.defensor, acierto ? 'acierto' : 'fallo', t)
-      }
-      if (valor === 'oral' && this.admiteOral()) {
-        return this.cambiarFase('responder', t)
-      }
-      const pregunta = accion === 'pregunta' && this.preguntas.find(entrada => entrada.id === clave)
-      if (pregunta && !equipo.usadas.has(clave)) {
-        this.enCurso = pregunta
-        return this.cambiarFase('responder', t)
-      }
-    }
-    if (this.etapa === 'responder' && id === this.portavoz(this.defensor)?.id && (valor === SI || valor === NO)) {
-      const respuesta = valor === SI
-      if (this.enCurso && coincide(this.defensor.secreto, this.enCurso) !== respuesta) {
-        this.aviso = id
-        return this.ctx.actualizar()
-      }
-      this.responder(respuesta, t)
-    }
-  }
-
-  responder(respuesta, ahora) {
-    const equipo = this.atacante
-    let comentario
-    if (this.enCurso) {
-      const pregunta = this.enCurso
-      comentario = comentarioPregunta(this.tablero, pregunta)
-      equipo.usadas.add(pregunta.id)
-      equipo.posibles = equipo.posibles.filter(personaje => coincide(personaje, pregunta) === respuesta)
-      if (equipo.miembros.every(({ cpu }) => cpu)) {
-        const quedan = new Set(equipo.posibles.map(({ id }) => id))
-        equipo.descartados = new Set(this.tablero.filter(({ id }) => !quedan.has(id)).map(({ id }) => id))
-      }
-    }
-    this.ultima = { pregunta: this.enCurso?.etiqueta ?? 'Pregunta en voz alta', respuesta }
-    this.siguienteTurno(ahora)
-    if (comentario) this.ctx.presentador?.(comentario, { prioridad: 'baja' })
-  }
-
-  resolver(ganador, motivo, ahora) {
-    this.ganador = ganador
-    this.motivo = motivo
-    for (const { id } of ganador?.miembros ?? []) this.ctx.sumarPuntos(id, PUNTOS, 'Ganó Quién es quién')
-    this.cambiarFase('resolver', ahora)
+  puesto(id) {
+    if (!this.campeon || id === this.campeon) return 1
+    return id === this.finalista ? 2 : 3
   }
 
   resultados() {
-    const tabla = (this.equipos ?? []).flatMap(equipo => equipo.miembros.map(({ id }) => ({
-      jugadorId: id, puesto: !this.ganador || equipo === this.ganador ? 1 : this.ganador.miembros.length + 1,
-      puntos: equipo === this.ganador ? PUNTOS : 0,
-    })))
+    if (!this.torneo) return super.resultados()
+    const tabla = this.orden.map(id => ({
+      jugadorId: id, puesto: this.puesto(id),
+      puntos: (this.campeon ? PODIO[this.puesto(id) - 1] : 0) + (this.premios.get(id) ?? 0),
+    }))
     return tabla.sort((a, b) => a.puesto - b.puesto)
   }
 
-  finalizar() {
+  tick(ahora) {
+    if (!this.torneo) return super.tick(ahora)
     if (this.terminado) return
-    this.terminado = true
-    this.ctx.terminar(this.resultados())
+    if (this.etapa === 'cuadro') {
+      if (ahora >= this.hasta) return this.empezarDuelos()
+      const segundos = Math.ceil((this.hasta - ahora) / 1000)
+      if (segundos === this.segundos) return
+      this.segundos = segundos
+      return this.ctx.actualizar()
+    }
+    for (const partida of this.actual.duelos) {
+      if (!partida.cerrado) partida.duelo.tick(ahora)
+      this.anotar(partida)
+    }
+    if (this.apuestasAbiertas && ahora >= this.cierreApuestas) {
+      this.apuestasAbiertas = false
+      this.ctx.actualizar()
+    }
+    if (this.actual.duelos.every(({ cerrado }) => cerrado)) this.cerrarRonda(ahora)
   }
 
-  accion(accion) {
-    if (accion === ACCION.TERMINAR) this.finalizar()
+  // El duelo que está jugando ahora este jugador, si lo hay.
+  partidaDe(id) {
+    if (this.etapa !== 'duelos') return undefined
+    return this.actual.duelos.find(({ ids, cerrado }) => !cerrado && ids.includes(id))
+  }
+
+  juegaEstaRonda(id) { return this.actual.duelos.some(({ ids }) => ids.includes(id)) }
+
+  // Apuestan los que miran: el del pase directo y los eliminados. Una apuesta por ronda.
+  puedeApostar(id) {
+    if (!this.apuestasAbiertas || this.apuestas.has(id) || this.juegaEstaRonda(id)) return false
+    return this.ctx.jugadores().some(jugador => jugador.id === id && jugador.conectado && !jugador.cpu)
+  }
+
+  onPlayerInput(id, input, t) {
+    if (!this.torneo) return super.onPlayerInput(id, input, t)
+    if (this.terminado) return
+    const partida = this.partidaDe(id)
+    if (partida) {
+      partida.duelo?.onPlayerInput(id, input, t)
+      return this.anotar(partida)
+    }
+    const { tipo, valor } = input ?? {}
+    if (tipo !== INPUT.VOTO || typeof valor !== 'string' || valor.length > 64 || !this.puedeApostar(id)) return
+    const [accion, elegido, extra] = valor.split(':')
+    if (accion !== 'apuesta' || extra !== undefined || !this.juegaEstaRonda(elegido)) return
+    this.apuestas.set(id, elegido)
+    this.ctx.actualizar()
   }
 
   turnoCpu(id, dificultad) {
-    const ahora = this.ctx.ahora()
-    if (this.terminado || this.bolsaPendiente || ahora < this.cpuDesde || ahora >= this.hasta) return null
-    const portavoz = this.portavoz(this.etapa === 'responder' ? this.defensor : this.atacante)
-    if (portavoz?.id !== id || !portavoz.cpu) return null
-    if (this.etapa === 'responder' && this.enCurso) {
-      return { tipo: INPUT.VOTO, valor: coincide(this.defensor.secreto, this.enCurso) ? SI : NO }
-    }
-    if (this.etapa !== 'preguntar') return null
-    const { posibles, usadas } = this.atacante
-    const preguntas = this.preguntas.filter(pregunta => !usadas.has(pregunta.id)).map(pregunta => {
-      const si = posibles.filter(personaje => coincide(personaje, pregunta)).length
-      return { pregunta, divide: Math.min(si, posibles.length - si) }
-    }).filter(({ divide }) => divide > 0).sort((a, b) => b.divide - a.divide)
-    if (preguntas.length) {
-      const opciones = dificultad === 'facil' ? preguntas.slice(0, 3) : preguntas.slice(0, 1)
-      return { tipo: INPUT.VOTO, valor: 'pregunta:' + opciones[Math.floor(this.ctx.aleatorio() * opciones.length)].pregunta.id }
-    }
-    const candidato = posibles[Math.floor(this.ctx.aleatorio() * posibles.length)] ?? this.tablero[0]
-    return { tipo: INPUT.VOTO, valor: 'adivinar:' + candidato.id }
+    if (!this.torneo) return super.turnoCpu(id, dificultad)
+    return this.partidaDe(id)?.duelo?.turnoCpu(id, dificultad) ?? null
   }
 
+  nombre(id) { return this.nombres.get(id) ?? null }
+
   getHostState() {
-    if (!this.equipos) return { fase: this.fase, juego: null }
-    const jugador = this.portavoz(this.etapa === 'responder' ? this.defensor : this.atacante)
-    return { fase: this.fase, juego: { id: ID, meta: this.ctx.meta, numero: 1, total: 1, estado: {
-      etapa: this.etapa, turno: this.turno, segundos: this.segundos,
-      jugador: jugador?.nombre ?? null,
-      equipoActivo: (this.etapa === 'responder' ? this.defensor : this.atacante).id,
-      pregunta: this.etapa === 'responder' ? this.enCurso?.etiqueta ?? 'Pregunta en voz alta' : null,
-      ultima: this.ultima ? { ...this.ultima } : null,
-      ganador: this.ganador?.id ?? null, motivo: this.motivo ?? null, total: this.tablero.length,
-      equipos: this.equipos.map(({ id, nombre, miembros, descartados }) => ({
-        id, nombre, jugadores: miembros.map(jugador => jugador.nombre), levantadas: this.tablero.length - descartados.size,
+    if (!this.torneo) return super.getHostState()
+    const { nombre, final, pase, duelos } = this.actual
+    return { fase: this.fase, juego: { id: this.ctx.meta?.id ?? 'quien-es-quien', meta: this.ctx.meta, numero: 1, total: 1, estado: {
+      torneo: true, etapa: this.etapa, ronda: nombre, final, segundos: this.segundos, pase: this.nombre(pase),
+      cuadro: this.rondas.map(ronda => ({
+        nombre: ronda.nombre, pase: this.nombre(ronda.pase),
+        duelos: ronda.duelos.map(({ ids, ganador }) => ({ jugadores: ids.map(id => this.nombre(id)), ganador: this.nombre(ganador) })),
       })),
+      duelos: this.etapa === 'duelos' ? duelos.map(({ duelo }) => duelo?.getHostState().juego?.estado).filter(Boolean) : [],
+      apuestas: [...this.apuestas].map(([id, elegido]) => ({ jugador: this.nombre(id), por: this.nombre(elegido) })),
+      apuestasAbiertas: this.apuestasAbiertas,
     } } }
   }
 
   getPlayerState(id) {
-    const equipo = this.equipoDe(id)
-    let mando = { modo: MANDO.ESPERA, texto: 'Mira la tele; puedes repasar tus descartes.' }
-    if (!equipo) return { mando: { modo: MANDO.ESPERA, texto: 'Mira la partida en la tele.' } }
-    // No se registra un tablero si la partida se cancela antes de publicar el primer mando.
-    this.fijarTablero()
-    // Solo se registra un secreto al enviarlo a su bando; el rival CPU ya participa en la partida.
-    for (const mostrado of this.equipos.filter(entrada => entrada === equipo || entrada.miembros.every(jugador => jugador.cpu))) {
-      if (this.secretosMostrados.has(mostrado.secreto.id)) continue
-      this.ctx.contenido.mostrado(this.coleccion, mostrado.secreto.id)
-      this.secretosMostrados.add(mostrado.secreto.id)
+    if (!this.torneo) return super.getPlayerState(id)
+    if (!this.orden.includes(id)) return { mando: { modo: MANDO.ESPERA, texto: 'Mira la partida en la tele.' } }
+    const vista = this.partidaDe(id)?.duelo?.getPlayerState(id)
+    if (vista?.estado) return vista
+    return { fase: this.fase, mando: this.mandoDeEspera(id), estado: { torneo: true, ronda: this.actual.nombre } }
+  }
+
+  // Quien no está jugando un duelo: se prepara, apuesta o mira (con las reacciones del mando).
+  mandoDeEspera(id) {
+    const { nombre, pase, duelos } = this.actual
+    const propio = duelos.find(({ ids }) => ids.includes(id))
+    if (propio && !propio.ganador) {
+      const rival = this.nombre(propio.ids.find(otro => otro !== id))
+      return { modo: MANDO.ESPERA, texto: nombre + ': juegas contra ' + rival + '. ¡Prepárate!' }
     }
-    const pregunta = this.etapa === 'preguntar' && this.portavoz(this.atacante)?.id === id
-    const responde = this.etapa === 'responder' && this.portavoz(this.defensor)?.id === id
-    if (pregunta) {
-      const opciones = this.preguntas.filter(({ id }) => !equipo.usadas.has(id))
-        .map(({ id, etiqueta }) => cartel('pregunta:' + id, etiqueta))
-      if (this.admiteOral()) opciones.unshift(cartel('oral', 'Ya hice mi pregunta en voz alta'))
-      mando = { modo: MANDO.VOTAR, titulo: 'Tu turno', texto: 'Pregunta o intenta adivinar.', opciones }
-    } else if (responde) {
-      mando = {
-        modo: MANDO.VOTAR, titulo: 'Responde sí o no',
-        texto: this.aviso === id ? 'Revisa tu personaje y responde otra vez.' : this.enCurso?.etiqueta ?? 'Escucha al otro equipo.',
-        opciones: [cartel(SI, 'Sí'), cartel(NO, 'No')],
+    if (propio) {
+      const gano = propio.ganador === id
+      return { modo: MANDO.ESPERA, texto: gano ? '¡Has ganado tu duelo! Espera a la siguiente ronda.' : 'Mira los duelos en la tele y anima con los emojis.' }
+    }
+    if (this.puedeApostar(id)) {
+      const opciones = duelos.flatMap(({ ids }) => ids.map((jugador, i) =>
+        cartel('apuesta:' + jugador, this.nombre(jugador) + ' gana a ' + this.nombre(ids[1 - i]))))
+      return {
+        modo: MANDO.VOTAR, titulo: id === pase ? 'Pasas directo' : 'Apuesta',
+        texto: '¿Quién va a ganar? Si aciertas, +' + PUNTOS_APUESTA + ' puntos.', opciones,
       }
-    } else if (this.etapa === 'resolver') {
-      mando = { modo: MANDO.ESPERA, texto: this.ganador === equipo ? '¡Ganaste!' : this.ganador ? 'Ganó el otro lado.' : '¡Empate!' }
     }
-    return { fase: this.fase, mando, estado: {
-      equipo: equipo.nombre, etapa: this.etapa, segundos: this.segundos, puedeAdivinar: pregunta,
-      preguntaId: this.enCurso?.id ?? null, ultima: this.ultima ? { ...this.ultima } : null,
-      secreto: equipo.secreto.id, tablero: this.tablero.map(personaje => ({
-        ...personaje, rasgos: { ...personaje.rasgos }, descartado: equipo.descartados.has(personaje.id),
-      })),
-    } }
+    const elegido = this.nombre(this.apuestas.get(id))
+    if (elegido) return { modo: MANDO.ESPERA, texto: 'Has apostado por ' + elegido + '. ¡Mira la tele!' }
+    if (id === pase) return { modo: MANDO.ESPERA, texto: 'Pasas directo a la siguiente ronda. ¡Mira la tele!' }
+    return { modo: MANDO.ESPERA, texto: 'Mira los duelos en la tele y anima con los emojis.' }
   }
 }

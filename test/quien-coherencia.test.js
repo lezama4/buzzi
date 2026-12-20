@@ -69,7 +69,7 @@ test('duelo: pregunta No, descarte propio y confirmación de adivinanza hasta me
     ids.forEach((id, i) => vistas[i].actualizar(sesion.estadoJugador(id)))
     tele.actualizar(sesion.estadoHost().juego.estado)
   }
-  const ultimaTV = () => pantalla.hijos[0].hijos.find(n => n.className === 'quien-publica-ultima').textContent
+  const ultimaTV = () => pantalla.hijos[0].hijos[1].hijos.find(n => n.className === 'quien-publica-ultima').textContent
   refrescar()
   const activo = ids.findIndex(id => sesion.estadoJugador(id).estado.puedeAdivinar)
   assert.ok(activo >= 0)

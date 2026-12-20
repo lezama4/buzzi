@@ -134,7 +134,7 @@ function sugerir(tablero, preguntas) {
   return mejor
 }
 
-export function montar(contenedor, { enviar, fotoFamilia }) {
+export function montar(contenedor, { enviar, fotoFamilia, mando: mandoEstandar }) {
   const input = valor => enviar({ tipo: INPUT.VOTO, valor })
   const vista = nodo('section', 'quien-mando')
   const secreto = nodo('section', 'quien-secreto')
@@ -177,6 +177,7 @@ export function montar(contenedor, { enviar, fotoFamilia }) {
   vista.append(secreto, panel, encabezado, tablero, dialogo)
   contenedor.replaceChildren(vista)
   let actual
+  let esperando = false
   let candidato
   let adivinar = false
   let nivelNino = false
@@ -269,7 +270,19 @@ export function montar(contenedor, { enviar, fotoFamilia }) {
 
   return {
     actualizar({ estado, mando, yo }) {
-      if (!Array.isArray(estado?.tablero)) return
+      if (!Array.isArray(estado?.tablero)) {
+        // Torneo: quien no está en un duelo se prepara, apuesta o mira con el mando estándar
+        // (y con la fila de reacciones del shell).
+        if (!estado?.torneo) return
+        if (dialogo.open) dialogo.close()
+        mandoEstandar?.(mando, !esperando)
+        esperando = true
+        return
+      }
+      if (esperando) {
+        esperando = false
+        contenedor.replaceChildren(vista)
+      }
       actual = estado
       nivelNino = yo?.nivel === 'nino' && !yo.cpu
       if (!nivelNino) sugerenciasActivas = false

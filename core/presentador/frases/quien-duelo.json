@@ -1,0 +1,10 @@
+[
+  { "texto": "¡{nombre} gana su duelo y sigue en el torneo!", "tono": "animo" },
+  { "texto": "¡Duelo resuelto! {nombre} pasa de ronda con la lupa bien limpia.", "tono": "animo" },
+  { "texto": "{nombre} avanza en el cuadro. ¡Buen trabajo de detective!", "tono": "animo" },
+  { "texto": "¡Un duelo menos! Aplauso para los dos, que ha estado muy reñido.", "tono": "animo" },
+  { "texto": "Ese duelo ya tiene ganador. ¡Y los que han apostado, a mirar si han acertado!", "tono": "chiste" },
+  { "texto": "¡{nombre} sigue adelante! Sus preguntas han dado en el clavo.", "tono": "animo" },
+  { "texto": "Duelo terminado. Quien no pasa, ahora puede apostar y animar desde el sofá.", "tono": "animo" },
+  { "texto": "¡{nombre} pasa! El cuadro del torneo se va quedando sin huecos.", "tono": "animo" }
+]

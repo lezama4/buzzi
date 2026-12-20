@@ -108,3 +108,75 @@
 .app-quien-es-quien.quien-demo { zoom: 1.25; }
 /* Con fotos de familia puede haber menos de 24 caras: las siluetas que sobran no ocupan sitio. */
 .app-quien-es-quien .quien-silueta[hidden] { display: none; }
+
+/* ── H23: torneo rápido por parejas (3 a 5 jugadores) ── */
+/* En el duelo de 2 el panel no pinta caja: sus piezas siguen siendo filas del plato, como antes. */
+.app-quien-es-quien .quien-duelo { display: contents; }
+.app-quien-es-quien .quien-marcha:empty { display: none; }
+.app-quien-es-quien .quien-reloj[hidden] { display: none; }
+
+.app-quien-es-quien .quien-cuadro {
+  display: flex;
+  gap: clamp(.6rem, 1.6vw, 1.8rem);
+}
+.app-quien-es-quien .quien-ronda {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: .35em .7em;
+  border: 1px solid #7ba8b388;
+  border-radius: .7rem;
+  background: #152b46;
+}
+.app-quien-es-quien :is(.quien-ronda-nombre, .quien-cruce, .quien-pase, .quien-apuestas, .quien-marcha) { margin: 0; }
+.app-quien-es-quien .quien-ronda-nombre {
+  color: #adffe3;
+  font-size: clamp(.9rem, 2.2vh, 1.6rem);
+}
+.app-quien-es-quien :is(.quien-cruce, .quien-pase, .quien-apuestas) { font-size: clamp(1rem, 2.9vh, 2.1rem); }
+.app-quien-es-quien .quien-cruce-nombre {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.app-quien-es-quien .quien-cruce-nombre[data-ganador="true"] { color: #ffda7c; }
+.app-quien-es-quien .quien-cruce-nombre[data-ganador="true"]::after { content: "\00a0✓"; }
+.app-quien-es-quien .quien-cruce-nombre[data-eliminado="true"] {
+  color: #9fb3c2;
+  font-weight: 400;
+  text-decoration: line-through;
+}
+.app-quien-es-quien :is(.quien-pase, .quien-apuestas) { color: #ffe5a0; }
+.app-quien-es-quien .quien-apuestas:empty { display: none; }
+
+/* Mientras se presenta el cuadro no hay duelos: la ronda que empieza se lee en grande desde el sofá
+   y las ya jugadas se quedan al lado, en pequeño. */
+.app-quien-es-quien .quien-torneo[data-etapa="cuadro"] .quien-ronda:last-child {
+  flex-grow: 2.4;
+  padding: .8em 1.1em;
+}
+.app-quien-es-quien .quien-torneo[data-etapa="cuadro"] .quien-ronda:last-child :is(.quien-cruce, .quien-pase) { font-size: clamp(1.3rem, 4.6vh, 3.3rem); }
+.app-quien-es-quien .quien-torneo[data-etapa="cuadro"] .quien-ronda:last-child .quien-ronda-nombre { font-size: clamp(1.1rem, 3.2vh, 2.3rem); }
+
+.app-quien-es-quien .quien-duelos {
+  display: grid;
+  gap: clamp(.55rem, 1.5vw, 1.4rem);
+}
+.app-quien-es-quien .quien-duelos:empty { display: none; }
+/* Dos semifinales a la vez: pantalla partida, un duelo a cada lado. */
+.app-quien-es-quien .quien-duelos[data-cantidad="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app-quien-es-quien .quien-torneo .quien-duelo {
+  display: grid;
+  gap: clamp(.25rem, .8vh, .7rem);
+  min-width: 0;
+  padding: .55em .7em;
+  border: 1px solid #a7e6db55;
+  border-radius: .9rem;
+  background: #0f2138;
+}
+.app-quien-es-quien .quien-torneo .quien-marcha {
+  color: #ffdb8d;
+  font-size: clamp(.95rem, 2.4vh, 1.7rem);
+  font-variant-numeric: tabular-nums;
+}
+.app-quien-es-quien .quien-torneo .quien-duelo .quien-anuncio { font-size: clamp(1.4rem, 4vh, 2.9rem); }
+/* Con el cuadro encima, las siluetas del torneo son algo más bajas: todo cabe sin barra de scroll. */
+.app-quien-es-quien.app-quien-es-quien .quien-torneo .quien-silueta { height: clamp(1.4rem, 4.4vh, 3.2rem); }
