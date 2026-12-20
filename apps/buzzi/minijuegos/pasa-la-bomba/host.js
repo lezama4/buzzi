@@ -10,6 +10,8 @@ export function montar(contenedor) {
   const casillas = COLORES.map((nombre, i) => {
     const casilla = document.createElement('div')
     casilla.dataset.color = i
+    // La misma forma que el botón del mando (estilo.css).
+    casilla.dataset.forma = i
     casilla.style.gridRow = POSICIONES[i][0]
     casilla.style.gridColumn = POSICIONES[i][1]
     casilla.textContent = nombre

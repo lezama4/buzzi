@@ -23,7 +23,8 @@ export function montar(contenedor) {
     const ocupantes = nodo('div', 'isla-ocupantes')
     const tierra = nodo('div', 'isla-tierra')
     const decoracion = nodo('span', 'isla-palmera', '🌴')
-    const etiqueta = nodo('strong', 'isla-etiqueta', nombre)
+    // color-N pone la misma forma que el botón del mando (estilo.css), por si los colores se confunden.
+    const etiqueta = nodo('strong', `isla-etiqueta color-${indice}`, nombre)
     tierra.append(decoracion, etiqueta)
     isla.append(ocupantes, tierra)
     mar.append(isla)

@@ -785,6 +785,8 @@ export function montar(contenedor, api) {
       opciones.replaceChildren(...estado.opciones.map((texto, i) => {
         const opcion = nodo('div', 'oido-color', texto)
         opcion.dataset.color = i
+        // La misma forma que el botón del mando (estilo.css).
+        opcion.dataset.forma = i
         opcion.classList.toggle('acierto', texto === respuesta)
         return opcion
       }))

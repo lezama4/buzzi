@@ -113,3 +113,19 @@
 .juego-brujula-del-tesoro.brujula-demo .brujula-mapa { height: clamp(8rem, 22vh, 12rem); }
 .juego-brujula-del-tesoro.brujula-demo .brujula-cuerpo { grid-template-columns: auto; }
 .juego-brujula-del-tesoro.brujula-demo .brujula-panel { display: none; }
+
+/* H27 · De quién es cada tesoro: su avatar en una chapa, además del aro de color. */
+.juego-brujula-del-tesoro .brujula-cofre[data-de]::after {
+  content: attr(data-de);
+  position: absolute;
+  right: -0.5em;
+  bottom: -0.5em;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0b1030;
+  color: #fff;
+  font-size: 0.5em;
+}

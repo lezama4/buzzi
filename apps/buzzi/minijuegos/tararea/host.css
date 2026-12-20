@@ -79,9 +79,10 @@
   border-bottom: .35rem solid #0004;
   border-radius: 1rem;
 }
-.juego-tararea .tararea-azul { background: var(--azul); color: #fff; }
+/* Texto oscuro en las cuatro, como en el mando: el blanco sobre azul y verde se quedaba en 3,7:1 y 3,3:1. */
+.juego-tararea .tararea-azul { background: var(--azul); }
 .juego-tararea .tararea-naranja { background: var(--naranja); }
-.juego-tararea .tararea-verde { background: var(--verde); color: #fff; }
+.juego-tararea .tararea-verde { background: var(--verde); }
 .juego-tararea .tararea-amarillo { background: var(--amarillo); }
 .juego-tararea .tararea-apagada { opacity: .35; }
 .juego-tararea .tararea-correcta { outline: .3rem solid var(--oro); box-shadow: 0 0 1.6rem var(--oro); }

@@ -26,6 +26,8 @@ export function montar(contenedor) {
       pregunta.textContent = datos.pregunta
       opciones.replaceChildren(...datos.opciones.map((texto, indice) => {
         const tarjeta = nodo('li', `qc-opcion qc-${COLORES[indice]}`)
+        // La misma forma que el botón del mando (estilo.css).
+        tarjeta.dataset.forma = indice
         tarjeta.append(nodo('strong', 'qc-texto', texto))
         const quienes = nodo('span', 'qc-eligieron')
         if (revelando && !datos.anulada) {

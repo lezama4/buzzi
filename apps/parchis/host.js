@@ -25,12 +25,13 @@ function svg(tipo, atributos = {}) {
   return elemento
 }
 
-function forma(jugador, x, y) {
+// `escala`, `trazo` y `grosor` sirven para repetir la forma en la casa y en el pasillo del jugador.
+function forma(jugador, x, y, escala = 1, trazo = '#fff', grosor = 1.25) {
   const { nombre, puntos } = FORMAS[jugador]
-  const comun = { fill: 'none', stroke: '#fff', 'stroke-width': 1.25, 'data-forma': nombre }
+  const comun = { fill: 'none', stroke: trazo, 'stroke-width': grosor, 'data-forma': nombre, 'vector-effect': 'non-scaling-stroke' }
   return puntos
-    ? svg('polygon', { ...comun, points: puntos, transform: `translate(${x} ${y})` })
-    : svg('circle', { ...comun, cx: x, cy: y, r: 7.5 })
+    ? svg('polygon', { ...comun, points: puntos, transform: `translate(${x} ${y}) scale(${escala})` })
+    : svg('circle', { ...comun, cx: x, cy: y, r: 7.5 * escala })
 }
 
 function marcaJugador(jugador) {
@@ -84,6 +85,8 @@ function pintarTablero(contenedor, estado) {
   for (let i = 0; i < estado.colores; i++) {
     const [x, y] = centroJugador(i, estado.colores)
     tablero.append(svg('circle', { cx: x, cy: y, r: estado.colores === 4 ? 55 : 36, fill: COLORES[i], opacity: '.2', stroke: COLORES[i], 'stroke-width': 4 }))
+    // La casa lleva dibujada la forma del jugador: no se reconoce solo por el color.
+    tablero.append(forma(i, x, y, estado.colores === 4 ? 5 : 3.3, '#5e4937', 2.5))
   }
   for (let i = 0; i < estado.anillo; i++) {
     const [x, y] = punto(estado.anillo, i)
@@ -94,6 +97,8 @@ function pintarTablero(contenedor, estado) {
     for (let avance = 0; avance < 7; avance++) {
       const [x, y] = fichaPunto(jugador, 0, estado.anillo + avance, estado)
       tablero.append(svg('circle', { cx: x, cy: y, r: 8, fill: COLORES[jugador], opacity: '.45', stroke: '#fffaf0', 'stroke-width': 1 }))
+      // El pasillo de cada jugador también lleva su forma.
+      tablero.append(forma(jugador, x, y, 0.6, '#5e4937', 1.5))
     }
   }
   // Vincular las llegadas con META incluso si la primera en llegar es la ficha más alejada.
@@ -183,8 +188,8 @@ export function montar(contenedor) {
       else pintarTablero(tablero, estado)
       ultimoEstado = estado
       const activo = estado.jugadores[estado.turno]
-      turno.textContent = activo?.nombre || 'Jugador'
-      turno.style.color = COLORES[estado.turno] || '#fff'
+      // El nombre va en blanco (el color del jugador no daba contraste: 2,7:1) junto a su ficha con forma.
+      turno.replaceChildren(...(FORMAS[estado.turno] ? [marcaJugador(estado.turno), ' '] : []), activo?.nombre || 'Jugador')
       dado.textContent = estado.dado ?? '🎲'
       mensaje.textContent = estado.ganador !== null ? `¡${estado.jugadores[estado.ganador]?.nombre || 'Jugador'} gana!`
         : estado.bono ? `Premio: avanza ${estado.bono}` : estado.fase === 'tirar' ? '¡Tira el dado!' : 'Elige una ficha'

@@ -46,3 +46,16 @@
 [hidden] { display: none !important; }
 *, *::before, *::after { box-sizing: border-box; }
 :focus-visible { outline: 4px solid var(--oro); outline-offset: 3px; }
+
+/* H27 · Daltonismo: cada uno de los 4 colores de respuesta lleva SIEMPRE la misma forma, en la tele y
+   en el mando, para quien confunde colores o ve mal de lejos: azul ●, naranja ▲, verde ■, amarillo ◆.
+   El mando usa .color-<nombre>; la tele, .color-<n> o data-forma="<n>". El lector de pantalla no la lee. */
+:is(.color-azul, .color-0, [data-forma="0"])::before { content: "●" / ""; }
+:is(.color-naranja, .color-1, [data-forma="1"])::before { content: "▲" / ""; }
+:is(.color-verde, .color-2, [data-forma="2"])::before { content: "■" / ""; }
+:is(.color-amarillo, .color-3, [data-forma="3"])::before { content: "◆" / ""; }
+:is(.color-azul, .color-naranja, .color-verde, .color-amarillo, .color-0, .color-1, .color-2, .color-3, [data-forma])::before {
+  margin-inline-end: .35em;
+  font-size: 1.2em;
+  line-height: 1;
+}

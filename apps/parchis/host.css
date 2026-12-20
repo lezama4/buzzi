@@ -9,6 +9,7 @@
 .app-parchis .parchis-jugadores { width: min(100%, 30rem); display: grid; gap: .3vh; }
 .app-parchis .parchis-jugador { display: flex; gap: .5rem; justify-content: space-between; padding: .3vh .6vw; border-radius: .4rem; background: #ffffff10; font-size: 1.7vh; }
 .app-parchis .parchis-color { display: block; width: 1.3em; height: 1.3em; flex: none; }
+.app-parchis .parchis-turno .parchis-color { display: inline-block; vertical-align: -.25em; }
 .app-parchis.parchis-demo .parchis-escena { height: 23vh; padding: .3rem; }
 .app-parchis.parchis-demo .parchis-tablero { flex-basis: 21vh; }
 .app-parchis.parchis-demo .parchis-panel { gap: .1vh; }
