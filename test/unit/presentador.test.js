@@ -221,3 +221,22 @@ test('al cantarse bingo la celebración sale en el acto y lo que quedaba por com
   avanzar(4000)
   assert.deepEqual(textos(mensajes), ['Inicio', '¡Bingo!', 'Final'])
 })
+
+test('el cante falso del bingo dice las veces con su ordinal concordado y solo a partir de la segunda', async t => {
+  const banco = { 'bingo-falso': [frase('{nombre}, ya es la {numero} vez que cantas en falso hoy.', 'burla')] }
+  const { motor, avanzar, mensajes } = entorno(t, { banco, aleatorio: () => 0.99 })
+  const casos = [[1, undefined], [2, 'segunda'], [3, 'tercera'], [10, 'décima'], [11, 'enésima'], [2.5, undefined]]
+  for (const [numero, ordinal] of casos) {
+    mensajes.length = 0
+    motor.decir('bingo-falso', { jugadorId: 'leire', datos: { nombre: 'Leire', numero } })
+    assert.deepEqual(textos(mensajes), ordinal ? [`Leire, ya es la ${ordinal} vez que cantas en falso hoy.`] : [])
+    avanzar(4000)
+  }
+  // El banco real trae frases con contador y todas piden el ordinal en femenino («la {numero} vez»).
+  const { readFileSync } = await import('node:fs')
+  const real = JSON.parse(readFileSync(new URL('../../core/presentador/frases/bingo-falso.json', import.meta.url), 'utf8'))
+  const conContador = real.filter(({ texto }) => texto.includes('{numero}'))
+  assert.ok(conContador.length >= 4)
+  assert.ok(conContador.every(({ texto }) => /\{numero\} (vez|falsa alarma)/.test(texto)), 'el ordinal va en femenino')
+  assert.ok(conContador.some(({ texto }) => !texto.includes('{nombre}')), 'alguna vale aunque no se nombre a nadie')
+})

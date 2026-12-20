@@ -15,6 +15,10 @@ const NOMBRA_SIEMPRE = new Set(['linea', 'bingo'])
 const CHISTES = { aburrimiento: 'chistes', pausa: 'chistes', 'bingo-calma': 'bingo-calma' }
 const CELEBRAR = new Set(['podio', 'racha-buena', 'remontada', 'acierto-espectacular'])
 const MARCADOR = /\{([a-z]+)\}/g
+// «Es la {numero} vez que cantas en falso»: el contador se dice con su ordinal, en femenino por «vez».
+// La primera no se cuenta (no tiene gracia) y a partir de la undécima ya es «la enésima».
+const ORDINALES = ['', '', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima']
+const ordinal = veces => Number.isInteger(veces) && veces >= 2 ? ORDINALES[veces] ?? 'enésima' : undefined
 const coleccion = tipo => `presentador:${tipo}`
 // Las frases compuestas comparten el historial de la noche: una frase exacta no se repite.
 const GENERADAS = coleccion('generada')
@@ -147,7 +151,7 @@ export function crearPresentador({
       nombre: mencionar || !jugadorId ? perfil?.nombre ?? datos.nombre : undefined,
       rival: perfiles.find(jugador => jugador.id === (datos.rivalId ?? datos.rival))?.nombre ?? datos.rival,
       puntos: datos.puntos ?? perfil?.puntos,
-      numero: datos.numero,
+      numero: tipo === 'bingo-falso' ? ordinal(datos.numero) : datos.numero,
     }
     const filtro = ({ texto }) => [...texto.matchAll(MARCADOR)].every(([, clave]) =>
       Object.hasOwn(valores, clave) && tieneValor(valores[clave]))
