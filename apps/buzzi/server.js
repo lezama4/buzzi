@@ -70,6 +70,12 @@ export default class Partida extends JuegoBase {
   get fase() { return this.sala.fase }
   get actual() { return this.secuencia[this.indice] }
   get final() { return this.indice === this.secuencia.length - 1 }
+
+  // Por dónde va la partida, para el comentarista del núcleo. Con el último marcador ya no queda nada por jugar.
+  progreso() {
+    if (this.indice < 0 || (this.final && this.fase === FASE.MARCADOR)) return null
+    return { ronda: this.indice + 1, rondas: this.secuencia.length }
+  }
   // La última ronda vale el doble si la opción está activa (por defecto, sí).
   get dobles() { return this.final && this.puntosDobles }
   get corta() { return !this.explicacionLarga && this.yaJugado }

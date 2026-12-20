@@ -247,11 +247,13 @@ export function crearPresentador({
     }
     // El generador apunta lo ocurrido aunque después no se comente.
     compositor?.anotar(tipo, jugadorId, jugadores())
-    if (prioridad === 'baja' && aleatorio() >= probabilidadBaja) return
+    // Devuelve si el aviso entra en la cola: quien llama (el comentarista) sabe así si debe insistir.
+    if (prioridad === 'baja' && aleatorio() >= probabilidadBaja) return false
     cola.push({ tipo, jugadorId, datos: datos ?? {}, prioridad: PRIORIDAD[prioridad], creado: t })
     cola.sort((a, b) => b.prioridad - a.prioridad)
     if (cola.length > LIMITE_COLA) cola.pop()
     tick()
+    return true
   }
 
   function limpiar() {

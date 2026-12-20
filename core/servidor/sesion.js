@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { ACCION, FASE, MANDO } from '../compartido/eventos.js'
+import { ACCION, EV, FASE, MANDO } from '../compartido/eventos.js'
 import { adaptarMando } from '../entrada/mandos.js'
 import { crearPresentador } from '../presentador/index.js'
 import { borrarHistorialesDePresentador, crearContenido } from './contenido/index.js'
+import { crearComentarista } from './comentarista.js'
 import { crearCpus } from './cpu.js'
 import { normalizarAccion } from '../entrada/acciones.js'
 import { crearCombinaciones } from '../../apps/buzzi/comparaciones.js'
@@ -200,9 +201,16 @@ export class Sesion {
     this.presentador = crearPresentador({
       cantes: apps.get('bingo')?.cantes, dirDatos,
       ahora, charla: config.presentador?.charla, perfilHistorial: `presentador-${codigo}`,
-      jugadores: () => this.jugadoresElegidos, eventoHost, eventoJugador,
+      jugadores: () => this.jugadoresElegidos, eventoJugador,
+      // El comentarista necesita saber cuándo se habla de verdad (globo o canto) para medir los silencios.
+      eventoHost: (tipo, datos) => {
+        if (tipo === EV.PRESENTADOR && (datos?.texto || datos?.voz)) this.comentarista.hablado()
+        eventoHost(tipo, datos)
+      },
       partida: () => ({ juego: this.app?.manifest.nombre }),
     })
+    // Comenta el marcador y los silencios de cualquier juego, sin que el juego tenga que pedirlo.
+    this.comentarista = crearComentarista({ decir: (tipo, opciones) => this.presentador.decir(tipo, opciones), ahora })
   }
 
   // Lo que la noche recuerda entre partidas, para el checkpoint: apps jugadas, memoria de cada app y presentador.
@@ -631,6 +639,7 @@ export class Sesion {
     const jugadores = [...humanos, ...this.cpus]
     for (const jugador of [...this.sala.jugadores, ...this.cpus]) jugador.puntos = 0
     this.fase = FASE.JUGANDO
+    this.comentarista.empezar()
     const { manifest, Clase } = this.app
     let instancia
     const vigente = () => instancia && this.juego === instancia
@@ -656,7 +665,11 @@ export class Sesion {
         actualizar: () => { if (vigente()) this.notificar() },
         eventoHost: (tipo, datos) => { if (vigente()) this.eventoHost(tipo, datos) },
         eventoJugador: (id, tipo, datos) => { if (vigente()) this.eventoJugador(id, tipo, datos) },
-        presentador: (tipo, opciones) => { if (vigente()) this.presentador.decir(tipo, opciones) },
+        presentador: (tipo, opciones) => {
+          if (!vigente()) return
+          this.comentarista.evento(tipo, opciones)
+          this.presentador.decir(tipo, opciones)
+        },
         terminar: resultados => { if (vigente()) this.finalizar(resultados, true) },
       })
       this.juego = instancia
@@ -754,8 +767,21 @@ export class Sesion {
       const juego = this.juego
       this.llamar('tick', juego => juego.tick(ahora))
       if (juego === this.juego && typeof juego?.turnoCpu === 'function') this.turnosCpu(ahora)
+      if (this.juego && this.fase === FASE.JUGANDO) this.comentar()
     }
     this.presentador.tick()
+  }
+
+  // El comentarista mira el marcador en cada tick. La app puede decir por dónde va con progreso().
+  comentar() {
+    const juego = this.juego
+    let progreso
+    try {
+      progreso = juego.progreso?.()
+    } catch {
+      // Un progreso que falla no debe tumbar la partida: se comenta sin saber cuánto queda.
+    }
+    this.comentarista.observar(this.jugadoresElegidos, { explicando: juego.fase === FASE.EXPLICACION, progreso })
   }
 
   turnosCpu(ahora) {
