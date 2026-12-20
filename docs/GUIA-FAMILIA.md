@@ -270,6 +270,27 @@ los juegos de inclinar el móvil (lo dice cada juego).
 - Mando sencillo: las posturas salen de una en una, con «Otra opción».
 - Del móvil usa: el **sensor de movimiento** y vibración.
 
+**🥞 Torre de tortitas**
+- Qué hay que hacer: cada uno tiene un plato en la tele y su tortita pasea de
+  lado a lado por encima. Toca **¡Suelta!** cuando esté justo encima de tu
+  torre: cuanto más centrada caiga, más puntos. Si cae fuera, ¡plof!, al
+  suelo. Son 10 tortitas y cada vez van más deprisa. Si no la sueltas en 7
+  segundos, cae sola.
+- Mando: un botón grande. Igual en los tres tipos de mando.
+- Del móvil usa: solo tocar.
+
+**📳 Cosquillas**
+- Qué hay que hacer: sujeta el móvil con la mano. Te hace cosquillas: vibra
+  unas cuantas veces, cortito. Cuéntalas sin mirar y elige cuántas han sido
+  (del 1 al 6). A cada uno le tocan distintas, así que no vale copiar. Si
+  aciertas, 20 puntos; si te quedas a una, 8. Son 5 rondas, cada vez más
+  rápidas.
+- Si tu móvil o tablet no vibra: al empezar hay una vibración de prueba; si
+  no la notas, toca «¿No vibra? Toca aquí» (o después, «Mi móvil no vibra») y
+  verás las cosquillas como destellos en la pantalla.
+- Mando: un botón por número. Sencillo: los números salen de uno en uno.
+- Del móvil usa: la **vibración**.
+
 ### De mirar y escuchar
 
 **🔍 ¿Qué es esto?**
@@ -433,6 +454,20 @@ los juegos de inclinar el móvil (lo dice cada juego).
 - Mando sencillo: solo el botón rojo. Cada toque es un poco de aire.
 - Del móvil usa: el **micrófono** (solo mide cuánto soplas; no graba nada)
   y vibración.
+
+**🤫 El chivatazo**
+- Qué hay que hacer: jugáis **todos juntos** contra el reloj (75 segundos).
+  Cada cofre tiene un cerrojo por persona, y cada cerrojo se abre con un
+  color. Tu móvil no sabe tu color: sabe el de otro. Díselo en voz alta
+  («¡Leire, verde!») y pregunta quién sabe el tuyo. Cuando todos tocan su
+  color, se abre el cofre y sale otro. Si tocas un color que no es, se
+  pierden 5 segundos.
+- Puntos: iguales para todos. Cada cofre suma, y con 6 cofres hay premio
+  extra. Como mucho hay 10.
+- Si juega la CPU (o alguien se desconecta), lo que sabe sale escrito en la
+  tele.
+- Mando: cuatro colores. Sencillo: de uno en uno.
+- Del móvil usa: solo tocar… ¡y hablar mucho!
 
 ## 4. Si algo falla
 
