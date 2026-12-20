@@ -1,0 +1,84 @@
+.juego-caza-el-color { text-align: center; }
+
+.juego-caza-el-color .caza-aviso {
+  margin: 0 0 0.3em;
+  font-size: clamp(1.5rem, 4vh, 2.8rem);
+  font-weight: 700;
+  text-shadow: 0 0.07em #13132e;
+}
+
+.juego-caza-el-color .caza-escena:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.2em;
+}
+
+/* El color pedido: un recuadro enorme con su nombre. */
+.juego-caza-el-color .caza-pedido {
+  display: grid;
+  place-items: center;
+  width: 34vh;
+  height: 21vh;
+  border: 0.6vh solid #fff;
+  border-radius: 2vh;
+  color: #fff;
+  font-size: clamp(2rem, 6vh, 4.4rem);
+  font-weight: 800;
+  text-shadow: 0 0 0.25em #000, 0 0.06em 0 #000;
+}
+.juego-caza-el-color[data-fase="resultado"] .caza-pedido { width: 26vh; height: 10vh; font-size: clamp(1.5rem, 4vh, 3rem); }
+
+.juego-caza-el-color .caza-ayuda { margin: 0 0 0.4em; color: #d3d9fa; font-size: clamp(1.1rem, 2.6vh, 1.8rem); }
+.juego-caza-el-color .caza-tonos { display: flex; justify-content: center; gap: 0.5em; }
+
+.juego-caza-el-color .caza-muestra {
+  display: inline-grid;
+  place-items: center;
+  width: 9vh;
+  height: 9vh;
+  border: 0.4vh solid #fff;
+  border-radius: 1.4vh;
+  color: #fff;
+  font-size: clamp(1.4rem, 4vh, 2.8rem);
+  font-weight: 800;
+  text-shadow: 0 0 0.25em #000;
+}
+.juego-caza-el-color .caza-muestra[data-vacia] { border-style: dashed; opacity: 0.5; }
+
+.juego-caza-el-color .caza-lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4em;
+  margin-top: 0.6em;
+  font-size: clamp(1.1rem, 2.8vh, 1.9rem);
+}
+
+.juego-caza-el-color .caza-ficha { padding: 0.25em 0.7em; border: 0.12em solid #7d8be0; border-radius: 0.6em; background: #192450; }
+.juego-caza-el-color .caza-ficha[data-listo="true"] { border-color: #46d369; background: #1c5236; }
+
+/* Resultados y final: una fila por jugador. */
+.juego-caza-el-color:is([data-fase="resultado"], [data-fase="final"]) .caza-lista { flex-direction: column; align-items: center; gap: 0.2em; margin-top: 0.4em; }
+.juego-caza-el-color .caza-fila {
+  display: grid;
+  grid-template-columns: auto 9em 8em 6em;
+  align-items: center;
+  gap: 0 0.7em;
+  padding: 0.12em 0.5em;
+  border-radius: 0.5em;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.juego-caza-el-color[data-fase="final"] .caza-fila { grid-template-columns: 10em 6em; font-size: 1.35em; }
+.juego-caza-el-color .caza-fila .caza-muestra { width: 9vh; height: 5.4vh; }
+.juego-caza-el-color .caza-fila[data-mejor="true"] { background: #1c5236; }
+.juego-caza-el-color .caza-puntos { text-align: end; color: #ffe14d; }
+
+.juego-caza-el-color.caza-demo .caza-aviso { font-size: 1.05em; }
+.juego-caza-el-color.caza-demo .caza-pedido { width: 16vh; height: 9vh; font-size: 1.2em; }
+.juego-caza-el-color.caza-demo .caza-ayuda { font-size: 0.6em; }
+.juego-caza-el-color.caza-demo .caza-muestra { width: 4.5vh; height: 4.5vh; font-size: 0.8em; }
+.juego-caza-el-color.caza-demo .caza-lista { font-size: 0.72em; }
+.juego-caza-el-color.caza-demo .caza-fila { grid-template-columns: auto 5em 5.5em 4.5em; }
+.juego-caza-el-color.caza-demo .caza-fila .caza-muestra { width: 5vh; height: 3vh; }

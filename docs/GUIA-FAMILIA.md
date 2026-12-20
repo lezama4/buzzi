@@ -258,6 +258,16 @@ cambian *Equilibrio* y *Caja fuerte*.
 - Mando: cuatro colores. Sencillo: de uno en uno.
 - Del móvil usa: solo tocar.
 
+**📱 ¡Ponlo así!**
+- Qué hay que hacer: la tele enseña un móvil en una postura: boca arriba,
+  boca abajo, de pie o tumbado de lado. Pon el tuyo igual y déjalo quieto un
+  momento. Quien lo coloca antes gana más puntos. Son 8 posturas.
+- Mando normal y de movimiento: se juega girando el móvil con la mano, sin
+  tocar nada. Si el móvil no deja usar los sensores (o pulsas «Prefiero los
+  botones»), salen cuatro botones, uno por postura.
+- Mando sencillo: las posturas salen de una en una, con «Otra opción».
+- Del móvil usa: el **sensor de movimiento** y vibración.
+
 ### De mirar y escuchar
 
 **🔍 ¿Qué es esto?**
@@ -299,6 +309,17 @@ cambian *Equilibrio* y *Caja fuerte*.
   Si no puedes grabar, pulsa «Sin micro, solo voto» y se salta tu turno.
 - Del móvil usa: el **micrófono**.
 - Hacen falta al menos 2 personas de verdad.
+
+**🌈 Caza el color**
+- Qué hay que hacer: la tele pide un color. Sin levantarte, busca algo de
+  ese color (la ropa, un cojín, un juguete…) y hazle una foto muy de cerca.
+  El móvil mira qué color tiene y la tele dice cuánto se parece. Cuanto más
+  parecido, más puntos; el mejor se lleva 10 más. Son 3 colores.
+- La foto no sale del móvil y no se guarda: solo se envía el color.
+- Mando normal y de movimiento: botón «Hacer foto de cerca». Sin cámara,
+  elige uno de los cuatro tonos (A, B, C o D) que salen en la tele.
+- Mando sencillo: solo los tonos, de uno en uno.
+- Del móvil usa: la **cámara**.
 
 ### De dibujar
 
@@ -399,6 +420,17 @@ cambian *Equilibrio* y *Caja fuerte*.
 - Del móvil usa: solo tocar.
 - Solo aparece si el anfitrión ha subido fotos de bebé (mira «Fotos de
   familia»).
+
+**🎈 Infla el globo**
+- Qué hay que hacer: cada uno infla su globo. Cuanto más lleno, más puntos,
+  pero nadie sabe cuánto aguanta: si te pasas, ¡PUM!, cero puntos. Cuando tu
+  globo tiembla en la tele (y el móvil vibra), está a punto de explotar: tú
+  decides si paras o te arriesgas. Son 3 globos de 12 segundos.
+- Mando normal y de movimiento: sopla cerca del micro del móvil, o toca el
+  botón rojo; valen las dos cosas. Si no das permiso al micro, queda el botón.
+- Mando sencillo: solo el botón rojo. Cada toque es un poco de aire.
+- Del móvil usa: el **micrófono** (solo mide cuánto soplas; no graba nada)
+  y vibración.
 
 ## 4. Si algo falla
 

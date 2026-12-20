@@ -1,0 +1,21 @@
+{
+  "id": "infla-el-globo",
+  "nombre": "Infla el globo",
+  "tipo": "risas",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 65,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🎈",
+  "frase_mando": "Sopla al micro del móvil (o toca el botón) para inflar tu globo. ¡Para antes de que explote!",
+  "explicacion": [
+    "Cada uno infla su globo soplando al micro del móvil o tocando el botón.",
+    "Cuanto más lleno, más puntos. Pero nadie sabe cuánto aguanta: si te pasas, ¡PUM!, cero puntos.",
+    "Cuando tu globo tiembla en la tele, está a punto de explotar. Son 3 globos."
+  ],
+  "explicacion_corta": "Infla tu globo todo lo que te atrevas, ¡sin que explote!",
+  "consejo_nino": "Cuando tu globo empiece a temblar, sopla muy poquito o para.",
+  "demo": { "segundos": 8 }
+}

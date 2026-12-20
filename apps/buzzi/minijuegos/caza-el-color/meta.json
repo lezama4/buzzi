@@ -1,0 +1,21 @@
+{
+  "id": "caza-el-color",
+  "nombre": "Caza el color",
+  "tipo": "ver-oir",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 100,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🌈",
+  "frase_mando": "Busca cerca de ti algo del color de la tele y hazle una foto de cerca. Sin cámara, elige un tono.",
+  "explicacion": [
+    "La tele pide un color. Busca algo de ese color sin levantarte: la ropa, un cojín, un juguete…",
+    "Hazle una foto de cerca. El móvil mira el color y la foto no sale de él ni se guarda.",
+    "Cuanto más se parezca, más puntos. Sin cámara, elige el tono más parecido. Son 3 colores."
+  ],
+  "explicacion_corta": "Haz una foto de algo del color que pide la tele.",
+  "consejo_nino": "Acerca mucho el móvil para que en la foto solo salga ese color.",
+  "demo": { "segundos": 8 }
+}

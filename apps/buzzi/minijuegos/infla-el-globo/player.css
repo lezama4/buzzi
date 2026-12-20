@@ -1,0 +1,6 @@
+.juego-infla-el-globo .globo-micro:not([hidden]) {
+  margin: 0 0 0.6rem;
+  color: #ffd35c;
+  font-size: 1.25rem;
+  font-weight: 700;
+}

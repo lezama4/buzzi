@@ -1,0 +1,11 @@
+.juego-caza-el-color .caza-panel:not([hidden]) {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+}
+
+.juego-caza-el-color .caza-foto { min-height: 7rem; font-size: 1.7rem; }
+
+.juego-caza-el-color .caza-estado:empty { display: none; }
+.juego-caza-el-color .caza-estado,
+.juego-caza-el-color .caza-o { margin: 0; color: #ffd35c; font-size: 1.15rem; font-weight: 700; }
