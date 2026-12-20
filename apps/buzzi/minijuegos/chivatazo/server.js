@@ -17,7 +17,8 @@ export const PUNTOS_PREMIO = 20 // para cada uno, al llegar al objetivo
 const VIBRACION_MS = 30
 // Cuánto tarda cada CPU en «oír» su color y tocarlo (ms). Nunca falla: aquí se juega en equipo.
 const CPU = { facil: [2500, 4500], normal: [1800, 3500], dificil: [1200, 2500] }
-const CUADROS = ['🟦', '🟧', '🟩', '🟨']
+// Misma forma que el botón de ese color en tele y mando (core/cliente/comun/estilo.css).
+const CUADROS = ['●', '▲', '■', '◆']
 
 const entre = (aleatorio, [minimo, maximo]) => minimo + aleatorio() * (maximo - minimo)
 
