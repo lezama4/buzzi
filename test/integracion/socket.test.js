@@ -7,6 +7,7 @@ import test from 'node:test'
 import { io } from 'socket.io-client'
 import { ACCION, EV, FASE, MANDO } from '../../core/compartido/eventos.js'
 import { arrancar } from '../../core/servidor/index.js'
+import { nucleoGenerado } from '../ayudas/frases-generadas.js'
 
 function esperar(socket, evento, cumple) {
   return new Promise((resolve, reject) => {
@@ -156,8 +157,9 @@ for (const cantidad of [3, 5]) {
       const { datos } = comentarioInicio
       rimas = await leerBanco('rimas')
       const frasesInicio = (await leerBanco('inicio')).map(({ texto }) => texto)
-      assert.ok([...frasesInicio, ...(rimas[datos.jugadorId] ?? [])].includes(datos.texto),
-        'La tele recibió una frase de inicio')
+      // La frase puede ser del banco o compuesta por el generador local.
+      assert.ok([...frasesInicio, ...(rimas[datos.jugadorId] ?? [])].includes(datos.texto) ||
+        nucleoGenerado('inicio', datos.texto), 'La tele recibió una frase de inicio')
     }
 
     const explicacion = esperar(tele, EV.HOST_ESTADO, e => e.faseJuego === FASE.EXPLICACION)
@@ -208,7 +210,8 @@ for (const cantidad of [3, 5]) {
       const { datos } = frasePodio
       const frasesPodio = (await leerBanco('podio')).map(({ texto }) => texto
         .replaceAll('{nombre}', tarjetas.perfiles[0].nombre).replaceAll('{puntos}', '60'))
-      assert.ok([...frasesPodio, ...rimas[ids[0]]].includes(datos.texto), 'La tele recibió una frase de podio')
+      assert.ok([...frasesPodio, ...rimas[ids[0]]].includes(datos.texto) || nucleoGenerado('podio', datos.texto),
+        'La tele recibió una frase de podio')
     }
     const volver = esperar(tele, EV.HOST_ESTADO, e => e.fase === FASE.MENU)
     mandos[1].emit(EV.ANFITRION_ACCION, { accion: ACCION.SIGUIENTE })

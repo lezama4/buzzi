@@ -169,6 +169,7 @@ export class Sesion {
       cantes: apps.get('bingo')?.cantes, dirDatos,
       ahora, charla: config.presentador?.charla, perfilHistorial: `presentador-${codigo}`,
       jugadores: () => this.jugadoresElegidos, eventoHost, eventoJugador,
+      partida: () => ({ juego: this.app?.manifest.nombre }),
     })
   }
 

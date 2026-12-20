@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { EV } from '../compartido/eventos.js'
 import { crearContenido } from '../servidor/contenido/index.js'
+import { crearGenerador } from './generador.js'
 
 const INTERVALO = 4000
 const CADUCIDAD_BAJA = 6000
@@ -11,6 +12,9 @@ const CON_RIMA = new Set(['inicio', 'va-ganando', 'podio'])
 const CELEBRAR = new Set(['podio', 'racha-buena', 'remontada', 'acierto-espectacular'])
 const MARCADOR = /\{([a-z]+)\}/g
 const coleccion = tipo => `presentador:${tipo}`
+// Las frases compuestas comparten el historial de la noche: una frase exacta no se repite.
+const GENERADAS = coleccion('generada')
+const INTENTOS_GENERADA = 4
 
 let bancoLocal
 function cargarBanco() {
@@ -34,7 +38,11 @@ export function crearPresentador({
   contenido, banco, cantes = [], ahora = () => performance.now(), aleatorio = Math.random,
   charla = 'normal', jugadores = () => [], perfilHistorial = 'presentador', dirDatos,
   eventoHost = () => {}, eventoJugador = () => {},
+  // partida() da el contexto que el presentador no ve por sí mismo: { juego }.
+  // generador: undefined = el local (solo con el banco propio; un banco inyectado no trae piezas), null = ninguno.
+  partida = () => ({}), generador,
 } = {}) {
+  const compositor = generador === undefined ? (banco ? null : crearGenerador({ aleatorio })) : generador
   const cola = []
   const menciones = new Map()
   const colecciones = new Set()
@@ -107,6 +115,19 @@ export function crearPresentador({
     return frase && { clave, frase }
   }
 
+  // Compone una frase nueva con lo que está pasando. Si ya se dijo esta noche, prueba con otra.
+  function generar(tipo, contexto) {
+    if (!compositor || aleatorio() >= compositor.peso()) return undefined
+    for (let intento = 0; intento < INTENTOS_GENERADA; intento++) {
+      const candidata = compositor.generar(tipo, contexto)
+      if (!candidata) return undefined
+      contenido.cargar(GENERADAS, [candidata])
+      const [frase] = contenido.elegir(GENERADAS, 1)
+      if (frase) return { clave: GENERADAS, frase }
+    }
+    return undefined
+  }
+
   function seleccionar({ tipo, jugadorId, datos }) {
     const perfiles = jugadores()
     const perfil = perfiles.find(jugador => jugador.id === jugadorId)
@@ -122,10 +143,13 @@ export function crearPresentador({
     const rimar = tipo === 'bingo' || (CON_RIMA.has(tipo) && aleatorio() < 0.2)
     const rima = mencionar && rimar && elegir(`rima:${jugadorId}`, filtro)
     const chiste = (tipo === 'aburrimiento' || tipo === 'pausa') && elegir('chistes', filtro)
-    const seleccion = rima || chiste || elegir(tipo === 'bingo' ? 'acierto-espectacular' : tipo, filtro)
+    const tipoBanco = tipo === 'bingo' ? 'acierto-espectacular' : tipo
+    const generada = !rima && !chiste && generar(tipoBanco, { jugadorId, mencionar, perfiles, datos, partida: partida() })
+    const seleccion = rima || chiste || generada || elegir(tipoBanco, filtro)
     if (!seleccion) return undefined
     const { clave, frase } = seleccion
-    const texto = frase.texto.replace(MARCADOR, (_, marcador) => valores[marcador])
+    // Las generadas ya vienen con sus datos puestos.
+    const texto = generada ? frase.texto : frase.texto.replace(MARCADOR, (_, marcador) => valores[marcador])
     return { clave, frase, texto, jugadorId: mencionar ? jugadorId : undefined }
   }
 
@@ -185,8 +209,10 @@ export function crearPresentador({
       if (duracion > 0) ocultar(t)
       return
     }
-    if (typeof tipo !== 'string' || !Object.hasOwn(PRIORIDAD, prioridad) ||
-        (prioridad === 'baja' && aleatorio() >= probabilidadBaja)) return
+    if (typeof tipo !== 'string' || !Object.hasOwn(PRIORIDAD, prioridad)) return
+    // El generador apunta lo ocurrido aunque después no se comente.
+    compositor?.anotar(tipo, jugadorId, jugadores())
+    if (prioridad === 'baja' && aleatorio() >= probabilidadBaja) return
     cola.push({ tipo, jugadorId, datos: datos ?? {}, prioridad: PRIORIDAD[prioridad], creado: t })
     cola.sort((a, b) => b.prioridad - a.prioridad)
     if (cola.length > LIMITE_COLA) cola.pop()
@@ -199,5 +225,9 @@ export function crearPresentador({
     ocultar(ahora())
   }
 
-  return { decir, tick, limpiar }
+  // Enganche para frases externas (IA de NaN): ver la cabecera de generador.js.
+  const aportar = frase => compositor?.aportar(frase) ?? false
+  const contexto = () => compositor?.contexto(jugadores())
+
+  return { decir, tick, limpiar, aportar, contexto }
 }

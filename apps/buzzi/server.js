@@ -358,7 +358,12 @@ export default class Partida extends JuegoBase {
       actualizar: () => { if (vigente()) this.notificar() },
       eventoHost: (tipo, datos) => { if (vigente()) this.eventoHost(tipo, datos) },
       eventoJugador: (id, tipo, datos) => { if (vigente()) this.eventoJugador(id, tipo, datos) },
-      presentador: (tipo, opciones) => { if (vigente()) this.ctx.presentador?.(tipo, opciones) },
+      // El presentador recibe además qué minijuego es y por qué ronda va, para sus frases con contexto.
+      presentador: (tipo, opciones) => {
+        if (!vigente()) return
+        const partida = { juego: meta?.nombre, ronda: this.indice + 1, rondas: this.secuencia.length }
+        this.ctx.presentador?.(tipo, { ...opciones, datos: { ...partida, ...opciones?.datos } })
+      },
       terminar: () => { if (vigente()) this.terminarRonda() },
     }
     this.ronda = ronda
