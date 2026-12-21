@@ -3,7 +3,9 @@ import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { isAbsolute, join, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { verificarFirma } from './firma.js'
 
 const ejecutar = promisify(execFile)
 const rama = 'refs/heads/estable'
@@ -40,6 +42,7 @@ function manifiesto(json) {
       !Number.isSafeInteger(formatoDatos) || formatoDatos < 1 || !archivos ||
       typeof archivos !== 'object' || Array.isArray(archivos) ||
       !Object.hasOwn(archivos, servidor) || Object.hasOwn(archivos, 'release.json') ||
+      Object.hasOwn(archivos, 'release.json.firma') ||
       Object.entries(archivos).some(([ruta, hash]) => !rutaValida(ruta) ||
         typeof hash !== 'string' || !sha256.test(hash))) {
     throw new Error('Manifiesto de release inválido')
@@ -68,7 +71,8 @@ function validarArbol(salida, archivos) {
     }
     rutas.add(ruta)
   }
-  if (!rutas.has('release.json') || rutas.size !== Object.keys(archivos).length + 1 ||
+  if (!rutas.has('release.json') || !rutas.has('release.json.firma') ||
+      rutas.size !== Object.keys(archivos).length + 2 ||
       Object.keys(archivos).some(ruta => !rutas.has(ruta))) {
     throw new Error('El árbol de Git no coincide con el manifiesto')
   }
@@ -89,7 +93,7 @@ async function verificar(directorio, esperada) {
   async function recorrer(base, relativa = '') {
     for (const entrada of await readdir(base, { withFileTypes: true })) {
       const ruta = relativa ? `${relativa}/${entrada.name}` : entrada.name
-      if (ruta === 'release.json') continue
+      if (ruta === 'release.json' || ruta === 'release.json.firma') continue
       const destino = join(base, entrada.name)
       if (entrada.isDirectory()) {
         await recorrer(destino, ruta)
@@ -105,7 +109,10 @@ async function verificar(directorio, esperada) {
   return datos
 }
 
-export function crearReleases({ raiz, remoto, timeoutGit = 30_000 }) {
+// Clave pública que acompaña a este supervisor: solo vale para la primera instalación.
+const claveInicial = fileURLToPath(new URL('./clave-publica.pem', import.meta.url))
+
+export function crearReleases({ raiz, remoto, timeoutGit = 30_000, clavePublica }) {
   raiz = resolve(raiz)
   const bare = join(raiz, 'repo')
   const releases = join(raiz, 'releases')
@@ -163,6 +170,18 @@ export function crearReleases({ raiz, remoto, timeoutGit = 30_000 }) {
     return sha
   }
 
+  // La clave sale de la versión ACTUAL ya instalada, nunca del árbol descargado:
+  // si no, quien manipulase estable pondría su propia clave.
+  async function claveConfianza() {
+    try {
+      const { actual } = JSON.parse(await readFile(join(releases, 'estado.json'), 'utf8'))
+      if (esVersion(actual)) return await readFile(join(releases, actual, 'supervisor', 'clave-publica.pem'), 'utf8')
+    } catch {
+      // Sin versión previa (o sin clave en ella) se usa la del supervisor.
+    }
+    return clavePublica ?? readFile(claveInicial, 'utf8')
+  }
+
   async function leer(version) {
     if (!esVersion(version)) return null
     try {
@@ -187,7 +206,13 @@ export function crearReleases({ raiz, remoto, timeoutGit = 30_000 }) {
     await git('obtener estable', ['fetch', '--depth=1', '--no-tags', '--', fuente, rama])
     const obtenido = (await git('resolver estable', ['rev-parse', '--verify', 'FETCH_HEAD'])).trim()
     if (obtenido !== sha) throw new Error('Estable cambió durante la descarga')
-    const datos = manifiesto(await git('leer el manifiesto', ['show', `${sha}:release.json`]))
+    const crudo = await git('leer el manifiesto', ['show', `${sha}:release.json`])
+    const firma = await git('leer la firma', ['show', `${sha}:release.json.firma`]).catch(() => '')
+    // Se comprueba antes de confiar en ningún sha256 del manifiesto.
+    if (!verificarFirma(Buffer.from(crudo, 'utf8'), firma, await claveConfianza().catch(() => ''))) {
+      throw new Error('Firma de release ausente o inválida')
+    }
+    const datos = manifiesto(crudo)
     const destino = join(releases, datos.version)
     const existente = await leer(datos.version)
     if (existente) {

@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, r
 import { dirname, join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+import { cargarClavePrivada, crearPar, firmar, rutaClavePrivada } from '../supervisor/firma.js'
 
 // La fecha local forma parte del nombre visible de la versión.
 export function siguienteVersion(fecha, etiquetas) {
@@ -23,7 +24,7 @@ export function calcularArchivos(raiz) {
   function recorrer(directorio, relativa = '') {
     for (const entrada of readdirSync(directorio, { withFileTypes: true })) {
       const ruta = relativa ? `${relativa}/${entrada.name}` : entrada.name
-      if (entrada.name === '.git' || ruta === 'release.json') continue
+      if (entrada.name === '.git' || ruta === 'release.json' || ruta === 'release.json.firma') continue
       if (entrada.isDirectory()) recorrer(join(directorio, entrada.name), ruta)
       else if (entrada.isFile()) archivos.push(ruta)
       else throw new Error(`Tipo de archivo no admitido: ${ruta}`)
@@ -76,10 +77,12 @@ function comprobarEstable(raiz, destino) {
 }
 
 // Publica en un repositorio explícito; los tests pasan un directorio temporal.
-export function publicar({ raiz = process.cwd(), puertas = ejecutarPuertas, push = false, ahora = () => new Date() } = {}) {
+export function publicar({ raiz = process.cwd(), puertas = ejecutarPuertas, push = false, ahora = () => new Date(), clavePrivada = rutaClavePrivada() } = {}) {
   raiz = resolve(raiz)
   if (git(raiz, 'branch', '--show-current') !== 'main') throw new Error('Debe estar en main')
   if (git(raiz, 'status', '--porcelain')) throw new Error('El árbol de main debe estar limpio')
+  // Sin clave válida no se publica nada: se comprueba antes de cualquier otra cosa.
+  const pemPrivada = cargarClavePrivada(clavePrivada, join(raiz, 'supervisor', 'clave-publica.pem'))
   puertas(raiz)
   const fecha = ahora()
   const version = siguienteVersion(fecha, git(raiz, 'tag', '--list').split('\n'))
@@ -119,7 +122,7 @@ export function publicar({ raiz = process.cwd(), puertas = ejecutarPuertas, push
     }
   }
   try {
-    return montarYConfirmar({ raiz, destino, cache, version, commit, fecha, dependencias, paquete, push })
+    return montarYConfirmar({ raiz, destino, cache, version, commit, fecha, dependencias, paquete, push, pemPrivada })
   } catch (error) {
     restaurarEstable(destino)
     throw error
@@ -143,7 +146,7 @@ function restaurarEstable(destino) {
 }
 
 // Monta el árbol de release, escribe release.json y crea commit y tag.
-function montarYConfirmar({ raiz, destino, cache, version, commit, fecha, dependencias, paquete, push }) {
+function montarYConfirmar({ raiz, destino, cache, version, commit, fecha, dependencias, paquete, push, pemPrivada }) {
   for (const entrada of readdirSync(destino)) {
     if (entrada !== '.git') rmSync(join(destino, entrada), { recursive: true, force: true })
   }
@@ -166,7 +169,10 @@ function montarYConfirmar({ raiz, destino, cache, version, commit, fecha, depend
     version, commit, fecha: fecha.toISOString(), protocolo: paquete.buzzi.protocolo,
     formatoDatos: paquete.buzzi.formatoDatos, node: '>=20', dependencias, archivos,
   }
-  writeFileSync(join(destino, 'release.json'), `${JSON.stringify(release, null, 2)}\n`)
+  const manifiesto = Buffer.from(`${JSON.stringify(release, null, 2)}\n`)
+  writeFileSync(join(destino, 'release.json'), manifiesto)
+  // La firma cubre los bytes exactos del manifiesto, que a su vez fija todos los sha256.
+  writeFileSync(join(destino, 'release.json.firma'), `${firmar(manifiesto, pemPrivada)}\n`)
   git(destino, 'add', '-A', '-f')
   let anteriorCommit = null
   try {
@@ -203,10 +209,14 @@ function montarYConfirmar({ raiz, destino, cache, version, commit, fecha, depend
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const argumentos = process.argv.slice(2)
-    if (argumentos.some(argumento => argumento !== '--push') || argumentos.length > 1) {
-      throw new Error('Uso: npm run publicar -- [--push]')
+    if (argumentos[0] === '--crear-clave' && argumentos.length === 1) {
+      crearPar(rutaClavePrivada(), join(process.cwd(), 'supervisor', 'clave-publica.pem'))
+      console.log('Clave lista. Guarda una copia de la privada fuera del repo; la pública va en supervisor/clave-publica.pem')
+    } else if (argumentos.some(argumento => argumento !== '--push') || argumentos.length > 1) {
+      throw new Error('Uso: npm run publicar -- [--push] | node scripts/publicar.js --crear-clave')
+    } else {
+      publicar({ push: argumentos.includes('--push') })
     }
-    publicar({ push: argumentos.includes('--push') })
   } catch (error) {
     console.error(`✖ ${error.message}`)
     process.exitCode = 1

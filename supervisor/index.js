@@ -83,6 +83,7 @@ async function checkpointVigente(datos) {
 export async function iniciarSupervisor({
   raiz = RAIZ,
   remoto,
+  clavePublica,
   puerto = Number(process.env.PORT ?? 3000),
   tiempos = {},
   signal,
@@ -92,7 +93,7 @@ export async function iniciarSupervisor({
   const reloj = { ...TIEMPOS, ...tiempos }
   const reintentoActivacion = tiempos.reintentoActivacion ?? reloj.consulta
   const almacen = crearAlmacen(raiz)
-  const releases = crearReleases({ raiz, remoto, timeoutGit: tiempos.timeoutGit })
+  const releases = crearReleases({ raiz, remoto, clavePublica, timeoutGit: tiempos.timeoutGit })
   const control = new AbortController()
   const cancelado = () => control.signal.aborted
   const registrar = mensaje => almacen.log(mensaje).catch(() => {})

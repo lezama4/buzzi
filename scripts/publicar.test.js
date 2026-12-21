@@ -30,6 +30,14 @@ test('ordena rutas y calcula hashes sin incluir release.json', () => {
 import { execFileSync } from 'node:child_process'
 import { readFileSync, existsSync } from 'node:fs'
 import { copiarFuentes, publicar } from './publicar.js'
+import { generateKeyPairSync } from 'node:crypto'
+import { publicaDesdePrivada, verificarFirma } from '../supervisor/firma.js'
+
+// Par de claves solo para las pruebas; la privada se guarda fuera del repo temporal.
+const privada = generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' })
+const carpetaClaves = mkdtempSync(join(tmpdir(), 'publicar-claves-'))
+const clavePrivada = join(carpetaClaves, 'firma.pem')
+writeFileSync(clavePrivada, privada)
 
 // Crea un repositorio aislado que nunca puede afectar a las ramas reales.
 function repositorio(comprobar) {
@@ -53,6 +61,7 @@ function repositorio(comprobar) {
     writeFileSync(join(raiz, 'core', 'servidor.test.js'), 'prueba')
     writeFileSync(join(raiz, 'core', 'test', 'datos'), 'prueba')
     writeFileSync(join(raiz, 'supervisor', 'index.js'), 'supervisor')
+    writeFileSync(join(raiz, 'supervisor', 'clave-publica.pem'), publicaDesdePrivada(privada))
     writeFileSync(join(raiz, 'instalador', 'instalar.ps1'), 'instalador')
     writeFileSync(join(raiz, 'docs', 'documento'), 'documento')
     writeFileSync(join(raiz, 'scripts', 'herramienta'), 'herramienta')
@@ -80,19 +89,21 @@ test('selecciona archivos sin pruebas ni herramientas', () => {
 
 test('publica un manifiesto íntegro y rechaza una segunda publicación idéntica', () => {
   repositorio((raiz, git) => {
-    const release = publicar({ raiz, puertas: () => {}, ahora: () => new Date(2026, 11, 16) })
+    const release = publicar({ raiz, puertas: () => {}, clavePrivada, ahora: () => new Date(2026, 11, 16) })
     const destino = join(raiz, 'worktrees', '.estable')
     const manifiesto = JSON.parse(readFileSync(join(destino, 'release.json'), 'utf8'))
     assert.deepEqual(manifiesto.archivos, calcularArchivos(destino))
     assert.deepEqual(Object.keys(manifiesto.archivos), Object.keys(manifiesto.archivos).sort())
     assert.equal(manifiesto.version, release.version)
+    const firma = readFileSync(join(destino, 'release.json.firma'), 'utf8')
+    assert.ok(verificarFirma(readFileSync(join(destino, 'release.json')), firma, publicaDesdePrivada(privada)))
     assert.equal(git('tag', '--list'), release.version)
-    assert.throws(() => publicar({ raiz, puertas: () => {} }), /Nada que publicar/)
+    assert.throws(() => publicar({ raiz, puertas: () => {}, clavePrivada }), /Nada que publicar/)
     // Tras "Nada que publicar" el árbol estable queda limpio y se puede publicar un cambio.
     assert.equal(git('-C', destino, 'status', '--porcelain'), '')
     writeFileSync(join(raiz, 'config.json'), '{"cambio":true}\n')
     git('commit', '-qam', 'cambio')
-    const segunda = publicar({ raiz, puertas: () => {}, ahora: () => new Date(2026, 11, 16) })
+    const segunda = publicar({ raiz, puertas: () => {}, clavePrivada, ahora: () => new Date(2026, 11, 16) })
     assert.equal(segunda.version, 'v2026.12.16-2')
   })
 })
@@ -100,10 +111,21 @@ test('publica un manifiesto íntegro y rechaza una segunda publicación idéntic
 test('rechaza ramas distintas de main y cambios sin confirmar', () => {
   repositorio((raiz, git) => {
     git('switch', '-c', 'otra')
-    assert.throws(() => publicar({ raiz, puertas: () => {} }), /main/)
+    assert.throws(() => publicar({ raiz, puertas: () => {}, clavePrivada }), /main/)
     git('switch', 'main')
     writeFileSync(join(raiz, 'sucio'), 'cambio')
-    assert.throws(() => publicar({ raiz, puertas: () => {} }), /limpio/)
+    assert.throws(() => publicar({ raiz, puertas: () => {}, clavePrivada }), /limpio/)
+    assert.equal(git('tag', '--list'), '')
+    assert.equal(git('branch', '--list', 'estable'), '')
+  })
+})
+
+test('sin clave o con una clave que no casa no se publica nada', () => {
+  repositorio((raiz, git) => {
+    assert.throws(() => publicar({ raiz, puertas: () => {}, clavePrivada: join(carpetaClaves, 'no-existe.pem') }), /clave de firma/)
+    const otra = join(carpetaClaves, 'otra.pem')
+    writeFileSync(otra, generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }))
+    assert.throws(() => publicar({ raiz, puertas: () => {}, clavePrivada: otra }), /no casa/)
     assert.equal(git('tag', '--list'), '')
     assert.equal(git('branch', '--list', 'estable'), '')
   })
