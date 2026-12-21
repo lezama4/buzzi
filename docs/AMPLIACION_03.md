@@ -46,6 +46,7 @@ Contrato técnico de infraestructura. Fuente: decisión del propietario del 16/1
 
 - Un commit en `main` **no** actualiza el portátil. Solo lo hace un commit nuevo en `estable`.
 - Cada commit de `estable` es un **árbol de release completo**: código, `node_modules` de producción y `release.json`.
+- **Firmada** (decisión de Koldo): `release.json.firma` es la firma Ed25519 (base64) de los bytes exactos de `release.json`. La clave privada vive fuera del repo (`~/.config/kabigames/firma-releases.pem`, o `KABIGAMES_CLAVE_FIRMA`, permisos 0600); la pública está en `supervisor/clave-publica.pem`. Se crea una vez con `node scripts/publicar.js --crear-clave` (no sobrescribe). `npm run publicar` falla antes de publicar si falta la clave o no casa con la pública.
 - Así el portátil nunca ejecuta `npm install` y `git fetch` solo baja los objetos que han cambiado. Una actualización pequeña ocupa pocos KB.
 
 `release.json`:
@@ -81,6 +82,7 @@ Lo ejecuta el **supervisor**, un proceso pequeño y estable que lanza el servido
 2. **Preparar** (en segundo plano y con prioridad baja):
    - `git fetch --depth=1 origin estable`;
    - extraer el árbol en `releases/<v>.tmp`;
+   - verificar la firma de `release.json` con la clave pública de la versión **actual instalada** (no la del árbol descargado; en la primera instalación, la del supervisor). Sin firma válida no se prepara y se trata como un sha256 incorrecto;
    - verificar todos los sha256 de `release.json`;
    - renombrar a `releases/<v>`.
 

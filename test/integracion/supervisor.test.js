@@ -10,6 +10,14 @@ import { setTimeout as pausa } from 'node:timers/promises'
 import { calcularArchivos } from '../../scripts/publicar.js'
 import { iniciarSupervisor } from '../../supervisor/index.js'
 import { crearReleases } from '../../supervisor/releases.js'
+import { firmar } from '../../supervisor/firma.js'
+import { generateKeyPairSync } from 'node:crypto'
+
+const par = () => ({
+  privada: generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }),
+})
+const claves = par()
+const clavePublica = (await import('../../supervisor/firma.js')).publicaDesdePrivada(claves.privada)
 
 const v1 = 'v2026.12.16-1'
 const v2 = 'v2026.12.16-2'
@@ -89,7 +97,7 @@ async function entorno(t) {
   await new Promise((ok, error) => reserva.close(fallo => fallo ? error(fallo) : ok()))
   const origen = `http://127.0.0.1:${puerto}`
 
-  async function publicar(version, { protocolo = 1, formatoDatos = 1, migrar = false, corrupto = false, extra = false } = {}) {
+  async function publicar(version, { firma = 'buena', protocolo = 1, formatoDatos = 1, migrar = false, corrupto = false, extra = false } = {}) {
     const ajustes = join(fuentes, 'ajustes.json')
     const rutaExtra = join(fuentes, 'sin-checksum.txt')
     await rm(rutaExtra, { force: true })
@@ -98,7 +106,12 @@ async function entorno(t) {
       version, protocolo, formatoDatos, commit: 'a'.repeat(40), fecha: '2026-12-16T10:00:00.000Z',
       node: '>=20', dependencias: 'b'.repeat(64), archivos: calcularArchivos(fuentes),
     }
-    await writeFile(join(fuentes, 'release.json'), JSON.stringify(release))
+    const manifiesto = Buffer.from(JSON.stringify(release))
+    await writeFile(join(fuentes, 'release.json'), manifiesto)
+    const bytesFirma = firma === 'otra' ? firmar(manifiesto, par().privada) : firmar(manifiesto, claves.privada)
+    if (firma !== 'ausente') await writeFile(join(fuentes, 'release.json.firma'), `${bytesFirma}\n`)
+    else await rm(join(fuentes, 'release.json.firma'), { force: true })
+    if (firma === 'alterada') await writeFile(join(fuentes, 'release.json'), manifiesto.toString().replace('"protocolo":1', '"protocolo":1 '))
     if (corrupto) await writeFile(ajustes, '{}')
     if (extra) await writeFile(rutaExtra, 'Archivo no incluido en el manifiesto')
     git(fuentes, 'add', '-A')
@@ -108,7 +121,7 @@ async function entorno(t) {
   }
 
   async function iniciar(tiempos = {}) {
-    supervisor = await iniciarSupervisor({ raiz, remoto, puerto, tiempos: { ...tiemposPrueba, ...tiempos } })
+    supervisor = await iniciarSupervisor({ raiz, remoto, clavePublica, puerto, tiempos: { ...tiemposPrueba, ...tiempos } })
     return supervisor
   }
 
@@ -170,7 +183,7 @@ test('Instala, prepara y actualiza sin perder el punto seguro entre IPC', { time
 
 test('Descarta checksums incorrectos y archivos adicionales; conserva tres versiones', { timeout: 20000 }, async t => {
   const e = await entorno(t)
-  const releases = crearReleases({ raiz: e.raiz, remoto: e.remoto })
+  const releases = crearReleases({ raiz: e.raiz, remoto: e.remoto, clavePublica })
   await releases.iniciar()
   const corrupta = await e.publicar(v1, { corrupto: true })
   assert.equal(await releases.detectar(), corrupta)
@@ -226,7 +239,7 @@ test('Activa una release ya preparada al abrir, aunque el remoto no esté dispon
   await e.iniciar()
   await e.esperarVersion(v1)
   await e.cerrar()
-  const releases = crearReleases({ raiz: e.raiz, remoto: e.remoto })
+  const releases = crearReleases({ raiz: e.raiz, remoto: e.remoto, clavePublica })
   await releases.iniciar()
   await releases.preparar(await e.publicar(v2))
   await rename(e.remoto, `${e.remoto}.offline`)
@@ -278,7 +291,7 @@ test('El supervisor espera tras cinco relanzamientos en la misma ventana', { tim
 
 test('Lee remoto.txt y exige remoto si falta', async t => {
   const e = await entorno(t)
-  const releases = crearReleases({ raiz: e.raiz })
+  const releases = crearReleases({ raiz: e.raiz, clavePublica })
   await assert.rejects(releases.iniciar(), /Falta el remoto/)
   await mkdir(join(e.raiz, 'config'), { recursive: true })
   await writeFile(join(e.raiz, 'config', 'remoto.txt'), `${e.remoto}\n`)
@@ -289,7 +302,7 @@ test('Lee remoto.txt y exige remoto si falta', async t => {
 
 test('Repara una release extraída y dañada', async t => {
   const e = await entorno(t)
-  const releases = crearReleases({ raiz: e.raiz, remoto: e.remoto })
+  const releases = crearReleases({ raiz: e.raiz, remoto: e.remoto, clavePublica })
   await releases.iniciar()
   const sha = await e.publicar(v1)
   await releases.preparar(sha)
@@ -386,4 +399,16 @@ test('Rollback manual fallido recupera la versión actual sin bucle de reinicios
   const pid = (await e.prueba()).pid
   await pausa(400)
   assert.equal((await e.prueba()).pid, pid)
+})
+
+test('Rechaza releases con firma ausente, alterada o de otra clave', async t => {
+  const e = await entorno(t)
+  const releases = crearReleases({ raiz: e.raiz, remoto: e.remoto, clavePublica })
+  await releases.iniciar()
+  assert.equal((await releases.preparar(await e.publicar(v1))).version, v1)
+  for (const [version, firma] of [['v2026.12.16-2', 'ausente'], ['v2026.12.16-3', 'alterada'], ['v2026.12.16-4', 'otra']]) {
+    const sha = await e.publicar(version, { firma })
+    await assert.rejects(releases.preparar(sha), /Firma/, firma)
+  }
+  assert.deepEqual((await releases.listar()).map(release => release.version), [v1])
 })
