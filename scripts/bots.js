@@ -559,7 +559,8 @@ export async function jugarPartida(opciones = {}) {
       if (Date.now() - cambio >= 30000) rechazar(new Error(`Atascado en fase ${fase} durante 30 s (vuelta al menú)`))
     }, 1000)
     temporizadores.add(vigilancia)
-    programar(() => rechazar(new Error('La partida superó 10 minutos')), 600000)
+    // Un Parchís de 4 casas con varias CPU dura de verdad más de 10 min (la CPU va al ritmo de la tele).
+    programar(() => rechazar(new Error('La partida superó 20 minutos')), 1200000)
     return await resultado
   } catch (error) {
     return { ok: false, clasificacion: [], errores: [error.message], espera: medirEspera?.() }
