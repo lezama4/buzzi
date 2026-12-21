@@ -728,8 +728,9 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   el('nombre-juego').textContent = enCurso ?? estado.plataforma
   document.title = enCurso ? `${enCurso} — ${estado.plataforma}` : estado.plataforma
   const { fase, juego } = estado
-  // Bingo en pausa o ya cantado: no viene ninguna bola y los comentarios no tienen que hacerle hueco.
-  if (estado.app?.id === 'bingo' && (juego?.estado?.pausa || juego?.estado?.ganador)) voz?.sinPlazo()
+  // Bingo en pausa, ya cantado o con el bombo retenido para un comentario (`respiro`): la bola no viene
+  // cuando se anunció y los comentarios no tienen que hacerle hueco.
+  if (estado.app?.id === 'bingo' && (juego?.estado?.pausa || juego?.estado?.ganador || juego?.estado?.respiro)) voz?.sinPlazo()
   pintarAtriles()
   const clave = JSON.stringify([estado.sala, fase, estado.faseJuego, estado.app?.id, juego?.id, juego?.numero, juego?.prueba, juego?.yaJugado])
   if (clave !== claveVista) {

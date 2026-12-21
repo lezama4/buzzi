@@ -668,7 +668,8 @@ export class Sesion {
         presentador: (tipo, opciones) => {
           if (!vigente()) return
           this.comentarista.evento(tipo, opciones)
-          this.presentador.decir(tipo, opciones)
+          // false: el presentador ha descartado el comentario (el bingo no le guarda sitio entre bola y bola).
+          return this.presentador.decir(tipo, opciones)
         },
         terminar: resultados => { if (vigente()) this.finalizar(resultados, true) },
       })
@@ -775,6 +776,8 @@ export class Sesion {
   // El comentarista mira el marcador en cada tick. La app puede decir por dónde va con progreso().
   comentar() {
     const juego = this.juego
+    // Una app que comenta su marcador a su manera y a su ritmo (el bingo) lo dice con `comentaMarcador`.
+    if (juego.comentaMarcador) return
     let progreso
     try {
       progreso = juego.progreso?.()
