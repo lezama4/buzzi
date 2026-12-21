@@ -429,11 +429,13 @@ function pintarAtriles() {
     let atril = atriles.get(id)
     if (!atril) {
       atril = nodo('li', 'atril')
-      atril.style.setProperty('--color-jugador', color)
       atriles.set(id, atril)
       el('jugadores').append(atril)
       if (estado.fase === FASE.SALA) animar(atril, 'saltar', duracionAtril.saltar)
     }
+    // Un juego puede pedir otro color de atril mientras se juega (Parchís: el de las fichas).
+    const colorJuego = estado.fase === FASE.JUGANDO ? estado.juego?.estado?.coloresAtril?.[id] : undefined
+    atril.style.setProperty('--color-jugador', typeof colorJuego === 'string' ? colorJuego : color)
     const anfitrion = id === estado.anfitrionId ? ' · Anfitrión' : ''
     const fuera = conectado ? '' : ' · Sin conexión'
     const texto = `${avatar} ${nombre} · ${puntos} pts${anfitrion}${fuera}`

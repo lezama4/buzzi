@@ -2,6 +2,8 @@ import JuegoBase from '../../core/compartido/JuegoBase.js'
 import { EV, FASE, INPUT, MANDO } from '../../core/compartido/eventos.js'
 
 const COLORES = ['amarillo', 'azul', 'rojo', 'verde', 'morado', 'naranja']
+// Mismos tonos que pinta host.js: la tele pone el atril de cada jugador del color de sus fichas.
+const TONOS = ['#e7bd30', '#328ce0', '#e75250', '#43a869', '#9d71d3', '#ef8b38']
 const PLAZO = 20000
 // Si a quien le toca se le cae el móvil a mitad de turno, se le espera esto y después se juega por él.
 const AUSENTE_MS = 5000
@@ -361,6 +363,7 @@ export default class Parchis extends JuegoBase {
     return { fase: FASE.JUGANDO, juego: { id: 'parchis', meta: this.ctx.meta, estado: {
       colores: this.colores, anillo: this.anillo, meta: this.meta, reglas: { ...this.reglas }, jugadores,
       turno: this.turno, fase: this.fase, dado: this.dado ?? this.ultimoDado, bono: this.bono, ganador: this.ganador,
+      coloresAtril: Object.fromEntries(this.jugadores.map((jugador, indice) => [jugador.id, TONOS[indice]])),
     } } }
   }
 

@@ -113,3 +113,14 @@ test('el Parchís no suma a los puntos de la noche', t => {
   assert.equal(s.fase, FASE.RESULTADOS)
   assert.deepEqual({ ...s.sala.puntosNoche }, {})
 })
+
+// El atril de la tele usa el color de las fichas de cada jugador mientras se juega.
+test('Parchís da a la tele el color de atril de las fichas de cada jugador', t => {
+  const { s, jugar } = preparar(directorio(t), 3)
+  s.accion(ACCION.OPCIONES_APP, { rapido: true })
+  jugar()
+  const { coloresAtril, jugadores } = s.juego.getHostState().juego.estado
+  assert.deepEqual(Object.keys(coloresAtril), jugadores.map(j => j.id))
+  for (const color of Object.values(coloresAtril)) assert.match(color, /^#[0-9a-f]{6}$/)
+  assert.equal(new Set(Object.values(coloresAtril)).size, 3)
+})
