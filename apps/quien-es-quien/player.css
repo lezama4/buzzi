@@ -157,3 +157,10 @@
   filter: grayscale(1) brightness(.53);
   transform: scaleY(.53) translateY(28%);
 }
+
+/* El tablero es largo: la fila de reacciones pegada abajo tapaba caras. Aquí va al final del todo,
+   tras el tablero, y se llega a ella desplazándose. */
+.partida:has(.app-quien-es-quien) .reacciones:not([hidden]) {
+  position: static;
+  margin-top: .75rem;
+}

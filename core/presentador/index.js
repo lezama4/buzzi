@@ -3,12 +3,14 @@ import { EV } from '../compartido/eventos.js'
 import { crearContenido } from '../servidor/contenido/index.js'
 import { crearGenerador } from './generador.js'
 
+import { duracionGlobo } from '../compartido/globo.js'
+
 const INTERVALO = 4000
 const CADUCIDAD_BAJA = 6000
 const LIMITE_COLA = 24
 const PRIORIDAD = { alta: 2, normal: 1, baja: 0 }
 const CHARLA = { poco: 0.25, normal: 0.5, mucho: 0.85 }
-const CON_RIMA = new Set(['inicio', 'va-ganando', 'podio'])
+const CON_RIMA = new Set(['va-ganando', 'podio'])
 // Momentos del bingo con rimas hechas para cada nombre (frases/rimas-bingo.json).
 // En la línea y en el bingo siempre se nombra a quien canta; en las calmas se alternan con los chistes.
 const NOMBRA_SIEMPRE = new Set(['linea', 'bingo'])

@@ -120,7 +120,7 @@ test('la tele del torneo pinta el cuadro, el pase directo, las apuestas y un pan
     apuestas: [{ jugador: 'Sol', por: 'Mar' }], apuestasAbiertas: true,
   })
   const [cabeza, , , cuadro, apuestas, zona] = contenedor.hijos[0].hijos
-  assert.equal(cabeza.hijos[1].textContent, 'Torneo · Primera ronda')
+  assert.equal(cabeza.hijos[0].textContent, 'Torneo · Primera ronda')
   const [ronda] = cuadro.hijos
   assert.equal(ronda.hijos.at(-1).textContent, 'Sol pasa directo')
   const nombres = ronda.hijos[1].hijos.filter(pieza => pieza.dataset)
