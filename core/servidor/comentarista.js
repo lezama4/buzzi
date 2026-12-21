@@ -21,7 +21,7 @@ const RACHA = 3
 const VENTAJA_CLARA = 0.25
 const MUY_LEJOS = 0.5
 const IGUALADOS = 0.1
-// Comentarios de marcador que algunos juegos ya hacen a su manera (bingo-va-ganando, bingo-racha...).
+// Comentarios de marcador que algunos juegos ya hacen a su manera (bingo-va-ganando, bingo-falta-una...).
 const PROPIOS = /va-ganando|va-perdiendo|remontada|racha|tension|falta-una/
 const SIGNO = { 'acierto-espectacular': 1, 'fallo-tonto': -1 }
 
