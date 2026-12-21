@@ -127,6 +127,12 @@ test('Parchís normal de cinco continúa una elección guardada y termina una so
   assert.deepEqual(reanudada.juego.serializar(), antes)
 
   while (reanudada.fase === FASE.JUGANDO && acciones < 30000) {
+    // Con la partida ganada nadie tiene nada que pulsar: la tele enseña al ganador unos segundos.
+    if (reanudada.juego.finalizada) {
+      hora += 4000
+      reanudada.tick()
+      continue
+    }
     const turno = reanudada.estadoHost().juego.estado.turno
     const input = entradaOfrecida(reanudada, ids[turno])
     assert.ok(input, 'Debe ofrecerse una acción al jugador activo')

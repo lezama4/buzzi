@@ -97,6 +97,12 @@ test('meta exacta concede diez y la victoria ordena al ganador primero', () => {
   juego.onPlayerInput('perfil-1', { tipo: INPUT.VOTO, valor: 'ficha-0' }, p.ahora())
   assert.equal(juego.finalizada, true)
   assert.equal(juego.resultados()[0].jugadorId, 'perfil-1')
+  // La tele enseña la última ficha y al ganador antes de pasar a los resultados.
+  assert.equal(p.registro.terminado, false)
+  assert.equal(juego.getPlayerState('perfil-1').mando.modo, 'espera')
+  p.avanzar(3900)
+  assert.equal(p.registro.terminado, false)
+  p.avanzar(100)
   assert.equal(p.registro.terminado, true)
 })
 
@@ -137,6 +143,8 @@ test('turno caduca y CPU usa acciones válidas sin intervención', () => {
   p.avanzar(20000)
   assert.equal(p.juego.turno, 1)
   p.avanzar(700)
+  assert.equal(p.juego.turnoCpu('perfil-1', 'normal'), null, 'la CPU deja ver de quién es el turno')
+  p.avanzar(500)
   const accion = p.juego.turnoCpu('perfil-1', 'normal')
   assert.deepEqual(accion, { tipo: INPUT.VOTO, valor: 'tirar' })
   p.juego.onPlayerInput('perfil-1', accion, p.ahora())
@@ -166,4 +174,70 @@ test('al restaurar bono con una sola ficha válida se ejecuta inmediatamente', (
   assert.equal(nueva.restaurar(snapshot), true)
   assert.equal(nueva.fichas[0][0], 30)
   assert.equal(nueva.turno, 1)
+})
+
+// --- Ritmo a velocidad normal (lo que los bots rápidos no ven) ---
+
+test('la CPU espera a que acabe la animación y el comentario antes de seguir jugando', () => {
+  const p = crear({ dados: [2] })
+  const { juego } = p
+  // La CPU (salida en la casilla 17) llega con un 2 a la casilla 37, donde está la ficha del rival.
+  juego.fichas[0] = [37, -1, -1, -1]
+  juego.fichas[1] = [18, 40, -1, -1]
+  juego.turno = 1
+  juego.fase = 'elegir'
+  juego.dado = 2
+  p.avanzar(1200)
+  juego.onPlayerInput('perfil-1', { tipo: INPUT.VOTO, valor: 'ficha-0' }, p.ahora())
+  assert.equal(juego.fichas[0][0], -1, 'come la ficha')
+  const [comida] = p.registro.presentador
+  assert.equal(comida.tipo, 'comida')
+  assert.equal(comida.opciones.datos.rivalId, 'perfil-0')
+  assert.equal(comida.opciones.datos.rival, 'Nombre privado 0')
+  // Le queda elegir con qué ficha cuenta veinte: no lo hace mientras el comentario está en la tele.
+  assert.equal(juego.fase, 'elegir')
+  p.avanzar(3900)
+  assert.equal(juego.turnoCpu('perfil-1', 'normal'), null)
+  p.avanzar(100)
+  assert.equal(juego.turnoCpu('perfil-1', 'normal')?.tipo, INPUT.VOTO)
+})
+
+test('un comentario descartado por el presentador no retiene a la CPU y la barrera no hace cola', () => {
+  const p = crear({ dados: [2] })
+  const { juego, ctx, registro } = p
+  const presentador = ctx.presentador
+  let acepta = false
+  ctx.presentador = (tipo, opciones) => {
+    presentador(tipo, opciones)
+    return acepta
+  }
+  juego.turno = 1
+  juego.fichas[1] = [4, 6, 30, -1]
+  juego.fase = 'elegir'
+  juego.dado = 2
+  p.avanzar(1200)
+  juego.onPlayerInput('perfil-1', { tipo: INPUT.VOTO, valor: 'ficha-0' }, p.ahora())
+  assert.deepEqual(registro.presentador.map(({ tipo }) => tipo), ['barrera'])
+  assert.equal(juego.comentadoHasta, 0, 'descartado: nadie espera por él')
+
+  // Con un comentario aceptado en la tele, una barrera nueva no se anuncia: llegaría tarde.
+  acepta = true
+  juego.comentar('meta')
+  juego.comentar('barrera', {}, true)
+  assert.deepEqual(registro.presentador.map(({ tipo }) => tipo), ['barrera', 'meta'])
+})
+
+test('comer y contar veinte se anima entero antes de que juegue la CPU siguiente', () => {
+  const p = crear({ dados: [2] })
+  const { juego } = p
+  juego.fichas[0] = [18, -1, -1, -1]
+  juego.fichas[1] = [3, -1, -1, -1]
+  juego.fase = 'elegir'
+  juego.dado = 2
+  juego.onPlayerInput('perfil-0', { tipo: INPUT.VOTO, valor: 'ficha-0' }, p.ahora())
+  // Un solo movimiento posible: los veinte de premio salen solos, detrás de los dos pasos.
+  assert.equal(juego.fichas[0][0], 40)
+  assert.equal(juego.turno, 1)
+  assert.equal(juego.animadoHasta, (2 + 20) * 80)
+  assert.ok(juego.cpuDesde >= juego.animadoHasta + 600)
 })

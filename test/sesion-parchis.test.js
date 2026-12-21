@@ -38,7 +38,7 @@ function preparar(dirDatos, cantidad, azar = crearAzar(34)) {
   const avanzar = () => {
     ahora += 800
     s.tick()
-    if (!s.juego) return
+    if (!s.juego || s.juego.finalizada) return
     const turno = s.juego.jugadores[s.juego.turno]
     if (turno.cpu) return
     const mando = s.estadoJugador(turno.id).mando
