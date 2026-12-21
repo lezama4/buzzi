@@ -226,7 +226,7 @@ los juegos de inclinar el móvil (lo dice cada juego).
 - Mando: cuatro colores. Sencillo: de uno en uno.
 - Del móvil usa: solo tocar.
 
-**🥔 Pasa la bomba**
+**🥔 Patata caliente**
 - Qué hay que hacer: cuando te toque, pasa la patata a una casilla vecina. La
   casilla con estrella da más puntos. No explota nunca: si no pasas en 6
   segundos, le toca al siguiente. Cada uno juega dos turnos.

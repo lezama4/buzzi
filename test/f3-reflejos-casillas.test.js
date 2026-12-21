@@ -70,7 +70,7 @@ test('Cazador: la ronda de prueba termina aun si nadie responde', () => {
   assert.equal(entorno.finales, 1)
 })
 
-test('Pasa la bomba: solo el titular puede pasarlo a una vecina; el final cuenta turnos', () => {
+test('Patata caliente: solo el titular puede pasarlo a una vecina; el final cuenta turnos', () => {
   const entorno = partida(PasaLaBomba)
   const { juego, puntos } = entorno
   assert.equal(juego.getHostState().titular, 'Amets')
@@ -98,7 +98,7 @@ test('Pasa la bomba: solo el titular puede pasarlo a una vecina; el final cuenta
   assert.deepEqual([...puntos], [['amets', 120], ['cpu-1', 120]])
 })
 
-test('Pasa la bomba: la inactividad cede turno sin restar puntos ni acabar la partida', () => {
+test('Patata caliente: la inactividad cede turno sin restar puntos ni acabar la partida', () => {
   const entorno = partida(PasaLaBomba)
   const { juego, puntos, jugadores } = entorno
   entorno.tick(5999)

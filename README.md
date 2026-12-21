@@ -44,7 +44,7 @@ Huida, Karts y Obstáculos comparten el motor de `apps/carreras/`. Las escenas
 
 Minijuegos de KabiBuzzi (`apps/buzzi/minijuegos/<id>/`), 24 en total:
 
-- **Reflejos**: Semáforo, Machaca botón, Cazador, Simón dice, Pasa la bomba,
+- **Reflejos**: Semáforo, Machaca botón, Cazador, Simón dice, Patata caliente,
   Equilibrio, Caja fuerte.
 - **Ver y oír**: ¿Qué es esto?, Zoom extremo, ¿Qué suena?, ¿Cuál es más?,
   Ordénalos, Tararea (micrófono).
