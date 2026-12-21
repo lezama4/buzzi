@@ -261,7 +261,6 @@ test('el presentador recibe los comentarios del bingo: falta una, nadie la lleva
   const otra = partida(30, jugadores)
   const cartonA = otra.juego.jugadores.get('a').carton.flat()
   otra.juego.salidos = cartonA.slice(0, 8)
-  for (const datos of otra.juego.jugadores.values()) datos.racha = 0
   otra.juego.comentar(cartonA[7], 1, undefined)
   const mejor = otra.registro.presentador.at(-1)
   assert.equal(mejor.tipo, 'bingo-va-ganando')

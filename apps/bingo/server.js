@@ -125,7 +125,6 @@ export default class Bingo extends JuegoBase {
       const acierto = datos.carton.flat().includes(numero)
       if (acierto) aciertos++
       if (datos.automatico && acierto) datos.marcados.add(numero)
-      datos.racha = acierto ? (datos.racha ?? 0) + 1 : 0
       datos.aviso = ''
       datos.cpuDesde = ahora + 1000
       const faltan = datos.carton.flat().filter(n => Number.isInteger(n) && !this.salidos.includes(n)).length
@@ -176,11 +175,9 @@ export default class Bingo extends JuegoBase {
   comentar(numero, aciertos, cerca) {
     const bolas = this.salidos.length
     const orden = [...this.jugadores.values()].sort((a, b) => this.llevados(b) - this.llevados(a))
-    const racha = orden.find(datos => datos.racha >= 3)
     if (cerca) {
       this.decir('bingo-falta-una', { jugadorId: cerca, datos: this.contexto(this.jugadores.get(cerca)) })
-    } else if (racha) {
-      this.decir('bingo-racha', { jugadorId: racha.jugador.id, datos: { numero: racha.racha } })
+    // Sin comentarios de racha (decisión de Koldo): con 5 jugadores el final iba cargado.
     } else if (bolas % CALMA === 2 && !aciertos) {
       // Con pocos jugadores casi ninguna bola la lleva alguien: solo se comenta de vez en cuando.
       this.decir('sin-marca', { prioridad: 'baja', datos: { numero } })
