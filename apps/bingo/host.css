@@ -89,3 +89,8 @@
 .app-bingo.bingo-demo .bingo-demo-carton .marcado { background: #ffc965; }
 /* H16: nombre y «N marcados» de cada jugador se leían a 14-17 px. */
 .app-bingo:not(.bingo-demo) .bingo-jugador { font-size: clamp(.9rem, 2.2vh, 1.55rem); }
+/* H28: la rima de cada bola es la gracia del bingo y se leía a 21 px. Ahora se lee desde el sofá:
+   letra grande y clara, y la bola un poco más pequeña para hacerle sitio (hasta tres líneas). */
+.app-bingo:not(.bingo-demo) .bingo-principal { grid-template-columns: 28% minmax(0, 1fr); }
+.app-bingo:not(.bingo-demo) .bingo-bola-texto { min-height: 2.3em; display: grid; place-items: center; font-size: 3.3vh; font-weight: 700; color: #fff8ec; text-align: center; }
+.app-bingo:not(.bingo-demo) .bingo-bola { width: 14vh; font-size: 6.5vh; }

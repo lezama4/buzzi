@@ -36,6 +36,13 @@ function partida(bolas = 30, jugadores = [{ id: 'a', nombre: 'Ana', conectado: t
   const { ctx, registro } = crearCtxFalso({ jugadores, opciones: { bolas, ...opciones }, ahora: () => tiempo,
     aleatorio: () => ((semilla = (semilla * 48271) % 2147483647) / 2147483647) })
   ctx.memoria = memoria
+  // Por defecto el presentador descarta los comentarios (devuelve false): así el bombo no se retiene
+  // y cada bola sale a su intervalo. `opciones.comenta` prueba el respiro de los comentarios.
+  const apuntar = ctx.presentador
+  ctx.presentador = (tipo, datos) => {
+    apuntar(tipo, datos)
+    return tipo === 'numero' ? undefined : Boolean(opciones.comenta)
+  }
   const juego = new Bingo(ctx)
   juego.init()
   return { juego, ctx, registro, avanzar(ms) { tiempo += ms; juego.tick(tiempo) }, tiempo: () => tiempo }
@@ -273,6 +280,65 @@ test('el presentador recibe los comentarios del bingo: falta una, nadie la lleva
   juego.jugadores.get('b').bloqueoHasta = 0
   juego.onPlayerInput('b', { tipo: INPUT.ELEGIR, valor: 'linea' })
   assert.deepEqual(registro.presentador.at(-1).opciones, { jugadorId: 'b', datos: { numero: 2 } })
+})
+
+test('un comentario retiene el bombo para que se lea y se oiga entero; en rápida y si se descarta, no', () => {
+  const jugadores = ['a', 'b'].map(id => ({ id, nombre: id.toUpperCase(), conectado: true, nivel: NIVEL.NINO }))
+  const { juego, registro, avanzar, tiempo } = partida(30, jugadores, new Map(), { comenta: true })
+  const bolas = () => juego.salidos.length
+  // Se fuerza una línea para «a»: su comentario llega 1 s después de una bola.
+  avanzar(4500)
+  assert.equal(juego.getHostState().juego.estado.respiro, false)
+  const datos = juego.jugadores.get('a')
+  juego.salidos.push(...datos.carton[0])
+  for (const numero of datos.carton[0]) datos.marcados.add(numero)
+  avanzar(1000)
+  juego.onPlayerInput('a', { tipo: INPUT.ELEGIR, valor: 'linea' })
+  assert.equal(registro.presentador.at(-1).tipo, 'linea')
+  assert.equal(juego.getHostState().juego.estado.respiro, true)
+  // La bola tocaba a los 9000 ms; ahora espera al cante (hasta los 7000) y al comentario (4,5 s más).
+  const antes = bolas()
+  avanzar(11499 - tiempo())
+  assert.equal(bolas(), antes)
+  avanzar(1)
+  assert.equal(bolas(), antes + 1)
+  // Dos comentarios seguidos se ponen en fila: cada uno tiene su turno.
+  const base = tiempo()
+  juego.ultimaBola = base
+  juego.comentadoHasta = 0
+  juego.proxima = base + 4500
+  juego.decir('bingo-calma', {})
+  assert.equal(juego.proxima, base + 7000)
+  juego.decir('bingo-calma', {})
+  assert.equal(juego.proxima, base + 11500)
+  // Con el cante ya terminado, el comentario empieza en el acto: solo se espera su turno.
+  juego.ultimaBola = base - 4000
+  juego.comentadoHasta = 0
+  juego.proxima = base + 500
+  juego.decir('linea', { jugadorId: 'a' })
+  assert.equal(juego.proxima, base + 4500)
+  // Solo el primer cante falso de cada jugador retiene el bombo.
+  juego.proxima = base + 100
+  juego.comentadoHasta = 0
+  juego.onPlayerInput('b', { tipo: INPUT.ELEGIR, valor: 'bingo' })
+  assert.equal(juego.proxima, base + 4500)
+  juego.jugadores.get('b').bloqueoHasta = 0
+  juego.proxima = base + 100
+  juego.onPlayerInput('b', { tipo: INPUT.ELEGIR, valor: 'bingo' })
+  assert.equal(juego.proxima, base + 100)
+  assert.equal(juego.jugadores.get('b').cantosFalsos, 2)
+  // En rápida no se espera a nadie.
+  const rapida = partida(30, jugadores, new Map(), { comenta: true })
+  rapida.juego.accion(ACCION.OPCIONES_APP, { velocidad: 'rapida' })
+  const prevista = rapida.juego.proxima
+  rapida.juego.decir('linea', { jugadorId: 'a' })
+  assert.equal(rapida.juego.proxima, prevista)
+  assert.equal(rapida.juego.respiro, false)
+  // Un comentario descartado por el presentador tampoco retiene el bombo.
+  const callado = partida(30, jugadores)
+  const sinCambio = callado.juego.proxima
+  callado.juego.decir('bingo-calma', {})
+  assert.equal(callado.juego.proxima, sinCambio)
 })
 
 test('al cantar bingo en la última partida se dan los premios de broma y la celebración se alarga para oírlos', () => {

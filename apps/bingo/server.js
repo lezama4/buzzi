@@ -10,6 +10,11 @@ const CALMA = 4
 const CELEBRACION = 6500
 // Tiempo que se alarga el final por cada premio de broma, para que el presentador lo diga entero.
 const PAUSA_PREMIO = 5000
+// Un comentario (línea, falta una, chiste...) necesita su rato en la tele: el globo sale cuando acaba el cante
+// de la bola y hay que poder leerlo y oírlo entero antes de la siguiente. A velocidad normal la bola lo tapaba
+// a los 2 s y casi nunca llegaba a oírse.
+const ESPERA_CANTE = 2500
+const TURNO_COMENTARIO = 4500
 
 function mezclar(valores, azar, desplazamiento = 0) {
   const lista = [...valores]
@@ -54,6 +59,10 @@ function cartonUnico(bolas, azar, usados) {
 }
 
 export default class Bingo extends JuegoBase {
+  // El bingo comenta la partida por cartones y a su ritmo (entre bola y bola): el comentarista del núcleo,
+  // que mira los puntos, hablaba a destiempo («quedan 6 bolas» con el bingo ya cantado).
+  comentaMarcador = true
+
   init() {
     this.bolas = [30, 60, 90].includes(this.ctx.opciones.bolas) ? this.ctx.opciones.bolas : 30
     this.totalPartidas = this.ctx.opciones.partidas === 3 ? 3 : 1
@@ -82,6 +91,9 @@ export default class Bingo extends JuegoBase {
     this.ganador = null
     this.terminarEn = null
     this.finSinCanto = undefined
+    this.respiro = false
+    this.ultimaBola = -Infinity
+    this.comentadoHasta = 0
     this.proxima = ahora + INTERVALOS[this.velocidad]
     this.ctx.actualizar()
   }
@@ -104,6 +116,8 @@ export default class Bingo extends JuegoBase {
     }
     if (ahora < this.proxima) return
     const numero = this.bombo.pop()
+    this.respiro = false
+    this.ultimaBola = ahora
     this.salidos.push(numero)
     let aciertos = 0
     let cerca
@@ -131,6 +145,20 @@ export default class Bingo extends JuegoBase {
     this.ctx.actualizar()
   }
 
+  // Envía un comentario al presentador y, si lo va a decir, retiene el bombo para que quepa.
+  // Varios seguidos (dos líneas a la vez) se ponen en fila: cada uno tiene su turno.
+  decir(tipo, opciones) {
+    // El presentador devuelve false cuando descarta un comentario de prioridad baja.
+    if (this.ctx.presentador(tipo, opciones) === false || this.velocidad === 'rapida') return
+    const ahora = this.ctx.ahora()
+    // Empieza cuando acaba el cante de la última bola y el comentario anterior, igual que hace el presentador.
+    const empieza = Math.max(ahora, this.ultimaBola + ESPERA_CANTE, this.comentadoHasta)
+    this.comentadoHasta = empieza + TURNO_COMENTARIO
+    this.proxima = Math.max(this.proxima, this.comentadoHasta)
+    // `respiro` avisa a la tele de que la bola se retrasa: el comentario ya no tiene que hacerle hueco.
+    this.respiro = true
+  }
+
   // Números del cartón que ya han salido, se hayan marcado a mano o no.
   llevados(datos) {
     return datos.carton.flat().filter(n => this.salidos.includes(n)).length
@@ -150,12 +178,12 @@ export default class Bingo extends JuegoBase {
     const orden = [...this.jugadores.values()].sort((a, b) => this.llevados(b) - this.llevados(a))
     const racha = orden.find(datos => datos.racha >= 3)
     if (cerca) {
-      this.ctx.presentador('bingo-falta-una', { jugadorId: cerca, datos: this.contexto(this.jugadores.get(cerca)) })
+      this.decir('bingo-falta-una', { jugadorId: cerca, datos: this.contexto(this.jugadores.get(cerca)) })
     } else if (racha) {
-      this.ctx.presentador('bingo-racha', { jugadorId: racha.jugador.id, datos: { numero: racha.racha } })
+      this.decir('bingo-racha', { jugadorId: racha.jugador.id, datos: { numero: racha.racha } })
     } else if (bolas % CALMA === 2 && !aciertos) {
       // Con pocos jugadores casi ninguna bola la lleva alguien: solo se comenta de vez en cuando.
-      this.ctx.presentador('sin-marca', { prioridad: 'baja', datos: { numero } })
+      this.decir('sin-marca', { prioridad: 'baja', datos: { numero } })
     } else if (bolas % CALMA === 0) this.comentarCalma(orden)
   }
 
@@ -167,12 +195,12 @@ export default class Bingo extends JuegoBase {
     if (vuelta % 2 === 1 || this.llevados(primero) === this.llevados(ultimo)) {
       // La rima va rotando entre los jugadores para nombrar a todos.
       const elegido = orden[Math.floor(vuelta / 2) % orden.length]
-      this.ctx.presentador('bingo-calma', { jugadorId: elegido.jugador.id, prioridad: 'baja' })
+      this.decir('bingo-calma', { jugadorId: elegido.jugador.id, prioridad: 'baja' })
       return
     }
     const lider = vuelta % 4 === 2
     const aludido = lider ? primero : ultimo
-    this.ctx.presentador(lider ? 'bingo-va-ganando' : 'bingo-va-perdiendo', {
+    this.decir(lider ? 'bingo-va-ganando' : 'bingo-va-perdiendo', {
       jugadorId: aludido.jugador.id, prioridad: 'baja', datos: this.contexto(aludido),
     })
   }
@@ -205,6 +233,7 @@ export default class Bingo extends JuegoBase {
       else {
         const demora = this.ctx.ahora() - this.pausadoDesde
         this.proxima += demora
+        this.comentadoHasta += demora
         if (this.finSinCanto !== undefined) this.finSinCanto += demora
         if (this.terminarEn !== null) this.terminarEn += demora
       }
@@ -242,14 +271,17 @@ export default class Bingo extends JuegoBase {
         const falsosHoy = this.memoria.get('falsos:' + id)
         falsosHoy.add(falsosHoy.size + 1)
         // `numero`: cuántas veces ha cantado en falso esta noche, para las frases con contador.
-        this.ctx.presentador?.('bingo-falso', { jugadorId: id, datos: { numero: falsosHoy.size } })
+        const aviso = { jugadorId: id, datos: { numero: falsosHoy.size } }
+        // Solo el primer cante falso de cada uno retiene el bombo: quien insiste no frena la partida.
+        if (datos.cantosFalsos === 1) this.decir('bingo-falso', aviso)
+        else this.ctx.presentador('bingo-falso', aviso)
       } else if (valor === 'linea') {
         datos.lineaCantada = true
         datos.aviso = '¡Línea conseguida!'
         this.ctx.sumarPuntos(id, 50, 'Línea')
         this.ctx.eventoHost('sonido', { nombre: 'fanfarria' })
         this.ctx.eventoHost('confeti', {})
-        this.ctx.presentador?.('linea', { jugadorId: id })
+        this.decir('linea', { jugadorId: id })
       } else {
         this.ctx.sumarPuntos(id, 100, 'Bingo')
         this.ganador = id
@@ -294,7 +326,7 @@ export default class Bingo extends JuegoBase {
     }
     return { fase: FASE.JUGANDO, juego: { id: 'bingo', meta: this.ctx.meta, estado: {
       partida: this.ronda, totalPartidas: this.totalPartidas, bolas: this.bolas, salidos: [...this.salidos], ultima: this.salidos.at(-1) ?? null,
-      jugadores, ganador: this.ganador ?? null, pausa: this.pausa, velocidad: this.velocidad,
+      jugadores, ganador: this.ganador ?? null, pausa: this.pausa, velocidad: this.velocidad, respiro: this.respiro,
     } } }
   }
 
