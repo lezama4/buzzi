@@ -31,6 +31,7 @@ const minimos = {
   'quien-cuadro': 16,
   'quien-duelo': 16,
   'quien-final': 16,
+  'quien-fallo': 16,
   'quien-pregunta-equilibrada': 16,
   'quien-pregunta-desigual': 16,
 }

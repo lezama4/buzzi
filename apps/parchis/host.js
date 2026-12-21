@@ -164,29 +164,37 @@ export function montar(contenedor) {
   let pendiente
   let temporizador
   let animando = false
+  let animacion
+  const cola = []
+  function avanzar() {
+    while (cola.length && !cola[0].pasos.length) cola.shift()
+    const movimiento = cola[0]
+    if (!movimiento) {
+      animando = false
+      if (pendiente) pintarTablero(tablero, pendiente)
+      pendiente = undefined
+      return
+    }
+    animacion.jugadores[movimiento.jugador].fichas[movimiento.ficha] = movimiento.pasos.shift()
+    pintarTablero(tablero, animacion)
+    temporizador = setTimeout(avanzar, 80)
+  }
   return {
     evento(tipo, datos) {
       if (tipo === EV.PARCHIS_DADO) {
         dado.animate?.([{ transform: 'rotate(-18deg) scale(.8)' }, { transform: 'rotate(0) scale(1)' }], { duration: 450 })
         return
       }
-      if (tipo !== EV.PARCHIS_MOVIMIENTO || !ultimoEstado || animando ||
+      if (tipo !== EV.PARCHIS_MOVIMIENTO || !ultimoEstado ||
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
       const jugador = ultimoEstado.jugadores.findIndex(entrada => entrada.id === datos.jugadorId)
       if (jugador < 0 || !Array.isArray(datos.pasos)) return
-      const animacion = structuredClone(ultimoEstado)
-      let paso = 0
+      // Los movimientos hacen cola: antes, el premio de veinte casillas llegaba con la ficha aún andando
+      // y se perdía (la ficha saltaba de golpe a su sitio).
+      cola.push({ jugador, ficha: datos.ficha, pasos: [...datos.pasos] })
+      if (animando) return
+      animacion = structuredClone(ultimoEstado)
       animando = true
-      function avanzar() {
-        if (paso >= datos.pasos.length) {
-          animando = false
-          if (pendiente) { pintarTablero(tablero, pendiente); pendiente = undefined }
-          return
-        }
-        animacion.jugadores[jugador].fichas[datos.ficha] = datos.pasos[paso++]
-        pintarTablero(tablero, animacion)
-        temporizador = setTimeout(avanzar, 80)
-      }
       avanzar()
     },
     actualizar(estado) {

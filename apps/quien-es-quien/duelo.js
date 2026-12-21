@@ -12,6 +12,9 @@ const CARAS = 24
 const AUSENTE_MS = 4000
 const AUSENTE_REPETIDO_MS = 1000
 const PUNTOS = 100
+// Dos CPU se contestan en un segundo y medio: en la tele no daba tiempo a leer la pregunta. Si el duelo
+// es solo de robots (torneo), cada uno espera este rato de más.
+const CALMA_ROBOTS = 1400
 const SI = 'respuesta:si'
 const NO = 'respuesta:no'
 const cartel = (valor, etiqueta) => ({ valor, etiqueta })
@@ -150,8 +153,12 @@ export default class Duelo extends JuegoBase {
     this.desde = ahora
     this.hasta = ahora + this.limites[etapa]
     this.segundos = Math.ceil(this.limites[etapa] / 1000)
-    this.cpuDesde = ahora + 1100 + Math.floor(this.ctx.aleatorio() * 700)
+    this.cpuDesde = ahora + 1100 + Math.floor(this.ctx.aleatorio() * 700) + (this.soloRobots() ? CALMA_ROBOTS : 0)
     this.ctx.actualizar()
+  }
+
+  soloRobots() {
+    return Boolean(this.equipos?.every(({ miembros }) => miembros.every(jugador => jugador.cpu)))
   }
 
   get atacante() {
@@ -179,6 +186,9 @@ export default class Duelo extends JuegoBase {
 
   tick(ahora) {
     if (this.terminado) return
+    // El tablero se fija al publicar el primer mando, y a dos CPU no se les publica ninguno:
+    // sin esto no preguntaban nunca y el duelo se iba entero en turnos de 15 s vacíos.
+    if (this.bolsaPendiente && this.soloRobots()) this.fijarTablero()
     if (ahora >= this.hasta || this.equipoAusente(ahora)) {
       if (this.etapa === 'resolver') return this.finalizar()
       if (this.etapa === 'responder') {
@@ -254,7 +264,8 @@ export default class Duelo extends JuegoBase {
     if (this.etapa === 'preguntar' && id === this.portavoz(this.atacante)?.id) {
       if (accion === 'adivinar' && this.porId.has(clave)) {
         const acierto = clave === this.defensor.secreto.id
-        this.ctx.presentador?.(acierto ? 'acierto-espectacular' : 'fallo-tonto', { jugadorId: id, prioridad: 'alta' })
+        // El fallo tiene frases propias: las de «fallo-tonto» hablan de puntos y de seguir jugando, y aquí se acaba el duelo.
+        this.ctx.presentador?.(acierto ? 'acierto-espectacular' : 'quien-fallo', { jugadorId: id, prioridad: 'alta' })
         return this.resolver(acierto ? this.atacante : this.defensor, acierto ? 'acierto' : 'fallo', t)
       }
       if (valor === 'oral' && this.admiteOral()) {

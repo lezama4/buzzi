@@ -9,8 +9,24 @@ const PLAZO = 20000
 const AUSENTE_MS = 5000
 const PASILLO = 7
 const PUNTOS_VICTORIA = 100
+// Ritmo de la CPU, pensado para seguirla en la tele a velocidad normal. Antes tiraba y movía a los 0,7 s:
+// con dos o tres robots seguidos pasaban varios turnos antes de poder leer el dado.
+const PENSAR_CPU = 1000
+// Lo que tarda la tele en mover una ficha una casilla (host.js) y el respiro para ver dónde ha caído.
+const MS_POR_CASILLA = 80
+const TRAS_MOVER = 600
+// Un comentario del presentador está 4 s en la tele: la CPU no juega encima de él.
+const GLOBO = 4000
+// La última ficha entra en la meta y se ve quién gana antes de pasar a los resultados.
+const DESPEDIDA = 4000
 
 export default class Parchis extends JuegoBase {
+  // La CPU no actúa antes de este momento (ver esperarCpu); los humanos juegan cuando quieren.
+  cpuDesde = 0
+  animadoHasta = 0
+  comentadoHasta = 0
+  finEn = null
+
   init() {
     this.jugadores = this.ctx.jugadores()
     this.reglas = {
@@ -37,7 +53,24 @@ export default class Parchis extends JuegoBase {
     this.ganador = null
     this.finalizada = false
     this.hasta = this.ctx.ahora() + PLAZO
+    this.esperarCpu(PENSAR_CPU)
     this.ctx.actualizar()
+  }
+
+  esperarCpu(ms) {
+    this.cpuDesde = Math.max(this.cpuDesde, this.ctx.ahora() + ms)
+  }
+
+  // Envía un comentario del jugador del turno y retiene a la CPU mientras está en la tele.
+  // `menor` (la barrera): si el presentador aún está con otro comentario, no se dice; llegaría tarde.
+  comentar(tipo, datos = {}, menor = false) {
+    const ahora = this.ctx.ahora()
+    if (menor && ahora < this.comentadoHasta) return
+    const jugadorId = this.jugadores[this.turno].id
+    // El presentador devuelve false cuando descarta un comentario.
+    if (this.ctx.presentador?.(tipo, { jugadorId, datos: { ...this.progreso(), ...datos } }) === false) return
+    this.comentadoHasta = Math.max(ahora, this.comentadoHasta) + GLOBO
+    this.cpuDesde = Math.max(this.cpuDesde, this.comentadoHasta)
   }
 
   casilla(jugador, progreso) {
@@ -103,7 +136,7 @@ export default class Parchis extends JuegoBase {
       if (this.ultima !== null && this.fichas[this.turno][this.ultima] !== this.meta) {
         this.fichas[this.turno][this.ultima] = -1
       }
-      this.ctx.presentador?.('tres-seises', { jugadorId: this.jugadores[this.turno].id, datos: this.progreso() })
+      this.comentar('tres-seises')
       this.repite = false
       this.pasarTurno()
       this.ctx.actualizar()
@@ -111,6 +144,7 @@ export default class Parchis extends JuegoBase {
     }
     this.fase = 'elegir'
     this.hasta = this.ctx.ahora() + PLAZO
+    this.esperarCpu(PENSAR_CPU)
     this.resolverSiUnico()
     this.ctx.actualizar()
   }
@@ -134,31 +168,39 @@ export default class Parchis extends JuegoBase {
     this.bono = 0
     const pasosAnimacion = desde < 0 ? [0] : Array.from({ length: destino - desde }, (_, indice) => desde + indice + 1)
     this.ctx.eventoHost(EV.PARCHIS_MOVIMIENTO, { jugadorId, ficha, pasos: pasosAnimacion })
+    // Los movimientos encadenados (comer y contar veinte) se animan uno detrás de otro.
+    this.animadoHasta = Math.max(this.animadoHasta, this.ctx.ahora()) + pasosAnimacion.length * MS_POR_CASILLA
+    this.cpuDesde = Math.max(this.cpuDesde, this.animadoHasta + TRAS_MOVER)
     let comido = false
     if (destino < this.anillo) {
       const casilla = this.casilla(this.turno, destino)
       const ocupantes = this.ocupantes(casilla, this.turno, ficha)
       if (this.reglas.barreras && ocupantes.length === 1 && ocupantes[0].jugador === this.turno) {
-        this.ctx.presentador?.('barrera', { jugadorId, datos: this.progreso() })
+        this.comentar('barrera', {}, true)
       }
       const enemigos = ocupantes.filter(entrada => entrada.jugador !== this.turno)
       if (!this.segura(casilla) && enemigos.length === 1) {
         this.fichas[enemigos[0].jugador][enemigos[0].ficha] = -1
         comido = true
-        this.ctx.presentador?.('comida', { jugadorId, datos: this.progreso() })
+        // Con el nombre del rival el presentador puede decir a quién le han comido la ficha.
+        const rival = this.jugadores[enemigos[0].jugador]
+        this.comentar('comida', { rivalId: rival.id, rival: rival.nombre })
         this.ctx.eventoHost('sonido', { nombre: 'acierto' })
       }
     }
     if (destino === this.meta) {
       this.ctx.eventoHost('sonido', { nombre: 'acierto' })
-      this.ctx.presentador?.('meta', { jugadorId, datos: this.progreso() })
+      this.comentar('meta')
     }
     if (this.fichas[this.turno].every(posicion => posicion === this.meta)) {
       this.ganador = this.turno
       this.finalizada = true
       this.ctx.sumarPuntos(jugadorId, PUNTOS_VICTORIA, 'Ganó al Parchís')
+      this.ctx.eventoHost('sonido', { nombre: 'fanfarria' })
+      this.ctx.eventoHost('confeti', {})
+      // La partida no se corta en seco: tick() la termina cuando se ha visto la última ficha y quién gana.
+      this.finEn = this.ctx.ahora() + DESPEDIDA
       this.ctx.actualizar()
-      this.ctx.terminar(this.resultados())
       return
     }
     if (comido || destino === this.meta) {
@@ -177,6 +219,7 @@ export default class Parchis extends JuegoBase {
       this.fase = 'tirar'
       this.dado = null
       this.hasta = this.ctx.ahora() + PLAZO
+      this.esperarCpu(PENSAR_CPU)
     } else this.pasarTurno()
   }
 
@@ -194,6 +237,7 @@ export default class Parchis extends JuegoBase {
     this.seises = 0
     this.ultima = null
     this.hasta = this.ctx.ahora() + PLAZO
+    this.esperarCpu(PENSAR_CPU)
   }
 
   onPlayerInput(id, input, t) {
@@ -209,7 +253,12 @@ export default class Parchis extends JuegoBase {
   }
 
   tick(ahora) {
-    if (this.finalizada) return
+    if (this.finalizada) {
+      if (this.finEn === null || ahora < this.finEn) return
+      this.finEn = null
+      this.ctx.terminar(this.resultados())
+      return
+    }
     const id = this.jugadores[this.turno].id
     const presente = this.ctx.jugadores().some(jugador => jugador.id === id && (jugador.conectado || jugador.cpu))
     const ausente = !presente && ahora >= this.hasta - PLAZO + AUSENTE_MS
@@ -253,7 +302,7 @@ export default class Parchis extends JuegoBase {
 
   turnoCpu(id, dificultad) {
     const jugador = this.jugadores[this.turno]
-    if (this.finalizada || !jugador?.cpu || jugador.id !== id || this.ctx.ahora() < this.hasta - PLAZO + 700) return null
+    if (this.finalizada || !jugador?.cpu || jugador.id !== id || this.ctx.ahora() < this.cpuDesde) return null
     if (this.fase === 'tirar') return { tipo: INPUT.VOTO, valor: 'tirar' }
     const opciones = this.movimientos()
     if (!opciones.length) return null
@@ -345,6 +394,7 @@ export default class Parchis extends JuegoBase {
     this.seises = datos.seises
     this.ultima = datos.ultima
     this.hasta = this.ctx.ahora() + datos.restante
+    this.cpuDesde = this.ctx.ahora() + PENSAR_CPU
     this.ganador = null
     this.finalizada = false
     if (this.bono && this.movimientos().length === 1) this.resolverSiUnico()

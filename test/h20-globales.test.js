@@ -68,7 +68,7 @@ test('quién es quién: el presentador celebra el acierto y comenta el fallo al 
     const otro = p.juego.tablero.find(({ id }) => id !== secreto).id
     p.enviar(jugador.id, 'adivinar:' + (acierta ? secreto : otro))
     assert.deepEqual(p.dichos.map(({ tipo, jugadorId }) => [tipo, jugadorId]),
-      [[acierta ? 'acierto-espectacular' : 'fallo-tonto', jugador.id]])
+      [[acierta ? 'acierto-espectacular' : 'quien-fallo', jugador.id]])
   }
 })
 

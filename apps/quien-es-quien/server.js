@@ -13,6 +13,8 @@ const APUESTA_MS = 20000
 const DUELO_CORTO = { caras: 16, turnos: 10, responder: 7000 }
 const PODIO = [100, 60, 30]
 const PUNTOS_APUESTA = 10
+// Lo que cada duelo dice al acabar. En el torneo lo sustituye «quien-duelo», que nombra a quien pasa de ronda.
+const FIN_DE_DUELO = new Set(['acierto-espectacular', 'quien-fallo'])
 const cartel = (valor, etiqueta) => ({ valor, etiqueta })
 
 // Empareja a los que siguen en el torneo, en el orden del sorteo. Si son impares, pasa directo
@@ -40,6 +42,9 @@ export default class QuienEsQuien extends Duelo {
     const jugadores = this.ctx.jugadores()
     if (jugadores.length < 3 || jugadores.length > 5) return super.init()
     this.torneo = true
+    // Los puntos del torneo son los del podio final: el comentarista del núcleo, que mira el marcador,
+    // decía que «va ganando» quien solo había acertado una apuesta de 10 puntos.
+    this.comentaMarcador = true
     this.fase = FASE.JUGANDO
     this.terminado = false
     this.orden = mezclar(jugadores.map(({ id }) => id), this.ctx.aleatorio)
@@ -91,6 +96,15 @@ export default class QuienEsQuien extends Duelo {
         },
         // Los puntos del torneo son los del podio; ganar un duelo solo da el pase.
         sumarPuntos() {},
+        // Un solo comentario por duelo resuelto: con dos seguidos, el segundo salía ya con el cuadro siguiente.
+        // En la final se comenta el fallo; el acierto lo celebra el podio (y sus frases hablan de un
+        // marcador que aquí solo tiene las apuestas).
+        presentador: (tipo, opciones) => {
+          if (FIN_DE_DUELO.has(tipo) && (tipo !== 'quien-fallo' || !this.actual.final)) return false
+          // Con dos duelos a la vez, un «¡buena pregunta!» no dice de quién: solo se comentan si queda uno.
+          if (tipo.startsWith('quien-pregunta') && this.actual.duelos.filter(({ ganador }) => !ganador).length > 1) return false
+          return this.ctx.presentador?.(tipo, opciones)
+        },
         terminar: () => {
           this.anotar(partida)
           partida.cerrado = true
@@ -114,7 +128,7 @@ export default class QuienEsQuien extends Duelo {
       this.ctx.sumarPuntos(apostador, PUNTOS_APUESTA, 'Acertó la apuesta')
     }
     // El campeón lo celebra el podio de la sesión.
-    if (!this.actual.final) this.ctx.presentador?.('quien-duelo', { jugadorId: partida.ganador })
+    if (!this.actual.final) this.ctx.presentador?.('quien-duelo', { jugadorId: partida.ganador, prioridad: 'alta' })
   }
 
   cerrarRonda(ahora) {

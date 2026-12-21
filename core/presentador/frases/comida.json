@@ -28,5 +28,11 @@
   { "texto": "{nombre} pasa, saluda y manda una ficha de vuelta a casa.", "tono": "burla" },
   { "texto": "Se busca ficha. Vista por última vez delante de {nombre}.", "tono": "chiste" },
   { "texto": "¡Menudo susto para esa ficha! Con lo bien que iba.", "tono": "burla" },
-  { "texto": "¡{nombre} caza una ficha! El tablero cambia en un segundo.", "tono": "animo" }
+  { "texto": "¡{nombre} caza una ficha! El tablero cambia en un segundo.", "tono": "animo" },
+  {"texto": "¡{nombre} se come una ficha de {rival}! Veinte casillas de premio.", "tono": "animo"},
+  {"texto": "¡Ñam! Una ficha de {rival} vuelve a casa por cortesía de {nombre}.", "tono": "chiste"},
+  {"texto": "{rival}, esa ficha tuya vuelve a casa. ¡A por otro cinco!", "tono": "animo"},
+  {"texto": "¡Zas! {nombre} manda a casa una ficha de {rival} y cuenta veinte.", "tono": "animo"},
+  {"texto": "Una ficha de {rival} se va a casa. Tranquilidad, que el parchís da muchas vueltas.", "tono": "animo"},
+  {"texto": "{nombre} pilla una ficha de {rival}. ¡Eso pide revancha!", "tono": "chiste"}
 ]

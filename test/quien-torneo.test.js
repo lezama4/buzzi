@@ -10,7 +10,7 @@ import { validaInput } from '../core/servidor/seguridad.js'
 const meta = JSON.parse(readFileSync(new URL('../apps/quien-es-quien/manifest.json', import.meta.url)))
 
 // azar constante 0.999: el sorteo deja a los jugadores en su orden (m0, m1, m2...).
-function preparar({ cantidad, cpu = [], azar = () => 0.999 }) {
+function preparar({ cantidad, cpu = [], azar = () => 0.999, recorrido }) {
   const jugadores = Array.from({ length: cantidad }, (_, indice) => ({
     id: 'm' + indice, nombre: 'Perfil ' + indice, cpu: cpu.includes(indice), conectado: true,
   }))
@@ -27,7 +27,7 @@ function preparar({ cantidad, cpu = [], azar = () => 0.999 }) {
   const avisos = []
   let ahora = 0
   const juego = new QuienEsQuien({
-    meta, contenido, ahora: () => ahora, aleatorio: azar, jugadores: () => jugadores, actualizar() {},
+    meta, contenido, recorrido, ahora: () => ahora, aleatorio: azar, jugadores: () => jugadores, actualizar() {},
     presentador: (tipo, opciones) => avisos.push([tipo, opciones?.jugadorId]),
     sumarPuntos: (id, puntos) => premios.push([id, puntos]),
     terminar: resultados => finales.push(resultados),
@@ -121,6 +121,8 @@ test('con 4: dos semifinales a la vez con tableros cortos y secretos distintos, 
   const tipos = p.avisos.map(([tipo]) => tipo).filter(tipo => tipo.startsWith('quien-') && !tipo.includes('pregunta'))
   assert.deepEqual(tipos, ['quien-cuadro', 'quien-duelo', 'quien-duelo', 'quien-final'])
   assert.ok(p.avisos.some(([tipo, id]) => tipo === 'quien-duelo' && id === 'm3'))
+  // El acierto de la final lo celebra el podio: sus frases hablan de un marcador que aquí solo tiene apuestas.
+  assert.ok(!p.avisos.some(([tipo]) => tipo === 'acierto-espectacular'))
 })
 
 test('con 3: el del pase directo apuesta mientras mira y luego juega la final', () => {
@@ -213,4 +215,48 @@ test('quien mira tras apostar o sin apostar tiene reacciones y el mando se lo re
   const sinApostar = preparar({ cantidad: 3 })
   sinApostar.avanzar(6000 + 20000)
   mira(sinApostar, 'm0')
+})
+
+// --- Ritmo a velocidad normal (lo que los bots rápidos no ven) ---
+
+test('un duelo entre dos CPU se juega: el tablero se fija aunque nadie reciba su mando', () => {
+  // Con historial de tableros (como en la sesión real), el tablero queda pendiente hasta publicar un mando.
+  const p = preparar({ cantidad: 4, cpu: [2, 3], recorrido: crear => crear() })
+  p.avanzar(6000)
+  assert.deepEqual(p.host().cuadro[0].duelos[1].jugadores, ['Perfil 2', 'Perfil 3'])
+  p.avanzar(12000)
+  const robots = p.host().duelos[1]
+  assert.ok(robots.ultima, 'ya se ha preguntado y respondido')
+  // Antes se quedaban 15 s parados en cada turno. Ahora preguntan, pero sin correr: la pregunta
+  // tiene que poder leerse en la tele (unos 3 s por pregunta y otros tantos por respuesta).
+  assert.ok(robots.turno >= 2 && robots.turno <= 3, 'turno ' + robots.turno)
+})
+
+test('en el torneo cada duelo resuelto se comenta una sola vez y nadie habla del marcador', () => {
+  const p = preparar({ cantidad: 4 })
+  assert.equal(p.juego.comentaMarcador, true)
+  p.avanzar(6000)
+  // Con dos duelos a la vez no se comentan las preguntas: no se sabría de cuál se habla.
+  p.enviar(p.host().duelos[0].jugador === 'Perfil 0' ? 'm0' : 'm1', 'pregunta:gafas')
+  p.avanzar(7100)
+  assert.equal(p.host().duelos[0].turno, 2)
+  assert.ok(!p.avisos.some(([tipo]) => tipo.includes('pregunta')))
+  p.ganar('m0', 'm1')
+  // Fallar al adivinar da el duelo al rival: m3 pasa de ronda.
+  for (let i = 0; i < 400 && !p.jugador('m2').estado.puedeAdivinar; i++) p.avanzar(100)
+  const fallo = p.jugador('m2').estado.tablero.find(({ id }) => id !== p.jugador('m3').estado.secreto).id
+  p.enviar('m2', 'adivinar:' + fallo)
+  const deDuelo = p.avisos.map(([tipo]) => tipo).filter(tipo => !tipo.includes('pregunta') && tipo !== 'quien-cuadro')
+  assert.deepEqual(deDuelo, ['quien-duelo', 'quien-duelo'])
+  // En la final no hay «quien-duelo» (el campeón lo celebra el podio): se comenta el acierto o el fallo.
+  p.avanzar(4000 + 6000)
+  for (let i = 0; i < 400 && !p.jugador('m0').estado.puedeAdivinar; i++) p.avanzar(100)
+  const otro = p.jugador('m0').estado.tablero.find(({ id }) => id !== p.jugador('m3').estado.secreto).id
+  p.enviar('m0', 'adivinar:' + otro)
+  assert.deepEqual(p.avisos.at(-1), ['quien-fallo', 'm0'])
+})
+
+test('con 2 jugadores el duelo deja al comentarista del núcleo contar chistes', () => {
+  const p = preparar({ cantidad: 2 })
+  assert.notEqual(p.juego.comentaMarcador, true)
 })

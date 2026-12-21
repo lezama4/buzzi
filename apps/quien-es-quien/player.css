@@ -59,6 +59,9 @@
   margin-bottom: .35rem;
 }
 
+/* «Sí» y «No» se reparten el ancho: con 7 s para responder, dos botones de 35 px eran fáciles de fallar. */
+.app-quien-es-quien .quien-acciones-voto .quien-boton { flex: 1 1 5rem; }
+
 .app-quien-es-quien :is(.quien-boton, .quien-preguntas) {
   min-height: 44px;
   color: #fff;

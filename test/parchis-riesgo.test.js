@@ -25,7 +25,7 @@ function preparar({ cantidad = 2, opciones = {}, azar = () => .25 } = {}) {
     get resultado() { return resultado },
     get sorteos() { return sorteos },
     enviar(id, entrada) { juego.onPlayerInput(id, entrada, ahora) },
-    avanzar(ms = 700) { ahora += ms },
+    avanzar(ms = 1200) { ahora += ms; juego.tick(ahora) },
   }
 }
 
@@ -96,7 +96,9 @@ test('una partida sintética con CPU difícil termina de forma natural', t => {
   let decisiones = 0
   let acciones = 0
   while (!p.registro.terminado && acciones < 3000) {
-    p.avanzar()
+    // Margen para la animación más larga y para el comentario del presentador.
+    p.avanzar(5000)
+    if (p.juego.finalizada) continue
     const id = p.jugadores[p.juego.turno].id
     const mando = p.juego.getPlayerState(id).mando
     const entrada = id === 'm0' ? p.juego.turnoCpu(id, 'dificil') : voto(mando.opciones[0].valor)
