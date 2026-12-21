@@ -12,13 +12,14 @@
 
 .app-quien-es-quien .quien-cabeza {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: clamp(.55rem, 1.8vw, 1.8rem);
   padding-bottom: .3rem;
   border-bottom: 1px solid #c0f8e93d;
 }
 
+.partida:has(.app-quien-es-quien) #titulo-partida { display: none; }
 .app-quien-es-quien .quien-marca {
   color: #adffe3;
   font-size: clamp(1.3rem, 3.7vh, 2.65rem);

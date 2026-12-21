@@ -5,6 +5,7 @@ import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 import { crearVoz } from './voz.js'
 import { pintarReaccion } from './reacciones.js'
+import { duracionGlobo } from '/core/compartido/globo.js'
 
 const el = (id) => document.getElementById(id)
 const vistas = {
@@ -500,7 +501,7 @@ function presentador(animacion, texto) {
     mensajePresentador.textContent = texto
     mensajePresentador.dataset.animacion = animacion ?? 'hablar'
     mensajePresentador.hidden = false
-    temporizadorMensaje = setTimeout(ocultarMensajePresentador, 4000)
+    temporizadorMensaje = setTimeout(ocultarMensajePresentador, duracionGlobo(texto))
   }
   if (animacion === 'hablar' || (!animacion && texto)) animar(micro, 'hablar')
   else if (['entrar', 'celebrar', 'burlarse'].includes(animacion)) {

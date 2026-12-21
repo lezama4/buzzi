@@ -139,10 +139,9 @@ function vistaTorneo(plato, turno, reloj) {
 export function montar(contenedor) {
   const plato = nodo('section', 'quien-plato')
   const cabeza = nodo('header', 'quien-cabeza')
-  const marca = nodo('strong', 'quien-marca', 'Quién es quién')
   const turno = nodo('span', 'quien-turno')
   const reloj = nodo('span', 'quien-reloj')
-  cabeza.append(marca, turno, reloj)
+  cabeza.append(turno, reloj)
   plato.append(cabeza)
   contenedor.replaceChildren(plato)
   let duelo

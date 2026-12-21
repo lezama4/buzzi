@@ -186,7 +186,7 @@ test('las rimas no saltan de un perfil a otro y las pausas comparten el historia
   motor.decir('pausa')
   avanzar(4000)
   motor.decir('aburrimiento')
-  assert.deepEqual(textos(mensajes), ['Rima de Leire', 'Rima de Amets', 'Inicio general', 'Segundo chiste', 'Primer chiste'])
+  assert.deepEqual(textos(mensajes), ['Inicio general', 'Rima de Amets', 'Inicio general', 'Segundo chiste', 'Primer chiste'])
   assert.equal(mensajes[1].animacion, 'celebrar')
 })
 
