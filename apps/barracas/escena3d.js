@@ -577,6 +577,8 @@ export function crearMotor(plato, calidad, alFallar) {
     ultimo = ahora
     reloj += dt
     const cr = lienzo.getBoundingClientRect()
+    // La tele escala la escena con «zoom»: los rectángulos vienen ya escalados y el tamaño del lienzo no.
+    const k = cr.width ? lienzo.clientWidth / cr.width : 1
     renderer.setScissorTest(false)
     renderer.clear()
     renderer.setScissorTest(true)
@@ -589,8 +591,8 @@ export function crearMotor(plato, calidad, alFallar) {
       const w = Math.min(r.width, cr.width - x)
       const h = Math.min(r.height, cr.height - y)
       if (w < 2 || h < 2) continue
-      renderer.setViewport(x, cr.height - y - h, w, h)
-      renderer.setScissor(x, cr.height - y - h, w, h)
+      renderer.setViewport(x * k, (cr.height - y - h) * k, w * k, h * k)
+      renderer.setScissor(x * k, (cr.height - y - h) * k, w * k, h * k)
       if (v.camara.isPerspectiveCamera) {
         v.camara.aspect = w / h
         v.camara.updateProjectionMatrix()
