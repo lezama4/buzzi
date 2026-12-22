@@ -53,3 +53,49 @@ test('Huida: una cámara por mensajero, salto y retirada del tren sin ocultar al
   assert.ok(recursos > 0)
   assert.equal(liberados, recursos)
 })
+
+test('el mando conserva la identidad del mensajero y recorre las cinco zonas sin una meta falsa en Monedas', t => {
+  const antes = globalThis.document
+  const contexto = { createLinearGradient: () => ({ addColorStop() {} }), fillRect() {}, beginPath() {},
+    ellipse() {}, fill() {}, moveTo() {}, lineTo() {} }
+  globalThis.document = { createElement: () => ({ getContext: () => contexto }) }
+  t.after(() => { globalThis.document = antes })
+  const firma = figura => {
+    const partes = []
+    figura.traverse(n => {
+      if (n.isInstancedMesh) partes.push([n.count, ...n.instanceColor.array, ...n.instanceMatrix.array])
+    })
+    return partes
+  }
+  const retratos = []
+  for (const movil of [false, true]) {
+    const escena = { scene: new THREE.Scene(), material: () => new THREE.MeshBasicMaterial() }
+    const puerto = crearVistaPuerto(escena, movil ? 'baja' : 'media', movil)
+    const actores = new Map()
+    for (let i = 0; i < 5; i++) {
+      const figura = puerto.corredor('#5695ed', i)
+      actores.set(i, figura)
+      escena.scene.add(figura)
+    }
+    retratos.push([...actores.values()].map(firma))
+    const estado = { modo: 'meta', pista: { meta: 600, obstaculos: [], monedas: [] } }
+    const ver = distancia => puerto.preparar(estado, 2, { distancia, carril: 0 }, actores, 0, true, 1.7)
+    const tramos = new Set()
+    for (const d of [24,144,264,384,504]) {
+      ver(d)
+      const tramo = escena.scene.children.find(g => g.visible && g.name === 'muelle' && g.position.z === -d)
+      assert.ok(tramo)
+      tramos.add(JSON.stringify(firma(tramo)))
+    }
+    assert.equal(tramos.size, 5)
+    ver(592)
+    const arco = escena.scene.getObjectByName('arco-meta')
+    assert.ok(arco.visible)
+    estado.modo = 'monedas'
+    ver(592)
+    assert.equal(arco.visible, false)
+    puerto.liberar()
+  }
+  assert.deepEqual(retratos[0], retratos[1])
+  assert.equal(new Set(retratos[1].map(r => JSON.stringify(r))).size, 5)
+})

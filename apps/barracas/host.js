@@ -227,8 +227,10 @@ function resumenTickets(visitantes) {
 }
 
 function montarFeria(estado, api, motor) {
-  const vista3d = motor?.recinto(estado)
   const panel = nodo('section', 'barracas-feria')
+  const paseo = motor ? nodo('div', 'barracas-paseo') : null
+  if (paseo) panel.append(paseo)
+  const vista3d = motor?.recinto(estado, paseo)
   const tarjetas = nodo('div', 'barracas-posters')
   const anteriores = boton('← Anterior', () => api.enviarAccion(ACCION.MENU_MOVER, { dx: -1 }))
   const siguientes = boton('Siguiente →', () => api.enviarAccion(ACCION.MENU_MOVER, { dx: 1 }))

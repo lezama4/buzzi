@@ -5,6 +5,7 @@ import {
 } from '/core/cliente/comun/carreras3d.js'
 
 const DURACION_SALTO = 1.0
+const CELEBRACION_MS = 1500
 const MUESTRAS_PROPIO = [-.45, 0, .45]
 const ETIQUETAS = { carrera: 'CARRERA', supervivencia: 'SUPERVIVENCIA', equipos: 'EQUIPOS', final: 'FINAL' }
 const COLOR_PLATAFORMA = { firme: '#4f86b8', aviso: '#e8962c', caida: '#8a3a4c' }
@@ -27,6 +28,13 @@ function crearPieza(escena, tipo, fase, primera = false) {
       const aro = cilindro(escena, .68, .3, '#ffffff')
       aro.rotation.z = Math.PI / 2
       colocar(aro, x, 0, 0, rodillo)
+    }
+    const tapaRodillo = new THREE.CylinderGeometry(.72, .72, .12, 10)
+    for (const x of [-1.22, 1.22]) {
+      const tapa = new THREE.Mesh(tapaRodillo, escena.material('#304b6a'))
+      tapa.name = 'tope-rodillo'
+      tapa.rotation.z = Math.PI / 2
+      colocar(tapa, x, 0, 0, rodillo)
     }
     animar = t => { rodillo.rotation.x = -t * 4 + fase }
   } else if (tipo === 'martillo') {
@@ -56,6 +64,8 @@ function crearPieza(escena, tipo, fase, primera = false) {
       colocar(caja3d(escena, 2.0, 1.1, 1.1, '#fa765e'), 0, -2.4, 0, pivote)
       for (const x of [-.7, .7]) colocar(caja3d(escena, .22, 1.12, 1.12, '#fff0bd'), x, -2.4, 0, pivote)
     }
+    const marca = colocar(new THREE.Mesh(new THREE.OctahedronGeometry(.22), escena.material('#28304a')), 0, -2.4, .58, pivote)
+    marca.name = 'marca-martillo'
     animar = t => { pivote.rotation.z = Math.sin(t * 2.2 + fase) * 1.1 }
   } else if (tipo === 'puerta') {
     for (const x of [-1.05, 1.05]) colocar(caja3d(escena, .3, 2.6, .35, '#6b4fb3'), x, 1.3, 0, g)
@@ -63,13 +73,26 @@ function crearPieza(escena, tipo, fase, primera = false) {
     const panel = colocar(new THREE.Group(), 0, 1.2, 0, g)
     colocar(caja3d(escena, 1.8, 2.3, .2, '#c27bff'), 0, 0, 0, panel)
     colocar(caja3d(escena, .2, .2, .3, '#ffe27a'), .6, 0, .1, panel)
+    for (const angulo of [-.6, .6]) {
+      const aspa = colocar(caja3d(escena, .14, 1.6, .04, '#fff4d0'), 0, 0, .12, panel)
+      aspa.name = 'aspa-puerta'
+      aspa.rotation.z = angulo
+    }
     animar = t => { panel.rotation.y = Math.sin(t * 2 + fase) * .035 }
   } else if (tipo === 'rampa') {
     const losa = colocar(caja3d(escena, 2.2, .3, 3, '#f2b964'), 0, .45, 0, g)
     losa.rotation.x = .28
+    for (const z of [-.9, .9]) {
+      const franja = colocar(caja3d(escena, 1.35, .04, .18, '#fff4d0'), 0, .17, z, losa)
+      franja.name = 'franja-rampa'
+    }
     colocar(caja3d(escena, 2.25, .32, .5, '#7a4a32'), 0, .55, -.2, g).rotation.x = .28
   } else if (tipo === 'cinta') {
     colocar(caja3d(escena, 2.3, .25, 4, '#2c3340'), 0, .12, 0, g)
+    for (const x of [-1.05, 1.05]) {
+      const guia = colocar(caja3d(escena, .16, .25, 4, '#a4f0e2'), x, .26, 0, g)
+      guia.name = 'guia-cinta'
+    }
     const forma = new THREE.Shape()
     forma.moveTo(-.65, .25); forma.lineTo(0, -.45); forma.lineTo(.65, .25)
     forma.lineTo(.25, .25); forma.lineTo(.25, .55); forma.lineTo(-.25, .55); forma.closePath()
@@ -81,12 +104,22 @@ function crearPieza(escena, tipo, fase, primera = false) {
     const plato = colocar(new THREE.Group(), 0, .3, 0, g)
     plato.add(cilindro(escena, 1.25, .4, '#8f5cd6', 16))
     colocar(caja3d(escena, 2.4, .35, .3, '#ffffff'), 0, .35, 0, plato)
+    const pivotes = new THREE.InstancedMesh(new THREE.SphereGeometry(.15, 6, 4), escena.material('#ffe174'), 4)
+    pivotes.name = 'balizas-giratoria'
+    const matriz = new THREE.Matrix4()
+    for (let i = 0; i < 4; i++) pivotes.setMatrixAt(i, matriz.makeTranslation(Math.cos(i * Math.PI / 2), .35, Math.sin(i * Math.PI / 2)))
+    pivotes.instanceMatrix.needsUpdate = true
+    plato.add(pivotes)
     animar = t => { plato.rotation.y = t * 2 + fase }
   } else {
     // Tobogán: rampa larga con bordes.
     const rampa = colocar(new THREE.Group(), 0, .5, 0, g)
     colocar(caja3d(escena, 2.2, .2, 5, '#3cc6b4'), 0, 0, 0, rampa)
     for (const x of [-1.1, 1.1]) colocar(caja3d(escena, .15, .4, 5, '#ffffff'), x, .2, 0, rampa)
+    for (const z of [-1.5, 0, 1.5]) {
+      const franja = colocar(caja3d(escena, 1.1, .035, .12, '#184b66'), 0, .12, z, rampa)
+      franja.name = 'franja-tobogan'
+    }
     rampa.rotation.x = .12
   }
   return { grupo: g, animar }
@@ -143,7 +176,17 @@ function crearMuneco(escena, color, indice) {
   g.add(suelo)
   const golpe = colocar(new THREE.Mesh(new THREE.OctahedronGeometry(.2), escena.material('#fff7c0')), .48, .55, 0, blando)
   golpe.visible = false
-  g.userData = { cuerpo, casco, blando, gorro, aro, freno, color, insignia, brazos, pies, suelo, golpe }
+  const celebracion = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.12), escena.material('#ffe174'), 4)
+  celebracion.name = 'celebracion-meta'
+  const matrizCelebracion = new THREE.Matrix4()
+  for (let i = 0; i < 4; i++) {
+    const angulo = i * Math.PI / 2
+    celebracion.setMatrixAt(i, matrizCelebracion.makeTranslation(Math.cos(angulo) * .65, 2.05 + (i % 2) * .28, Math.sin(angulo) * .45))
+  }
+  celebracion.instanceMatrix.needsUpdate = true
+  celebracion.visible = false
+  g.add(celebracion)
+  g.userData = { cuerpo, casco, blando, gorro, aro, freno, color, insignia, brazos, pies, suelo, golpe, celebracion }
   return g
 }
 
@@ -343,7 +386,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
       const x0 = Math.max(0, x), y0 = Math.max(0, y)
       const x1 = Math.min(tamanoLogico.x, x + ancho), y1 = Math.min(tamanoLogico.y, y + alto)
       if (!ancho || !alto || x1 <= x0 || y1 <= y0) continue
-      // En las cinco cámaras la franja lateral permanece fuera del encuadre.
+      // La cámara usa la celda completa también con cinco participantes.
       celda.camara.fov = celdas.size === 5 ? 54 : 62
       celda.camara.aspect = rect.width / rect.height
       celda.camara.updateProjectionMatrix()
@@ -389,6 +432,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
 
   let estado
   let clavePista
+  const celebracionesHasta = new Map()
   let grupoPista
   let animadas = []
   let piezas = []
@@ -454,7 +498,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
       const v = interpolador.leer(c.id, ahora)
       const m = munecos.get(c.id)
       if (!v || !m) return
-      const { blando, aro, freno, gorro, cuerpo, casco, color, insignia, brazos, pies, suelo, golpe } = m.userData
+      const { blando, aro, freno, gorro, cuerpo, casco, color, insignia, brazos, pies, suelo, golpe, celebracion } = m.userData
       let y = c.fantasma ? 1.1 + (reducido ? 0 : Math.sin(t * 3 + indice) * .25) : 0
       let estirar = reducido ? 1 : 1 + Math.sin(t * 13 + indice) * .05
       if (!c.saltando) saltos.delete(c.id)
@@ -475,7 +519,10 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
       const fant = Boolean(c.fantasma)
       const golpeReciente = estado.pista.tipo === 'carrera' && ahora < (golpesHasta.get(c.id) ?? 0)
       blando.rotation.z = golpeReciente ? .4 : c.saltando && !fant ? -.12 : 0
-      brazos.forEach((brazo, i) => { brazo.rotation.z = (i ? 1 : -1) * (c.saltando && !fant ? .95 : .18) })
+      const celebra = !fant && ahora < (celebracionesHasta.get(c.id) ?? 0)
+      celebracion.visible = celebra
+      celebracion.rotation.y = reducido ? 0 : t * 2
+      brazos.forEach((brazo, i) => { brazo.rotation.z = (i ? 1 : -1) * (celebra ? 1.35 : c.saltando && !fant ? .95 : .18) })
       pies.forEach((pie, i) => {
         pie.position.x = (i ? 1 : -1) * (c.saltando && !fant ? .28 : .22)
         pie.rotation.x = c.saltando && !fant ? -.35 : reducido ? 0 : Math.sin(t * 9 + i * Math.PI) * .32
@@ -503,16 +550,19 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
       const tiempo = ahora / 1000
       const clave = JSON.stringify(nuevo.pista)
       if (clave !== clavePista) {
+        celebracionesHasta.clear()
         clavePista = clave
         construirPista(nuevo.pista)
       }
       const ids = new Set(nuevo.corredores.map(c => c.id))
       for (const [id, malla] of munecos) {
         if (ids.has(id)) continue
+        malla.userData.celebracion.dispose()
         quitarGrupo(escena, malla)
         munecos.delete(id)
         golpesHasta.delete(id)
         aterrizajesHasta.delete(id)
+        celebracionesHasta.delete(id)
       }
       for (const c of nuevo.corredores) {
         if (!munecos.has(c.id)) {
@@ -521,6 +571,9 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
           escena.scene.add(m)
         }
         const previo = estado?.corredores.find(p => p.id === c.id)
+        if (estado?.ronda === nuevo.ronda && previo && previo.llegada == null && c.llegada != null) {
+          celebracionesHasta.set(c.id, ahora + CELEBRACION_MS)
+        }
         if (c.saltando && !previo?.saltando) saltos.set(c.id, tiempo)
         if (nuevo.pista.tipo === 'carrera' && previo?.saltando && !c.saltando) aterrizajesHasta.set(c.id, ahora + 700)
         if (nuevo.pista.tipo === 'carrera' && previo && c.choques > previo.choques) golpesHasta.set(c.id, ahora + 1200)

@@ -418,6 +418,8 @@
 }
 .app-barracas .barracas-3d .barracas-feria .barracas-posters { transform: none; }
 .app-barracas .barracas-3d .barracas-feria { min-height: 50vh; }
+.app-barracas .barracas-3d .barracas-paseo { height: 24vh; margin-bottom: .6vh; pointer-events: none; }
+.app-barracas.barracas-demo .barracas-paseo { height: 14vh; }
 .app-barracas .barracas-3d .barracas-poster {
   padding: .4vh .24vw .94vh;
   background: linear-gradient(160deg,#572852ed,#1c1943f7);

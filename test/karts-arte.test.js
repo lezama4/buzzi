@@ -30,7 +30,9 @@ const comun = modulo(`
   }
 `)
 const codigo = readFileSync(new URL('../apps/karts/escena3d.js', import.meta.url), 'utf8')
-const { default: montar } = await import(modulo(codigo.replace("'/core/cliente/comun/carreras3d.js'", `'${comun}'`)))
+const { default: montar, distanciaAlTrazado } = await import(modulo(
+  codigo.replace("'/core/cliente/comun/carreras3d.js'", `'${comun}'`) + '\nexport { distanciaAlTrazado }',
+))
 
 const elemento = () => ({
   children: [], dataset: {},
@@ -44,6 +46,38 @@ function instancias(raiz) {
   const objetos = []
   raiz.traverse(objeto => { if (objeto.isInstancedMesh) objetos.push(objeto) })
   return objetos
+}
+
+function comprobarCosta(escena, circuito) {
+  const centro = circuito.puntos.reduce((v, p) => v.add(new THREE.Vector2(p.x, p.y)), new THREE.Vector2())
+  centro.divideScalar(circuito.puntos.length)
+  const matriz = new THREE.Matrix4()
+  for (const nombre of ['islas-costa', 'nubes-costa']) {
+    const malla = escena.scene.getObjectByName(nombre)
+    assert.ok(malla?.isInstancedMesh)
+    const sectores = new Set()
+    for (let i = 0; i < malla.count; i++) {
+      malla.getMatrixAt(i, matriz)
+      const punto = new THREE.Vector3().setFromMatrixPosition(matriz)
+      const angulo = Math.atan2(punto.z - centro.y, punto.x - centro.x)
+      sectores.add(Math.floor(((angulo + 2 * Math.PI) % (2 * Math.PI)) * 10 / (2 * Math.PI)))
+    }
+    assert.equal(sectores.size, 10, nombre + ' debe repartirse alrededor del circuito')
+  }
+  for (const nombre of ['terrazas-costa', 'tejados-costa']) {
+    const malla = escena.scene.getObjectByName(nombre)
+    assert.ok(malla?.isInstancedMesh && malla.count >= 8)
+    malla.geometry.computeBoundingBox()
+    const { min, max } = malla.geometry.boundingBox
+    for (let i = 0; i < malla.count; i++) {
+      malla.getMatrixAt(i, matriz)
+      for (let x = 0; x <= 8; x++) for (let z = 0; z <= 8; z++) {
+        const punto = new THREE.Vector3(min.x + (max.x - min.x) * x / 8, 0, min.z + (max.z - min.z) * z / 8)
+          .applyMatrix4(matriz)
+        assert.ok(distanciaAlTrazado({ x: punto.x, y: punto.z }, circuito.puntos) >= 48, nombre + ' invade el margen')
+      }
+    }
+  }
 }
 
 test('Karts conserva el color de cada piloto y libera las instancias al sustituir arena, retirar kart y cerrar', t => {
@@ -73,6 +107,7 @@ test('Karts conserva el color de cada piloto y libera las instancias al sustitui
   const estado = juego.getHostState().juego.estado
   const vista = montar(elemento(), {}, 'media', () => {}, posicionEnPista)
   vista.actualizar(estado)
+  comprobarCosta(escena, estado.circuito)
 
   const karts = jugadores.map(jugador => escena.scene.children.find(k => k.userData.jugadorId === jugador.id))
   for (const [indice, kart] of karts.entries()) {
@@ -83,6 +118,9 @@ test('Karts conserva el color de cada piloto y libera las instancias al sustitui
   const instanciasKart = karts.map(instancias)
   const inicial = instancias(escena.scene).filter(objeto => !instanciasKart.flat().includes(objeto))
   assert.ok(inicial.some(objeto => objeto.name === 'nubes-costa'))
+  for (const nombre of ['gradas-calas', 'publico-calas', 'palmas-paseo', 'carteles-meta', 'azulejos-meta']) {
+    assert.ok(inicial.some(objeto => objeto.name === nombre && objeto.count > 0), nombre)
+  }
   const bajas = new Map()
   function observar(objetos) {
     for (const objeto of objetos) {
@@ -99,6 +137,7 @@ test('Karts conserva el color de cada piloto y libera las instancias al sustitui
 
   const siguiente = { ...estado, circuito: generarCircuito(azar(83)) }
   vista.actualizar(siguiente)
+  comprobarCosta(escena, siguiente.circuito)
   comprobar(inicial, 1)
   comprobar(instanciasKart.flat(), 0)
   const nuevas = instancias(escena.scene).filter(objeto => !bajas.has(objeto))
