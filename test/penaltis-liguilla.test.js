@@ -15,6 +15,7 @@ function preparar(cantidad) {
   ctx.terminar = resultados => { fin = resultados }
   const juego = new Penaltis(ctx)
   juego.init()
+  for (const jugador of jugadores) juego.onPlayerInput(jugador.id, { tipo: INPUT.CONFIRMAR }, ahora)
   return {
     juego, jugadores,
     estado: () => juego.getHostState().juego.estado,
@@ -36,71 +37,61 @@ function tiro(p, gol) {
   assert.equal(p.estado().ultimo.resultado, gol ? 'gol' : 'parada')
 }
 
-test('liguilla de tres acumula solo tandas cerradas, incluida muerte súbita, y conserva el empate final', () => {
-  const p = preparar(3)
-  assert.equal(p.estado().clasificacion.length, 3)
-  assert.ok(p.estado().clasificacion.every(({ puesto, puntos }) => puesto === 1 && puntos === 0))
-  const victorias = ['m0', 'm2', 'm1']
-  for (const [i, ganador] of victorias.entries()) {
-    const previo = p.estado().clasificacion
-    assert.equal(p.estado().encuentro, i + 1)
-    for (let j = 0; j < 10; j++) {
-      tiro(p, true)
-      assert.deepEqual(p.estado().clasificacion, previo)
-      p.avanzar(2500)
-    }
-    assert.equal(p.estado().muerteSubita, true)
-    for (let j = 0; j < 2; j++) {
-      tiro(p, p.estado().tiradorId === ganador)
-      assert.deepEqual(p.estado().clasificacion, previo)
-      p.avanzar(2500)
-    }
-    assert.equal(p.estado().clasificacion.reduce((total, fila) => total + fila.puntos, 0), (i + 1) * 3)
-  }
-  assert.ok(p.fin)
-  assert.deepEqual(p.estado().clasificacion.map(({ jugadorId, puesto, puntos, favor, contra }) =>
-    [jugadorId, puesto, puntos, favor, contra]), [['m0', 1, 3, 11, 11], ['m1', 1, 3, 11, 11], ['m2', 1, 3, 11, 11]])
-  assert.deepEqual(p.fin.map(({ puesto }) => puesto), [1, 1, 1])
+test('un duelo resuelto en diez tiros termina sin desempate', () => {
+  const p = preparar(2)
+  for (let i = 0; i < 10; i++) { tiro(p, i !== 9); p.avanzar(2500) }
+  assert.equal(p.estado().muerteSubita, false)
+  assert.deepEqual(p.fin.map(({ jugadorId, puesto, puntos }) => [jugadorId, puesto, puntos]),
+    [['m0', 1, 100], ['m1', 2, 80]])
 })
 
-test('liguilla de cinco incluye a quienes no juegan la tanda activa y mantiene privada la preparación', () => {
-  const p = preparar(5)
-  const inicial = p.estado().clasificacion
-  assert.deepEqual(inicial.map(({ jugadorId }) => jugadorId), ['m0', 'm1', 'm2', 'm3', 'm4'])
+test('duelo mantiene privada la preparación y conserva los perfiles', () => {
+  const p = preparar(2)
   p.enviar('m0', { tipo: INPUT.APUNTAR, x: .23, y: .37 })
   p.enviar('m1', { tipo: INPUT.APUNTAR, x: .68, y: .51 })
-  const preparando = p.estado()
-  assert.deepEqual(preparando.clasificacion, inicial)
-  assert.equal(preparando.ultimo, null)
-  assert.doesNotMatch(JSON.stringify(preparando), /objetivo|parada|0.23|0.37|0.68|0.51/)
+  assert.equal(p.estado().ultimo, null)
+  assert.doesNotMatch(JSON.stringify(p.estado()), /objetivo|parada|0.23|0.37|0.68|0.51/)
+  assert.deepEqual(p.estado().jugadores.map(j => j.id), ['m0', 'm1'])
   assert.equal(Object.hasOwn(p.juego.getPlayerState('m0'), 'clasificacion'), false)
-  p.avanzar(100)
-  // Con 5 participantes la tanda es de 2 tiros por lado: 4 tiros cierran el cruce.
-  for (let i = 0; i < 4; i++) {
-    tiro(p, i % 2 === 0)
-    assert.deepEqual(p.estado().clasificacion, inicial)
-    p.avanzar(2500)
-  }
-  const cerrada = p.estado().clasificacion
-  assert.deepEqual(cerrada.map(({ jugadorId, puesto, puntos, favor, contra }) => [jugadorId, puesto, puntos, favor, contra]), [
-    ['m0', 1, 3, 2, 0], ['m2', 2, 0, 0, 0], ['m3', 2, 0, 0, 0], ['m4', 2, 0, 0, 0], ['m1', 5, 0, 0, 2],
-  ])
-  assert.deepEqual(p.estado().jugadores.map(({ id }) => id), ['m0', 'm2'])
-  tiro(p, true)
-  assert.deepEqual(p.estado().clasificacion, cerrada)
-  assert.deepEqual(p.estado().goles, [1, 0])
 })
 
-test('con 4 participantes una tanda igualada es empate y no hay muerte súbita', () => {
-  const p = preparar(4)
-  for (let i = 0; i < 6; i++) {
-    tiro(p, true)
-    assert.equal(p.estado().muerteSubita, false)
-    p.avanzar(2500)
+test('con 3, 4 y 5 el ganador se queda, juegan todos y nunca hay más de dos en el campo', () => {
+  for (const cantidad of [3, 4, 5]) {
+    // Gana siempre quien entra (lado 1) o siempre quien ya estaba (lado 0).
+    for (const lado of [0, 1]) {
+      const p = preparar(cantidad)
+      const duelos = []
+      while (!p.fin) {
+        const { encuentro, jugadores, tiradorId, totalEncuentros } = p.estado()
+        assert.equal(totalEncuentros, cantidad - 1)
+        assert.equal(jugadores.length, 2)
+        duelos[encuentro - 1] ??= jugadores.map(j => j.id)
+        tiro(p, tiradorId === jugadores[lado].id)
+        p.avanzar(2500)
+      }
+      assert.equal(duelos.length, cantidad - 1)
+      assert.equal(new Set(duelos.flat()).size, cantidad)
+      for (let i = 1; i < duelos.length; i++) assert.equal(duelos[i][0], duelos[i - 1][lado])
+      assert.equal(p.fin[0].jugadorId, duelos.at(-1)[lado])
+      assert.equal(p.fin.length, cantidad)
+      assert.ok(p.fin.every(r => r.puntos === 120 - r.puesto * 20))
+    }
   }
-  const [m0, m1] = ['m0', 'm1'].map(id => p.estado().clasificacion.find(({ jugadorId }) => jugadorId === id))
-  assert.deepEqual([m0.puntos, m0.favor, m0.contra, m1.puntos], [1, 3, 3, 1])
+})
+
+test('mientras espera, un jugador puede animar y no ve ni toca el tiro; si se va, cede el turno', () => {
+  const p = preparar(4)
+  const { jugadores } = p.estado()
+  const [uno, dos] = p.jugadores.filter(j => !jugadores.some(({ id }) => id === j.id))
+  assert.equal(p.juego.getPlayerState(uno.id).mando.rol, 'espectador')
+  p.enviar(uno.id, { tipo: INPUT.CONFIRMAR })
+  assert.equal(p.juego.getPlayerState(uno.id).mando.hecho, true)
+  const primero = p.juego.jugadores[p.juego.cola[0]].id
+  const segundo = primero === uno.id ? dos.id : uno.id
+  p.juego.ctx.jugadores = () => p.jugadores.map(j => ({ ...j, conectado: j.id !== primero }))
+  for (let i = 0; i < 10; i++) { tiro(p, i % 2 === 0); p.avanzar(2500) }
   assert.equal(p.estado().encuentro, 2)
+  assert.equal(p.estado().jugadores[1].id, segundo)
 })
 
 test('el duelo conserva el contrato sin clasificación durante el tiro y después de resolverlo', () => {
@@ -137,7 +128,7 @@ test('la tele conserva marcador y campo del duelo; en liguilla respeta el orden,
 
   const nombres = ['Vera', 'Alba', 'Nora', 'Inés', 'Cora']
   const clasificacion = nombres.map((nombre, i) => ({
-    nombre, puesto: i < 2 ? 1 : 3, puntos: i < 2 ? 3 : 0, favor: 0, contra: 0,
+    nombre, puesto: i < 2 ? 1 : 3, victorias: i < 2 ? 3 : 0, favor: 0, contra: 0,
   }))
   vista.actualizar({ ...base, clasificacion })
   assert.equal(escena.dataset.liguilla, 'true')
@@ -145,7 +136,7 @@ test('la tele conserva marcador y campo del duelo; en liguilla respeta el orden,
   assert.equal(escena.hijos[2], campo)
   const [tabla] = escena.hijos[4].hijos
   const [leyenda, , cuerpo] = tabla.hijos
-  assert.equal(leyenda.textContent, 'Liguilla · Tandas cerradas')
+  assert.equal(leyenda.textContent, 'El ganador se queda')
   assert.deepEqual(cuerpo.hijos.map(({ hijos }) => hijos[1].textContent), nombres)
   assert.deepEqual(cuerpo.hijos.map(({ hijos }) => hijos[0].textContent), ['1º', '1º', '3º', '3º', '3º'])
   const filas = cuerpo.hijos

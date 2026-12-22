@@ -1,0 +1,854 @@
+// San Mamés al anochecer. Un único fondo de portería y una cámara compartida.
+// El servidor manda: aquí solo se dibuja lo que ya calcula (trayectoria, rebote, resultado).
+import * as THREE from '/core/cliente/vendor/three/three.module.js'
+
+// La repetición es visual y no modifica el reloj ni la física del servidor.
+const SALIDA_MS = 120
+const VUELO_MS = 780
+const REBOTE_MS = 360
+const ESCALA_TIEMPO = 1.35
+const LLEGADA_MS = SALIDA_MS + VUELO_MS
+const REPETICION_DESDE_MS = 1280
+const REPETICION_VELOCIDAD = 1.65
+const REPETICION_FIN_MS = 1300
+
+const ANCHO_PORTERIA = 7.32
+const ALTO_PORTERIA = 2.44
+const PENALTI_Z = 11
+const RADIO_BALON = 0.11
+const CAMARA = { ojo: [1.65, 1.44, 20.85], objetivo: [-1.05, 1.93, 0], fov: 27.5 }
+const CAMARA_REPETICION = { ojo: [8, 2.4, 24.5], objetivo: [-1, 1, 5], fov: 28 }
+const CAMARA_PORTERO = { ojo: [-7, 1.8, 1], objetivo: [0, 1, 6], fov: 75 }
+
+// Lo que cambia entre niveles: resolución, bordes suaves, público y detalle de las redes.
+export const CALIDADES = {
+  alta: { pixeles: 1.5, suave: true, publico: 1, red: 16, segmentos: 20 },
+  media: { pixeles: 1, suave: false, publico: 0.5, red: 10, segmentos: 12 },
+  baja: { pixeles: 0.6, suave: false, publico: 0.18, red: 6, segmentos: 8 },
+}
+
+const PALETA_PUBLICO = [0xca233b, 0xb91d32, 0xe9ddd5, 0x932039, 0xfff0e2, 0x2a2a3c, 0xa3122d, 0x71879c]
+const PIEL = 0xf1c9a0
+
+// Azar con semilla fija: el público siempre es el mismo y sin azar del navegador.
+function crearAzar(semilla) {
+  let valor = semilla
+  return () => {
+    valor = (Math.imul(1664525, valor) + 1013904223) >>> 0
+    return valor / 4294967296
+  }
+}
+
+const limitar = (v, min, max) => Math.min(max, Math.max(min, v))
+const suavizar = s => 1 - (1 - limitar(s, 0, 1)) ** 3
+
+// Coordenadas del servidor (x: 0..1 de poste a poste, y: 0 larguero, 1 césped) a metros.
+const metrosX = x => (x - 0.5) * ANCHO_PORTERIA
+const metrosY = y => RADIO_BALON + (1 - y) * (ALTO_PORTERIA - RADIO_BALON)
+
+function material(color) {
+  return new THREE.MeshStandardMaterial({ color, roughness: .78, metalness: .02 })
+}
+
+function caja(ancho, alto, fondo, color, x = 0, y = 0, z = 0) {
+  const malla = new THREE.Mesh(new THREE.BoxGeometry(ancho, alto, fondo), material(color))
+  malla.position.set(x, y, z)
+  return malla
+}
+
+function plano(ancho, fondo, color, x, y, z, basico = false) {
+  const malla = new THREE.Mesh(new THREE.PlaneGeometry(ancho, fondo),
+    basico ? new THREE.MeshBasicMaterial({ color }) : material(color))
+  malla.rotation.x = -Math.PI / 2
+  malla.position.set(x, y, z)
+  return malla
+}
+
+// Rejilla de red entre cuatro esquinas (interpolación bilineal).
+function panelRed(a, b, c, d, divisiones, material) {
+  const [p00, p10, p11, p01] = [a, b, c, d].map(p => new THREE.Vector3(...p))
+  const punto = (u, v) => p00.clone().lerp(p10, u).lerp(p01.clone().lerp(p11, u), v)
+  const puntos = []
+  for (let i = 0; i <= divisiones * 2; i++) {
+    const u = i / (divisiones * 2)
+    puntos.push(punto(u, 0), punto(u, 1))
+  }
+  for (let j = 0; j <= divisiones; j++) {
+    const v = j / divisiones
+    puntos.push(punto(0, v), punto(1, v))
+  }
+  return new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(puntos), material)
+}
+
+function crearPorteria(calidad) {
+  const grupo = new THREE.Group()
+  const blanco = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: .36, metalness: .16 })
+  const radio = 0.071
+  for (const lado of [-1, 1]) {
+    const palo = new THREE.Mesh(new THREE.CylinderGeometry(radio, radio, ALTO_PORTERIA, 8), blanco)
+    palo.position.set(lado * ANCHO_PORTERIA / 2, ALTO_PORTERIA / 2, 0)
+    grupo.add(palo)
+  }
+  const larguero = new THREE.Mesh(new THREE.CylinderGeometry(radio, radio, ANCHO_PORTERIA + radio * 2, 8), blanco)
+  larguero.rotation.z = Math.PI / 2
+  larguero.position.set(0, ALTO_PORTERIA, 0)
+  grupo.add(larguero)
+  const red = new THREE.LineBasicMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.34 })
+  const w = ANCHO_PORTERIA / 2
+  const fondo = -2
+  const alto = 1.9
+  const n = calidad.red
+  grupo.add(panelRed([-w, 0, fondo], [w, 0, fondo], [w, alto, fondo], [-w, alto, fondo], n, red))
+  grupo.add(panelRed([-w, ALTO_PORTERIA, 0], [w, ALTO_PORTERIA, 0], [w, alto, fondo], [-w, alto, fondo], n / 2, red))
+  grupo.add(panelRed([-w, 0, 0], [-w, 0, fondo], [-w, alto, fondo], [-w, ALTO_PORTERIA, 0], n / 2, red))
+  grupo.add(panelRed([w, 0, 0], [w, 0, fondo], [w, alto, fondo], [w, ALTO_PORTERIA, 0], n / 2, red))
+  return grupo
+}
+
+function crearCesped() {
+  const grupo = new THREE.Group()
+  grupo.name = 'cesped-estadio'
+  // Franjas y grano sobre una única superficie: sin solapes al alejarse la cámara.
+  const ancho = 1024
+  const alto = 512
+  const texeles = new Uint8Array(ancho * alto * 4)
+  const azar = crearAzar(1942)
+  for (let fila = 0; fila < alto; fila++) {
+    const corte = Math.floor(fila / 61) % 2 ? 1 : .86
+    for (let columna = 0; columna < ancho; columna++) {
+      const i = (fila * ancho + columna) * 4
+      const trama = .9 + .2 * azar() + .03 * Math.sin(columna * .41)
+      const borde = (columna - ancho / 2) / (ancho / 2)
+      const luz = corte * trama * (1 - .38 * borde * borde)
+      texeles[i] = 45 * luz
+      texeles[i+1] = 143 * luz
+      texeles[i+2] = 77 * luz
+      texeles[i+3] = 255
+    }
+  }
+  const tapiz = new THREE.DataTexture(texeles, ancho, alto)
+  tapiz.colorSpace = THREE.SRGBColorSpace
+  tapiz.magFilter = THREE.LinearFilter
+  tapiz.minFilter = THREE.LinearMipmapLinearFilter
+  tapiz.generateMipmaps = true
+  tapiz.needsUpdate = true
+  const superficie = plano(78, 40, 0xffffff, 0, 0, 9)
+  superficie.material.map = tapiz
+  superficie.material.addEventListener('dispose', () => tapiz.dispose())
+  grupo.add(superficie)
+  const linea = (ancho, fondo, x, z) => plano(ancho, fondo, 0xf2fff6, x, 0.02, z, true)
+  const g = 0.14
+  grupo.add(linea(70, g, 0, 0))
+  grupo.add(linea(40.3, g, 0, 16.5), linea(g, 16.5, -20.15, 8.25), linea(g, 16.5, 20.15, 8.25))
+  grupo.add(linea(18.3, g, 0, 5.5), linea(g, 5.5, -9.15, 2.75), linea(g, 5.5, 9.15, 2.75))
+  const punto = new THREE.Mesh(new THREE.CircleGeometry(0.16, 12), new THREE.MeshBasicMaterial({ color: 0xf2fff6 }))
+  punto.rotation.x = -Math.PI / 2
+  punto.position.set(0, 0.025, PENALTI_Z)
+  grupo.add(punto)
+  // Media luna del área: la parte del círculo que queda fuera del área.
+  const arco = new THREE.Mesh(new THREE.RingGeometry(9.1, 9.24, 40, 1, -2.498, 1.855),
+    new THREE.MeshBasicMaterial({ color: 0xf2fff6, side: THREE.DoubleSide }))
+  arco.rotation.x = -Math.PI / 2
+  arco.position.set(0, 0.025, PENALTI_Z)
+  grupo.add(arco)
+  return grupo
+}
+
+// Fondo elíptico en perspectiva forzada: dos anillos de grada y una cubierta en vuelo.
+// El frente de la cercha queda sobre la primera fila, no detrás del graderío.
+function crearGradas(calidad) {
+  const grupo = new THREE.Group()
+  grupo.name = 'fondo-de-la-catedral'
+  const publico = new THREE.Group()
+  grupo.add(publico)
+  const azar = crearAzar(1913)
+  const vigas = [], luces = [], camisetas = [], cabezas = []
+  const forma = new THREE.Object3D()
+  const punto = (a, rx, rz, y) => new THREE.Vector3(rx * Math.sin(a), y, 21 - rz * Math.cos(a))
+  function unir(lista, p, q, ancho, alto, color) {
+    forma.position.lerpVectors(p, q, .5)
+    forma.lookAt(q)
+    forma.scale.set(ancho, alto, p.distanceTo(q) + .014)
+    forma.updateMatrix()
+    lista.push([forma.matrix.clone(), color])
+  }
+  function lote(padre, nombre, lista, geo, mat) {
+    const piezas = new THREE.InstancedMesh(geo, mat, lista.length)
+    piezas.name = nombre
+    const tono = new THREE.Color()
+    lista.forEach(([matriz, color], i) => {
+      piezas.setMatrixAt(i, matriz)
+      piezas.setColorAt(i, tono.setHex(color))
+    })
+    padre.add(piezas)
+  }
+
+  const paso = Math.PI / 36
+  const chapa = [], tintes = []
+  const metal = 0xe1e8ed
+  const sombra = 0x24334b
+  function panel(p, q, r, s, color) {
+    const c = new THREE.Color(color)
+    for (const v of [p, q, s, q, r, s]) {
+      chapa.push(v.x, v.y, v.z)
+      tintes.push(c.r, c.g, c.b)
+    }
+  }
+  function borde(a, t) {
+    const vuelo = 6.68 + 1.15 * Math.sin(a) ** 2
+    return punto(a, 24 + 24 * t, 24.35 + 17.45 * t,
+      vuelo + (8.47 - vuelo) * t + .45 * Math.sin(t * Math.PI))
+  }
+
+  for (let i = -16; i < 16; i++) {
+    const a = i * paso
+    const b = a + paso
+    function tramo(r, y, espesor, altura, color, lista = vigas) {
+      unir(lista, punto(a, r + 5, r, y), punto(b, r + 5, r, y), espesor, altura, color)
+    }
+    // Zócalo oscuro detrás de la red. Los accesos y pasillos rompen el patrón de filas.
+    tramo(26.65, .35, .15, .70, 0x122238)
+    tramo(26.65, .69, .18, .042, i % 3 ? 0xf2484b : 0xe5e6ed, luces)
+    for (let fila = 0; fila < 15; fila++) {
+      const arriba = fila >= 7
+      const nivel = arriba ? fila - 7 : fila
+      const y = arriba ? 4.12 + nivel * .43 : .64 + nivel * .35
+      const r = (arriba ? 32.8 : 27.4) + nivel * .78
+      const acceso = (i + 17) % 5 === 0 && nivel < 3
+      tramo(r, y - .26, .86, .52, acceso ? 0x172034 : 0x531323)
+      tramo(r, y, .82, .09, acceso ? 0x161b2a : fila % 3 ? 0xbb1631 : 0x8c132b)
+      if (acceso) {
+        tramo(r - .42, y + .24, .1, .6, 0x0b1626)
+        continue
+      }
+      const escalera = i % 3 === 0
+      if (escalera) {
+        const inicio = punto(a, r + 5, r, y + .04)
+        unir(vigas, inicio, inicio.clone().lerp(punto(b, r+5, r, y+.04), .24), .83, .09, 0xbbafb0)
+      }
+      const cantidad = Math.round((r + 5) * paso / (calidad.publico < .4 ? .85 : .49))
+      for (let j = 0; j < cantidad; j++) {
+        const f = (j + .5) / cantidad
+        if (escalera && f < .29) continue
+        forma.position.copy(punto(a + paso * f, r + 5, r, y + .28 + azar() * .13))
+        const color = PALETA_PUBLICO[Math.floor(azar() * PALETA_PUBLICO.length)]
+        const alta = azar() < .22
+        forma.rotation.set(0, -a, (azar() - .5) * .32)
+        forma.scale.set(.19, alta ? .33 : .245, .145)
+        forma.updateMatrix()
+        camisetas.push([forma.matrix.clone(), color])
+        forma.position.y += alta ? .34 : .26
+        forma.scale.set(.109, .129, .11)
+        forma.updateMatrix()
+        cabezas.push([forma.matrix.clone(), azar() < .55 ? 0x452a29 : 0xb77b5c])
+      }
+    }
+
+    // Palcos retranqueados, cristaleras y pasarela roja.
+    tramo(32.75, 3.60, .65, 1.12, 0x172232)
+    tramo(32.18, 3.24, .32, .20, 0xba102a)
+    tramo(32.12, 3.37, .1, .036, 0xff6163, luces)
+    tramo(32.46, 4.04, .76, .13, 0xd4cdc7)
+    for (let k = 0; k < 4; k++) {
+      const cristal = f => punto(a + f*paso, 37.25, 32.25, 3.73)
+      unir(luces, cristal(k/4+.018), cristal((k+1)/4-.018), .06, .23,
+        azar() < .38 ? 0xffd69a : 0x456082)
+    }
+
+    // Membrana marfil y cerchas radiales de cordones separados con diagonales.
+    const inferior = u => borde(a,u).add(new THREE.Vector3(0, -.18 - .66*u, 0))
+    for (let k = 0; k < 4; k++) {
+      const t = k / 4
+      panel(borde(a,t), borde(b,t), borde(b,t+.25), borde(a,t+.25),
+        [0xe3e6e3, 0xc3cdd5, 0xa8b5c4, 0x8997aa][k])
+      unir(vigas, borde(a,t), borde(a,t+.25), .16, .15, metal)
+      unir(vigas, inferior(t), inferior(t+.25), .105, .11, 0x596a83)
+      unir(vigas, inferior(t), borde(a,t+.125), .065, .065, sombra)
+      unir(vigas, borde(a,t+.125), inferior(t+.25), .065, .065, sombra)
+      unir(vigas, inferior(t), borde(a,t), .07, .07, metal)
+      if (k === 2) unir(vigas, inferior(t), borde(b,t).add(new THREE.Vector3(0,-.51,0)), .09, .09, metal)
+    }
+    unir(vigas, borde(a,0), borde(b,0), .25, .31, metal)
+    const labio = angulo => borde(angulo,0).add(new THREE.Vector3(0,-.18,.04))
+    unir(luces, labio(a), labio(b), .12, .07, 0xf1fbff)
+    const carril = u => borde(a + paso*u,.13).add(new THREE.Vector3(0,-.54,0))
+    unir(vigas, carril(0), carril(1), .32, .24, sombra)
+    if (i % 3 !== 0) {
+      for (let f = 0; f < 6; f++) {
+        const foco = u => carril(u).add(new THREE.Vector3(0,-.08,.18))
+        unir(luces, foco(.05 + f*.15), foco(.15 + f*.15), .12, .15, 0xfff2d8)
+      }
+    }
+  }
+
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(chapa, 3))
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(tintes, 3))
+  const cubierta = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))
+  cubierta.name = 'cubierta-grada'
+  grupo.add(cubierta)
+  lote(grupo, 'estructura-y-cerchas', vigas, new THREE.BoxGeometry(), new THREE.MeshLambertMaterial())
+  lote(grupo, 'luces-de-cornisa', luces, new THREE.BoxGeometry(), new THREE.MeshBasicMaterial())
+  lote(publico, 'aficion', camisetas, new THREE.SphereGeometry(1, 6, 4), new THREE.MeshLambertMaterial())
+  lote(publico, 'cabezas', cabezas, new THREE.SphereGeometry(1, 5, 3), new THREE.MeshLambertMaterial())
+  return { grupo, publico }
+}
+
+function cieloAbierto() {
+  const geo = new THREE.SphereGeometry(125, 32, 48)
+  const colores = []
+  const horizonte = new THREE.Color(0xffbd99)
+  const noche = new THREE.Color(0x295397)
+  for (let i = 0; i < geo.attributes.position.count; i++) {
+    const t = limitar((geo.attributes.position.getY(i) / 125 - .11) * 5.3, 0, 1)
+    const tono = horizonte.clone().lerp(noche, Math.sqrt(t))
+    colores.push(tono.r, tono.g, tono.b)
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colores, 3))
+  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }))
+}
+
+// Figura articulada original; las extremidades mantienen longitudes humanas aproximadas.
+function crearMunieco(colorCamiseta, esPortero) {
+  const raiz = new THREE.Group()
+  const cuerpo = new THREE.Group()
+  cuerpo.scale.setScalar(1.04)
+  raiz.add(cuerpo)
+  const camiseta = material(new THREE.Color(colorCamiseta))
+  const pantalon = material(esPortero ? 0x253343 : 0xf0f0eb)
+  const piel = material(PIEL)
+  const media = material(esPortero ? 0x263344 : 0xf8f8f2)
+  const bota = material(0x171c28)
+  const guante = material(0xfff073)
+  const cilindro = (nombre, radio1, radio2, largo, mat, y, padre) => {
+    const pieza = new THREE.Mesh(new THREE.CylinderGeometry(radio1, radio2, largo, 10), mat)
+    pieza.name = nombre
+    pieza.position.y = y
+    padre.add(pieza)
+    return pieza
+  }
+  const pierna = x => {
+    const cadera = new THREE.Group()
+    cadera.position.set(x, .92, 0)
+    cuerpo.add(cadera)
+    cilindro('muslo', .105, .085, .42, pantalon, -.20, cadera)
+    const rodilla = new THREE.Group()
+    rodilla.name = 'rodilla'
+    rodilla.position.y = -.42
+    cadera.add(rodilla)
+    cilindro('pantorrilla', .08, .055, .39, media, -.19, rodilla)
+    cilindro('vuelta', .084, .081, .045, camiseta, -.068, rodilla)
+    cilindro('tobillo', .065, .061, .044, bota, -.37, rodilla)
+    const pie = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), bota)
+    pie.scale.set(.088, .065, .18)
+    pie.name = 'pie'
+    pie.position.set(0, -.435, esPortero ? .07 : -.075)
+    rodilla.add(pie)
+    return { cadera, rodilla, pie }
+  }
+  const izquierda = pierna(-.13)
+  const derecha = pierna(.13)
+  const torso = cilindro('torso', .32, .24, .62, camiseta, 1.22, cuerpo)
+  // La silueta y el dorsal se leen a distancia, sin escudos ni patrocinadores.
+  torso.scale.z = .64
+  const ribete = material(esPortero ? 0x14283b : 0xfff5dc)
+  const cuello = cilindro('cuello-camiseta', .115, .145, .044, ribete, 1.596, cuerpo)
+  cuello.scale.z = .82
+  const espalda = esPortero ? -.181 : .184
+  const numero = new THREE.Group()
+  numero.position.set(0, 1.245, espalda)
+  numero.rotation.x = .085
+  const tinta = esPortero ? 0x132339 : 0xfffbef
+  if (esPortero) {
+    numero.add(caja(.055,.29,.012,tinta), caja(.064,.043,.012,tinta,-.04,.12))
+  } else {
+    for (const y of [-.145, .02, .145]) numero.add(caja(.162,.047,.012,tinta,0,y))
+    numero.add(caja(.046,.29,.012,tinta,.063,0), caja(.046,.15,.012,tinta,-.063,.08))
+  }
+  cuerpo.add(numero)
+  for (const lado of [-1, 1]) {
+    const banda = new THREE.Mesh(new THREE.CylinderGeometry(.325,.248,.62,8,1,
+      (esPortero ? Math.PI : 0) + lado*.84 - .105,.21), ribete)
+    banda.scale.z = .64
+    banda.position.y = 1.22
+    cuerpo.add(banda)
+  }
+  const hombros = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), camiseta)
+  hombros.name = 'hombros'
+  hombros.scale.set(.32, .12, .19)
+  hombros.position.y = 1.50
+  cuerpo.add(hombros)
+  cilindro('cintura', .22, .23, .18, pantalon, .91, cuerpo)
+  const brazo = x => {
+    const hombro = new THREE.Group()
+    hombro.position.set(x, 1.48, 0)
+    cuerpo.add(hombro)
+    cilindro('brazo-superior', .098, .075, .30, camiseta, -.14, hombro)
+    cilindro('bocamanga', .084, .082, .045, ribete, -.249, hombro)
+    const codo = new THREE.Group()
+    codo.name = 'codo'
+    codo.position.y = -.30
+    hombro.add(codo)
+    cilindro('antebrazo', .068, .05, .26, piel, -.13, codo)
+    const mano = new THREE.Mesh(new THREE.SphereGeometry(esPortero ? .105 : .075, 10, 8), esPortero ? guante : piel)
+    mano.name = 'mano'
+    mano.position.y = -.29
+    codo.add(mano)
+    return { hombro, codo, mano }
+  }
+  const brazoI = brazo(-.31)
+  const brazoD = brazo(.31)
+  cilindro('cuello', .065, .075, .13, piel, 1.58, cuerpo)
+  const cabeza = new THREE.Mesh(new THREE.SphereGeometry(.15, 14, 10), piel)
+  cabeza.name = 'cabeza'
+  cabeza.position.y = 1.74
+  cuerpo.add(cabeza)
+  const pelo = new THREE.Mesh(new THREE.SphereGeometry(.153, 14, 8, 0, Math.PI * 2, 0, Math.PI * .48), material(0x3b2a20))
+  pelo.position.y = 1.76
+  cuerpo.add(pelo)
+  if (esPortero) {
+    for (const x of [-.055, .055]) cuerpo.add(caja(.025, .025, .015, 0x202633, x, 1.75, .145))
+  }
+  const sombra = new THREE.Group()
+  // Sombras de contacto y penumbra del foco principal, sin mapa de sombras por fotograma.
+  const penumbra = new THREE.Mesh(new THREE.CircleGeometry(1,24),
+    new THREE.MeshBasicMaterial({ color: 0x091b29, transparent: true, opacity: .21, depthWrite: false }))
+  penumbra.rotation.order = 'YXZ'
+  penumbra.rotation.set(-Math.PI/2, .38, 0)
+  penumbra.position.set(-.22, -.006, -.48)
+  penumbra.scale.set(.245,.85,1)
+  sombra.add(penumbra)
+  sombra.name = 'sombra-jugador'
+  for (const [radio, opacidad] of [[.48, .18], [.27, .32]]) {
+    const disco = new THREE.Mesh(new THREE.CircleGeometry(radio, 18),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: opacidad, depthWrite: false }))
+    disco.rotation.x = -Math.PI / 2
+    disco.scale.y = .6
+    sombra.add(disco)
+  }
+  return { raiz, cuerpo, piernaIzq: izquierda.cadera, piernaDer: derecha.cadera,
+    rodillaIzq: izquierda.rodilla, rodillaDer: derecha.rodilla, pieDer: derecha.pie,
+    brazoIzq: brazoI.hombro, brazoDer: brazoD.hombro, codoIzq: brazoI.codo, codoDer: brazoD.codo,
+    manoIzq: brazoI.mano, manoDer: brazoD.mano, camiseta, torso, sombra, numero }
+}
+
+// Camino del balón: puntos {ms, p} que la animación recorre en línea recta entre cada par.
+export function construirCamino(tiro) {
+  const camino = []
+  const trayectoria = tiro.trayectoria ?? []
+  const conContacto = ['poste', 'larguero', 'parada'].includes(tiro.resultado)
+  // En una parada el balón queda ante los guantes, no oculto dentro del portero.
+  const zFinal = tiro.resultado === 'parada' ? 0.8 : conContacto ? 0.16 : 0
+  trayectoria.forEach((punto, i) => {
+    const s = i / (trayectoria.length - 1)
+    camino.push({ ms: SALIDA_MS + VUELO_MS * s,
+      p: new THREE.Vector3(metrosX(punto.x), metrosY(punto.y), PENALTI_Z + (zFinal - PENALTI_Z) * s) })
+  })
+  const fin = camino.at(-1)?.p
+  if (!fin) return camino
+  if (tiro.resultado === 'fuera') {
+    // El servidor recorta x e y al borde; se empuja el último punto hacia fuera del marco.
+    if (tiro.x <= 0.001) fin.x -= 0.5
+    else if (tiro.x >= 0.999) fin.x += 0.5
+    if (tiro.y <= 0.001) fin.y += 0.5
+  }
+  if (tiro.resultado === 'gol') {
+    const dentro = new THREE.Vector3(limitar(fin.x * 1.05, -3.3, 3.3), Math.max(RADIO_BALON, fin.y * 0.8), -1.7)
+    camino.push({ ms: LLEGADA_MS + REBOTE_MS * 0.55, p: dentro.clone().lerp(fin, 0.12) })
+    camino.push({ ms: LLEGADA_MS + REBOTE_MS, p: new THREE.Vector3(dentro.x * 0.97, RADIO_BALON, -1.5) })
+  } else if (tiro.resultado === 'fuera') {
+    const previo = camino.at(-2)?.p ?? fin
+    const direccion = fin.clone().sub(previo).setLength(5)
+    const lejos = fin.clone().add(direccion)
+    lejos.z = limitar(lejos.z, -6, 0)
+    lejos.y = Math.max(RADIO_BALON, lejos.y - 1)
+    camino.push({ ms: LLEGADA_MS + REBOTE_MS, p: lejos })
+  } else if (conContacto && Array.isArray(tiro.rebote) && tiro.rebote.length > 1) {
+    const rebote = tiro.rebote
+    rebote.slice(1).forEach((punto, i) => {
+      const s = (i + 1) / (rebote.length - 1)
+      camino.push({ ms: LLEGADA_MS + REBOTE_MS * s,
+        p: new THREE.Vector3(metrosX(punto.x), metrosY(punto.y), zFinal + 2 * s) })
+    })
+  }
+  return camino
+}
+
+export function posicionEnCamino(camino, ms, destino) {
+  if (!camino.length) return destino
+  if (ms <= camino[0].ms) return destino.copy(camino[0].p)
+  for (let i = 1; i < camino.length; i++) {
+    if (ms <= camino[i].ms) {
+      const s = (ms - camino[i - 1].ms) / (camino[i].ms - camino[i - 1].ms)
+      return destino.copy(camino[i - 1].p).lerp(camino[i].p, s)
+    }
+  }
+  return destino.copy(camino.at(-1).p)
+}
+
+function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
+  const resting = !tiroActual
+  // Lanzador: sale de la zona de espera y golpea el balón.
+  const carrera = suavizar(ms / 160)
+  lanzador.raiz.position.set(resting ? -2.3 : -2.3 + carrera * 2.3, 0, resting ? 12.6 : 12.6 - carrera * 1.4)
+  const golpe = resting ? 0 : limitar((ms - 20) / 170, 0, 1)
+  lanzador.piernaDer.rotation.x = resting ? 0 : -0.7 + golpe * 1.9 - limitar((ms - 260) / 400, 0, 1) * 1.1
+  lanzador.piernaIzq.rotation.x = resting ? 0 : 0.2 - carrera * 0.3
+  lanzador.rodillaDer.rotation.x = resting ? .06 : -Math.sin(golpe * Math.PI) * .75
+  lanzador.rodillaIzq.rotation.x = resting ? .06 : .18 * carrera
+  lanzador.codoIzq.rotation.x = resting ? 0 : -.3 * carrera
+  lanzador.codoDer.rotation.x = resting ? 0 : -.45 * carrera
+  lanzador.cuerpo.rotation.y = resting ? -.30 : -.30 * (1 - carrera)
+  lanzador.cuerpo.rotation.x = resting ? -.045 : -.04 * (1 - golpe)
+  lanzador.piernaIzq.rotation.z = resting ? -.09 : 0
+  lanzador.piernaDer.rotation.z = resting ? .09 : 0
+  lanzador.brazoIzq.rotation.z = -0.25
+  lanzador.brazoDer.rotation.z = 0.25
+  lanzador.cuerpo.position.y = resting ? Math.sin(ahora / 500) * 0.01 : 0
+
+  // Portero: se tira hacia donde eligió (o hacia el balón si lo para).
+  let objetivoX = 0
+  let objetivoY = 0.5
+  if (tiroActual) {
+    const destino = tiroActual.resultado === 'parada' ? tiroActual : tiroActual.parada
+    objetivoX = metrosX(destino?.x ?? 0.5)
+    objetivoY = metrosY(destino?.y ?? 0.5)
+  }
+  const salto = resting ? 0 : suavizar((ms - SALIDA_MS + 60) / 520)
+  const dx = objetivoX * salto
+  portero.raiz.position.set(dx + (resting ? Math.sin(ahora / 420) * 0.25 : 0), Math.max(0, (objetivoY - 1.0) * salto * 0.9), 0.55)
+  portero.raiz.rotation.z = -limitar(objetivoX / 3.2, -1, 1) * 1.15 * salto
+  const manos = resting ? .92 : .5 + salto * 2.3
+  portero.brazoIzq.rotation.z = -manos
+  portero.brazoDer.rotation.z = manos
+  portero.piernaIzq.rotation.z = resting ? -.22 : -.15 * salto
+  portero.piernaDer.rotation.z = resting ? .22 : .15 * salto
+  portero.rodillaIzq.rotation.x = .18 * salto
+  portero.rodillaDer.rotation.x = -.35 * salto
+  portero.codoIzq.rotation.x = -.28 * salto
+  portero.codoDer.rotation.x = -.28 * salto
+  if (tiroActual?.resultado === 'parada') {
+    // La parada acerca ambos guantes al punto de contacto ya calculado por el servidor.
+    portero.raiz.updateMatrixWorld(true)
+    const destino = portero.cuerpo.worldToLocal(new THREE.Vector3(objetivoX, objetivoY, .55))
+    const alcance = suavizar((ms - 300) / 400)
+    for (const [brazo, codo, lado] of [[portero.brazoIzq, portero.codoIzq, -1], [portero.brazoDer, portero.codoDer, 1]]) {
+      const angulo = Math.atan2(destino.x + lado * .08 - brazo.position.x, brazo.position.y - destino.y)
+      brazo.rotation.z += (angulo - brazo.rotation.z) * alcance
+      codo.rotation.x *= 1 - alcance
+    }
+  }
+  for (const figura of [lanzador, portero]) {
+    figura.sombra.position.set(figura.raiz.position.x, .03, figura.raiz.position.z)
+    const extension = 1 + figura.raiz.position.y * .3
+    figura.sombra.scale.setScalar(extension)
+  }
+
+}
+
+function colocarCamara(camara, enRepeticion) {
+  const plano = enRepeticion ? CAMARA_REPETICION : CAMARA
+  camara.position.set(...plano.ojo)
+  camara.lookAt(...plano.objetivo)
+  if (camara.fov !== plano.fov) {
+    camara.fov = plano.fov
+    camara.updateProjectionMatrix()
+  }
+}
+
+export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } = {}) {
+  const calidad = CALIDADES[nombreCalidad] ?? CALIDADES.media
+  const lienzo = document.createElement('canvas')
+  lienzo.className = 'penal-lienzo'
+  lienzo.setAttribute?.('role', 'img')
+  lienzo.setAttribute?.('aria-label', 'Campo de penaltis: vista compartida')
+  // Si no hay WebGL esto lanza y el llamador vuelve a la vista 2D.
+  const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: calidad.suave, powerPreference: 'high-performance' })
+  // Acotado: con calidad baja se renderiza a menos resolución que el lienzo.
+  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, calidad.pixeles))
+  const escena = new THREE.Scene()
+  escena.background = new THREE.Color(0x325687)
+  escena.fog = new THREE.Fog(0x414765, 30, 124)
+  escena.add(new THREE.HemisphereLight(0xfff8f2, 0x71839e, 1.34))
+  const luz = new THREE.DirectionalLight(0xfff3dd, 1.80)
+  luz.position.set(8, 30, 20)
+  escena.add(luz)
+  const relleno = new THREE.DirectionalLight(0xbde5ff, 1.15)
+  relleno.position.set(-12, 10, -10)
+  escena.add(relleno)
+  const camara = new THREE.PerspectiveCamera(34, 2, 0.5, 220)
+
+  escena.add(crearCesped(), crearPorteria(calidad), cieloAbierto())
+  const gradas = crearGradas(calidad)
+  escena.add(gradas.grupo)
+
+  const lanzador = crearMunieco(0xcccccc, false)
+  const portero = crearMunieco(0xcccccc, true)
+  lanzador.raiz.name = 'tirador-repeticion'
+  portero.raiz.name = 'portero-repeticion'
+  escena.add(lanzador.raiz, portero.raiz, lanzador.sombra, portero.sombra)
+  const balon = new THREE.Mesh(new THREE.SphereGeometry(RADIO_BALON, calidad.segmentos, calidad.segmentos / 2 | 0),
+    new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x333333 }))
+  balon.name = 'balon-repeticion'
+  const sombraBalon = new THREE.Mesh(new THREE.CircleGeometry(0.16, 10), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 }))
+  sombraBalon.rotation.x = -Math.PI / 2
+  // El balón se dibuja algo más grande que el real para que se vea desde el sofá.
+  balon.scale.setScalar(1.6)
+  const manchas = new THREE.MeshBasicMaterial({ color: 0x202733 })
+  for (const [x, y, z] of [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, -1]]) {
+    const mancha = new THREE.Mesh(new THREE.CircleGeometry(0.045, 5), manchas)
+    mancha.position.set(x * RADIO_BALON * 1.004, y * RADIO_BALON * 1.004, z * RADIO_BALON * 1.004)
+    mancha.lookAt(x * 2, y * 2, z * 2)
+    balon.add(mancha)
+  }
+  escena.add(balon, sombraBalon)
+  const estelaGeometria = new THREE.BufferGeometry()
+  estelaGeometria.setAttribute('position', new THREE.BufferAttribute(new Float32Array(18), 3))
+  const estela = new THREE.Line(estelaGeometria, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthTest: false }))
+  const contacto = new THREE.Mesh(new THREE.RingGeometry(0.25, 0.32, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthTest: false }))
+  estela.renderOrder = contacto.renderOrder = 2
+  escena.add(estela, contacto)
+
+  const rotuloRepeticion = document.createElement('span')
+  rotuloRepeticion.className = 'penal-repeticion'
+  rotuloRepeticion.textContent = '⏪ REPETICIÓN'
+  rotuloRepeticion.hidden = true
+  contenedor.append(lienzo, rotuloRepeticion)
+  let plazasPublicas = []
+
+  // --- estado de la animación ---
+  let rondaReposo = null
+  let rondaAnimada = null
+  let camino = []
+  let tiroActual = null
+  let inicio = 0
+  let inicioRepeticion = null
+  let repeticionHecha = false
+  let reducido = false
+  let reproduccion = null
+  const posBalon = new THREE.Vector3()
+  const puntoEstela = new THREE.Vector3()
+  const spot = new THREE.Vector3(0, RADIO_BALON, PENALTI_Z)
+  let desmontado = false
+  let cuadro = 0
+  let fpsDesde = performance.now()
+  let fpsCuenta = 0
+  let ancho = 0
+  let alto = 0
+  lienzo.dataset.postprocesado = 'base'
+
+  function colorear(figura, jugador) {
+    const elegido = jugador?.futbolista
+    figura.camiseta.color.set(elegido && figura !== portero ? '#b92534' : jugador?.color || '#cccccc')
+    if (figura === portero) figura.camiseta.color.lerp(new THREE.Color(0xc5ff42), .54)
+    const clave = elegido ? `${elegido.id}:${elegido.nombre}:${elegido.dorsal}` : ''
+    if (figura.claveFutbolista === clave) return
+    figura.claveFutbolista = clave
+    figura.numero.visible = !elegido
+    if (figura.rotulo) {
+      figura.cuerpo.remove(figura.rotulo)
+      figura.rotulo.traverse(pieza => pieza.geometry?.dispose())
+      figura.texturaRotulo?.dispose()
+      figura.materialRotulo?.dispose()
+      figura.rotulo = null
+    }
+    if (!elegido) return
+    const lienzoNombre = document.createElement('canvas')
+    lienzoNombre.width = 512
+    lienzoNombre.height = 256
+    const contexto = lienzoNombre.getContext('2d')
+    if (!contexto) { figura.numero.visible = true; return }
+    contexto.textAlign = 'center'
+    contexto.textBaseline = 'middle'
+    contexto.fillStyle = '#fffdf4'
+    contexto.strokeStyle = '#182431'
+    contexto.lineWidth = 7
+    contexto.font = 'bold 42px sans-serif'
+    contexto.strokeText(elegido.nombre, 256, 52, 460)
+    contexto.fillText(elegido.nombre, 256, 52, 460)
+    if (elegido.dorsal != null) {
+      contexto.font = 'bold 150px sans-serif'
+      contexto.strokeText(String(elegido.dorsal), 256, 160, 440)
+      contexto.fillText(String(elegido.dorsal), 256, 160, 440)
+    }
+    figura.texturaRotulo = new THREE.CanvasTexture(lienzoNombre)
+    figura.texturaRotulo.colorSpace = THREE.SRGBColorSpace
+    figura.materialRotulo = new THREE.MeshBasicMaterial({ map: figura.texturaRotulo, transparent: true,
+      depthWrite: false, side: THREE.DoubleSide })
+    figura.rotulo = new THREE.Group()
+    for (const lado of [-1, 1]) {
+      const placa = new THREE.Mesh(new THREE.PlaneGeometry(.48, .34), figura.materialRotulo)
+      placa.position.set(0, 1.29, lado * .208)
+      if (lado < 0) placa.rotation.y = Math.PI
+      figura.rotulo.add(placa)
+    }
+    figura.cuerpo.add(figura.rotulo)
+  }
+
+  function reposar() {
+    tiroActual = null
+    camino = []
+    inicioRepeticion = null
+    reproduccion = null
+    repeticionHecha = false
+    rotuloRepeticion.hidden = true
+    balon.position.copy(spot)
+  }
+
+  function iniciarTiro(tiro) {
+    tiroActual = tiro
+    camino = tiro.resultado === 'tiempo' ? [] : construirCamino(tiro)
+    inicio = performance.now()
+    inicioRepeticion = null
+    reproduccion = null
+    rotuloRepeticion.hidden = true
+    reducido = Boolean(globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    repeticionHecha = reducido || !camino.length
+    // Con movimiento reducido se salta directamente a la pose final.
+    if (reducido) inicio -= 5000
+  }
+
+  // Pone a los muñecos y el balón en la pose del instante `ms` del tiro.
+  function pose(ms, ahora) {
+    const resting = !tiroActual
+    animarFiguras(lanzador, portero, ms, ahora, tiroActual)
+
+    // Balón.
+    if (!resting && camino.length) posicionEnCamino(camino, ms, posBalon)
+    else posBalon.copy(spot)
+    balon.position.copy(posBalon)
+    // La escala compensa la distancia para que el contacto se pueda seguir en la tele.
+    const distancia = limitar((PENALTI_Z - posBalon.z) / PENALTI_Z, 0, 1)
+    balon.scale.setScalar(1.6 + distancia * 1.4)
+    estela.visible = !reducido && !resting && camino.length > 1 && ms >= SALIDA_MS && ms <= LLEGADA_MS + REBOTE_MS
+    if (estela.visible) {
+      const posiciones = estelaGeometria.attributes.position
+      for (let i = 0; i < posiciones.count; i++) {
+        posicionEnCamino(camino, Math.max(SALIDA_MS, ms - (posiciones.count - 1 - i) * 32), puntoEstela)
+        posiciones.setXYZ(i, puntoEstela.x, puntoEstela.y, puntoEstela.z)
+      }
+      posiciones.needsUpdate = true
+    }
+    const impacto = !resting && ['poste', 'larguero', 'parada'].includes(tiroActual.resultado)
+      && ms >= LLEGADA_MS && ms < LLEGADA_MS + 220 && !reducido
+    contacto.visible = impacto
+    if (impacto) {
+      posicionEnCamino(camino, LLEGADA_MS, puntoEstela)
+      contacto.position.copy(puntoEstela)
+      contacto.quaternion.copy(camara.quaternion)
+      contacto.material.opacity = 1 - (ms - LLEGADA_MS) / 220
+    }
+    balon.rotation.x = -ms * 0.012
+    balon.rotation.z = ms * 0.006
+    sombraBalon.position.set(posBalon.x, 0.03, posBalon.z)
+    sombraBalon.scale.setScalar(limitar(1.2 - posBalon.y * 0.25, 0.4, 1.2))
+  }
+
+  function redimensionar() {
+    const w = contenedor.clientWidth
+    const h = contenedor.clientHeight
+    if (!w || !h || (w === ancho && h === alto)) return
+    ancho = w
+    alto = h
+    renderer.setSize(w, h, false)
+    camara.aspect = w / h
+    camara.fov = CAMARA.fov
+    camara.updateProjectionMatrix()
+  }
+
+  function fotograma() {
+    if (desmontado) return
+    cuadro = requestAnimationFrame(fotograma)
+    const ahora = performance.now()
+    redimensionar()
+    let ms = tiroActual ? (ahora - inicio) / ESCALA_TIEMPO : 0
+    let enRepeticion = false
+    if (tiroActual && !repeticionHecha && ms > REPETICION_DESDE_MS) {
+      inicioRepeticion ??= ahora
+      reproduccion = (ahora - inicioRepeticion) * REPETICION_VELOCIDAD
+      if (reproduccion > REPETICION_FIN_MS) {
+        repeticionHecha = true
+        reproduccion = null
+      }
+    }
+    if (reproduccion !== null && !repeticionHecha) {
+      enRepeticion = true
+      ms = reproduccion
+    }
+    rotuloRepeticion.hidden = !enRepeticion
+    // La TV mantiene el mismo punto de vista durante todo el tiro y la repetición.
+    colocarCamara(camara, false)
+    pose(ms, ahora)
+    // El público salta cuando es gol.
+    const celebra = tiroActual?.resultado === 'gol' ? limitar((ahora - inicio - LLEGADA_MS) / 1400, 0, 1) : 1
+    gradas.publico.position.y = celebra > 0 && celebra < 1 ? Math.abs(Math.sin(celebra * Math.PI * 4)) * 0.18 : 0
+    if (ancho && alto) {
+      renderer.setScissorTest(false)
+      renderer.setViewport(0, 0, ancho, alto)
+      renderer.clear()
+      renderer.render(escena, camara)
+      lienzo.dataset.vistas = '1'
+      lienzo.dataset.camaras = JSON.stringify([{ rol: 'compartida', ojo: camara.position.toArray(),
+        orientacion: camara.quaternion.toArray(), aspecto: camara.aspect, fov: camara.fov }])
+      lienzo.dataset.balonPublico = JSON.stringify(balon.position.toArray())
+      lienzo.dataset.faseVisual = tiroActual ? 'resultado' : 'preparar'
+      lienzo.dataset.resultadoVisual = tiroActual?.resultado ?? ''
+      lienzo.dataset.plazas = String(plazasPublicas.length)
+      lienzo.dataset.jugadores = JSON.stringify(plazasPublicas)
+    }
+    fpsCuenta++
+    if (ahora - fpsDesde >= 1000) {
+      lienzo.dataset.fps = String(Math.round(fpsCuenta * 1000 / (ahora - fpsDesde)))
+      fpsCuenta = 0
+      fpsDesde = ahora
+    }
+  }
+
+  const perdido = evento => {
+    evento.preventDefault()
+    alFallar?.()
+  }
+  lienzo.addEventListener('webglcontextlost', perdido)
+  pose(0, 0)
+  cuadro = requestAnimationFrame(fotograma)
+
+  return {
+    actualizar(estado) {
+      if (!estado || desmontado) return
+      plazasPublicas = (estado.plazas ?? []).map(plaza => plaza.id)
+      const jugadores = estado.jugadores ?? []
+      colorear(lanzador, jugadores.find(j => j.id === estado.tiradorId))
+      colorear(portero, jugadores.find(j => j.id === estado.porteroId))
+      const tiro = estado.fase === 'resultado' ? estado.ultimo : null
+      if (tiro) {
+        if (rondaAnimada !== estado.ronda) {
+          rondaAnimada = estado.ronda
+          rondaReposo = estado.ronda
+          iniciarTiro(tiro)
+        }
+      } else if (rondaReposo !== estado.ronda) {
+        rondaReposo = estado.ronda
+        rondaAnimada = null
+        reposar()
+      }
+    },
+    desmontar() {
+      desmontado = true
+      cancelAnimationFrame(cuadro)
+      lienzo.removeEventListener('webglcontextlost', perdido)
+      lanzador.texturaRotulo?.dispose()
+      portero.texturaRotulo?.dispose()
+      escena.traverse(objeto => {
+        objeto.geometry?.dispose()
+        const materiales = Array.isArray(objeto.material) ? objeto.material : [objeto.material]
+        materiales.forEach(m => m?.dispose())
+      })
+      gradas.grupo.traverse(pieza => { if (pieza.isInstancedMesh) pieza.dispose() })
+      renderer.dispose()
+      renderer.forceContextLoss()
+      lienzo.remove()
+      rotuloRepeticion.remove()
+    },
+  }
+}
