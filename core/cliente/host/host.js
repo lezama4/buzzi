@@ -5,6 +5,7 @@ import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 import { crearVoz } from './voz.js'
 import { crearMusica, temaPara } from './musica.js'
+import { crearEfectos, efectoEn, efectosDelCambio, hayPrisa } from './efectos.js'
 import { pintarReaccion } from './reacciones.js'
 import { duracionGlobo } from '/core/compartido/globo.js'
 
@@ -107,6 +108,8 @@ const CRECER_MAXIMO = 1.8
 const APPS_QUE_CRECEN = ['buzzi', 'bingo', 'parchis', 'quien-es-quien']
 let topeEscena = 1
 let faseMedida
+let claveSonora
+let estadoSonoro
 
 function ajustarEscena() {
   const escena = vistas[escenaActual()]
@@ -509,27 +512,12 @@ function pintarEntendidos() {
     ? 'Todos listos: el presentador termina y empezamos' : `${listos} de ${conectados.length} listos`
 }
 
+const efectos = crearEfectos({ salida: () => !silencio && audio?.state === 'running' ? ganancia : null })
+
+const juegoActual = () => estado?.juego?.id ?? estado?.app?.id
+
 function sonido(nombre) {
-  const notas = {
-    pulsar: [440], acierto: [523, 659], fallo: [220, 165], tic: [660],
-    eliminacion: [330, 220, 165], fanfarria: [392, 523, 659, 784],
-  }[nombre]
-  if (silencio || !Array.isArray(notas) || audio?.state !== 'running') return
-  notas.forEach((frecuencia, i) => {
-    const tono = audio.createOscillator()
-    const volumen = audio.createGain()
-    const inicio = audio.currentTime + 0.12 * i
-    tono.frequency.value = frecuencia
-    tono.type = nombre === 'fanfarria' || nombre === 'fallo' ? 'triangle' : 'sine'
-    const duracion = nombre === 'fanfarria' && i === notas.length - 1 ? 0.28 : 0.11
-    volumen.gain.setValueAtTime(0.001, inicio)
-    volumen.gain.exponentialRampToValueAtTime(0.14, inicio + 0.012)
-    volumen.gain.exponentialRampToValueAtTime(0.001, inicio + duracion)
-    tono.connect(volumen).connect(ganancia)
-    tono.start(inicio)
-    tono.stop(inicio + duracion)
-    tono.onended = () => { tono.disconnect(); volumen.disconnect() }
-  })
+  efectos.tocar(efectoEn(juegoActual(), nombre))
 }
 
 function ocultarMensajePresentador() {
@@ -649,7 +637,10 @@ const musica = crearMusica({
 })
 
 function ponerMusica() {
-  musica.poner(conMusica && estado ? temaPara(escenaActual(), estado.app?.id, estado.fase === FASE.JUGANDO ? estado.juego : null) : null)
+  if (!conMusica || !estado) return musica.poner(null)
+  const jugando = escenaActual() === FASE.JUGANDO
+  // Cada juego tiene su versión del tema; en menús, marcador y podio suena siempre el original.
+  musica.poner(temaPara(escenaActual(), estado.app?.id, estado.fase === FASE.JUGANDO ? estado.juego : null), jugando ? juegoActual() : null)
 }
 
 function cambiarVista(juego) {
@@ -809,7 +800,14 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
     avisoPlanBuzzi.hidden = !textoPlan
     if (avisoPlanBuzzi.textContent !== textoPlan) avisoPlanBuzzi.textContent = textoPlan
   }
-  if (escenaActual() === FASE.JUGANDO && juego) vistaJuego?.modulo?.actualizar?.(juego.estado)
+  if (escenaActual() === FASE.JUGANDO && juego) {
+    vistaJuego?.modulo?.actualizar?.(juego.estado)
+    // Solo se compara dentro del mismo juego: al entrar no hay nada que haya cambiado.
+    if (claveSonora === clave) efectosDelCambio(juegoActual(), estadoSonoro, juego.estado).forEach(nombre => efectos.tocar(nombre))
+    claveSonora = clave
+    estadoSonoro = juego.estado
+    musica.correr(hayPrisa(juego.estado, juegoActual()))
+  }
   // Cada fase del juego (preguntar, votar, resolver…) enseña cosas distintas: vuelve a crecer desde el máximo.
   const claveFase = [clave, juego?.estado?.fase, juego?.estado?.etapa, juego?.estado?.ronda].join('|')
   if (claveFase !== faseMedida) {
@@ -867,6 +865,12 @@ socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
     case ACCION.REPETIR_EXPLICACION:
       if (escenaActual() === FASE.EXPLICACION) cambiarVista(estado.juego)
       break
+    case EV.PARCHIS_DADO:
+    case EV.PARCHIS_MOVIMIENTO:
+      if (tipo === EV.PARCHIS_DADO) efectos.tocar('dado')
+      // Un golpecito por casilla, al paso de la ficha (80 ms).
+      else datos?.pasos?.slice(0, 24).forEach((_, i) => efectos.tocar('paso', i * .08))
+      // Sigue en el caso de abajo: la vista también anima el dado y la ficha.
     default:
       if (escenaActual() !== FASE.JUGANDO || !vistaJuego) break
       if (vistaJuego.eventos) vistaJuego.eventos.push([tipo, datos])
