@@ -238,3 +238,10 @@ Cada jugador (1 a 5) está "de pie" tras su atril, abajo en la tele: **avatar en
 2. (Opcional) que `host.js` envíe `data-efecto="saltar"` a quien puntúa en el marcador — hoy lo recibe quien lo pida el juego vía `atril`.
 
 El mando no cambia: sigue sin animaciones continuas.
+
+## 15. El juego manda (2026-12-22)
+
+- **Jugando, cabecera de una línea:** el título del minijuego sube a la cabecera (`#titulo-partida` queda para lectores de pantalla) y la ayuda de teclado se oculta.
+- **La escena crece:** `ajustarEscena()` (host.js) amplía con `zoom` hasta 1,8× en KabiBuzzi, Bingo, Parchís y Quién es quién. Los juegos 3D no se amplían. Al ampliar, el ancho útil baja: un juego nuevo no debe dar por hecho que caben anchos fijos en `vh` y hay que mirarlo con 5 jugadores a 1920×1080 y 1366×768.
+- **Escenarios:** el decorado es un SVG fijo dentro del `host.js` del juego y todo mide en `cqw` sobre una caja `container-type: inline-size` de proporción 1,95. Así vale igual para la tele que para la demostración. Muestras: `infla-el-globo` (feria al anochecer) y `machaca-boton` (sala de recreativas).
+- **Podio:** altura y metal del escalón salen de `data-puesto`; los empates quedan a la misma altura.

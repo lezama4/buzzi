@@ -9,7 +9,7 @@
 
 .juego-brujula-del-tesoro .brujula-cuerpo {
   display: grid;
-  grid-template-columns: auto minmax(14rem, 24rem);
+  grid-template-columns: max-content minmax(14rem, 24rem);
   justify-content: center;
   align-items: start;
   gap: clamp(1rem, 2vw, 2.5rem);

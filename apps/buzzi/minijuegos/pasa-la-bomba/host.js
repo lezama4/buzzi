@@ -30,9 +30,11 @@ export function montar(contenedor) {
   function colocarObjeto() {
     const marco = campo.getBoundingClientRect()
     const casilla = casillas[posicion].getBoundingClientRect()
-    objeto.style.setProperty('--dx', (casilla.left + casilla.width / 2 - marco.left) + 'px')
+    // La escena puede estar ampliada (zoom): los rectángulos vienen ya escalados y --dx/--dy no.
+    const escala = marco.width / campo.offsetWidth || 1
+    objeto.style.setProperty('--dx', (casilla.left + casilla.width / 2 - marco.left) / escala + 'px')
     // La patata se posa en la parte baja de la casilla para no tapar el nombre.
-    objeto.style.setProperty('--dy', (casilla.top + casilla.height * 0.68 - marco.top) + 'px')
+    objeto.style.setProperty('--dy', (casilla.top + casilla.height * 0.68 - marco.top) / escala + 'px')
   }
   const resize = new ResizeObserver(colocarObjeto)
   resize.observe(campo)

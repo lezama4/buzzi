@@ -82,12 +82,22 @@ function escenaActual() {
   return estado?.fase
 }
 
-// Red de seguridad: si la escena visible no cabe en la tele, se encoge hasta que quepa (nunca hay scroll).
-// Entre dos estados solo reduce, para no bailar; con cada estado nuevo o cambio de ventana se recalcula desde 1.
+// La escena se ajusta a la tele: si no cabe se encoge (nunca hay scroll) y, jugando, si sobra sitio crece.
+// Al encoger solo se recuerda el tope de crecimiento: así no baila entre estados, pero un desborde pasajero
+// tampoco deja el juego encogido para siempre (por debajo de 1 se recalcula con cada estado).
+const CRECER_MAXIMO = 1.8
+// Los juegos con lienzo propio (3D) ya llenan su hueco: solo crecen los de cartas, tablero y texto.
+const APPS_QUE_CRECEN = ['buzzi', 'bingo', 'parchis', 'quien-es-quien']
+let topeEscena = 1
+
 function ajustarEscena() {
   const escena = vistas[escenaActual()]
   if (!escena || escena.hidden) return
-  const cabe = () => document.documentElement.scrollHeight - window.innerHeight <= 1
+  // Jugando, un panel de alto fijo cuyo contenido se sale taparía los atriles sin que la página crezca.
+  // En el podio no se mira: los escalones entran desde abajo y durante la animación siempre «se salen».
+  const seSale = () => escenaActual() === FASE.JUGANDO &&
+    (escena.scrollWidth - escena.clientWidth > 1 || escena.scrollHeight - escena.clientHeight > 2)
+  const cabe = () => document.documentElement.scrollHeight - window.innerHeight <= 1 && !seSale()
   if (cabe()) return
   // Al encoger, la escena gana ancho útil y el texto ocupa menos líneas: el alto no baja en proporción.
   // Una regla de tres encogía de más (0,76 donde bastaba 0,9); se busca por mitades el mayor tamaño que cabe.
@@ -101,17 +111,27 @@ function ajustarEscena() {
     else maximo = medio
   }
   escena.style.zoom = minimo.toFixed(3)
+  topeEscena = Math.max(1, Math.min(topeEscena, minimo))
 }
 
 function reiniciarAjuste() {
   for (const seccion of Object.values(vistas)) seccion.style.zoom = ''
+  const crece = escenaActual() === FASE.JUGANDO && APPS_QUE_CRECEN.includes(estado?.app?.id)
+  topeEscena = crece ? CRECER_MAXIMO : 1
 }
 
 let repasoAjuste = null
 
 function reajustarEscena() {
-  reiniciarAjuste()
+  const escena = vistas[escenaActual()]
+  if (escena) escena.style.zoom = topeEscena === 1 ? '' : topeEscena.toFixed(3)
   ajustarEscena()
+}
+
+// Con otra letra, otros estilos u otra ventana las medidas anteriores no valen: se empieza de cero.
+function reajustarDesdeCero() {
+  reiniciarAjuste()
+  reajustarEscena()
 }
 
 function pintarSala({ sala, urls, ips, ipElegida, jugadores }) {
@@ -535,6 +555,8 @@ function montarJuego(juego, esDemo) {
   const css = document.createElement('link')
   css.rel = 'stylesheet'
   css.href = ruta + '/host.css'
+  // Sin sus estilos el juego mide cualquier cosa: el tamaño bueno se decide cuando llegan.
+  css.onload = reajustarDesdeCero
   document.head.append(css)
   const vista = { css, contenedor, temporizadores: new Map(), eventos: [] }
   vistaJuego = vista
@@ -633,6 +655,8 @@ function cambiarVista(juego) {
       const meta = minijuego?.meta ?? estado.app
       if (!meta) break
       el('titulo-explicacion').textContent = meta.nombre
+      // La cabecera ya dice el nombre de la app: repetirlo debajo solo quita sitio.
+      el('titulo-explicacion').hidden = !minijuego
       const { explicacion, explicacion_corta } = meta
       const yaJugado = minijuego ? minijuego.yaJugado : estado.yaJugado
       const frases = yaJugado ? [explicacion_corta ?? explicacion?.[0]].filter(Boolean) : explicacion ?? []
@@ -725,10 +749,13 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   el('conexion').textContent = ''
   // La cabecera dice a qué se está jugando (Bingo, Parchís, KabiBuzzi…); sin juego elegido, la plataforma.
   const enCurso = estado.app?.nombre
-  el('nombre-plataforma').textContent = enCurso ? estado.plataforma : '\u00a0'
-  el('nombre-juego').textContent = enCurso ?? estado.plataforma
   document.title = enCurso ? `${enCurso} — ${estado.plataforma}` : estado.plataforma
   const { fase, juego } = estado
+  // Jugando, el título del minijuego sube a la cabecera: un solo título en pantalla y más sitio para el juego.
+  const minijuego = escenaActual() === FASE.JUGANDO && juego?.meta?.nombre
+  const titulo = (minijuego || enCurso || estado.plataforma) + (minijuego && juego.prueba ? ' · Ronda de prueba' : '')
+  el('nombre-plataforma').textContent = !enCurso ? '\u00a0' : titulo === enCurso ? estado.plataforma : enCurso
+  el('nombre-juego').textContent = titulo
   // Bingo en pausa, ya cantado o con el bombo retenido para un comentario (`respiro`): la bola no viene
   // cuando se anunció y los comentarios no tienen que hacerle hueco.
   if (estado.app?.id === 'bingo' && (juego?.estado?.pausa || juego?.estado?.ganador || juego?.estado?.respiro)) voz?.sinPlazo()
@@ -757,8 +784,8 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
 // El plató solo cambia de alto cuando algo desborda (mide 100vh como mínimo) o cambia la ventana.
 new ResizeObserver(ajustarEscena).observe(plato)
 // Con la fuente de reserva las líneas son más largas: al llegar la buena se vuelve a medir desde 1.
-document.fonts?.ready.then(reajustarEscena)
-window.addEventListener('resize', reajustarEscena)
+document.fonts?.ready.then(reajustarDesdeCero)
+window.addEventListener('resize', reajustarDesdeCero)
 
 socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
   switch (tipo) {

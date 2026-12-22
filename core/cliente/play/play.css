@@ -173,7 +173,7 @@ select {
 .mando .mando-pulsador {
   --plastico: #ff5a52;
   width: 100%;
-  min-height: clamp(14rem, 42svh, 26rem);
+  min-height: clamp(14rem, 58svh, 36rem);
   padding: 1rem;
   border-radius: 2.2rem;
   border-bottom-width: 0.8rem;
@@ -187,7 +187,20 @@ select {
   border-bottom-width: 0.3rem;
 }
 
-.mando-colores button { color: #0b1030; }
+/* Los cuatro colores, en cuadrícula y llenando la pantalla: se aciertan sin mirar el móvil. */
+.mando-colores:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mando-colores button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.2em;
+  min-height: clamp(8rem, 27svh, 17rem);
+  color: #0b1030;
+  line-height: 1.1;
+}
+.mando-colores button::before { margin: 0; font-size: 2.2em; }
+/* Votar: una lista, porque los nombres pueden ser largos, pero con botones de dedo gordo. */
+.mando-modo[data-modo="votar"] .mando-opciones:not(.mando-sencillo) button { min-height: clamp(3.5rem, 8.6svh, 6rem); }
 
 .mando-colores button:disabled { color: #9aa3c7; }
 
@@ -425,7 +438,7 @@ select {
 
 .mando-flechas.flechas-giro { grid-template-areas: "izquierda . derecha"; }
 .mando-flechas.flechas-vertical { grid-template-columns: 1fr; grid-template-areas: "arriba" "abajo"; }
-.mando-flechas button { min-height: clamp(5rem, 20vw, 7rem); font-size: 2.6rem; touch-action: none; }
+.mando-flechas button { min-height: clamp(5rem, 15svh, 9rem); font-size: 2.6rem; touch-action: none; }
 .flecha-arriba { grid-area: arriba; }
 .flecha-abajo { grid-area: abajo; }
 .flecha-izquierda { grid-area: izquierda; }

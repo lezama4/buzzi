@@ -4,7 +4,7 @@ import { pintarMarcador } from '../core/cliente/host/plato.js'
 
 function nodo() {
   return {
-    hijos: [], style: { setProperty() {} },
+    hijos: [], dataset: {}, style: { setProperty() {} },
     append(...hijos) { this.hijos.push(...hijos) },
     replaceChildren(...hijos) { this.hijos = hijos },
   }

@@ -172,8 +172,6 @@ footer small { font-size: 1em; }
 }
 .explicacion:has(.demo-juego[hidden]) .bocadillo { grid-column: 1 / -1; }
 .partida { text-align: center; }
-.partida h2 { margin-bottom: .15em; }
-.partida:has(.app-parchis) #titulo-partida { font-size: 4vh; }
 .preparar:has(#opciones-parchis:not([hidden])) { font-size: clamp(1.25rem, 2.8vh, 2rem); }
 
 .presentador {
@@ -278,7 +276,7 @@ footer small { font-size: 1em; }
 .atril[data-conectado="false"] { opacity: .55; border-style: dashed; }
 .atril[data-conectado="false"]::before { content: "📵"; position: absolute; top: .22em; right: .3em; }
 .atril[data-listo="true"] { border-color: var(--ok); border-top-color: var(--color-jugador); }
-.atril[data-listo="true"]::before { content: "✓"; position: absolute; top: .4em; right: .3em; color: var(--ok); }
+.atril[data-listo="true"]::before { content: "✓"; position: absolute; bottom: .35em; right: .3em; color: var(--ok); }
 .atril[data-efecto="iluminar"] { animation: ilumina 600ms ease-out; }
 .atril[data-efecto="saltar"] { animation: salto 500ms ease-out; }
 .atril[data-efecto="apagar"] { animation: apagar 1s ease-in-out; }
@@ -292,7 +290,9 @@ footer small { font-size: 1em; }
 
 #clasificacion, #clasificacion-final { padding: 0; list-style: none; margin: .55em 0 0; }
 #clasificacion {
-  --paso: clamp(2.8rem, 7vh, 4.65rem);
+  /* Alto de fila y letra salen de la misma medida: si no, las filas se pisan y tapan sus barras. */
+  --letra: min(2.7vw, 4.8vh);
+  --paso: calc(var(--letra) * 2.3);
   position: relative;
   height: calc(var(--filas) * var(--paso));
 }
@@ -303,14 +303,15 @@ footer small { font-size: 1em; }
   grid-template-columns: 2.2ch auto minmax(0, 1fr) auto;
   gap: 0 .38em;
   align-items: center;
-  min-height: calc(var(--paso) - .18em);
-  padding: .13em .5em .2em;
+  align-content: center;
+  height: calc(var(--paso) - .22em);
+  padding: 0 .5em;
   border-radius: .45em;
   background: var(--panel);
   border: 2px solid #323d8c;
   transform: translateY(calc(var(--hasta-fila) * var(--paso)));
   animation: reordenar 650ms .85s both;
-  font-size: clamp(1.5rem, 2.08vw, 2.6rem);
+  font-size: var(--letra);
 }
 #clasificacion .avatar { --emoji: 1.1em; }
 #clasificacion .nombre, #clasificacion-final .nombre {
@@ -355,25 +356,37 @@ footer small { font-size: 1em; }
   background: var(--panel);
   font-size: clamp(1.3rem, 1.9vw, 2.3rem);
 }
+/* Podio de verdad: el jugador está de pie encima y el escalón, más alto cuanto mejor puesto, lleva el número. */
 #clasificacion-final .escalon {
-  --altura: 21vh;
+  --altura: 10vh;
+  --metal: #d08a52;                       /* 3.º bronce, 2.º plata, 1.º oro */
   grid-row: 1;
+  grid-column: 3;
   grid-template-columns: minmax(0, 1fr);
   align-content: end;
-  gap: .12em;
-  min-height: var(--altura);
-  /* Escalón liso: oro el 1.º, plata el 2.º, bronce el 3.º; el jugador se reconoce por avatar y nombre */
-  border-top: .35em solid var(--color-jugador);
-  border-radius: .5em .5em 0 0;
-  background: var(--panel-alto);
-  padding: .32em;
+  gap: .08em;
+  padding: 0;
+  background: none;
   font-size: clamp(1.35rem, 2.2vw, 2.7rem);
 }
-#clasificacion-final .escalon:first-child { --altura: 29vh; grid-column: 2; background: #4a3f12; border-color: var(--oro); }
-#clasificacion-final .escalon:nth-child(2) { --altura: 24vh; grid-column: 1; }
-#clasificacion-final .escalon:nth-child(3) { grid-column: 3; }
+#clasificacion-final .escalon:first-child { grid-column: 2; }
+#clasificacion-final .escalon:nth-child(2) { grid-column: 1; }
+#clasificacion-final .escalon[data-puesto="1"] { --altura: 25vh; --metal: var(--oro); font-size: clamp(1.6rem, 2.7vw, 3.3rem); }
+#clasificacion-final .escalon[data-puesto="2"] { --altura: 17vh; --metal: #c5cee6; }
 #clasificacion-final .escalon .avatar { --emoji: 2.4em; justify-self: center; line-height: 1; }
-#clasificacion-final .escalon .puesto { color: var(--oro); font-size: 1.2em; }
+#clasificacion-final .escalon .puesto {
+  order: 1;
+  display: grid;
+  place-items: center;
+  height: var(--altura);
+  margin-top: .2em;
+  border-top: .12em solid #ffffff80;
+  border-radius: .18em .18em 0 0;
+  background: linear-gradient(180deg, var(--metal), color-mix(in srgb, var(--metal) 72%, #05081c));
+  color: var(--noche);
+  font-size: 2em;
+  line-height: 1;
+}
 #clasificacion-final li:not(.escalon) { text-align: left; }
 
 .cuenta-atras {
@@ -547,3 +560,20 @@ footer small { font-size: 1em; }
   .escena:not([hidden]), #clasificacion-final .escalon { animation: none !important; }
   .objeto-pasa, .atril[data-lider="true"] { transition: none; }
 }
+
+/* ── Jugando: el juego manda ──
+   Cabecera de una línea, sin ayuda de teclado y con la columna del presentador justa para su globo. */
+.plato[data-fase="jugando"] {
+  grid-template-columns: minmax(0, 1fr) clamp(8rem, 17vw, 21rem);
+  padding-block: clamp(.5rem, 1.4vh, 1rem);
+  row-gap: clamp(.25rem, .8vh, .6rem);
+}
+.plato[data-fase="jugando"] .cabecera > div:first-child { display: flex; align-items: baseline; gap: .7em; }
+.plato[data-fase="jugando"] #nombre-plataforma { font-size: clamp(1.1rem, 1.67vw, 2.1rem); }
+.plato[data-fase="jugando"] h1 { font-size: clamp(1.9rem, 3.1vw, 3.7rem); }
+.plato[data-fase="jugando"] .ajustes button { padding-block: .1em; }
+.plato[data-fase="jugando"] #ayuda-teclado { display: none; }
+.plato[data-fase="jugando"] footer { justify-content: end; }
+.plato[data-fase="jugando"] footer:has(#aviso-audio[hidden]) { display: none; }
+/* El título ya está en la cabecera: aquí queda solo para lectores de pantalla. */
+#titulo-partida { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }

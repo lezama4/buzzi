@@ -3,7 +3,7 @@
 .juego-que-es-esto .qe-cabecera { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: clamp(1rem, 2.8vh, 1.9rem); }
 .juego-que-es-esto .qe-ronda { color: #ffce75; letter-spacing: .12em; font-weight: 800; }
 .juego-que-es-esto .qe-contenido { min-height: 0; flex: 1; display: grid; grid-template-columns: 35% 1fr; gap: 1.5vw; align-items: center; }
-.juego-que-es-esto .qe-imagen { position: relative; justify-self: center; height: min(36vh, 100%); aspect-ratio: 1; border-radius: 1rem; overflow: hidden; background: #f9e9c4; box-shadow: 0 .4rem 1rem #0005; }
+.juego-que-es-esto .qe-imagen { position: relative; justify-self: center; width: min(36vh, 100%); max-height: 100%; aspect-ratio: 1; border-radius: 1rem; overflow: hidden; background: #f9e9c4; box-shadow: 0 .4rem 1rem #0005; }
 .juego-que-es-esto .qe-figura { display: grid; place-items: center; height: 100%; font-size: clamp(5rem, 17vh, 12rem); line-height: 1; }
 .juego-que-es-esto .qe-figura img { width: 85%; height: 85%; object-fit: contain; }
 .juego-que-es-esto .qe-mosaico { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
@@ -15,7 +15,7 @@
 .juego-que-es-esto .qe-opcion.correcta { outline: .25rem solid #fff; }
 .juego-que-es-esto.qe-demo .qe-escena { height: auto; min-height: 18vh; padding: .5rem; }
 .juego-que-es-esto.qe-demo .qe-cabecera { font-size: .85rem; }
-.juego-que-es-esto.qe-demo .qe-imagen { height: 12vh; }
+.juego-que-es-esto.qe-demo .qe-imagen { width: 12vh; }
 .juego-que-es-esto.qe-demo .qe-figura { font-size: 7vh; }
 .juego-que-es-esto.qe-demo .qe-opcion { font-size: .75rem; padding: .3rem; }
 /* La demostración de la explicación se leía con letra de 12-14 px: se amplía entera para verla desde el sofá. */

@@ -68,7 +68,8 @@ export default class MachacaBoton extends JuegoBase {
   getHostState() {
     return {
       fase: this.fase, restantes: this.restantes,
-      jugadores: this.ctx.jugadores().map(({ id, nombre }) => ({ id, nombre, toques: this.toques.get(id) ?? 0 })),
+      jugadores: this.ctx.jugadores().map(({ id, nombre, avatar, color }) => (
+        { id, nombre, avatar, color, toques: this.toques.get(id) ?? 0 })),
     }
   }
 

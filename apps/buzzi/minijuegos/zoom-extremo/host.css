@@ -1,22 +1,20 @@
 .juego-zoom-extremo .zoom-escena { box-sizing: border-box; height: 43vh; display: flex; flex-direction: column; padding: 1vh 1vw; border: 1px solid #ffc96a66; border-radius: 1rem; color: #fff9ee; background: radial-gradient(circle at 25% 35%, #4b3159, #111a34 70%); }
 .juego-zoom-extremo .zoom-cabecera { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: clamp(1rem, 3vh, 2rem); }
 .juego-zoom-extremo .zoom-ronda { color: #ffce75; letter-spacing: .12em; font-weight: 800; }
-/* El globo del presentador ocupa el borde derecho: las respuestas se quedan a su izquierda. */
-.juego-zoom-extremo .zoom-contenido { min-height: 0; flex: 1; display: grid; grid-template-columns: 35% 1fr; gap: 1.5vw; align-items: center; margin-right: 13vw; }
-.juego-zoom-extremo .zoom-ventana { display: grid; place-items: center; justify-self: center; height: min(36vh, 100%); aspect-ratio: 1; border-radius: 1rem; overflow: hidden; background: #f9e9c4; box-shadow: 0 .4rem 1rem #0005; }
+.juego-zoom-extremo .zoom-contenido { min-height: 0; flex: 1; display: grid; grid-template-columns: 35% 1fr; gap: 1.5vw; align-items: center; }
+.juego-zoom-extremo .zoom-ventana { display: grid; place-items: center; justify-self: center; width: min(36vh, 100%); max-height: 100%; aspect-ratio: 1; border-radius: 1rem; overflow: hidden; background: #f9e9c4; box-shadow: 0 .4rem 1rem #0005; }
 .juego-zoom-extremo .zoom-imagen { display: grid; place-items: center; height: 80%; aspect-ratio: 1; font-size: clamp(5rem, 18vh, 12rem); line-height: 1; transform-origin: center; transition: transform 1.8s ease-out; }
 .juego-zoom-extremo .zoom-imagen img { width: 100%; height: 100%; object-fit: contain; }
 .juego-zoom-extremo .zoom-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vh .8vw; }
 /* Letra grande: se lee desde el sofá. */
-.juego-zoom-extremo .zoom-opcion { min-width: 0; padding: 1.6vh .8vw; border-radius: .7rem; text-align: center; font-size: clamp(1.1rem, 3.2vh, 2.2rem); font-weight: 800; overflow-wrap: anywhere; color: #fff; background: #3452a4; }
+.juego-zoom-extremo .zoom-opcion { min-width: 0; padding: 1.6vh .8vw; border-radius: .7rem; text-align: center; font-size: clamp(1rem, 2.6vh, 1.8rem); font-weight: 800; overflow-wrap: anywhere; color: #fff; background: #3452a4; }
 .juego-zoom-extremo .color-1 { background: #ad541b; }
 .juego-zoom-extremo .color-2 { background: #278044; }
 .juego-zoom-extremo .color-3 { background: #aa8514; color: #171326; }
 .juego-zoom-extremo .zoom-opcion.correcta { outline: .25rem solid #fff; }
-.juego-zoom-extremo.zoom-demo .zoom-contenido { margin-right: 0; }
 .juego-zoom-extremo.zoom-demo .zoom-escena { height: auto; min-height: 18vh; padding: .5rem; }
 .juego-zoom-extremo.zoom-demo .zoom-cabecera { font-size: .85rem; }
-.juego-zoom-extremo.zoom-demo .zoom-ventana { height: 12vh; }
+.juego-zoom-extremo.zoom-demo .zoom-ventana { width: 12vh; }
 .juego-zoom-extremo.zoom-demo .zoom-imagen { font-size: 7vh; }
 .juego-zoom-extremo.zoom-demo .zoom-opcion { font-size: .75rem; padding: .3rem; }
 @media (prefers-reduced-motion: reduce) { .juego-zoom-extremo .zoom-imagen { transition: none; } }

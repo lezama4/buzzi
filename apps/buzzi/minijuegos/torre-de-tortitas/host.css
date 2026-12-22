@@ -13,7 +13,8 @@
   display: flex;
   justify-content: center;
   gap: 0.5em;
-  font-size: clamp(1rem, 2.6vh, 1.8rem);
+  /* La escena entera se amplía (host.js): con más letra, «Koldobika · 92» no cabría en su plato. */
+  font-size: clamp(.8rem, 2.05vh, 1.5rem);
 }
 
 .juego-torre-de-tortitas .tortitas-plato {
