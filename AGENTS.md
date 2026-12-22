@@ -22,7 +22,7 @@ apps/<id>/   apps/buzzi/minijuegos/<id>/   apps/buzzi/data/<id>/   saves/   scri
 
 - **Perfiles fijos** (Atxitxe, Leire, Belén, Amets, Koldobika): el `jugadorId` es el id del perfil. Nada de escribir nombres para unirse.
 - **2 a 5 jugadores** en todo juego principal (decisión de Koldo, 2026-12-19: siempre habrá mínimo 2), con **CPU** si hace falta. Prueba con 2, 3 y 5.
-- **Contenido sin repeticiones**: nunca elijas contenido con `Math.random` sobre un JSON; usa `ctx.contenido.elegir` y marca con `ctx.contenido.mostrado`.
+- **Contenido sin repeticiones**: nunca elijas contenido con `Math.random` sobre un JSON; usa `ctx.contenido.elegir` y marca con `ctx.contenido.mostrado`. Cuando se acaba lo nuevo, el núcleo vuelve a ofrecer lo más antiguo; ningún juego se bloquea ni juega menos por eso (Koldo, 2026-12-22).
 - **Presentador**: no escribas frases en el juego; envía eventos con `ctx.presentador(tipo, {...})`.
 - **Entrada abstracta**: el juego recibe acciones (§8 de ARQUITECTURA), nunca táctil ni sensores directamente. Todo juego se debe poder jugar con los 3 tipos de control (normal, sencillo, movimiento). No hay mandos físicos.
 - **Contenido para un niño de 10 años**: toda pregunta o dato, sencillo. Temas favoritos: Harry Potter, Dragoi Bola y fútbol actual (este, más difícil).

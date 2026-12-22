@@ -250,11 +250,15 @@ function pintarFichas(juegos, seleccionados) {
         veces.type = 'button'
         veces.dataset.minijuego = id
         veces.dataset.nombre = nombre
-        // Cada pulsación suma una partida y tras la última vuelve a una. Con el teclado: del 1 al 5 sobre la ficha.
+        // Cada pulsación suma una partida y tras la última vuelve a una. El botón derecho resta. Con el teclado: del 1 al 9.
         veces.addEventListener('click', evento => {
           evento.preventDefault()
           ponerVeces(id, Number(veces.dataset.veces) % VECES_MAXIMO + 1)
           entrada.focus()
+        })
+        veces.addEventListener('contextmenu', evento => {
+          evento.preventDefault()
+          ponerVeces(id, Math.max(1, Number(veces.dataset.veces) - 1))
         })
         // Fuera del recorrido de las flechas: iría metiéndose entre ficha y ficha.
         veces.tabIndex = -1
@@ -795,7 +799,7 @@ function cambiarVista(juego) {
   plato.dataset.fase = escena
   el('ayuda-teclado').textContent = [FASE.MENU, FASE.PREPARAR].includes(escena)
     ? escena === FASE.PREPARAR && estado.app?.id === 'buzzi'
-      ? 'Flechas e Intro para elegir. Del 1 al 5: partidas.' : 'Usa las flechas y pulsa Intro para elegir.'
+      ? 'Flechas e Intro para elegir. Del 1 al 9: partidas.' : 'Usa las flechas y pulsa Intro para elegir.'
     : 'Pulsa la barra espaciadora para avanzar.'
   ponerMusica()
   const titulo = juego?.meta.nombre

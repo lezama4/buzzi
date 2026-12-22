@@ -137,6 +137,16 @@ export function crearContenidoDeSesion({ aleatorio, dirSaves } = {}) {
       if (id === 'dibuja-y-acierta') return Math.max(0, disponibles - 3)
       return id === 'pictionary-equipos' && disponibles < 2 ? 0 : disponibles
     },
+    // ¿Tiene banco propio? Entonces puede volver a sacar lo más antiguo cuando se acabe lo nuevo.
+    renovable(id) {
+      return [...bancos.colecciones.keys()].some(clave => clave.startsWith(bancoDe(id) + '/'))
+    },
+    renovarMinijuego(id, necesarias) {
+      for (const clave of bancos.colecciones.keys()) {
+        // Tres de margen: algunos juegos necesitan alternativas además de lo que se juega.
+        if (clave.startsWith(bancoDe(id) + '/')) obtenerServicio().renovar(clave, necesarias + 3)
+      }
+    },
     paraMinijuego(id, prueba) {
       // Las rondas de prueba solo leen la demo y no alteran el historial de la partida.
       return prueba ? adaptar(() => id, bancos.demos, false)

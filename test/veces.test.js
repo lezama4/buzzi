@@ -4,13 +4,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import Partida, { MINIJUEGOS_RAPIDA, sortearRapida } from '../apps/buzzi/server.js'
+import { MINIJUEGOS_RAPIDA, sortearRapida } from '../apps/buzzi/server.js'
 import { ACCION, FASE } from '../core/compartido/eventos.js'
 import { vecesDe } from '../core/compartido/veces.js'
+import { crearContenido } from '../core/servidor/contenido/index.js'
 import { cargarApps, cargarJuegos } from '../core/servidor/registro.js'
 import { Salas } from '../core/servidor/salas.js'
 import { validaAccion } from '../core/servidor/seguridad.js'
-import { Sesion } from '../core/servidor/sesion.js'
+import { crearContenidoDeSesion, Sesion } from '../core/servidor/sesion.js'
 
 const ruta = carpeta => fileURLToPath(new URL('../' + carpeta, import.meta.url))
 
@@ -61,26 +62,59 @@ test('un minijuego puesto a tres se juega tres veces seguidas y solo se explica 
   assert.deepEqual(otra.estadoHost().planBuzzi.veces, {})
 })
 
-test('la rápida no se alarga: los que se repiten gastan de sus partidas', () => {
+test('nada se recorta: cinco juegos a cinco son veinticinco partidas y la rápida respeta las veces', async () => {
+  const cinco = ['machaca-boton', 'cazador', 'semaforo', 'que-ha-contestado', 'el-mentiroso']
+  const { sesion } = await crear()
+  for (const minijuego of cinco) sesion.accion(ACCION.OPCIONES_APP, { minijuego, veces: 5 })
+  sesion.accion(ACCION.OPCIONES_APP, { modo: 'manual', juegos: cinco })
+  sesion.accion(ACCION.MENU_OK)
+  sesion.accion(ACCION.SALTAR)
+  assert.equal(sesion.estadoHost().juego.total, 25)
+
   const juegos = Array.from({ length: 20 }, (_, i) => ({ meta: { id: 'j' + i } }))
   let semilla = 0
   const azar = () => (semilla = (semilla + .37) % 1)
   const plan = sortearRapida(juegos, azar, [], () => 3)
-  assert.equal(plan.length, MINIJUEGOS_RAPIDA)
-  assert.equal(new Set(plan).size, 4)
-  assert.equal(new Set(sortearRapida(juegos, azar)).size, MINIJUEGOS_RAPIDA)
+  assert.equal(new Set(plan).size, MINIJUEGOS_RAPIDA)
+  assert.equal(plan.length, MINIJUEGOS_RAPIDA * 3)
 })
 
-test('con poco contenido nuevo se juega menos veces en lugar de repetir preguntas', () => {
-  const registro = new Map([['x', { meta: { id: 'x', nombre: 'X', jugadores_min: 1, jugadores_max: 5, usa_contenido: true }, Clase: { elementosPorPartida: 3 } }]])
-  const veces = restante => Partida.planificar(registro, ['x'], 3, { modo: 'rapida' }, 0, { restanteMinijuego: () => restante }, { x: 5 }).veces.x
-  assert.deepEqual([100, 7, 2].map(veces), [5, 2, 1])
+test('cuando se acaba lo nuevo vuelve lo más antiguo, y solo lo justo', t => {
+  const dirSaves = mkdtempSync(join(tmpdir(), 'renovar-'))
+  t.after(() => rmSync(dirSaves, { recursive: true, force: true }))
+  let dia = 0
+  const contenido = crearContenido({ dirSaves, aleatorio: () => 0, ahora: () => new Date(2026, 0, ++dia) })
+  contenido.cargar('x/cosas', ['a', 'b', 'c', 'd', 'e'].map(id => ({ id })))
+  for (const id of ['c', 'a', 'e', 'b']) contenido.mostrado('x/cosas', id)
+  contenido.renovar('x/cosas', 1)
+  assert.deepEqual(contenido.elegir('x/cosas', 9).map(({ id }) => id), ['d'])
+  contenido.renovar('x/cosas', 3)
+  assert.deepEqual(contenido.elegir('x/cosas', 9).map(({ id }) => id).sort(), ['a', 'c', 'd'])
+  contenido.renovar('x/cosas', 99)
+  assert.equal(contenido.restante('x/cosas'), 5)
 })
 
-test('solo se aceptan de una a cinco veces, y lo guardado que no cuadre vale una', () => {
+test('ningún minijuego con banco propio se queda sin contenido aunque ya haya salido todo', async t => {
+  const dirSaves = mkdtempSync(join(tmpdir(), 'gastado-'))
+  t.after(() => rmSync(dirSaves, { recursive: true, force: true }))
+  const contenido = crearContenidoDeSesion({ dirSaves, aleatorio: () => 0.5 })
+  const registro = await cargarJuegos(ruta('apps/buzzi/minijuegos'))
+  for (const [id, { meta, Clase }] of registro) {
+    if (!contenido.renovable(id)) continue
+    const juego = contenido.paraMinijuego(id, false)
+    const gastar = nombre => { for (const { id } of juego.elegir(nombre, { n: 9999 })) juego.mostrado(nombre, id) }
+    for (const nombre of ['elementos', 'preguntas', 'datos', 'frases', 'palabras', 'cosas', 'garabatos', 'titulos', 'formas', 'retos', 'sonidos',
+      'canciones', 'combinaciones', 'plantillas']) gastar(nombre)
+    const necesarias = Clase.elementosPorPartida ?? 1
+    contenido.renovarMinijuego(id, necesarias)
+    assert.ok(contenido.restanteMinijuego(id) >= Math.min(necesarias, 1), meta.nombre)
+  }
+})
+
+test('solo se aceptan de una a nueve veces, y lo guardado que no cuadre vale una', () => {
   const valida = datos => validaAccion({ accion: ACCION.OPCIONES_APP, datos })
-  assert.equal(valida({ minijuego: 'cazador', veces: 5 }), true)
-  for (const datos of [{ minijuego: 'cazador', veces: 6 }, { minijuego: 'cazador', veces: 0 }, { minijuego: 'cazador', veces: '2' }, { veces: 2 },
+  assert.equal(valida({ minijuego: 'cazador', veces: 9 }), true)
+  for (const datos of [{ minijuego: 'cazador', veces: 10 }, { minijuego: 'cazador', veces: 0 }, { minijuego: 'cazador', veces: '2' }, { veces: 2 },
     { minijuego: 'cazador', veces: 2, modo: 'rapida' }]) assert.equal(valida(datos), false, JSON.stringify(datos))
   assert.equal(vecesDe({ a: 99 }, 'a'), 1)
   assert.equal(vecesDe(null, 'a'), 1)
