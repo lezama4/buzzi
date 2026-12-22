@@ -151,7 +151,7 @@ function dibujarDiana(diana) {
   return grupos
 }
 
-export function crearTablero() {
+export function crearTablero(marquesina = false) {
   const svg = figura('svg', { viewBox: '0 0 100 100', class: 'barracas-tablero', 'aria-hidden': 'true' })
   const base = figura('g', {})
   const marcas = figura('g', {})
@@ -188,9 +188,15 @@ export function crearTablero() {
           elementos = disposicion.agujeros.flatMap(hoyo => {
             const x = aSvg(hoyo.x)
             const y = 100 - hoyo.fuerza * 100
-            return [figura('ellipse', { cx: x, cy: y, rx: hoyo.radio * 50, ry: hoyo.radio * 100, fill: COLORES[hoyo.valor] }),
-              figura('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 7,
-                fill: '#142139', 'font-weight': 750 }, '+' + hoyo.valor)]
+            const boca = { cx: x, cy: y, rx: hoyo.radio * 50, ry: hoyo.radio * 100 }
+            const fila = [figura('ellipse', { ...boca, fill: COLORES[hoyo.valor] })]
+            if (marquesina) {
+              fila.unshift(figura('ellipse', { ...boca, cy: y + .8, fill: '#080f25', stroke: '#ffc85e', 'stroke-width': 1.2 }))
+              fila.push(figura('ellipse', { ...boca, ry: hoyo.radio * 82, fill: '#122743' }))
+            }
+            return [...fila,
+              figura('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': marquesina ? 8.2 : 7,
+                fill: marquesina ? '#fff7dc' : '#142139', 'font-weight': 750 }, '+' + hoyo.valor)]
           })
         }
         base.replaceChildren(fondo, ...elementos)
@@ -200,7 +206,8 @@ export function crearTablero() {
       for (const [id, globo] of globos) globo.setAttribute('opacity', rotos.includes(id) ? '.19' : '1')
       const resultado = Number.isFinite(ultimo?.x) ? figura('circle', {
         cx: aSvg(ultimo.x), cy: Number.isFinite(ultimo.y) ? aSvg(ultimo.y) : 100 - ultimo.fuerza * 100,
-        r: 2.4, fill: '#fff', stroke: '#141729', 'stroke-width': 1,
+        r: marquesina ? 4.9 : 2.4, fill: marquesina ? 'none' : '#fff',
+        stroke: marquesina ? '#fff' : '#141729', 'stroke-width': 1,
       }) : null
       const cursor = mira ? figura('g', { stroke: '#fff', 'stroke-width': 1.3, fill: 'none' }) : null
       if (cursor) {
@@ -251,11 +258,16 @@ function montarFeria(estado, api, motor) {
   } }
 }
 
+function colorJugador(api, jugador, indice) {
+  return api.atriles?.get(jugador.id)?.style.getPropertyValue('--color-jugador') || COLORES[indice % COLORES.length]
+}
+
 function montarDardos(estado, api, motor) {
   const panel = nodo('section', 'barracas-puestos')
   const huecos = new Map()
-  const puestos = new Map(estado.jugadores.map(jugador => {
+  const puestos = new Map(estado.jugadores.map((jugador, i) => {
     const puesto = nodo('article', 'barracas-puesto')
+    if (motor) puesto.style.setProperty('--tono', colorJugador(api, jugador, i))
     const tablero = crearTablero()
     const cuenta = nodo('p', 'barracas-cuenta')
     // Con 3D el hueco vacío es donde el lienzo pinta el tablero.
@@ -279,7 +291,7 @@ function montarDardos(estado, api, motor) {
 
 function montarCamellos(estado, api, motor) {
   const panel = nodo('section', 'barracas-carrera')
-  const tablero = crearTablero()
+  const tablero = crearTablero(Boolean(motor))
   tablero.actualizar(estado.disposicion)
   const circuito = nodo('div', 'barracas-calles')
   circuito.dataset.plazas = String(estado.jugadores.length)
@@ -287,7 +299,11 @@ function montarCamellos(estado, api, motor) {
   const titulo = nodo('div', 'barracas-caseta-titulo', motor
     ? `Meta: ${estado.disposicion.meta} pasos` : 'Carrera de camellos')
   caseta.append(titulo, circuito)
-  panel.append(tablero.svg, caseta)
+  if (motor) {
+    const puntos = nodo('section', 'barracas-agujeros')
+    puntos.append(nodo('strong', '', 'Pasos por bola'), tablero.svg)
+    panel.append(caseta, puntos)
+  } else panel.append(tablero.svg, caseta)
   const calles = new Map(estado.jugadores.map((jugador, i) => {
     const zona = nodo('div', 'barracas-calle')
     zona.dataset.plaza = String(i)
@@ -295,10 +311,11 @@ function montarCamellos(estado, api, motor) {
     const camello = nodo('span', 'barracas-camello', '🐪')
     const cuenta = nodo('span', 'barracas-cuenta')
     avance.append(camello)
-    zona.style.setProperty('--acento-calle', COLORES[i])
+    const color = colorJugador(api, jugador, i)
+    zona.style.setProperty('--acento-calle', color)
     zona.append(nodo('strong', 'barracas-jugador', jugador.nombre), avance, cuenta)
     circuito.append(zona)
-    return [jugador.id, { zona, camello, cuenta, avance }]
+    return [jugador.id, { zona, camello, cuenta, avance, color }]
   }))
   const vista3d = motor?.camellos(caseta, calles, estado)
   const vistos = new Map(estado.jugadores.map(j => [j.id, j.ultimo?.disparo ?? 0]))
@@ -395,7 +412,7 @@ function montarCelebracion(estado, api, motor) {
 }
 
 const ROTULOS = {
-  feria: 'Feria 2D · La selección de la tele no cambia la del móvil',
+  feria: 'La selección de la tele no cambia la del móvil',
   tickets: 'Tu visita en tickets',
   tombola: 'La tómbola',
   celebracion: '¡Entrega de premios!',

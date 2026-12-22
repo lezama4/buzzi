@@ -1,10 +1,11 @@
-// Vista 3D de la Carrera de obstáculos: muñecos blanditos (cápsulas) y piezas low-poly en una pista de 3 carriles.
+// Vista 3D de la Carrera de obstáculos: personajes y piezas originales en una pista de tres carriles.
 import {
   THREE, crearEscena, crearPistaCarriles, quitarGrupo, caja3d, colocar,
   carrilX, seguirGrupo, Interpolador, liberarArbol,
 } from '/core/cliente/comun/carreras3d.js'
 
 const DURACION_SALTO = 1.0
+const MUESTRAS_PROPIO = [-.45, 0, .45]
 const ETIQUETAS = { carrera: 'CARRERA', supervivencia: 'SUPERVIVENCIA', equipos: 'EQUIPOS', final: 'FINAL' }
 const COLOR_PLATAFORMA = { firme: '#4f86b8', aviso: '#e8962c', caida: '#8a3a4c' }
 
@@ -59,15 +60,22 @@ function crearPieza(escena, tipo, fase, primera = false) {
   } else if (tipo === 'puerta') {
     for (const x of [-1.05, 1.05]) colocar(caja3d(escena, .3, 2.6, .35, '#6b4fb3'), x, 1.3, 0, g)
     colocar(caja3d(escena, 2.4, .4, .35, '#6b4fb3'), 0, 2.7, 0, g)
-    colocar(caja3d(escena, 1.8, 2.3, .2, '#c27bff'), 0, 1.2, 0, g)
-    colocar(caja3d(escena, .2, .2, .3, '#ffe27a'), .6, 1.2, .1, g)
+    const panel = colocar(new THREE.Group(), 0, 1.2, 0, g)
+    colocar(caja3d(escena, 1.8, 2.3, .2, '#c27bff'), 0, 0, 0, panel)
+    colocar(caja3d(escena, .2, .2, .3, '#ffe27a'), .6, 0, .1, panel)
+    animar = t => { panel.rotation.y = Math.sin(t * 2 + fase) * .035 }
   } else if (tipo === 'rampa') {
     const losa = colocar(caja3d(escena, 2.2, .3, 3, '#f2b964'), 0, .45, 0, g)
     losa.rotation.x = .28
     colocar(caja3d(escena, 2.25, .32, .5, '#7a4a32'), 0, .55, -.2, g).rotation.x = .28
   } else if (tipo === 'cinta') {
     colocar(caja3d(escena, 2.3, .25, 4, '#2c3340'), 0, .12, 0, g)
-    const flechas = [0, 1, 2].map(() => colocar(caja3d(escena, 1.6, .06, .35, '#ffd34d'), 0, .28, 0, g))
+    const forma = new THREE.Shape()
+    forma.moveTo(-.65, .25); forma.lineTo(0, -.45); forma.lineTo(.65, .25)
+    forma.lineTo(.25, .25); forma.lineTo(.25, .55); forma.lineTo(-.25, .55); forma.closePath()
+    const geometria = new THREE.ShapeGeometry(forma)
+    geometria.rotateX(-Math.PI / 2)
+    const flechas = [0, 1, 2].map(() => colocar(new THREE.Mesh(geometria, escena.material('#fff7bf')), 0, .28, 0, g))
     animar = t => flechas.forEach((f, i) => { f.position.z = ((t * 1.6 + i * 1.33) % 4) - 2 })
   } else if (tipo === 'giratoria') {
     const plato = colocar(new THREE.Group(), 0, .3, 0, g)
@@ -87,25 +95,39 @@ function crearPieza(escena, tipo, fase, primera = false) {
 function crearMuneco(escena, color, indice) {
   const g = new THREE.Group()
   g.name = 'piloto-obstaculos'
-  const cuerpo = new THREE.Mesh(new THREE.CapsuleGeometry(.5, .68, 4, 10), escena.material(color))
+  // Casco, tronco corto y extremidades separadas forman una silueta legible desde atrás.
+  const cuerpo = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), escena.material(color))
+  cuerpo.scale.set(.36, .39, .31)
   const blando = colocar(new THREE.Group(), 0, .95, 0, g)
   blando.add(cuerpo)
+  const casco = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), escena.material(color))
+  casco.scale.set(.40, .37, .36)
+  colocar(casco, 0, .58, 0, blando)
+  const cintaCasco = colocar(caja3d(escena, .53, .13, .06, '#24334d'), 0, .56, .35, blando)
+  cintaCasco.name = 'cinta-casco'
+  colocar(caja3d(escena, .30, .055, .07, '#fff4d0'), 0, .57, .39, blando)
+  const mochila = colocar(caja3d(escena, .42, .42, .16, '#24334d'), 0, -.02, .32, blando)
+  mochila.name = 'mochila-corredor'
+  colocar(caja3d(escena, .28, .10, .03, '#fff4d0'), 0, -.04, .42, blando)
   const brazos = [-1, 1].map(lado => {
-    const brazo = colocar(new THREE.Group(), lado * .4, .2, 0, blando)
-    colocar(new THREE.Mesh(new THREE.CapsuleGeometry(.095, .2, 3, 6), escena.material(color)), 0, -.1, 0, brazo)
+    const brazo = colocar(new THREE.Group(), lado * .48, .18, 0, blando)
+    colocar(new THREE.Mesh(new THREE.CapsuleGeometry(.14, .30, 2, 6), escena.material(color)), 0, -.16, 0, brazo)
+    colocar(new THREE.Mesh(new THREE.SphereGeometry(.15, 6, 4), escena.material('#fff4d0')), lado * .06, -.40, 0, brazo)
     return brazo
   })
-  const pies = [-1, 1].map(lado => colocar(new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6),
-    escena.material('#20213b')), lado * .22, -.69, 0, blando))
-  for (const x of [-.14, .14]) {
-    colocar(new THREE.Mesh(new THREE.SphereGeometry(.11, 6, 5), escena.material('#ffffff')), x, .3, -.3, blando)
-    colocar(new THREE.Mesh(new THREE.SphereGeometry(.05, 5, 4), escena.material('#101820')), x, .3, -.39, blando)
-  }
-  const gorro = colocar(new THREE.Mesh(new THREE.ConeGeometry(.2, .4, 6), escena.material('#ffd45e')), 0, .95, 0, blando)
+  const pies = [-1, 1].map(lado => {
+    const pierna = colocar(new THREE.Group(), lado * .22, -.34, 0, blando)
+    colocar(new THREE.Mesh(new THREE.CapsuleGeometry(.12, .23, 2, 6), escena.material(color)), 0, -.14, 0, pierna)
+    const zapato = new THREE.Mesh(new THREE.SphereGeometry(1, 6, 4), escena.material('#20213b'))
+    zapato.scale.set(.18, .12, .24)
+    colocar(zapato, 0, -.36, -.08, pierna)
+    return pierna
+  })
+  const gorro = colocar(new THREE.Mesh(new THREE.ConeGeometry(.2, .4, 6), escena.material('#ffd45e')), 0, 1.04, 0, blando)
   gorro.visible = false
-  const formas = [() => new THREE.SphereGeometry(.18, 8, 6), () => new THREE.ConeGeometry(.2, .35, 6),
-    () => new THREE.BoxGeometry(.3, .3, .3), () => new THREE.OctahedronGeometry(.22), () => new THREE.CylinderGeometry(.2, .2, .14, 8)]
-  const insignia = colocar(new THREE.Mesh(formas[indice % formas.length](), escena.material('#fff5d5')), 0, 1.02, 0, blando)
+  const formas = [() => new THREE.SphereGeometry(.23, 8, 6), () => new THREE.ConeGeometry(.24, .38, 6),
+    () => new THREE.BoxGeometry(.36, .30, .30), () => new THREE.OctahedronGeometry(.27), () => new THREE.CylinderGeometry(.24, .24, .16, 8)]
+  const insignia = colocar(new THREE.Mesh(formas[indice % formas.length](), escena.material('#fff5d5')), 0, 1.09, 0, blando)
   const sombra = new THREE.Mesh(new THREE.CircleGeometry(.5, 10), escena.material('#000000', { opacidad: .35 }))
   sombra.rotation.x = -Math.PI / 2
   colocar(sombra, 0, .03, 0, g)
@@ -121,7 +143,7 @@ function crearMuneco(escena, color, indice) {
   g.add(suelo)
   const golpe = colocar(new THREE.Mesh(new THREE.OctahedronGeometry(.2), escena.material('#fff7c0')), .48, .55, 0, blando)
   golpe.visible = false
-  g.userData = { cuerpo, blando, gorro, aro, freno, color, insignia, brazos, pies, suelo, golpe }
+  g.userData = { cuerpo, casco, blando, gorro, aro, freno, color, insignia, brazos, pies, suelo, golpe }
   return g
 }
 
@@ -145,120 +167,120 @@ function distribuirCorredores(corredores, interpolador, ahora) {
   return poses
 }
 
+// Soportes repetidos comparten geometría y una llamada por material.
+function instanciarCajas(escena, grupo, nombre, dimensiones, color, posiciones) {
+  const piezas = new THREE.InstancedMesh(new THREE.BoxGeometry(...dimensiones), escena.material(color), posiciones.length)
+  piezas.name = nombre
+  const matriz = new THREE.Matrix4()
+  posiciones.forEach(([x, y, z], indice) => {
+    matriz.makeTranslation(x, y, z)
+    piezas.setMatrixAt(indice, matriz)
+  })
+  piezas.instanceMatrix.needsUpdate = true
+  grupo.add(piezas)
+}
+
+// Recinto de concurso sobre el agua: gradas, banderines y paisaje fuera de las calles.
+function decorarEntorno(escena, grupo, meta) {
+  const largo = meta + 70
+  const centroZ = -meta / 2 + 10
+  grupo.children[0].visible = false
+  const agua = colocar(caja3d(escena, 220, .2, largo + 180, '#2b92ae'), 0, -3.4, centroZ, grupo)
+  agua.name = 'agua-concurso'
+  const soportes = [], banderines = [], postesArco = [], travesanos = [], montanas = [], nubes = []
+  for (const lado of [-1, 1]) {
+    for (let fila = 0; fila < 3; fila++) {
+      const grada = colocar(caja3d(escena, 1.45, .45, largo, fila % 2 ? '#f0a65e' : '#f5d894'),
+        lado * (6.2 + fila * 1.4), -.45 + fila * .5, centroZ, grupo)
+      grada.name = 'grada-concurso'
+    }
+    colocar(caja3d(escena, .22, .25, largo, '#f2f1d8'), lado * 5.2, .4, centroZ, grupo)
+    for (let z = 2; z > -meta; z -= 18) {
+      soportes.push([lado * 5.6, 1.7, z])
+      banderines.push([lado * 5.6, 3.75, z])
+    }
+    for (let i = 0; i < 10; i++) {
+      montanas.push([lado * (18 + i % 3 * 3), 0, -12 - i * 22, 7 + i % 3 * 2])
+      if (i % 2 === 0) nubes.push([lado * (11 + i % 3 * 2), 10 + i % 3, -18 - i * 20])
+    }
+    for (const z of [-55, -115]) postesArco.push([lado * 5, 2.8, z])
+  }
+  for (const z of [-55, -115]) travesanos.push([0, 5.6, z])
+  instanciarCajas(escena, grupo, 'soporte-arena', [.28, 3.4, .28], '#f4e3b1', soportes)
+  instanciarCajas(escena, grupo, 'poste-arco', [.35, 5.6, .35], '#f2b75e', postesArco)
+  instanciarCajas(escena, grupo, 'arco-concurso', [10.3, .35, .35], '#ff6b85', travesanos)
+  const bandera = new THREE.Shape()
+  bandera.moveTo(0, 0); bandera.lineTo(1.05, -.35); bandera.lineTo(0, -.7); bandera.closePath()
+  const banderas = new THREE.InstancedMesh(new THREE.ShapeGeometry(bandera), escena.material('#ffffff'), banderines.length)
+  banderas.name = 'banderines-concurso'
+  const matriz = new THREE.Matrix4(), color = new THREE.Color()
+  banderines.forEach(([x, y, z], i) => {
+    matriz.makeTranslation(x, y, z)
+    banderas.setMatrixAt(i, matriz)
+    banderas.setColorAt(i, color.set(i % 2 ? '#ff627d' : '#ffe174'))
+  })
+  banderas.instanceMatrix.needsUpdate = true
+  if (banderas.instanceColor) banderas.instanceColor.needsUpdate = true
+  grupo.add(banderas)
+  const montes = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 6), escena.material('#78afbb'), montanas.length)
+  montes.name = 'montanas-concurso'
+  const auxiliar = new THREE.Object3D()
+  montanas.forEach(([x, y, z, alto], i) => {
+    auxiliar.position.set(x, y, z)
+    auxiliar.scale.set(alto * .8, alto, alto * .8)
+    auxiliar.updateMatrix()
+    montes.setMatrixAt(i, auxiliar.matrix)
+  })
+  montes.instanceMatrix.needsUpdate = true
+  grupo.add(montes)
+  const formasNube = nubes.flatMap(([x, y, z]) => [[x - .8, y, z], [x, y + .25, z], [x + .8, y, z]])
+  const nube = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), escena.material('#f7fcff'), formasNube.length)
+  nube.name = 'nubes-concurso'
+  formasNube.forEach(([x, y, z], i) => {
+    auxiliar.position.set(x, y, z)
+    auxiliar.scale.set(1.3, .55, .7)
+    auxiliar.updateMatrix()
+    nube.setMatrixAt(i, auxiliar.matrix)
+  })
+  nube.instanceMatrix.needsUpdate = true
+  grupo.add(nube)
+}
+
 function decorarPrimeraPista(escena, grupo, meta) {
   const largo = meta + 70
   const centroZ = -meta / 2 + 10
-  // La lámina de suelo común se sustituye solo aquí por un fondo inferior.
-  grupo.children[0].visible = false
-  const fondo = colocar(caja3d(escena, 80, .3, largo + 100, '#3c5777'), 0, -8, centroZ, grupo)
-  fondo.name = 'fondo-inferior-piloto'
-  for (const lado of [-1, 1]) {
-    const plano = colocar(caja3d(escena, 14, .4, largo + 50, lado < 0 ? '#566d98' : '#6d7196'), lado * 12, -6.5, centroZ, grupo)
-    plano.name = 'plano-fondo-piloto'
-  }
-  // Dos planos laterales forman la arena sin invadir las calles ni la vista de acción.
-  const arena = new THREE.Group()
-  arena.name = 'arena-lateral'
-  grupo.add(arena)
-  for (const lado of [-1, 1]) {
-    const lateral = colocar(caja3d(escena, 2.2, 2.4, largo, '#316579'), lado * 6.1, -1.1, centroZ, arena)
-    lateral.name = 'muro-lateral-arena'
-    colocar(caja3d(escena, 2.35, .18, largo, '#a5d7cf'), lado * 6.1, .2, centroZ, arena)
-    const grada = colocar(caja3d(escena, 5, 7, largo + 20, '#263f5c'), lado * 12.5, -2.7, centroZ, arena)
-    grada.name = 'grada-lejana-arena'
-    colocar(caja3d(escena, 4.5, 3.4, largo + 20, '#3a7180'), lado * 12.5, 2.4, centroZ, arena)
-    colocar(caja3d(escena, .18, .35, largo + 20, '#a5d7cf'), lado * 10.1, 4.2, centroZ, arena)
-    // Soportes y gradas forman parte del mismo recinto, fuera de los carriles.
-    for (let z = 2; z > -meta; z -= 18) {
-      const pilar = colocar(caja3d(escena, .6, 4.2, .8, '#b8d5d0'), lado * 8.3, 1, z, arena)
-      pilar.name = 'soporte-arena'
-      colocar(caja3d(escena, 1.8, .45, 5.2, '#4b8790'), lado * 8.3, 3.25, z, arena)
-      colocar(caja3d(escena, 3.5, .45, 6, '#8ebcb5'), lado * 12.5, 4.35, z - 7, arena)
-    }
-  }
+  decorarEntorno(escena, grupo, meta)
   const base = colocar(caja3d(escena, 9.2, 3.2, largo, '#513b87'), 0, -1.9, centroZ, grupo)
   base.name = 'plataforma-piloto'
+  const costillas = []
   for (const x of [-4.25, 4.25]) {
     const borde = colocar(caja3d(escena, .45, .55, largo, '#ffbe5c'), x, .14, centroZ, grupo)
     borde.name = 'borde-piloto'
-    const faldon = colocar(caja3d(escena, .16, 1.8, largo, '#be6a94'), x * 1.08, -1.45, centroZ, grupo)
-    faldon.name = 'faldon-piloto'
-    for (let z = 5; z > -meta; z -= 18) {
-      const costilla = colocar(caja3d(escena, .25, 2.1, .6, '#ffd28a'), x * 1.09, -1.45, z, grupo)
-      costilla.name = 'costilla-piloto'
-    }
+    colocar(caja3d(escena, .16, 1.8, largo, '#be6a94'), x * 1.08, -1.45, centroZ, grupo)
+    for (let z = 5; z > -meta; z -= 18) costillas.push([x * 1.09, -1.45, z])
   }
+  instanciarCajas(escena, grupo, 'costilla-piloto', [.25, 2.1, .6], '#ffd28a', costillas)
   const arco = colocar(caja3d(escena, 8.8, .8, .45, '#f27182'), 0, 5.3, -meta, grupo)
   arco.name = 'meta-piloto'
 }
 
-// Cajas conservadoras en coordenadas de la cámara; null significa proyección incierta.
-function cajaProyectada(objeto, camara, cajaMundo) {
-  if (!cajaMundo) objeto.updateWorldMatrix(true, true)
-  const caja = cajaMundo ?? new THREE.Box3().setFromObject(objeto)
-  if (caja.isEmpty()) return undefined
-  const puntos = []
-  let delante = 0
-  let detras = 0
-  for (const x of [caja.min.x, caja.max.x]) for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z]) {
-    const mundo = new THREE.Vector3(x, y, z)
-    const profundidad = mundo.clone().applyMatrix4(camara.matrixWorldInverse).z
-    if (profundidad >= -camara.near) detras++
-    else delante++
-    puntos.push(mundo.project(camara))
+// La cúpula usa colores de vértice, sin textura ni carga externa.
+function crearCielo() {
+  const geometria = new THREE.SphereGeometry(600, 16, 8)
+  const posicion = geometria.getAttribute('position')
+  const colores = []
+  const horizonte = new THREE.Color('#d4f1f0')
+  const alto = new THREE.Color('#58bce9')
+  const color = new THREE.Color()
+  for (let i = 0; i < posicion.count; i++) {
+    const mezcla = Math.max(0, Math.min(1, posicion.getY(i) / 420))
+    color.copy(horizonte).lerp(alto, mezcla)
+    colores.push(color.r, color.g, color.b)
   }
-  if (!delante) return undefined
-  if (detras) return null
-  return { izquierda: Math.min(...puntos.map(p => p.x)), derecha: Math.max(...puntos.map(p => p.x)),
-    abajo: Math.min(...puntos.map(p => p.y)), arriba: Math.max(...puntos.map(p => p.y)) }
-}
-
-function seCruzan(a, b) {
-  return a.izquierda < b.derecha && b.izquierda < a.derecha && a.abajo < b.arriba && b.abajo < a.arriba
-}
-
-// La pista es recta: sus dos bordes proyectados son líneas que convergen en el horizonte.
-function bordesPista(camara, distancia) {
-  const zCerca = -distancia + 7
-  const zLejos = -distancia - 150
-  const punto = (x, z) => new THREE.Vector3(x, 0, z).project(camara)
-  const lados = [[punto(-4.75, zCerca), punto(-4.75, zLejos)], [punto(4.75, zCerca), punto(4.75, zLejos)]]
-  if (lados.flat().some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y))) return null
-  return lados.map(([a, b]) => Math.abs(b.y - a.y) < .000001 ? null : y => a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y))
-}
-
-function ubicarSalto(camara, distancia, propio, bloqueos, ancho, alto) {
-  const bordes = bordesPista(camara, distancia)
-  if (!propio || !bordes || bordes.some(b => !b) || !ancho || !alto) return null
-  const margenX = .018
-  const margenY = .07
-  const altoMedio = alto / 2
-  const centro = Math.max(-1 + altoMedio + margenY, Math.min(1 - altoMedio - margenY, (propio.arriba + propio.abajo) / 2))
-  const alturas = [centro, propio.arriba + altoMedio + margenY, propio.abajo - altoMedio - margenY,
-    1 - altoMedio - margenY, -1 + altoMedio + margenY]
-  const opciones = []
-  for (const y of alturas) {
-    const arriba = y + altoMedio
-    const abajo = y - altoMedio
-    if (arriba > 1 - margenY || abajo < -1 + margenY) continue
-    const izqPista = Math.min(bordes[0](arriba), bordes[0](abajo))
-    const derPista = Math.max(bordes[1](arriba), bordes[1](abajo))
-    if (izqPista > derPista) continue
-    const derechaIzq = Math.min(propio.izquierda, izqPista) - margenX
-    const izquierdaDer = Math.max(propio.derecha, derPista) + margenX
-    for (const izquierda of [derechaIzq - ancho, izquierdaDer]) {
-      const rect = { izquierda, derecha: izquierda + ancho, abajo, arriba }
-      if (rect.izquierda < -1 + margenX || rect.derecha > 1 - margenX) continue
-      if (bloqueos.some(caja => seCruzan(rect, { izquierda: caja.izquierda - .01, derecha: caja.derecha + .01,
-        abajo: caja.abajo - .025, arriba: caja.arriba + .025 }))) continue
-      const dx = (rect.izquierda + rect.derecha - propio.izquierda - propio.derecha) / 2 * camara.aspect
-      const dy = (rect.arriba + rect.abajo - propio.arriba - propio.abajo) / 2
-      const distanciaPropia = Math.hypot(dx, dy)
-      opciones.push({ ...rect, distanciaPropia })
-    }
-  }
-  opciones.sort((a, b) => a.distanciaPropia - b.distanciaPropia)
-  return opciones[0] ?? null
+  geometria.setAttribute('color', new THREE.Float32BufferAttribute(colores, 3))
+  const cielo = new THREE.Mesh(geometria, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }))
+  cielo.name = 'cielo-concurso'
+  return cielo
 }
 
 export default function montar3d(contenedor, _api, calidad, alPerder) {
@@ -268,8 +290,9 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
   raiz.className = 'v3d-escena'
   distribucion.append(raiz)
   contenedor.append(distribucion)
-  const escena = crearEscena(raiz, calidad, { fov: 62, fondo: '#3a2c58', alPerder })
-  escena.scene.fog = new THREE.Fog('#3a2c58', 60, 150)
+  const escena = crearEscena(raiz, calidad, { fov: 62, fondo: '#d4f1f0', alPerder })
+  escena.scene.fog = new THREE.Fog('#d4f1f0', 95, 220)
+  escena.scene.add(crearCielo())
   const cabecera = document.createElement('header')
   cabecera.className = 'v3d-cabecera'
   const titulo = document.createElement('strong')
@@ -293,6 +316,9 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
   const tamanoLogico = new THREE.Vector2()
   const renderizar = escena.renderer.render.bind(escena.renderer)
   let horaActual = 0
+  const rayoPropio = new THREE.Raycaster()
+  const origenPropio = new THREE.Vector3()
+  const direccionPropia = new THREE.Vector3()
   escena.renderer.autoClear = false
   escena.renderer.render = mundo => {
     if (!estado || document.hidden) return
@@ -304,11 +330,6 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
     escena.renderer.clear()
     escena.renderer.setScissorTest(true)
     escena.scene.updateMatrixWorld(true)
-    const proyectables = [...munecos.values(), ...piezas]
-    const cajasMundo = new Map()
-    if (celdas.size === 5 && [...celdas.values()].some(c => c.debeSaltar)) {
-      for (const figura of proyectables) cajasMundo.set(figura, new THREE.Box3().setFromObject(figura))
-    }
     let dibujadas = 0
     for (const [id, celda] of celdas) {
       const corredor = estado.corredores.find(c => c.id === id)
@@ -328,67 +349,37 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
       celda.camara.updateProjectionMatrix()
       const lateral = carrilX(actual.carril)
       // En cinco, un pequeño acercamiento mejora la escala del corredor.
-      celda.camara.position.set(lateral, celdas.size === 5 ? 4.2 : 4.4, -actual.distancia + (celdas.size === 5 ? 7.5 : 8))
+      celda.camara.position.set(lateral, celdas.size === 5 ? 4.2 : 4.4, -actual.distancia + (celdas.size === 5 ? 6.8 : 7.3))
       celda.camara.lookAt(lateral, 0, -actual.distancia - 7)
       celda.camara.updateMatrixWorld(true)
       if (celdas.size === 5) {
         for (const [otroId, figura] of munecos) {
           const otro = estado.corredores.find(c => c.id === otroId)
           figura.userData.aro.visible = otroId === id && Boolean(otro?.alerta) && !otro?.saltando &&
-            !otro?.fantasma && Math.floor(horaActual / 1000 * 6) % 2 === 0
+            !otro?.fantasma && (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || Math.floor(horaActual / 1000 * 6) % 2 === 0)
         }
       }
-      if (celdas.size === 5 && celda.rotulo && celda.debeSaltar) {
-        const figuraPropia = munecos.get(id)
-        const propio = cajaProyectada(figuraPropia, celda.camara, cajasMundo.get(figuraPropia))
-        const bloqueos = []
-        let incierto = propio === null
-        for (const figura of proyectables) {
-          const caja = cajaProyectada(figura, celda.camara, cajasMundo.get(figura))
-          if (caja === null) incierto = true
-          else if (caja) bloqueos.push(caja)
-        }
-        const celdaRect = celda.el.getBoundingClientRect()
-        for (const texto of [celda.nombre, celda.aviso]) {
-          const r = texto.getBoundingClientRect()
-          if (!r.width || !r.height) continue
-          bloqueos.push({ izquierda: (r.left - rect.left) * 2 / rect.width - 1,
-            derecha: (r.right - rect.left) * 2 / rect.width - 1,
-            arriba: 1 - (r.top - rect.top) * 2 / rect.height,
-            abajo: 1 - (r.bottom - rect.top) * 2 / rect.height })
-        }
-        celda.rotulo.hidden = false
-        celda.rotulo.style.visibility = 'hidden'
-        let posicion = null
-        const formatos = celda.rotulo.dataset.formato === 'compacto' ? ['▲SALTA', '▲ SALTA'] : ['▲ SALTA', '▲SALTA']
-        if (!incierto) for (const texto of formatos) {
-          celda.rotulo.textContent = texto
-          const textoRect = celda.rotulo.getBoundingClientRect()
-          posicion = ubicarSalto(celda.camara, actual.distancia, propio, bloqueos,
-            textoRect.width * 2 / rect.width, textoRect.height * 2 / rect.height)
-          if (posicion) {
-            celda.rotulo.dataset.formato = texto === '▲SALTA' ? 'compacto' : 'normal'
-            break
-          }
-        }
-        if (posicion) {
-          const xTexto = rect.left + (posicion.izquierda + 1) * rect.width / 2
-          const yTexto = rect.top + (1 - posicion.arriba) * rect.height / 2
-          celda.rotulo.style.left = `${(xTexto - celdaRect.left) * 100 / celdaRect.width}%`
-          celda.rotulo.style.top = `${(yTexto - celdaRect.top) * 100 / celdaRect.height}%`
-          celda.rotulo.style.visibility = 'visible'
-          celda.rotulo.dataset.ubicacion = 'cerca'
-          celda.senal.hidden = true
-        } else {
-          celda.rotulo.hidden = true
-          celda.rotulo.dataset.ubicacion = 'reserva'
-          celda.senal.hidden = false
+      // La ocultación temporal afecta solo a una cámara y solo a rivales que tapan al propio.
+      const ocultados = []
+      const figuraVista = munecos.get(id)
+      if (figuraVista) {
+        for (const [otroId, rival] of munecos) {
+          if (otroId === id || !rival.visible) continue
+          const tapa = MUESTRAS_PROPIO.some(altura => {
+            origenPropio.set(0, altura, 0)
+            figuraVista.userData.blando.localToWorld(origenPropio)
+            direccionPropia.copy(origenPropio).sub(celda.camara.position)
+            rayoPropio.far = Math.max(0, direccionPropia.length() - .02)
+            rayoPropio.set(celda.camara.position, direccionPropia.normalize())
+            return rayoPropio.intersectObjects([rival.userData.cuerpo, rival.userData.casco], false).length > 0
+          })
+          if (tapa) { rival.visible = false; ocultados.push(rival) }
         }
       }
       escena.renderer.setViewport(x, tamanoLogico.y - y - alto, ancho, alto)
       escena.renderer.setScissor(x0, tamanoLogico.y - y1, x1 - x0, y1 - y0)
       escena.renderer.clear(true, true, true)
-      renderizar(mundo, celda.camara)
+      try { renderizar(mundo, celda.camara) } finally { ocultados.forEach(rival => { rival.visible = true }) }
       dibujadas++
     }
     escena.renderer.setScissorTest(false)
@@ -409,12 +400,16 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
   const golpesHasta = new Map()
 
   function construirPista(pista) {
-    if (grupoPista) quitarGrupo(escena, grupoPista)
+    if (grupoPista) {
+      grupoPista.traverse(pieza => { if (pieza.isInstancedMesh) pieza.dispose() })
+      quitarGrupo(escena, grupoPista)
+    }
     const supervivencia = pista.tipo === 'supervivencia'
     grupoPista = crearPistaCarriles(escena, {
       meta: pista.meta, suelo: '#6e5d8c', alterno: '#7b6a9b', agua: supervivencia ? '#1f3f66' : undefined,
     })
     if (pista.tipo === 'carrera') decorarPrimeraPista(escena, grupoPista, pista.meta)
+    else decorarEntorno(escena, grupoPista, pista.meta)
     escena.scene.add(grupoPista)
     animadas = []
     piezas = []
@@ -437,7 +432,8 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
     if (!estado || document.hidden) return
     horaActual = ahora
     const t = ahora / 1000
-    for (const animar of animadas) animar(t)
+    const reducido = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+    for (const animar of animadas) animar(reducido ? 0 : t)
     estado.plataformas?.forEach((p, i) => {
       const pad = pads[i]
       if (!pad) return
@@ -458,17 +454,17 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
       const v = interpolador.leer(c.id, ahora)
       const m = munecos.get(c.id)
       if (!v || !m) return
-      const { blando, aro, freno, gorro, cuerpo, color, insignia, brazos, pies, suelo, golpe } = m.userData
-      let y = c.fantasma ? 1.1 + Math.sin(t * 3 + indice) * .25 : 0
-      let estirar = 1 + Math.sin(t * 13 + indice) * .05
+      const { blando, aro, freno, gorro, cuerpo, casco, color, insignia, brazos, pies, suelo, golpe } = m.userData
+      let y = c.fantasma ? 1.1 + (reducido ? 0 : Math.sin(t * 3 + indice) * .25) : 0
+      let estirar = reducido ? 1 : 1 + Math.sin(t * 13 + indice) * .05
       if (!c.saltando) saltos.delete(c.id)
       const inicio = saltos.get(c.id)
       if (inicio !== undefined) {
         const parte = (t - inicio) / DURACION_SALTO
         if (parte >= 1) saltos.delete(c.id)
         else {
-          y = Math.sin(Math.PI * parte) * 1.5
-          estirar = 1.15 - Math.abs(parte - .5) * .1
+          y = reducido ? .9 : Math.sin(Math.PI * parte) * 1.5
+          estirar = reducido ? 1 : 1.15 - Math.abs(parte - .5) * .1
         }
       }
       const pose = poses.get(c.id) ?? { desplazamiento: 0, escala: 1 }
@@ -480,19 +476,22 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
       const golpeReciente = estado.pista.tipo === 'carrera' && ahora < (golpesHasta.get(c.id) ?? 0)
       blando.rotation.z = golpeReciente ? .4 : c.saltando && !fant ? -.12 : 0
       brazos.forEach((brazo, i) => { brazo.rotation.z = (i ? 1 : -1) * (c.saltando && !fant ? .95 : .18) })
-      pies.forEach((pie, i) => { pie.position.x = (i ? 1 : -1) * (c.saltando && !fant ? .28 : .22) })
+      pies.forEach((pie, i) => {
+        pie.position.x = (i ? 1 : -1) * (c.saltando && !fant ? .28 : .22)
+        pie.rotation.x = c.saltando && !fant ? -.35 : reducido ? 0 : Math.sin(t * 9 + i * Math.PI) * .32
+      })
       suelo.visible = estado.pista.tipo === 'carrera' && !fant &&
         (c.saltando || ahora < (aterrizajesHasta.get(c.id) ?? 0))
       suelo.position.y = (.06 - y) / pose.escala
       golpe.visible = golpeReciente && !fant
       if (m.userData.fantasma !== fant) {
         m.userData.fantasma = fant
-        cuerpo.material = escena.material(fant ? '#dfe8ff' : color, fant ? { opacidad: .4 } : undefined)
+        cuerpo.material = casco.material = escena.material(fant ? '#dfe8ff' : color, fant ? { opacidad: .4 } : undefined)
       }
       gorro.visible = estado.pista.tipo === 'equipos' && !fant
       insignia.visible = estado.pista.tipo === 'carrera' && !fant
       if (gorro.visible) gorro.material = escena.material(c.equipo === 0 ? '#ffd45e' : '#9fd0ff')
-      aro.visible = Boolean(c.alerta) && !fant && Math.floor(t * 6) % 2 === 0
+      aro.visible = Boolean(c.alerta) && !fant && (reducido || Math.floor(t * 6) % 2 === 0)
       freno.visible = golpeReciente || Boolean(estado.trampas?.some(tr => tr.victimaId === c.id))
     })
   })
@@ -589,32 +588,16 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
             celda.senal.className = 'obstaculos-senal-propia'
             celda.senal.textContent = '▲'
             celda.senal.setAttribute('aria-hidden', 'true')
-            celda.rotulo = document.createElement('span')
-            celda.rotulo.className = 'obstaculos-salto-cercano'
-            celda.rotulo.textContent = '▲ SALTA'
-            celda.rotulo.setAttribute('aria-hidden', 'true')
-            celda.el.append(celda.ventana, celda.senal, celda.rotulo)
+            celda.el.append(celda.ventana, celda.senal)
           }
           celda.ventana.dataset.plaza = String(indice)
-          if (!debeSaltar) {
-            celda.senal.hidden = true
-            celda.rotulo.hidden = true
-            celda.rotulo.style.visibility = 'hidden'
-            delete celda.rotulo.dataset.formato
-          } else if (!celda.debeSaltar) {
-            // Hasta la primera proyección se mantiene la señal segura de reserva.
-            celda.senal.hidden = false
-            celda.rotulo.hidden = true
-            celda.rotulo.style.visibility = 'hidden'
-          }
+          celda.senal.hidden = !debeSaltar
           celda.debeSaltar = debeSaltar
         } else if (celda.ventana) {
           celda.ventana.remove()
           celda.senal.remove()
-          celda.rotulo.remove()
           delete celda.ventana
           delete celda.senal
-          delete celda.rotulo
         }
       }
       cuadricula.dataset.cantidad = String(celdas.size)
@@ -625,6 +608,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
     desmontar() {
       escena.alCuadro = () => {}
       escena.renderer.render = renderizar
+      escena.scene.traverse(pieza => { if (pieza.isInstancedMesh) pieza.dispose() })
       liberarArbol(escena.scene)
       escena.liberar()
       distribucion.remove()

@@ -257,12 +257,66 @@ function crearBarreraValle(escena, circuito, posicion) {
   return grupo
 }
 
-function construirCircuito(escena, circuito, posicion) {
+// Capas inmóviles: la costa enmarca la carrera sin ocupar calzada ni depender de la cámara.
+function crearCostaTv(escena, circuito, posicion) {
+  const grupo = new THREE.Group()
+  grupo.name = 'horizonte-mediterraneo'
+  const origen = posicion(circuito, 48, 0)
+  const c = Math.cos(origen.angulo), s = Math.sin(origen.angulo)
+  const mundo = (frente, lado, y) => [origen.x + c * frente + s * lado, y, origen.y + s * frente - c * lado]
+  function instancias(nombre, geometria, color, datos, sinLuz = false) {
+    if (!datos.length) { geometria.dispose(); return }
+    const material = sinLuz ? new THREE.MeshBasicMaterial({ color }) : escena.material(color)
+    const lote = new THREE.InstancedMesh(geometria, material, datos.length)
+    lote.name = nombre
+    const m = new THREE.Matrix4(), giro = new THREE.Quaternion()
+    datos.forEach(({ lugar, escala, angulo = 0, tinta }, i) => {
+      giro.setFromAxisAngle(new THREE.Vector3(0, 1, 0), angulo)
+      lote.setMatrixAt(i, m.compose(new THREE.Vector3(...lugar), giro, new THREE.Vector3(...escala)))
+      if (tinta) lote.setColorAt(i, new THREE.Color(tinta))
+    })
+    grupo.add(lote)
+  }
+  const islas = [[560,-155,70,26,47], [610,-90,105,42,52], [670,18,106,32,63], [710,118,92,42,58], [650,215,76,23,41]]
+  instancias('islas-costa', new THREE.IcosahedronGeometry(1, 1), '#ffffff', islas.map(([d,l,x,y,z],i) => ({
+    lugar: mundo(d,l,-9), escala: [x,y,z], tinta: i % 2 ? '#63998e' : '#407b89',
+  })))
+  const gruposNube = [[490,-222,100], [560,-45,122], [480,140,100], [610,300,120]]
+  instancias('nubes-costa', new THREE.IcosahedronGeometry(1, 1), '#ffffff', gruposNube.flatMap(([d,l,y]) =>
+    [[-24,0,34,10,'#eef6ff'],[0,7,30,15,'#fffdf4'],[24,1,32,10,'#f7fbff']].map(([dx,dy,w,h,tinta]) =>
+      ({ lugar: mundo(d,l+dx,y+dy), escala:[w,h,16], tinta }))), true)
+  const barcos = [[320,-115],[405,-172],[390,112],[485,210]].filter(([d,l]) => {
+    const [x,, y] = mundo(d,l,0)
+    return distanciaAlTrazado({ x,y }, circuito.puntos) > 85
+  })
+  instancias('cascos-veleros', new THREE.BoxGeometry(1,1,1), '#d99b69', barcos.map(([d,l]) => ({
+    lugar: mundo(d,l,.4), escala: [15,3,7], angulo:-origen.angulo,
+  })))
+  const vela = new THREE.BufferGeometry()
+  vela.setAttribute('position', new THREE.Float32BufferAttribute([0,0,0, 0,22,0, 9,0,0, 9,0,0, 0,22,0, 0,0,0],3))
+  vela.computeVertexNormals()
+  instancias('velas-costa', vela, '#fff0bd', barcos.map(([d,l]) => ({lugar: mundo(d,l,2),escala:[1,1,1],angulo:-origen.angulo+.45})))
+  const postes = [], banderas = []
+  const tintas = ['#ff705c','#ffd36c','#52d0bc']
+  for (const distancia of [75,102,132,165,233,260,288]) for (const lado of [-1,1]) {
+    const p = posicion(circuito, distancia, lado * 3.18)
+    if (!huellaLibre(circuito, p, -p.angulo, -7, 7, -4, 4)) continue
+    postes.push({ lugar:[p.x,8,p.y], escala:[1.1,17,1.1], angulo:-p.angulo })
+    banderas.push({ lugar:[p.x+Math.cos(p.angulo)*4,15,p.y+Math.sin(p.angulo)*4], escala:[8,5,.65],
+      angulo:-p.angulo, tinta:tintas[banderas.length % tintas.length] })
+  }
+  instancias('postes-festival', new THREE.BoxGeometry(1,1,1), '#476378', postes)
+  instancias('banderines-costa', new THREE.BoxGeometry(1,1,1), '#ffffff', banderas)
+  return grupo
+}
+
+function construirCircuito(escena, circuito, posicion, arteTv) {
   const g = new THREE.Group()
   g.add(crearTerreno(escena, circuito, posicion))
+  if (arteTv) g.add(crearCostaTv(escena, circuito, posicion))
   g.add(cinta(escena, circuito, posicion, MEDIO_BORDE, .1, i => (Math.floor(i / 3) % 2 ? '#d66c87' : '#f8e9ca')))
-  g.add(cinta(escena, circuito, posicion, MEDIO_ASFALTO, .4, i => (i % 8 < 4 ? '#355d76' : '#416d83')))
-  g.add(cinta(escena, circuito, posicion, 1.6, .6, i => (i % 6 < 3 ? '#f2d89c' : '#416d83')))
+  g.add(cinta(escena, circuito, posicion, MEDIO_ASFALTO, .4, i => (arteTv ? (i % 8 < 4 ? '#293e58' : '#3a5068') : (i % 8 < 4 ? '#355d76' : '#416d83'))))
+  g.add(cinta(escena, circuito, posicion, 1.6, .6, i => (i % 6 < 3 ? '#f2d89c' : (arteTv ? '#3a5068' : '#416d83'))))
 
   // Parrilla de salida a cuadros.
   const salida = posicion(circuito, 0, 0)
@@ -339,12 +393,38 @@ function construirCircuito(escena, circuito, posicion) {
       charco.rotation.x = -Math.PI / 2
       charco.scale.y = .65
       colocar(charco, 0, .9, 0, pieza)
+      if (arteTv) {
+        charco.name = 'agua-charco'
+        const reflejo = new THREE.Mesh(new THREE.RingGeometry(11, 12.5, 14), escena.material('#bdefff'))
+        reflejo.rotation.x = -Math.PI / 2
+        reflejo.scale.set(1, .6, 1)
+        colocar(reflejo, 0, .95, 0, pieza)
+      }
     } else if (e.tipo === 'rampa') {
       const losa = colocar(caja3d(escena, 24, 3, 22, '#f2b964'), 0, 4, 0, pieza)
       losa.rotation.z = .22
-      for (const z of [-5, 5]) colocar(caja3d(escena, 24.2, 3.2, 3, '#7a4a32'), 0, 4, z, pieza).rotation.z = .22
+      if (arteTv) {
+        losa.name = 'superficie-rampa'
+        const guias = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, .16, 5), escena.material('#542843'), 6)
+        const matriz = new THREE.Matrix4().makeRotationY(.5)
+        for (let i = 0; i < guias.count; i++) {
+          matriz.makeRotationY(i % 2 ? -.6 : .6)
+          guias.setMatrixAt(i, matriz.setPosition(Math.floor(i / 2) * 7 - 7, 1.59, i % 2 ? -3 : 3))
+        }
+        losa.add(guias)
+      } else for (const z of [-5, 5]) {
+        colocar(caja3d(escena, 24.2, 3.2, 3, '#7a4a32'), 0, 4, z, pieza).rotation.z = .22
+      }
     } else {
-      const cubo = colocar(caja3d(escena, 11, 11, 11, '#6edef1', { emisivo: '#1a7f99' }), 0, 12, 0, pieza)
+      const objeto = arteTv
+        ? new THREE.Mesh(new THREE.OctahedronGeometry(7), escena.material('#6edef1', { emisivo: '#237f97' }))
+        : caja3d(escena, 11, 11, 11, '#6edef1', { emisivo: '#1a7f99' })
+      const cubo = colocar(objeto, 0, 12, 0, pieza)
+      if (arteTv) {
+        cubo.name = 'caja-festival'
+        cubo.userData.distancia = e.distancia
+        colocar(caja3d(escena, 9, 1.6, 9, '#fff2a1'), 0, 0, 0, cubo)
+      }
       animados.push(cubo)
     }
     g.add(pieza)
@@ -417,20 +497,30 @@ function insigniaLibre(propio, rivales, camara) {
   return true
 }
 
-function crearKart(escena, color, identidad = 0) {
+function crearKart(escena, color, identidad = 0, arteTv = false) {
   const g = new THREE.Group()
   g.name = 'kart-festival'
-  const ovalo = (nombre, x, y, z, rx, ry, rz, tono) => {
-    const malla = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), escena.material(tono))
+  const tono = new THREE.Color(color)
+  const acento = color
+  const brillo = arteTv ? '#' + tono.clone().multiplyScalar(.07).getHexString() : undefined
+  const pintura = escena.material(acento, { emisivo: brillo })
+  const equipacion = arteTv ? escena.material('#' + tono.clone().lerp(new THREE.Color('#fff1dc'), .12).getHexString(), { emisivo: brillo }) : pintura
+  const mono = escena.material(arteTv ? '#' + tono.clone().multiplyScalar(.37).getHexString() : '#304b63')
+  const ovalo = (nombre, x, y, z, rx, ry, rz, mat) => {
+    const malla = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat)
     malla.name = nombre
     malla.scale.set(rx, ry, rz)
     return colocar(malla, x, y, z, g)
   }
-  ovalo('carroceria', 0, 6, 0, 14, 4.5, 8, color)
-  ovalo('morro', 11, 6.5, 0, 7, 3.2, 6.5, color)
-  colocar(caja3d(escena, 14, 2, 15, '#f5ead1'), -1, 8, 0, g)
+  ovalo('carroceria', 0, 6, 0, 14, 4.5, 8, pintura)
+  ovalo('morro', 11, 6.5, 0, 7, 3.2, 6.5, pintura)
+  const cubierta = colocar(caja3d(escena, 14, 2, 15, '#f5ead1'), -1, 8, 0, g)
+  if (arteTv) cubierta.material = pintura
   colocar(caja3d(escena, 7, 7, 8, '#273e56'), -4, 12, 0, g)
-  ovalo('torso-piloto', -4, 15, 0, 4.3, 5.2, 5.4, '#304b63')
+  ovalo('torso-piloto', -4, 15, 0, 4.3, 5.2, 5.4, mono)
+  if (arteTv) for (const z of [-4.6, 4.6]) {
+    ovalo('hombro-piloto', -4.5, 15.4, z, 3.8, 2.3, 2.5, equipacion)
+  }
   const cascos = [
     () => new THREE.SphereGeometry(5.8, 14, 10),
     () => new THREE.CapsuleGeometry(4.5, 6, 4, 10),
@@ -438,22 +528,30 @@ function crearKart(escena, color, identidad = 0) {
     () => new THREE.CylinderGeometry(3.2, 6.4, 12, 6),
     () => new THREE.BoxGeometry(10.5, 10, 11),
   ]
-  const casco = new THREE.Mesh(cascos[identidad % cascos.length](), escena.material('#f4e7ce'))
+  const casco = new THREE.Mesh(cascos[identidad % cascos.length](), arteTv ? pintura : escena.material('#f4e7ce'))
   casco.name = 'casco-piloto'
-  casco.scale.setScalar(1.1)
+  casco.scale.setScalar(arteTv ? 1.23 : 1.1)
+  if (arteTv) casco.material = equipacion
   colocar(casco, -3, 20.5, 0, g)
-  colocar(caja3d(escena, 1.2, 3.8, 9, '#324c68'), 3.5, 20.5, 0, g)
+  if (arteTv) {
+    const anillo = new THREE.Mesh(new THREE.CylinderGeometry(5.75, 6.7, 2, 14), escena.material('#fff0d4'))
+    anillo.name = 'anillo-marfil-casco'
+    colocar(anillo, -3, 24.7, 0, g)
+    ovalo('visor-casco', 2.4, 20.1, 0, 1.4, 2.2, 5.3, escena.material('#203a5b'))
+  }
+  colocar(caja3d(escena, 1.2, 3.8, 9, arteTv ? '#dff7fb' : '#324c68'), 3.5, 20.5, 0, g)
   // Rasgos ficticios por plaza: siluetas distintas sin usar fotografías.
   const rasgos = new THREE.Group()
   rasgos.name = 'rasgos-piloto'
   g.add(rasgos)
-  const pelo = (x, y, z, radio) => colocar(new THREE.Mesh(new THREE.SphereGeometry(radio, 10, 8), escena.material('#293b4c')), x, y, z, rasgos)
+  const pelo = (x, y, z, radio) => colocar(new THREE.Mesh(new THREE.SphereGeometry(radio, 10, 8), arteTv ? pintura : escena.material('#293b4c')), x, y, z, rasgos)
   switch (identidad % 5) {
     case 0:
       for (const z of [-4, 0, 4]) pelo(-3, 29, z, 3.2)
       break
     case 1:
-      colocar(caja3d(escena, 9, 3, 17, '#293b4c'), -3, 28, 0, rasgos)
+      if (arteTv) ovalo('cresta-casco', -3, 30, 0, 4.5, 2.4, 6, equipacion)
+      else colocar(caja3d(escena, 9, 3, 17, '#293b4c'), -3, 28, 0, rasgos)
       break
     case 2:
       pelo(-3, 24, -7.5, 3)
@@ -477,48 +575,93 @@ function crearKart(escena, color, identidad = 0) {
   const respaldo = new THREE.Mesh(respaldos[identidad % respaldos.length](), escena.material('#dce5d2'))
   respaldo.name = 'respaldo-piloto'
   colocar(respaldo, -8.8, 15, 0, g)
+  if (arteTv) {
+    respaldo.geometry.dispose()
+    respaldo.geometry = new THREE.SphereGeometry(1, 12, 8)
+    respaldo.scale.set(2.4, 5.2, 9.2)
+    respaldo.material = equipacion
+    for (const z of [-8, 8]) ovalo('lateral-kart', -1, 7, z, 11.5, 2.7, 2.6, pintura)
+  }
   for (const lado of [-1, 1]) {
     const brazo = colocar(caja3d(escena, 6, 2.6, 2.6, '#304b63'), 1, 14, lado * 4.5, g)
     brazo.rotation.y = lado * .28
   }
   const volante = colocar(new THREE.Mesh(new THREE.TorusGeometry(3, .5, 6, 12), escena.material('#203343')), 4, 14, 0, g)
   volante.rotation.y = Math.PI / 2
-  for (const x of [-9, 10]) for (const z of [-9, 9]) {
-    const rueda = colocar(new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.2, 4.5, 12), escena.material('#111b2b')), x, 5.2, z, g)
+  const radioRueda = arteTv ? 5.9 : 5.2
+  const semieje = arteTv ? 10.1 : 9
+  const afuera = arteTv ? 3.5 : 2.4
+  for (const x of [-9, 10]) for (const z of [-semieje, semieje]) {
+    const rueda = colocar(new THREE.Mesh(new THREE.CylinderGeometry(radioRueda, radioRueda, arteTv ? 6.7 : 4.5, 12), escena.material('#111b2b')), x, radioRueda, z, g)
     rueda.name = 'rueda-kart'
     rueda.rotation.x = Math.PI / 2
     const buje = colocar(new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .3, 10), escena.material('#f8ebcf')),
-      x, 5.2, z + Math.sign(z) * 2.4, g)
+      x, radioRueda, z + Math.sign(z) * afuera, g)
     buje.name = 'buje-kart'
     buje.rotation.x = Math.PI / 2
-    const guardabarros = colocar(new THREE.Mesh(new THREE.TorusGeometry(5.7, .9, 6, 14, Math.PI), escena.material(color)),
-      x, 5.2, z + Math.sign(z) * 2.45, g)
+    const guardabarros = colocar(new THREE.Mesh(new THREE.TorusGeometry(arteTv ? 6.4 : 5.7, .9, 6, 14, Math.PI), pintura),
+      x, radioRueda, z + Math.sign(z) * (arteTv ? 3.55 : 2.45), g)
     guardabarros.name = 'guardabarros-kart'
   }
-  colocar(caja3d(escena, 2, 4, 15, '#273e56'), -13, 7, 0, g)
-  colocar(caja3d(escena, .8, 1.5, 12, '#ffe3a3'), -14.1, 7.5, 0, g)
-  const escudo = colocar(new THREE.Mesh(new THREE.SphereGeometry(19, 12, 8), escena.material('#9ff6ff', { opacidad: .35 })), 0, 9, 0, g)
+  if (arteTv) {
+    ovalo('zaga-baja', -12.4, 5.2, 0, 4.1, 2.7, 10.9, pintura)
+    ovalo('protector-trasero', -15.2, 3.6, 0, 1.9, 1.45, 10.7, escena.material('#23374b'))
+    for (const z of [-6.5, 6.5]) {
+      const salida = new THREE.Mesh(new THREE.CylinderGeometry(1.64, 1.9, 3.1, 10), escena.material('#a3b4be'))
+      salida.name = 'escape-kart'
+      salida.rotation.z = Math.PI / 2
+      colocar(salida, -15.6, 4.55, z, g)
+      ovalo('boca-escape', -17.24, 4.55, z, .16, 1.15, 1.15, escena.material('#101d2a'))
+      ovalo('piloto-trasero', -16, 6.45, z, .65, .9, 1.75, escena.material('#ff7564', { emisivo: '#6a2218' }))
+    }
+  } else {
+    colocar(caja3d(escena, 2, 4, 15, '#273e56'), -13, 7, 0, g)
+    colocar(caja3d(escena, .8, 1.5, 12, '#ffe3a3'), -14.1, 7.5, 0, g)
+  }
+  const escudo = arteTv
+    ? new THREE.InstancedMesh(new THREE.TorusGeometry(19, 1.1, 5, 20), escena.material('#8bfbff', { opacidad: .62, emisivo: '#2d858a' }), 2)
+    : new THREE.Mesh(new THREE.SphereGeometry(19, 12, 8), escena.material('#9ff6ff', { opacidad: .35 }))
+  if (arteTv) {
+    escudo.setMatrixAt(0, new THREE.Matrix4().makeRotationX(Math.PI / 2 - .18))
+    escudo.setMatrixAt(1, new THREE.Matrix4().makeRotationX(.38))
+    const turbo = new THREE.InstancedMesh(new THREE.ConeGeometry(3, 17, 8), escena.material('#ffb332', { emisivo: '#c2440b' }), 2)
+    const matriz = new THREE.Matrix4().makeRotationZ(Math.PI / 2)
+    for (let i = 0; i < 2; i++) turbo.setMatrixAt(i, matriz.setPosition(-20, 6, i ? 4 : -4))
+    turbo.visible = false
+    turbo.name = 'llamas-turbo'
+    g.userData.turbo = turbo
+    g.add(turbo)
+  }
+  escudo.name = 'escudo-kart'
+  colocar(escudo, 0, 9, 0, g)
   escudo.visible = false
   g.userData.escudo = escudo
   // La marca queda integrada en la parte trasera y respeta la profundidad de los rivales.
   const marcaPropia = new THREE.Group()
   marcaPropia.name = 'marca-kart-propio'
   const placa = caja3d(escena, .08, 3.6, 12, '#fffdf0')
-  colocar(placa, -14.52, 7, 0, marcaPropia)
+  colocar(placa, arteTv ? -16.68 : -14.52, arteTv ? 7.5 : 7, 0, marcaPropia)
   for (const lado of [-1, 1]) {
-    const trazo = caja3d(escena, .06, .8, 4.3, '#14243b')
+    const trazo = caja3d(escena, .06, .8, 4.3, arteTv ? acento : '#14243b')
     trazo.rotation.x = -lado * Math.PI / 5
-    colocar(trazo, -14.60, 7, lado * 1.45, marcaPropia)
+    colocar(trazo, arteTv ? -16.76 : -14.60, arteTv ? 7.5 : 7, lado * 1.45, marcaPropia)
   }
   // Dos aletas de silueta clara distinguen solo al vehículo de esta cámara.
   for (const lado of [-1, 1]) {
-    const perfil = caja3d(escena, 3.2, 12, 4, '#14243b')
-    colocar(perfil, -11.5, 17, lado * 8, marcaPropia)
-    const centro = caja3d(escena, .12, 9, 2.4, '#fffdf0')
-    colocar(centro, -13.2, 17, lado * 8, marcaPropia)
+    if (arteTv) {
+      const aleta = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), equipacion)
+      aleta.scale.set(2.4, 5.7, 2.4)
+      colocar(aleta, -11.5, 16, lado * 9, marcaPropia)
+    } else {
+      const perfil = caja3d(escena, 3.2, 12, 4, '#14243b')
+      colocar(perfil, -11.5, 17, lado * 8, marcaPropia)
+      const centro = caja3d(escena, .12, 9, 2.4, '#fffdf0')
+      colocar(centro, -13.2, 17, lado * 8, marcaPropia)
+    }
   }
   // Alerón trasero ancho: forma propia física, sin superponer gráficos al rival.
-  colocar(caja3d(escena, 2, 3.4, 23, '#14243b'), -14, 11.5, 0, marcaPropia)
+  const aleron = colocar(caja3d(escena, 2, 3.4, 23, '#14243b'), -14, 11.5, 0, marcaPropia)
+  if (arteTv) aleron.material = pintura
   colocar(caja3d(escena, .16, 1.8, 20, '#fffdf0'), -15.1, 11.5, 0, marcaPropia)
   marcaPropia.visible = false
   g.add(marcaPropia)
@@ -536,10 +679,49 @@ function crearKart(escena, color, identidad = 0) {
   return g
 }
 
+// Composición exclusivamente local a cada cámara de TV. La restauración protege las otras vistas.
+function despejarVista(propio, rivales, cajas, camara, distancia, longitud) {
+  const ocultos = []
+  if (!propio) return ocultos
+  const volumen = { x: [-18, 19], y: [0, 35], z: [-14, 14] }
+  const silueta = cajaEnPantalla(propio, camara, volumen)
+  const solapa = caja => silueta && !silueta.fuera && caja && !caja.fuera &&
+    silueta.izquierda < caja.derecha && caja.izquierda < silueta.derecha &&
+    silueta.abajo < caja.arriba && caja.abajo < silueta.arriba
+  const ocultar = objeto => {
+    if (!objeto?.visible) return
+    objeto.visible = false
+    ocultos.push(objeto)
+  }
+  for (const rival of rivales) if (solapa(cajaEnPantalla(rival, camara, volumen))) {
+    ocultar(rival)
+    ocultar(rival.userData.sombra)
+  }
+  const ojo = new THREE.Vector3(), objeto = new THREE.Vector3()
+  const profundidadPropia = propio.getWorldPosition(ojo).applyMatrix4(camara.matrixWorldInverse).z
+  for (const caja of cajas) {
+    const avance = (caja.userData.distancia - distancia % longitud + longitud) % longitud
+    const pasoHacePoco = avance > longitud - Math.min(130, longitud / 3)
+    const profundidad = caja.getWorldPosition(objeto).applyMatrix4(camara.matrixWorldInverse).z
+    const tapa = profundidad > profundidadPropia - 5 && solapa(cajaEnPantalla(caja, camara, { x: [-7,7], y: [-7,7], z: [-7,7] }))
+    if (pasoHacePoco || tapa) ocultar(caja)
+  }
+  return ocultos
+}
+
+// Los buffers de instancias tienen un ciclo de vida distinto al de geometría y material.
+function liberarInstancias(raiz) {
+  raiz.traverse(objeto => {
+    if (objeto.isInstancedMesh) objeto.dispose()
+  })
+}
+
 // Una escena y un contexto; cada vista recibe su propia cámara y región del lienzo.
 function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
-  const escena = crearEscena(contenedor, calidad, { fov: 48, fondo: '#a0d9df', alPerder })
-  escena.scene.fog = new THREE.Fog('#a0d9df', 1000, 1800)
+  const cielo = movil ? '#a0d9df' : '#83c7f1'
+  const escena = crearEscena(contenedor, calidad, { fov: 48, fondo: cielo, alPerder })
+  escena.scene.fog = new THREE.Fog(cielo, movil ? 1000 : 380, movil ? 1800 : 1450)
+  const reducirTv = !movil && globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const renderer = escena.renderer
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, movil ? .75 : 1))
   renderer.info.autoReset = false
@@ -550,6 +732,7 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
   const karts = new Map()
   const camaras = new Map()
   const peligros = []
+  let formasPeligro
   let grupoCircuito
   let circuitoId
   let estado
@@ -560,6 +743,11 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
   let desdeFps = 0
   let dtActual = .016
   let ahoraActual = 0
+
+  function retirar(grupo) {
+    liberarInstancias(grupo)
+    quitarGrupo(escena, grupo)
+  }
 
   function camaraDe(id, ancho, alto) {
     const kart = estado.clasificacion.find(c => c.id === id)
@@ -623,15 +811,20 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
       if (!camara) continue
       ajustarPortico(camara, grupoCircuito, [karts.get(vista.id)].filter(Boolean))
       const propio = karts.get(vista.id)
+      const rivales = [...karts.values()].filter(k => k !== propio)
+      const ocultos = movil ? [] : despejarVista(propio, rivales, grupoCircuito.userData.animados, camara,
+        interpolador.leer(vista.id, ahoraActual).distancia, estado.circuito.longitud)
       for (const [id, kart] of karts) {
         kart.userData.marcaPropia.visible = id === vista.id
         kart.userData.insigniaPropia.visible = false
       }
-      if (propio) propio.userData.insigniaPropia.visible = insigniaLibre(propio, [...karts.values()].filter(k => k !== propio), camara)
+      if (propio) propio.userData.insigniaPropia.visible = insigniaLibre(propio, rivales.filter(k => k.visible), camara)
       renderer.setViewport(izquierda, tamanoLogico.y - arriba - alto, ancho, alto)
       renderer.setScissor(x0, tamanoLogico.y - y1, x1 - x0, y1 - y0)
       renderer.clear(true, true, true)
-      renderizar(mundo, camara)
+      try { renderizar(mundo, camara) } finally {
+        for (const objeto of ocultos) objeto.visible = true
+      }
       dibujadas++
       dibujados.push(vista.id)
       marcas.push({ id: vista.id, placa: Boolean(propio?.userData.marcaPropia.visible),
@@ -643,6 +836,7 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
     escena.canvas.dataset.jugadores = JSON.stringify(dibujados)
     escena.canvas.dataset.marcas = JSON.stringify(marcas)
     escena.canvas.dataset.llamadas = String(renderer.info.render.calls)
+    if (!movil) escena.canvas.dataset.triangulos = String(renderer.info.render.triangles)
     contador++
     if (!desdeFps) desdeFps = ahoraActual
     if (ahoraActual - desdeFps >= 1000) {
@@ -659,7 +853,7 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
     ahoraActual = ahora
     if (!estado) return
     const tiempo = ahora / 1000
-    for (const cubo of grupoCircuito?.userData.animados ?? []) {
+    for (const cubo of reducirTv ? [] : grupoCircuito?.userData.animados ?? []) {
       cubo.rotation.y = tiempo * 2
       cubo.position.y = 12 + Math.sin(tiempo * 3) * 2
     }
@@ -674,6 +868,7 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
       malla.userData.sombra.rotation.z = -p.angulo
       malla.userData.sombra.scale.set(kart.aire ? 20 : 18, kart.aire ? 12 : 11, 1)
       malla.userData.escudo.visible = Boolean(kart.escudo)
+      if (malla.userData.turbo) malla.userData.turbo.visible = Boolean(kart.turbo)
     }
     estado.peligros.forEach((p, i) => {
       const malla = peligros[i]
@@ -693,24 +888,25 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
       if (grupoCircuito) {
         for (const pieza of grupoCircuito.userData.travesanos ?? []) pieza.material.dispose()
         grupoCircuito.getObjectByName('terreno-festival')?.material.dispose()
-        quitarGrupo(escena, grupoCircuito)
+        grupoCircuito.getObjectByName('nubes-costa')?.material.dispose()
+        retirar(grupoCircuito)
       }
-      grupoCircuito = construirCircuito(escena, nuevo.circuito, posicion)
+      grupoCircuito = construirCircuito(escena, nuevo.circuito, posicion, !movil)
       escena.scene.add(grupoCircuito)
       interpolador.entradas.clear()
     }
     const ids = new Set(nuevo.clasificacion.map(k => k.id))
     for (const [id, malla] of karts) {
       if (ids.has(id)) continue
-      quitarGrupo(escena, malla.userData.sombra)
-      quitarGrupo(escena, malla)
+      retirar(malla.userData.sombra)
+      retirar(malla)
       karts.delete(id)
       camaras.delete(id)
     }
     const ahora = performance.now()
     for (const kart of nuevo.clasificacion) {
       if (!karts.has(kart.id)) {
-        const malla = crearKart(escena, kart.color || '#ffffff', kart.plaza ?? 0)
+        const malla = crearKart(escena, kart.color || '#ffffff', kart.plaza ?? 0, !movil)
         malla.userData.jugadorId = kart.id
         karts.set(kart.id, malla)
         escena.scene.add(malla.userData.sombra, malla)
@@ -718,7 +914,18 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
       interpolador.fijar(kart.id, { distancia: kart.distancia, lateral: kart.lateral }, ahora)
     }
     while (peligros.length < nuevo.peligros.length) {
-      const malla = new THREE.Mesh(new THREE.SphereGeometry(6, 8, 6), escena.material('#ffffff'))
+      let malla
+      if (movil) malla = new THREE.Mesh(new THREE.SphereGeometry(6, 8, 6), escena.material('#ffffff'))
+      else {
+        // El pool de TV conserva las dos siluetas y comparte sus geometrías entre objetos.
+        formasPeligro ??= [new THREE.TorusGeometry(5.1, 1.8, 6, 10, Math.PI * 1.35), new THREE.IcosahedronGeometry(6, 1)]
+        const banana = new THREE.Mesh(formasPeligro[0], escena.material('#ffdc3b', { emisivo: '#8b4e08' }))
+        banana.name = 'platano'
+        const nieve = new THREE.Mesh(formasPeligro[1], escena.material('#e4faff', { emisivo: '#3061a2' }))
+        nieve.name = 'bola-de-nieve'
+        malla = new THREE.Group()
+        malla.add(banana, nieve)
+      }
       malla.position.y = 6
       escena.scene.add(malla)
       peligros.push(malla)
@@ -727,8 +934,13 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
       malla.visible = i < nuevo.peligros.length
       if (!malla.visible) return
       const platano = nuevo.peligros[i].tipo === 'platano'
-      malla.material = escena.material(platano ? '#ffd95b' : '#f2fbff')
-      malla.scale.set(platano ? 1.3 : 1, platano ? .6 : 1, platano ? 1.3 : 1)
+      if (movil) {
+        malla.material = escena.material(platano ? '#ffd95b' : '#f2fbff')
+        malla.scale.set(platano ? 1.3 : 1, platano ? .6 : 1, platano ? 1.3 : 1)
+      } else {
+        malla.children[0].visible = platano
+        malla.children[1].visible = !platano
+      }
     })
     estado = nuevo
   }
@@ -736,7 +948,11 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
   return {
     actualizar,
     vistas(nuevas) { vistas = nuevas },
-    desmontar() { renderer.render = renderizar; escena.liberar() },
+    desmontar() {
+      renderer.render = renderizar
+      liberarInstancias(escena.scene)
+      escena.liberar()
+    },
   }
 }
 

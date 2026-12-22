@@ -137,3 +137,11 @@
 .app-karts .karts-fila .karts-nombre { flex-basis: 7em; }
 .app-karts .karts-multiranking { display: grid; align-content: center; padding: .5rem; border: 2px solid #9deee8; border-radius: .45rem; background: #102335; }
 .app-karts .karts-multiclasificacion { margin: 0; padding: 0; list-style: none; color: #fff; font-size: clamp(1rem, 2.1vh, 1.45rem); line-height: 1.5; }
+
+/* Rótulos TV a 1080p: texto fuera del rectángulo de conducción. */
+.app-karts:not(.karts-demo) :is(.karts-multificha, .karts-multicpu, .karts-reloj, .karts-fila, .karts-posiciones, .karts-rotulo) {
+  font-size: clamp(1rem, 2.8vh, 2.15rem);
+}
+.app-karts:not(.karts-demo) .karts-vuelta { font-size: inherit; }
+.app-karts:not(.karts-demo) .v3d-calidad { font-size: clamp(1rem, 2.8vh, 2.15rem); }
+.app-karts:not(.karts-demo) .karts-leyenda { font-size: clamp(1rem, 2.8vh, 2.15rem); }

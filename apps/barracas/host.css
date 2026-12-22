@@ -264,6 +264,8 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   border-radius: inherit;
 }
@@ -387,3 +389,104 @@
   color: #ffea81;
   text-decoration: underline;
 }
+
+/* Fiesta de noche: iluminación, toldos y colores comunes a las tres casetas de juego. */
+.app-barracas:not(.barracas-demo) .barracas-3d {
+  --noche: #171633;
+  --laton: #ffce68;
+  --toldo: repeating-linear-gradient(105deg, #ed495a 0 1.8vw, #fff0c8 1.8vw 3.6vw);
+  padding: .85vh .95vw;
+  gap: .75vh;
+  background: radial-gradient(ellipse at 50% 0, #523167, var(--noche) 77%);
+  border: .22vh solid #b16a53;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-cabecera {
+  padding: .3vh .35vw 1.2vh;
+  background: radial-gradient(circle, #fff8ae 15%, #fa984b 23%, #f86b3930 39%, transparent 58%) 0 100% / 1.48vw 1.2vh repeat-x;
+  text-shadow: 0 .1em .2em #120823;
+}
+.app-barracas .barracas-3d .barracas-marca { font-size: 4.3vh; }
+.app-barracas:not(.barracas-demo) .barracas-3d :is(.barracas-cartel,.barracas-cuenta,.barracas-boton,.barracas-visitantes,.barracas-visita) {
+  font-size: 2.92vh;
+  line-height: 1.06;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-rotulo {
+  color: #fff3cc; font-size: 3.45vh; font-weight: 850;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-calidad {
+  color: #fff1bd; background: #211737; opacity: 1; border-color: #b9796b;
+}
+.app-barracas .barracas-3d .barracas-feria .barracas-posters { transform: none; }
+.app-barracas .barracas-3d .barracas-feria { min-height: 50vh; }
+.app-barracas .barracas-3d .barracas-poster {
+  padding: .4vh .24vw .94vh;
+  background: linear-gradient(160deg,#572852ed,#1c1943f7);
+  border: .2vh solid #e99962;
+  border-top: 1.1vh solid #f25360;
+  box-shadow: inset 0 0 0 .23vh #331634, 0 .45vh #0d0e25;
+}
+.app-barracas .barracas-3d .barracas-tombola .barracas-posters {
+  grid-template-columns: repeat(6,minmax(0,1fr)); gap: .45vw;
+}
+.app-barracas .barracas-3d .barracas-tombola .barracas-poster {
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.app-barracas .barracas-3d .barracas-estante3d { height: 21.5vh; margin-top: .6vh; }
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-tombola .barracas-cuenta { color: #ffdb79; }
+.app-barracas .barracas-3d .barracas-visitantes { margin: .8vh 0 .2vh; }
+.app-barracas .barracas-3d .barracas-puestos { gap: .62vw; }
+.app-barracas .barracas-3d .barracas-puestos .barracas-puesto {
+  border: .32vh solid var(--tono);
+  border-radius: 1.35vh;
+  padding: 0 .12vw 1.1vh;
+  gap: .65vh;
+  color: white;
+  /* El tablero WebGL está en el lienzo común detrás de este panel. */
+  background: transparent;
+  box-shadow: inset 0 0 0 .23vh #ffd9927a;
+}
+.app-barracas .barracas-3d .barracas-puesto::before {
+  content: ''; width: 100%; height: 3.8vh; background: var(--toldo);
+  border-radius: 1vh 1vh .3vh .3vh; border-bottom: .35vh solid var(--laton);
+}
+.app-barracas .barracas-3d .barracas-puesto .barracas-jugador {
+  font-size: 3.35vh; color: white; text-shadow: 0 .1em .2em #0b0813; line-height: 1.1;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-tablero3d {
+  width: min(100%, 41vh); border-radius: 1.1vh; background: transparent;
+}
+.app-barracas .barracas-3d .barracas-puestos .barracas-cuenta {
+  color: #ffecad; font-variant-numeric: tabular-nums; white-space: normal;
+}
+
+/* Caseta mecánica y mapa de agujeros separados, ambos de tamaño TV. */
+.app-barracas .barracas-3d .barracas-carrera { grid-template-columns: minmax(0,1fr) 30%; gap: .7vw; }
+.app-barracas .barracas-3d .barracas-agujeros {
+  padding: .8vh .5vw; color: #fff0b8; background: #352345;
+  border: .23vh solid var(--laton); border-radius: 1.2vh;
+  font-size: 3.6vh; text-align: center;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-agujeros .barracas-tablero {
+  width: 100%; margin-top: .6vh;
+}
+.app-barracas .barracas-3d .barracas-caseta-titulo {
+  background: linear-gradient(#771435aa,#5d1134f5),var(--toldo);
+  border-color: var(--laton); text-shadow: 0 .12em .12em #200f18;
+}
+.app-barracas .barracas-3d .barracas-calles[data-plazas] { padding-block: .4vh 3.25vh; gap: .18vh; }
+.app-barracas .barracas-3d .barracas-carrera .barracas-calle { grid-template-columns: 19% minmax(0,1fr) 22%; }
+.app-barracas .barracas-3d .barracas-carrera .barracas-avance { height: 89%; margin-inline: .5vw; }
+.app-barracas .barracas-3d .barracas-calle .barracas-jugador {
+  border-bottom: .48vh solid var(--acento-calle);
+  padding-bottom: .2vh;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-carrera .barracas-cuenta { font-size: 3.5vh; }
+
+/* El tablero de agujeros es cuadrado y crecía con el ancho: empujaba la caseta fuera del plató con 5 jugadores. */
+.app-barracas .barracas-3d .barracas-carrera { grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.app-barracas .barracas-3d .barracas-carrera > * { min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-agujeros { display: flex; flex-direction: column; align-items: center; }
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-agujeros > .barracas-tablero { flex: 1; min-height: 0; width: 100%; height: auto; }
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-carrera .barracas-jugador { font-size: 3vh; white-space: nowrap; }

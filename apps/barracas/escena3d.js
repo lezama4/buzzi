@@ -14,7 +14,7 @@ const COLORES_BOMBILLA = ['#ff6b6b', '#ffd166', '#6bf0a8', '#6bc7ff', '#d28bff']
 const COLORES_JUGADOR = ['#fa826a', '#8dd8f5', '#ffcf70', '#a8eab9', '#d2adff']
 const COLOR_CASETA = { globos: '#fa826a', diana: '#8dd8f5', camellos: '#ffcf70', tombola: '#ff9ad5' }
 const PIXELES_POR_UNIDAD = 100
-const ELEVACION = 55 * Math.PI / 180
+const ELEVACION = 32 * Math.PI / 180
 
 const lambert = color => new THREE.MeshLambertMaterial({ color })
 const basico = color => new THREE.MeshBasicMaterial({ color })
@@ -92,17 +92,20 @@ function textura(texto, color) {
   lienzo.width = lienzo.height = 64
   const c = lienzo.getContext('2d')
   c.fillStyle = color
-  c.font = 'bold 40px sans-serif'
+  c.font = '900 52px sans-serif'
   c.textAlign = 'center'
   c.textBaseline = 'middle'
-  c.fillText(texto, 32, 34)
-  return new THREE.CanvasTexture(lienzo)
+  c.fillText(texto, 32, 34, 56)
+  const mapa = new THREE.CanvasTexture(lienzo)
+  mapa.colorSpace = THREE.SRGBColorSpace
+  return mapa
 }
 
 function numero(cache, texto, color, lado) {
   const clave = texto + color
   if (!cache.has(clave)) cache.set(clave, new THREE.MeshBasicMaterial({ map: textura(texto, color), transparent: true }))
-  return new THREE.Mesh(new THREE.PlaneGeometry(lado, lado), cache.get(clave))
+  if (!cache.has('plano')) cache.set('plano', new THREE.PlaneGeometry(lado, lado))
+  return new THREE.Mesh(cache.get('plano'), cache.get(clave))
 }
 
 // Reparto decorativo fijo (nada de azar: no afecta al juego y las pruebas lo prohíben).
@@ -110,8 +113,118 @@ const repartir = n => (Math.sin(n * 12.9898) * 43758.5453) % 1 * .5 + .5
 
 function suavizar(dt, velocidad = 3) { return 1 - Math.exp(-dt * velocidad) }
 
+// Una geometría por lote estático. El movimiento de la carrera sigue fuera del lote.
+function loteFeria(padre, geometria, piezas, luz = false) {
+  const conjunto = new THREE.InstancedMesh(geometria, luz ? basico('#ffffff') : lambert('#ffffff'), piezas.length)
+  const forma = new THREE.Object3D()
+  const color = new THREE.Color()
+  piezas.forEach(([tono,x,y,z,w,h,d,giro = 0], i) => {
+    forma.position.set(x,y,z)
+    forma.scale.set(w,h,d)
+    forma.rotation.z = giro
+    forma.updateMatrix()
+    conjunto.setMatrixAt(i, forma.matrix)
+    conjunto.setColorAt(i, color.set(tono))
+  })
+  padre.add(conjunto)
+  return conjunto
+}
+
+const MARFIL = '#fff1c7'
+const CEREZA = '#e1484e'
+const TINTA = '#182343'
+const DORADO = '#ffcb52'
+
+// Una caja bajo cada premio, en el mismo orden horizontal que las tarjetas HTML.
+function escaparate(motor, estado, el) {
+  const escena = new THREE.Scene()
+  escena.background = new THREE.Color('#212045')
+  escena.add(new THREE.HemisphereLight('#fff8e4', '#95699f', 2.15))
+  const sol = new THREE.DirectionalLight('#fff6de', 2.1)
+  sol.position.set(-5, 6, 4)
+  escena.add(sol)
+  const n = estado.premios.length
+  const ancho = Math.max(1,n)*2.5
+  const camara = new THREE.OrthographicCamera(-ancho/2, ancho/2, 1.16, -1.16, .1, 100)
+  camara.position.set(0, 3.3, 10)
+  camara.lookAt(0, 1, 0)
+  const baldas = [[TINTA,0,.1,0,ancho,.2,2],[DORADO,0,.12,1,ancho,.05,.05]]
+  const luces = []
+  const lazos = []
+  const cubo = new THREE.BoxGeometry()
+  const premios = estado.premios.map((_, i) => {
+    const x = (i - (n-1)/2)*2.5
+    const fondo = i%2 ? '#0d5962' : '#53316a'
+    baldas.push([fondo,x,1,-1,2.44,2.5,.1],[DORADO,x-1.23,1,-.9,.05,2.6,.1])
+    const grupo = new THREE.Group()
+    const tono = ['#ff4e62','#32bec7','#ffab33','#be6ef9','#45bd71','#ff729f'][i%6]
+    const formas = [[tono,0,0,0,1.22,.84,1.04],[tono,0,.44,0,1.32,.19,1.14],
+      [MARFIL,0,.06,0,.23,.96,1.15],[MARFIL,0,.06,0,1.34,.96,.16]]
+    loteFeria(grupo, cubo, formas)
+    grupo.position.set(x,.67,0)
+    escena.add(grupo)
+    for (const lado of [-1,1]) {
+      lazos.push([DORADO,x+lado*.205,1.37,0,.155,.33,.2,-lado*1.03])
+      lazos.push(['#c64b48',x+lado*.211,1.37,.1,.079,.218,.14,-lado*1.03])
+    }
+    lazos.push([MARFIL,x,1.29,.17,.13,.13,.15])
+    for (let j=-2;j<=2;j++) {
+      const px = x+j*.48
+      luces.push([MARFIL,px,.075,1.04,.083,.083,.083])
+      luces.push([j%2 ? DORADO : MARFIL,px,1.97-.15*Math.abs(j),-.72,.11,.11,.11])
+    }
+    return grupo
+  })
+  loteFeria(escena, cubo, baldas)
+  loteFeria(escena, new THREE.SphereGeometry(1,8,5), lazos)
+  loteFeria(escena, new THREE.SphereGeometry(1,6,3), luces, true)
+  return { el, escena, camara, actualizar() {}, tick(dt,t) {
+    premios.forEach((g,i) => { g.rotation.y = (i%2 ? .3 : -.3) + (motor.quieto ? 0 : .12*Math.sin(t+i)) })
+  } }
+}
+
+// El mismo mapa para todas las dianas. El giro ya llega en coordenadas de pantalla.
+function caraDiana(disp, calidad) {
+  const lienzo = document.createElement('canvas')
+  const lado = calidad.pixeles < 1 ? 512 : 1024
+  lienzo.width = lienzo.height = lado
+  const ctx = lienzo.getContext('2d')
+  ctx.translate(lado/2, lado/2)
+  ctx.scale(lado/2,lado/2)
+  const paso = Math.PI*2/disp.sectores.length
+  const disco = (r,color,desde=0,hasta=Math.PI*2) => {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.moveTo(0,0)
+    ctx.arc(0,0,r,desde,hasta)
+    ctx.fill()
+  }
+  disco(1,DORADO)
+  disco(.975,TINTA)
+  disp.sectores.forEach((valor,i) => {
+    const a = disp.giro + i*paso
+    const color = i%2 ? MARFIL : '#13233a'
+    const banda = i%2 ? CEREZA : '#079977'
+    for (const [radio,tono] of [[.93,banda],[.84,color],[.57,banda],[.48,color]]) disco(radio,tono,a,a+paso+.0008)
+    ctx.fillStyle = i%2 ? TINTA : MARFIL
+    ctx.save()
+    ctx.scale(.001,.001)
+    ctx.font = '900 263px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(valor, 704*Math.cos(a+paso/2), 704*Math.sin(a+paso/2), 290)
+    ctx.restore()
+  })
+  disco(.15,'#13a682')
+  disco(.08,'#f64050')
+  const mapa = new THREE.CanvasTexture(lienzo)
+  mapa.colorSpace = THREE.SRGBColorSpace
+  return new THREE.MeshBasicMaterial({ map: mapa })
+}
+
 // ───────────── Recinto ferial nocturno (feria, tómbola, tickets, premios) ─────────────
 function crearRecinto(motor, estado, el) {
+  if (estado.etapa === 'tombola') return escaparate(motor, estado, el)
   const q = motor.ajustes
   const escena = new THREE.Scene()
   escena.background = new THREE.Color(NOCHE)
@@ -203,32 +316,11 @@ function crearRecinto(motor, estado, el) {
   escena.add(new THREE.Points(cielo, new THREE.PointsMaterial({ color: '#fff4d0', size: .14 })))
 
   // Estantería de premios para la tómbola.
-  const estante = new THREE.Group()
-  if (estado.etapa === 'tombola') {
-    casetas.visible = false
-    estante.position.z = 2
-    const regalos = estado.premios ?? []
-    for (let fila = 0; fila < 3; fila++) estante.add(caja(8, .15, 1.2, lambert('#6b4a3a'), 0, .9 + fila * 1.25, 0))
-    estante.add(caja(.2, 4, 1.2, lambert('#6b4a3a'), -4, 2, 0), caja(.2, 4, 1.2, lambert('#6b4a3a'), 4, 2, 0),
-      caja(8, 4, .1, lambert('#3b3560'), 0, 2, -.6))
-    regalos.forEach((_, i) => {
-      const fila = Math.floor(i / 4)
-      const x = -2.7 + (i % 4) * 1.8
-      const color = COLORES_JUGADOR[i % 5]
-      const regalo = new THREE.Group()
-      regalo.position.set(x, 1.3 + (2 - Math.min(fila, 2)) * 1.25, 0)
-      regalo.add(caja(.9, .75, .75, lambert(color)), caja(.94, .12, .79, lambert('#fff2d6'), 0, 0, 0),
-        caja(.12, .79, .79, lambert('#fff2d6')))
-      estante.add(regalo)
-    })
-    escena.add(estante)
-  }
-
   // Confeti para la entrega de premios.
   let confeti
   const trozos = 120
   const tr = Array.from({ length: trozos }, (_, i) => new THREE.Vector3((repartir(i) - .5) * 18, repartir(i + 300) * 9, -1 + repartir(i + 600) * 9))
-  if (estado.etapa === 'celebracion') {
+  if (estado.etapa === 'celebracion' && !motor.quieto) {
     confeti = new THREE.InstancedMesh(new THREE.BoxGeometry(.14, .02, .09), basico('#ffffff'), trozos)
     tr.forEach((_, i) => confeti.setColorAt(i, COLORES_BOMBILLA[i % 5]))
     escena.add(confeti)
@@ -249,19 +341,17 @@ function crearRecinto(motor, estado, el) {
         const x = posX(Math.max(0, lista.findIndex(({ id }) => id === seleccion)))
         objetivo.pos.set(x, 3.3, 10.6)
         objetivo.mira.set(x, 1.9, 0)
-      } else if (estado.etapa === 'tombola') {
-        objetivo.pos.set(0, 2.6, 8.4)
-        objetivo.mira.set(0, 2.1, 2)
       } else {
         objetivo.pos.set(Math.sin(t * .18) * 3, 3.4, 11.5)
         objetivo.mira.set(Math.sin(t * .18) * 1.5, 2, 0)
       }
-      const k = primera ? 1 : suavizar(dt, 2.6)
+      const k = primera || motor.quieto ? 1 : suavizar(dt, 2.6)
       primera = false
       posicion.lerp(objetivo.pos, k)
       mira.lerp(objetivo.mira, k)
       camara.position.copy(posicion)
       camara.lookAt(mira)
+      if (motor.quieto) return
       lucesFeria.tick(t)
       lucesNoria.tick(t + 2)
       noria.rotation.z = t * .12
@@ -270,7 +360,7 @@ function crearRecinto(motor, estado, el) {
         cabina.position.set(Math.cos(a) * 4, Math.sin(a) * 4 - .4, 0)
         cabina.rotation.z = -noria.rotation.z
       })
-      estante.children.forEach((hijo, i) => { if (hijo.children.length) hijo.rotation.y = Math.sin(t * .8 + i) * .25 })
+
       if (confeti) {
         tr.forEach((p, i) => {
           p.y -= dt * 1.4
@@ -299,52 +389,41 @@ function crearDardos(motor, huecos, estado) {
   const tableros = new Map()
   const luces = []
 
-  const construirDiana = grupo => {
-    const w = Math.PI * 2 / disp.sectores.length
-    disp.sectores.forEach((valor, i) => {
-      // El servidor mide los ángulos con y hacia abajo; en 3D el eje y sube, así que se invierte el sentido.
-      const desde = -(disp.giro + (i + 1) * w)
-      const par = i % 2 === 0
-      const sector = new THREE.Mesh(new THREE.CircleGeometry(.93, 8, desde, w), basico(par ? '#253c5c' : '#f5e5c1'))
-      const premio = par ? '#3f987c' : '#c65868'
-      const aro1 = new THREE.Mesh(new THREE.RingGeometry(.48, .57, 8, 1, desde, w), basico(premio))
-      const aro2 = new THREE.Mesh(new THREE.RingGeometry(.84, .93, 8, 1, desde, w), basico(premio))
-      aro1.position.z = aro2.position.z = .01
-      const cifra = numero(cache, String(valor), par ? '#fff1db' : '#102236', .2)
-      const medio = desde + w / 2
-      cifra.position.set(Math.cos(medio) * .7, Math.sin(medio) * .7, .02)
-      grupo.add(sector, aro1, aro2, cifra)
-    })
-    const bull = new THREE.Mesh(new THREE.CircleGeometry(.15, 16), basico('#3e9877'))
-    const centro = new THREE.Mesh(new THREE.CircleGeometry(.08, 16), basico('#ef8280'))
-    bull.position.z = .02
-    centro.position.z = .03
-    grupo.add(bull, centro)
-  }
+  const disco = disp.tipo === 'diana' ? new THREE.CircleGeometry(1, 64) : null
+  const caratula = disco ? caraDiana(disp, q) : null
+  const formaGlobo = disco ? null : new THREE.SphereGeometry(1, 10, 7)
+  const tonos = new Map()
 
   const globos = new Map()
   const construirGlobos = (grupo, jugadorId) => {
     for (const g of disp.globos) {
-      const cuerpo = new THREE.Mesh(new THREE.SphereGeometry(g.radio, 12, 8), lambert(COLORES_JUGADOR[g.puntos / 10 - 1]))
-      cuerpo.scale.set(1, 1.15, .7)
+      if (!tonos.has(g.puntos)) tonos.set(g.puntos, new THREE.MeshPhongMaterial({
+        color: ['#ff577d','#59cdff','#ffbf22'][g.puntos/10-1], shininess: 42, specular: '#a29bb4',
+      }))
+      const cuerpo = new THREE.Mesh(formaGlobo, tonos.get(g.puntos))
+      cuerpo.scale.set(g.radio, 1.15*g.radio, .7*g.radio)
       cuerpo.position.set(g.x, -g.y, .08)
-      const cifra = numero(cache, String(g.puntos), '#142139', g.radio * 1.3)
-      cifra.position.set(0, 0, g.radio * 1.06)
+      const cifra = numero(cache, String(g.puntos), '#142139', 2.06)
+      cifra.position.set(0, 0, 1.09)
       cuerpo.add(cifra)
       const cuerda = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(g.x, -g.y - g.radio * 1.15, .08), new THREE.Vector3(g.x, -g.y - g.radio * 1.15 - .24, .08)]), hilo)
       grupo.add(cuerpo, cuerda)
-      globos.set(jugadorId + g.id, { cuerpo, cuerda, estallaA: 0, roto: false })
+      globos.set(jugadorId + g.id, { cuerpo, cuerda, radio: g.radio, estallaA: 0, roto: false })
     }
   }
 
   estado.jugadores.forEach((jugador, i) => {
     const grupo = new THREE.Group()
     grupo.position.x = i * SEPARACION
-    grupo.add(caja(4.6, 4.6, .05, lambert('#2a1d44'), 0, 0, -.05))
-    if (disp.tipo === 'diana') construirDiana(grupo)
+    grupo.add(caja(4.6, 4.6, .05, lambert('#152543'), 0, 0, -.05))
+    if (disco) grupo.add(new THREE.Mesh(disco, caratula))
     else construirGlobos(grupo, jugador.id)
-    const aro = Array.from({ length: 26 }, (_, k) => new THREE.Vector3(Math.cos(k / 26 * 6.2832) * 1.18, Math.sin(k / 26 * 6.2832) * 1.18, .05))
+    const aro = Array.from({ length: 32 }, (_, k) => {
+      const t = k*Math.PI/16
+      const r = disco ? 1.065 : 1.04/Math.max(Math.abs(Math.cos(t)), Math.abs(Math.sin(t)))
+      return new THREE.Vector3(Math.cos(t)*r, Math.sin(t)*r, .025)
+    })
     const hilera = bombillas(aro, q.bombillas)
     grupo.add(hilera.malla)
     luces.push(hilera)
@@ -385,7 +464,7 @@ function crearDardos(motor, huecos, estado) {
         if (!t) continue
         const tiro = jugador.ultimo
         // En la primera instantánea (p. ej. al reconectar) el dardo aparece ya clavado.
-        const primera = t.disparo === undefined
+        const primera = motor.quieto || t.disparo === undefined
         if (tiro?.disparo !== t.disparo && tiro && tiro.x !== null) {
           const dardo = nuevoDardo()
           const destino = new THREE.Vector3(t.grupo.position.x + tiro.x, -tiro.y, .02)
@@ -408,7 +487,7 @@ function crearDardos(motor, huecos, estado) {
     },
     tick(dt, t) {
       ahora = t
-      for (const hilera of luces) hilera.tick(t)
+      if (!motor.quieto) for (const hilera of luces) hilera.tick(t)
       for (const tab of tableros.values()) {
         for (const v of tab.vuelos) {
           const u = Math.min(1, (t - v.desde) / DURACION)
@@ -427,7 +506,7 @@ function crearDardos(motor, huecos, estado) {
         const fase = g.estallaA < 0 ? 2 : (t - g.estallaA) / .12
         if (fase < 0) continue
         g.cuerpo.visible = g.cuerda.visible = fase < 1 && fase >= 0
-        if (fase < 1) g.cuerpo.scale.set(1 + fase * .45, 1.15 + fase * .45, .7)
+        if (fase < 1) g.cuerpo.scale.set(1 + fase * .45, 1.15 + fase * .45, .7).multiplyScalar(g.radio)
       }
     },
   }
@@ -435,55 +514,42 @@ function crearDardos(motor, huecos, estado) {
 
 // ───────────── Camellos: carriles 3D alineados con las filas HTML ─────────────
 // Figura de madera pintada para la carrera; la decoración de la feria no usa este modelo.
-function dromedarioCarrera(color) {
+function dromedarioCarrera(color, moldes) {
   const grupo = new THREE.Group()
-  const pintura = lambert(color)
-  const sombraPintura = lambert(new THREE.Color(color).multiplyScalar(.7))
-  const oscuro = lambert('#354052')
-  const metal = lambert('#c7ad79')
-  function ovalo(nombre, x, y, z, rx, ry, rz, material) {
-    const pieza = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), material)
-    pieza.name = nombre
-    pieza.position.set(x, y, z)
-    pieza.scale.set(rx, ry, rz)
-    grupo.add(pieza)
-    return pieza
+  const oscuro = '#261a3d'
+  const piel = '#f2b16e'
+  // Cuerpo ocre, silla y penacho del color del jugador. La cara mira hacia la meta.
+  const volumenes = [
+    [piel,-.08,.61,0,.465,.26,.23],
+    [color,-.08,.7,0,.395,.27,.25],
+    [color,-.12,.889,0,.213,.23,.197],
+    [piel,.342,.818,0,.127,.393,.116,-.42],
+    [piel,.516,1.094,0,.203,.144,.139],
+    ['#ffda9d',.698,1.035,0,.183,.095,.118,-.09],
+    [color,.505,1.213,0,.174,.059,.145],
+    [color,.442,1.272,0,.072,.118,.074,.54],
+    [DORADO,.431,.735,.12,.064,.067,.058],
+  ]
+  for (const z of [-1,1]) {
+    volumenes.push([piel,.39,1.2,z*.084,.054,.1,.047,.45],
+      [MARFIL,.565,1.136,z*.124,.063,.065,.037],
+      [oscuro,.582,1.149,z*.152,.035,.046,.023],
+      [oscuro,.796,1.065,z*.074,.029,.017,.024])
   }
-  ovalo('cuerpo', -.08, .62, 0, .44, .25, .22, pintura)
-  ovalo('joroba', -.12, .88, 0, .19, .23, .18, pintura)
-  const cuello = new THREE.Mesh(new THREE.CylinderGeometry(.085, .13, .52, 10), pintura)
-  cuello.name = 'cuello'
-  cuello.position.set(.37, .85, 0)
-  cuello.rotation.z = -.35
-  grupo.add(cuello)
-  ovalo('cabeza', .51, 1.11, 0, .18, .13, .13, pintura)
-  ovalo('hocico', .70, 1.07, 0, .19, .09, .11, pintura)
-  for (const z of [-.08, .08]) {
-    ovalo('oreja', .46, 1.23, z, .05, .09, .04, pintura)
-    ovalo('ojo', .54, 1.13, z * 1.6, .025, .028, .016, oscuro)
-  }
-  const cola = caja(.045, .30, .045, sombraPintura, -.49, .57, 0)
-  cola.rotation.z = -.38
-  grupo.add(cola)
-  const manta = caja(.27, .035, .30, metal, -.10, .79, 0)
-  manta.name = 'manta-mecanica'
-  grupo.add(manta)
-  // El patín y la sombra dejan claro que es una figura mecánica sobre su guía.
-  const guia = caja(.82, .055, .14, metal, -.05, .06, 0)
-  guia.name = 'patin'
-  grupo.add(guia)
-  const sombra = new THREE.Mesh(new THREE.CircleGeometry(.46, 24),
-    new THREE.MeshBasicMaterial({ color: '#1b1420', transparent: true, opacity: .35, depthWrite: false }))
-  sombra.name = 'sombra'
-  sombra.rotation.x = -Math.PI / 2
-  sombra.position.set(-.05, .015, 0)
-  sombra.scale.set(1, .40, 1)
-  grupo.add(sombra)
-  const piernas = [[.19, .10], [.19, -.10], [-.31, .10], [-.31, -.10]].map(([x, z]) => {
+  loteFeria(grupo, moldes.esfera, volumenes)
+  loteFeria(grupo, moldes.cubo, [
+    [oscuro,-.49,.549,0,.05,.32,.045,-.38],
+    [color,-.12,.618,0,.56,.331,.503],
+    [MARFIL,-.12,.48,0,.57,.047,.519],
+    [DORADO,-.12,.648,.261,.162,.162,.04,Math.PI/4],
+    [color,.36,.867,0,.249,.075,.27,-.37],
+    [oscuro,.728,1,.112,.13,.018,.024,.125],
+    [DORADO,-.05,.06,0,.87,.067,.16],
+  ])
+  const piernas = [[.19,.10],[.19,-.10],[-.31,.10],[-.31,-.10]].map(([x,z]) => {
     const pivote = new THREE.Group()
-    pivote.name = 'pierna-articulada'
-    pivote.position.set(x, .48, z)
-    pivote.add(caja(.095, .37, .095, sombraPintura, 0, -.18, 0), caja(.14, .075, .13, oscuro, .025, -.36, 0))
+    pivote.position.set(x,.48,z)
+    loteFeria(pivote, moldes.cubo, [[piel,0,-.18,0,.093,.37,.09],[oscuro,.025,-.36,0,.16,.085,.131]])
     grupo.add(pivote)
     return pivote
   })
@@ -504,9 +570,7 @@ function crearCamellos(motor, calles, estado, zona) {
   const camara = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 200)
   camara.position.set(0, 50 * Math.sin(ELEVACION), 50 * Math.cos(ELEVACION))
   camara.lookAt(0, 0, 0)
-  const luz = new THREE.Group()
-  escena.add(luz)
-  const fondo = caja(1, .12, 1, lambert('#513626'))
+  const fondo = caja(1, .12, 1, lambert('#251d3c'))
   fondo.name = 'fondo-caseta-camellos'
   escena.add(fondo)
   const geometriaBombilla = new THREE.SphereGeometry(.052, 8, 6)
@@ -526,8 +590,10 @@ function crearCamellos(motor, calles, estado, zona) {
     caja(1, .012, .012, vetaOscura, 0, .085, .216),
   ]
   mostrador.add(baseMostrador, frenteMostrador, ...vetas)
+  const moldes = { esfera: new THREE.SphereGeometry(1, 9, 6), cubo: new THREE.BoxGeometry() }
+  const colores = estado.jugadores.map((j, i) => calles.get(j.id)?.color || COLORES_JUGADOR[i%5])
   const bolas = estado.jugadores.map((_, i) => {
-    const bola = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), lambert(COLORES_JUGADOR[i % 5]))
+    const bola = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 6), lambert(colores[i]))
     bola.name = 'bola-mostrador'
     mostrador.add(bola)
     return bola
@@ -545,7 +611,7 @@ function crearCamellos(motor, calles, estado, zona) {
 
   const carriles = estado.jugadores.map((jugador, i) => {
     const marco = caja(1, .32, 1, lambert('#78472b'))
-    const suelo = caja(1, .06, 1, lambert(i % 2 ? '#8a6a48' : '#9c7a52'))
+    const suelo = caja(1, .06, 1, lambert(i % 2 ? '#286979' : '#337e84'))
     const guia = caja(1, .035, .045, lambert('#3d3140'))
     guia.name = 'guia-mecanica'
     const referencias = [0, 1, 2].map(() => caja(.025, .02, 1, lambert('#f5dfb3')))
@@ -555,7 +621,7 @@ function crearCamellos(motor, calles, estado, zona) {
     const posterior = caja(1, .11, .08, borde)
     posterior.name = 'marco-relieve-posterior'
     const laterales = [0, 1].map(() => caja(.09, .16, 1, madera))
-    const { grupo, piernas } = dromedarioCarrera(COLORES_JUGADOR[i % 5])
+    const { grupo, piernas } = dromedarioCarrera(colores[i], moldes)
     const bombillas = Array.from({ length: 5 }, () => {
       const bombilla = new THREE.Mesh(geometriaBombilla, materialBombilla)
       bombilla.name = 'luz-camellos'
@@ -628,10 +694,12 @@ function crearCamellos(motor, calles, estado, zona) {
       c.bombillas.forEach((bombilla, indice) => {
         bombilla.position.set(izq + (der - izq) * (.08 + indice * .21), .12, c.zfila + alto * .45)
       })
-      c.escala = Math.min(1.4, Math.max(.45, pista.height * 1.1 / PIXELES_POR_UNIDAD / .8))
+      // Se limita también por ancho para que queden salida y meta aunque solo corran dos.
+      const altura = Math.min(2.12, pista.height / PIXELES_POR_UNIDAD / 1.2)
+      c.escala = Math.min(altura * 1.12, (der - izq) * .31)
       // El camello es alto: se retrasa un poco para que su cuerpo quede en el centro de la fila.
-      c.z = c.zfila + .55 * c.escala * .84 * Math.cos(ELEVACION) / Math.sin(ELEVACION) + .02
-      c.grupo.scale.set(c.escala, c.escala * .84, c.escala * .60)
+      c.z = c.zfila + .69 * altura * Math.cos(ELEVACION) / Math.sin(ELEVACION) + .02
+      c.grupo.scale.set(c.escala, altura, altura * .75)
     }
   }
   let datos = estado
@@ -643,12 +711,12 @@ function crearCamellos(motor, calles, estado, zona) {
       for (const [indice, c] of carriles.entries()) {
         if (c.izq === undefined) continue
         const jugador = datos.jugadores.find(({ id }) => id === c.id)
-        bolas[indice].position.z = jugador?.rodando ? -.06 + .08 * Math.sin(t * 8) : 0
+        bolas[indice].position.z = jugador?.rodando && !motor.quieto ? -.06 + .08 * Math.sin(t * 8) : 0
         const avance = Math.max(0, Math.min(1, (jugador?.pasos ?? 0) / datos.disposicion.meta))
         const inicio = c.izq + .55 * c.escala
-        const final = Math.max(inicio, c.der - .86 * c.escala)
+        const final = Math.max(inicio, c.der - .92 * c.escala)
         const objetivo = inicio + (final - inicio) * avance
-        c.x = c.x === undefined ? objetivo : c.x + (objetivo - c.x) * suavizar(dt, 4)
+        c.x = motor.quieto || c.x === undefined ? objetivo : c.x + (objetivo - c.x) * suavizar(dt, 4)
         c.mueve = Math.abs(objetivo - c.x) > .01
         c.grupo.position.set(c.x, 0, c.z)
         const paso = c.mueve ? Math.sin(t * 12) * .6 : 0
@@ -674,7 +742,8 @@ export function crearMotor(plato, calidad, alFallar) {
   lienzo.className = 'barracas-lienzo3d'
   lienzo.setAttribute('aria-hidden', 'true')
   plato.prepend(lienzo)
-  const ajustar = () => renderer.setSize(plato.clientWidth, plato.clientHeight)
+  // El tamaño en pantalla lo manda el CSS: con medidas fijas, el lienzo se saldría al volver a medir la escena.
+  const ajustar = () => renderer.setSize(plato.clientWidth, plato.clientHeight, false)
   ajustar()
   const observador = new ResizeObserver(ajustar)
   observador.observe(plato)
@@ -691,8 +760,10 @@ export function crearMotor(plato, calidad, alFallar) {
   let ultimo = performance.now()
   let marco
   let cuadros = 0
+  const reducir = window.matchMedia?.('(prefers-reduced-motion: reduce)')
   const motor = {
     plato, ajustes, zonaCamellos: null,
+    get quieto() { return Boolean(reducir?.matches) },
     cuadros: () => cuadros,
     limpiar() {
       for (const escena of new Set(escenas)) liberar(escena)
