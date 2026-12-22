@@ -253,3 +253,8 @@ El mando no cambia: sigue sin animaciones continuas.
 - **El presentador explica cada juego en voz alta y la partida lo espera**: la tele envía `ACCION.NARRANDO { activo }`; con todos listos y el presentador hablando no se empieza. «Saltar» y la barra espaciadora no esperan. Sin voz local en español o en silencio no hay espera y, si falta la voz, la tele lo avisa en el pie.
 - **Música**: `temaPara()` decide qué suena en cada pantalla; volumen 0,32 y 0,07 mientras habla el presentador (constantes arriba de `musica.js`).
 - **Efectos** (`efectos.js`): `PROPIOS` da a cada juego su versión de lo que manda el servidor («acierto», «fallo»…) y `efectosDelCambio` hace sonar lo que cambia en la tele. Un sonido nunca cuenta nada que la tele no enseñe ya. Un juego nuevo suena sin hacer nada (gente que contesta, votar, resultado y últimos 3 s); si pide silencio, se añade a `CALLADOS`.
+
+## 17. Presentador vivo y carátulas (2026-12-22)
+
+- **Presentador** (`core/cliente/host/personaje.js`): el mismo micrófono por piezas. Mueve la boca mientras suena la voz o, si solo hay globo, lo que se tarda en leerlo. Cinco caras (`normal`, `contento`, `guasa`, `sorpresa`, `pena`): las manda el servidor en `cara` según lo que cuenta, o salen de la animación. Callado, hace un gesto cada 9 s. Con `prefers-reduced-motion` no gesticula.
+- **Carátulas** (`core/cliente/host/caratulas.js`): un SVG propio por juego del menú. Un juego nuevo sin dibujo enseña su icono; `test/unit/personaje.test.js` pide uno para cada app.
