@@ -3,6 +3,7 @@ import JuegoBase from '../../core/compartido/JuegoBase.js'
 import { normalizarAccion } from '../../core/entrada/acciones.js'
 import { acumularTrazos } from '../../core/entrada/dibujo.js'
 import { repartirEquipos } from './equipos.js'
+import { vecesDe } from '../../core/compartido/veces.js'
 
 const CORTINILLA_MS = 2500
 const RULETA_MS = 6000
@@ -13,8 +14,9 @@ const modoDeJuego = cantidad => cantidad === 1 ? 'reto' : cantidad === 2 ? 'duel
 // La rápida juega unos pocos minijuegos al azar para no pasar de ~10 minutos (decisión de Koldo).
 export const MINIJUEGOS_RAPIDA = 10
 
-// Elige al azar los de la rápida, primero los que no salieron la última vez.
-export function sortearRapida(juegos, aleatorio, ultima = []) {
+// Elige al azar los de la rápida, primero los que no salieron la última vez. Un juego que se repite gasta
+// varias de las partidas de la rápida: así no se alarga por muchos favoritos que haya.
+export function sortearRapida(juegos, aleatorio, ultima = [], veces = () => 1) {
   const ultimaRapida = new Set(ultima)
   const barajar = lista => {
     const copia = [...lista]
@@ -28,9 +30,16 @@ export function sortearRapida(juegos, aleatorio, ultima = []) {
   }
   const nuevos = barajar(juegos.filter(({ meta }) => !ultimaRapida.has(meta.id)))
   const repetidos = barajar(juegos.filter(({ meta }) => ultimaRapida.has(meta.id)))
-  const elegidos = [...nuevos, ...repetidos].slice(0, MINIJUEGOS_RAPIDA)
+  const elegidos = new Map()
+  let quedan = MINIJUEGOS_RAPIDA
+  for (const juego of [...nuevos, ...repetidos]) {
+    if (!quedan) break
+    const partidas = Math.min(quedan, veces(juego.meta.id))
+    elegidos.set(juego, partidas)
+    quedan -= partidas
+  }
   // Se juegan en el orden de la lista de la rápida, para que el ritmo de la noche no cambie.
-  return juegos.filter(juego => elegidos.includes(juego))
+  return juegos.filter(juego => elegidos.has(juego)).flatMap(juego => Array(elegidos.get(juego)).fill(juego))
 }
 
 export default class Partida extends JuegoBase {
@@ -43,6 +52,7 @@ export default class Partida extends JuegoBase {
     Object.assign(this, { sala, registro, partidaRapida, ahora, aleatorio, notificar, eventoHost, eventoJugador })
     this.secuencia = []
     this.indice = -1
+    this.repeticiones = []
     // Minijuegos ya explicados esta noche: en la memoria de la sesión, que sobrevive a la partida y al reinicio.
     const memoria = ctx.memoria ?? new Map()
     if (!memoria.has('minijuegos')) memoria.set('minijuegos', new Set())
@@ -70,6 +80,7 @@ export default class Partida extends JuegoBase {
 
   get fase() { return this.sala.fase }
   get actual() { return this.secuencia[this.indice] }
+  get repeticion() { return this.repeticiones[this.indice] ?? null }
   get final() { return this.indice === this.secuencia.length - 1 }
 
   // Por dónde va la partida, para el comentarista del núcleo. Con el último marcador ya no queda nada por jugar.
@@ -131,6 +142,7 @@ export default class Partida extends JuegoBase {
         id: this.actual.meta.id, meta: this.actual.meta, numero: this.indice + 1,
         sorteo: this.sorteo, cooperativo: this.cooperativo, equipos: this.clasificacionEquipos(),
         total: this.secuencia.length, rondaFinal: this.dobles, bomba: this.bomba,
+        repeticion: this.repeticion,
         prueba: this.ronda?.prueba ?? false, yaJugado: this.corta,
         entendidos: [...this.entendidos], estado: this.ronda === ronda ? estado ?? {} : {},
       } : null,
@@ -238,7 +250,8 @@ export default class Partida extends JuegoBase {
     })
   }
 
-  static planificar(registro, partidaRapida, cantidad, datos, numCpu, contenido) {
+  // `guardadas`: cuántas partidas se juegan de cada minijuego ({ id: n }).
+  static planificar(registro, partidaRapida, cantidad, datos, numCpu, contenido, guardadas) {
     const compatibles = this.elegirMinijuegos(registro, partidaRapida, cantidad, datos, numCpu)
     const avisos = []
     const juegos = compatibles.filter(({ meta, Clase }) => {
@@ -255,21 +268,35 @@ export default class Partida extends JuegoBase {
       ? agotados.find(({ motivo }) => motivo)?.motivo ??
         'Ya no quedan cosas nuevas en: ' + agotados.map(({ nombre }) => nombre).join(', ') + '. Elige otro minijuego.'
       : null
-    return { modo: modoDeJuego(cantidad), juegos: error ? [] : juegos, avisos, error }
+    // Con poco contenido nuevo se juega menos veces, nunca con cosas repetidas.
+    const veces = Object.fromEntries(juegos.map(({ meta, Clase }) => {
+      const restante = meta.usa_contenido === false ? null : contenido?.restanteMinijuego?.(meta.id) ?? null
+      const alcanza = restante === null ? Infinity : Math.max(1, Math.floor(restante / (Clase?.elementosPorPartida ?? 1)))
+      return [meta.id, Math.min(vecesDe(guardadas, meta.id), alcanza)]
+    }))
+    return { modo: modoDeJuego(cantidad), juegos: error ? [] : juegos, avisos, error, veces }
   }
 
   empezar(datos) {
     const conectados = this.sala.jugadores.filter(({ conectado }) => conectado)
     const numCpu = conectados.filter(j => j.cpu).length
-    const plan = Partida.planificar(this.registro, this.partidaRapida, conectados.length, datos, numCpu, this.ctx.contenido)
+    const plan = Partida.planificar(this.registro, this.partidaRapida, conectados.length, datos, numCpu, this.ctx.contenido,
+      this.ctx.recuerdos?.leer('vecesMinijuegos'))
     if (!plan.juegos.length) return
-    this.secuencia = plan.juegos
+    const veces = id => plan.veces[id] ?? 1
+    this.secuencia = plan.juegos.flatMap(juego => Array(veces(juego.meta.id)).fill(juego))
     if (datos?.modo === 'rapida') {
       // La última rápida se guarda en el directorio de datos para no repetirla la noche siguiente.
       const ultima = this.ctx.recuerdos?.leer('ultimaRapida') ?? []
-      this.secuencia = sortearRapida(plan.juegos, this.aleatorio ?? (() => 0), Array.isArray(ultima) ? ultima : [])
-      this.ctx.recuerdos?.guardar('ultimaRapida', this.secuencia.map(({ meta }) => meta.id))
+      this.secuencia = sortearRapida(plan.juegos, this.aleatorio ?? (() => 0), Array.isArray(ultima) ? ultima : [], veces)
+      this.ctx.recuerdos?.guardar('ultimaRapida', [...new Set(this.secuencia.map(({ meta }) => meta.id))])
     }
+    // Qué partida es de las seguidas del mismo juego. Una lista que trae el juego escrito dos veces no cuenta.
+    this.repeticiones = this.secuencia.map(({ meta }, indice) => {
+      const primera = this.secuencia.findIndex(otro => otro.meta.id === meta.id)
+      const total = this.secuencia.filter(otro => otro.meta.id === meta.id).length
+      return veces(meta.id) > 1 && total > 1 ? { vez: indice - primera + 1, de: total } : null
+    })
     this.modo = plan.modo
     this.numJugadores = conectados.length
     this.porEquipos = datos.porEquipos === true
@@ -326,6 +353,8 @@ export default class Partida extends JuegoBase {
     // Se anuncia una sola vez, ya con la cortinilla pasada (así no tapa el saludo inicial).
     if (this.dobles && !this.anunciadoDobles) this.ctx.presentador?.('puntos-dobles', { prioridad: 'alta' })
     if (this.dobles) this.anunciadoDobles = true
+    // Repetir el juego que se acaba de jugar no necesita otra explicación: directos a por la revancha.
+    if (this.repeticion?.vez > 1) return this.jugar()
     this.cambiarFase(FASE.EXPLICACION)
   }
 

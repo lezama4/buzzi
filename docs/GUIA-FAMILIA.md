@@ -57,6 +57,10 @@ al final hay podio. **La última ronda vale puntos dobles.**
 - **Elegir minijuegos**: salen fichas con dibujo en cuatro grupos (Rápidos,
   Pulso y oído, Dibujar y mirar, Risas en familia). Se marcan en la tele con el
   ratón o con las flechas e Intro. «Marcar estos» marca el grupo entero.
+- **Cuántas partidas de cada uno**: cada ficha lleva un botón **×1**. Púlsalo
+  para jugar ese minijuego hasta 5 veces seguidas (con el teclado, ponte en la
+  ficha y pulsa un número del 1 al 5). Se queda guardado para otras noches y
+  vale también en la partida rápida, que sigue siendo de 10 partidas en total.
 - Se puede jugar **por equipos** y activar **«La bomba»**, una sorpresa final.
 
 Los minijuegos están explicados uno a uno en el apartado 3.

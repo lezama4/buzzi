@@ -6,6 +6,7 @@ import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 import { crearVoz } from './voz.js'
 import { crearMusica, temaPara } from './musica.js'
 import { caratulaDe } from './caratulas.js'
+import { vecesDe, VECES_MAXIMO } from '/core/compartido/veces.js'
 import { dibujoDe, moverEnRejilla, repartirEnGrupos } from './fichas.js'
 import { crearPersonaje } from './personaje.js'
 import { crearEfectos, efectoEn, efectosDelCambio, hayPrisa } from './efectos.js'
@@ -245,7 +246,19 @@ function pintarFichas(juegos, seleccionados) {
         const propio = dibujoDe(id)
         if (propio) dibujo.innerHTML = propio
         else dibujo.append(nodo('span', 'icono-app', icono))
-        ficha.append(entrada, dibujo, nodo('strong', '', nombre))
+        const veces = nodo('button', 'ficha-veces')
+        veces.type = 'button'
+        veces.dataset.minijuego = id
+        veces.dataset.nombre = nombre
+        // Cada pulsación suma una partida y tras la última vuelve a una. Con el teclado: del 1 al 5 sobre la ficha.
+        veces.addEventListener('click', evento => {
+          evento.preventDefault()
+          ponerVeces(id, Number(veces.dataset.veces) % VECES_MAXIMO + 1)
+          entrada.focus()
+        })
+        // Fuera del recorrido de las flechas: iría metiéndose entre ficha y ficha.
+        veces.tabIndex = -1
+        ficha.append(entrada, dibujo, veces, nodo('strong', '', nombre))
         return ficha
       }))
       return panel
@@ -262,7 +275,17 @@ function pintarFichas(juegos, seleccionados) {
     if (!grupos.some(({ id }) => id === grupoAbierto)) grupoAbierto = grupos[0]?.id
   }
   for (const entrada of lista.querySelectorAll('input')) entrada.checked = seleccionados.includes(entrada.value)
+  for (const boton of lista.querySelectorAll('.ficha-veces')) {
+    const veces = vecesDe(estado.planBuzzi?.veces, boton.dataset.minijuego)
+    boton.dataset.veces = veces
+    boton.textContent = '×' + veces
+    boton.setAttribute('aria-label', `${boton.dataset.nombre}: ${veces === 1 ? 'una partida' : veces + ' partidas'}. Cambiar`)
+  }
   abrirGrupo(grupoAbierto)
+}
+
+function ponerVeces(minijuego, veces) {
+  enviarAccion(ACCION.OPCIONES_APP, { minijuego, veces })
 }
 
 function abrirGrupo(id) {
@@ -275,8 +298,10 @@ function abrirGrupo(id) {
     const marcados = lista.querySelectorAll(`[data-grupo="${grupo}"] input:checked`).length
     pestana.lastElementChild.textContent = marcados || ''
   }
-  const total = seleccionadas(lista).length
-  el('cuenta-minijuegos').textContent = total === 1 ? '1 elegido' : total + ' elegidos'
+  const elegidos = seleccionadas(lista)
+  const partidas = elegidos.reduce((suma, juego) => suma + vecesDe(estado?.planBuzzi?.veces, juego), 0)
+  el('cuenta-minijuegos').textContent = (elegidos.length === 1 ? '1 juego' : elegidos.length + ' juegos') +
+    ' · ' + (partidas === 1 ? '1 partida' : partidas + ' partidas')
   const entradas = [...lista.querySelectorAll(`[data-grupo="${id}"] input`)]
   el('grupo-entero').textContent = entradas.every(({ checked }) => checked) ? 'Quitar estos' : 'Marcar estos'
 }
@@ -376,10 +401,15 @@ function crearEditorCpu() {
 
 function navegarPreparacion(evento) {
   const activo = document.activeElement
+  if (/^[1-9]$/.test(evento.key) && Number(evento.key) <= VECES_MAXIMO && el('lista-minijuegos').contains(activo)) {
+    evento.preventDefault()
+    ponerVeces(activo.value, Number(evento.key))
+    return true
+  }
   const flecha = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[evento.key]
   if (flecha && !(activo.matches('select') && ['ArrowDown', 'ArrowUp'].includes(evento.key))) {
     const controles = [...vistas[FASE.PREPARAR].querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), summary')]
-      .filter(control => control.getClientRects().length)
+      .filter(control => control.getClientRects().length && control.tabIndex >= 0)
     if (!controles.length) return false
     const ficha = navegarFichas(evento.key, activo)
     if (ficha) {
@@ -764,7 +794,8 @@ function cambiarVista(juego) {
   for (const [fase, seccion] of Object.entries(vistas)) seccion.hidden = fase !== escena
   plato.dataset.fase = escena
   el('ayuda-teclado').textContent = [FASE.MENU, FASE.PREPARAR].includes(escena)
-    ? 'Usa las flechas y pulsa Intro para elegir.'
+    ? escena === FASE.PREPARAR && estado.app?.id === 'buzzi'
+      ? 'Flechas e Intro para elegir. Del 1 al 5: partidas.' : 'Usa las flechas y pulsa Intro para elegir.'
     : 'Pulsa la barra espaciadora para avanzar.'
   ponerMusica()
   const titulo = juego?.meta.nombre
@@ -786,7 +817,7 @@ function cambiarVista(juego) {
       if (juego.sorteo) pintarEquipos(el('ruleta-equipos'), juego.equipos, estado.jugadores, true)
       el('icono-cortinilla').textContent = juego.meta.icono ?? ''
       el('titulo-cortinilla').textContent = juego.sorteo ? 'Ruleta de equipos' : titulo
-      el('numero-ronda').textContent = `Ronda ${juego.numero} de ${juego.total}${juego.rondaFinal ? ' · Final: puntos dobles' : ''}`
+      el('numero-ronda').textContent = `Ronda ${juego.numero} de ${juego.total}${juego.repeticion ? ` · Partida ${juego.repeticion.vez} de ${juego.repeticion.de}` : ''}${juego.rondaFinal ? ' · Final: puntos dobles' : ''}`
       break
     case FASE.EXPLICACION: {
       const minijuego = estado.fase === FASE.JUGANDO ? juego : null
