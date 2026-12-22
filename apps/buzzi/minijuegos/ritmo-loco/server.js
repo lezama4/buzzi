@@ -1,5 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO, NIVEL } from '../../../../core/compartido/eventos.js'
+import { VENTAJA } from '../../ventaja.js'
 
 const GOLPES = [4, 5, 6] // Cada ronda, un ritmo más largo.
 const CORTA_MS = 300
@@ -136,12 +137,12 @@ export default class RitmoLoco extends JuegoBase {
   }
 
   cerrarRonda(ahora) {
-    this.resultados = this.ctx.jugadores().map(({ id, nivel }) => {
+    this.resultados = this.ctx.jugadores().map(({ id, nivel, asistido }) => {
       const toques = this.toques.get(id) ?? []
       const marcas = toques.map(t => Math.round(t - toques[0]))
       // Cada pausa se mide entre dos llegadas: el vaivén de la red de ese móvil se perdona.
       const jitter = Math.min(JITTER_MAX_MS, this.ctx.latencia?.(id)?.jitter ?? 0)
-      const tolerancia = jitter + (nivel === NIVEL.NINO ? TOLERANCIA_NINO_MS : 0)
+      const tolerancia = jitter + (asistido ? VENTAJA.RITMO_MS : nivel === NIVEL.NINO ? TOLERANCIA_NINO_MS : 0)
       const acierto = toques.length > 1 ? precision(this.pausas, marcas, tolerancia) : 0
       this.ctx.sumarPuntos(id, acierto, 'Ritmo repetido')
       return { jugadorId: id, marcas, precision: acierto, puntos: this.ctx.opciones.prueba ? 0 : acierto * this.multiplicador }

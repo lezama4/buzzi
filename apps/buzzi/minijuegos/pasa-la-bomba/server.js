@@ -1,5 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { esAsistido, VENTAJA } from '../../ventaja.js'
 
 const COLORES = ['Azul', 'Naranja', 'Verde', 'Amarillo']
 const INACTIVIDAD_MS = 6000
@@ -33,7 +34,7 @@ export default class PasaLaBomba extends JuegoBase {
       const vecinas = this.vecinas()
       this.estrella = vecinas[Math.floor(this.ctx.aleatorio() * vecinas.length)]
       this.desde = ahora
-      this.hastaInactividad = ahora + INACTIVIDAD_MS
+      this.hastaInactividad = ahora + INACTIVIDAD_MS + (esAsistido(this.ctx, this.titular) ? VENTAJA.RESPUESTA_MS : 0)
       this.turnoCpuActual = null
       if (this.ronda > 1) this.ctx.eventoHost('atril', { jugadorId: this.titular, efecto: 'saltar' })
       this.ctx.actualizar()

@@ -1,8 +1,10 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { tiempoQueCuenta } from '../../ventaja.js'
 
 const ESCUCHA_MS = 14000
 const RESPUESTA_MS = 3200
+const repeticionEn = ms => Math.min(2, Math.floor(ms / 4500))
 
 export default class QueSuena extends JuegoBase {
   static elementosPorPartida = 3
@@ -39,7 +41,7 @@ export default class QueSuena extends JuegoBase {
       if (this.ronda === this.total) return this.ctx.terminar()
       return this.siguiente(ahora)
     }
-    const repeticion = Math.min(2, Math.floor((ahora - this.inicio) / 4500))
+    const repeticion = repeticionEn(ahora - this.inicio)
     if (!this.revelado && repeticion !== this.repeticion) {
       this.repeticion = repeticion
       this.ctx.actualizar()
@@ -60,7 +62,7 @@ export default class QueSuena extends JuegoBase {
     if (!activos.some(j => j.id === id)) return
     this.respuestas.add(id)
     if (this.opciones[input.valor] === this.sonido.respuesta) {
-      this.ctx.sumarPuntos(id, 100 - 20 * this.repeticion, 'Sonido reconocido')
+      this.ctx.sumarPuntos(id, 100 - 20 * repeticionEn(tiempoQueCuenta(this.ctx, id, t - this.inicio)), 'Sonido reconocido')
     }
     if (activos.every(j => this.respuestas.has(j.id))) this.revelar(t)
     else this.ctx.actualizar()

@@ -1,5 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { VENTAJA } from '../../ventaja.js'
 
 const ETIQUETAS = ['Azul', 'Naranja', 'Verde', 'Amarillo']
 const PASO_MS = 850
@@ -32,7 +33,9 @@ export default class SimonDice extends JuegoBase {
       if (ahora >= this.hasta) {
         this.fase = 'responder'
         this.desde = ahora
-        this.hasta = ahora + RESPUESTA_MS
+        // Con Atxitxe en la mesa hay más tiempo; si todos acaban antes, no se espera.
+        const asistido = this.ctx.jugadores().some(({ asistido, conectado }) => asistido && conectado)
+        this.hasta = ahora + RESPUESTA_MS + (asistido ? VENTAJA.RESPUESTA_MS : 0)
         this.color = null
       } else {
         const pasado = ahora - this.desde

@@ -1,5 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { puestoQueCobra } from '../../ventaja.js'
 
 const CAJAS = 3
 const TIEMPO_CAJA_MS = 20000
@@ -82,7 +83,7 @@ export default class CajaFuerte extends JuegoBase {
     cerradura.abierta = true
     cerradura.giro = 0
     cerradura.puesto = ++this.abiertas
-    const base = PUNTOS_PUESTO[cerradura.puesto - 1] ?? PUNTOS_PUESTO.at(-1)
+    const base = PUNTOS_PUESTO[puestoQueCobra(this.ctx, jugadorId, cerradura.puesto) - 1] ?? PUNTOS_PUESTO.at(-1)
     cerradura.puntos = this.ctx.opciones.prueba ? 0 : base * this.multiplicador
     this.ctx.sumarPuntos(jugadorId, base, 'Abrió la caja fuerte')
     this.ctx.eventoHost('sonido', { nombre: 'acierto' })

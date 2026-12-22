@@ -1,5 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { esAsistido, VENTAJA } from '../../ventaja.js'
 
 const RONDAS = 3
 const PREPARACION_MS = 3000
@@ -60,7 +61,7 @@ export default class InflaElGlobo extends JuegoBase {
     if (input?.tipo === INPUT.PULSAR) {
       if (t - globo.ultimoToque < ENTRE_TOQUES_MS) return
       globo.ultimoToque = t
-      this.inflar(jugadorId, globo, AIRE_TOQUE)
+      this.inflar(jugadorId, globo, AIRE_TOQUE * (esAsistido(this.ctx, jugadorId) ? VENTAJA.AIRE : 1))
       this.ctx.actualizar()
     } else if (input?.tipo === INPUT.LANZAR && Number.isFinite(input.intensidad)) {
       // El móvil solo envía cuánto se sopla (0..1): el audio nunca sale de él.

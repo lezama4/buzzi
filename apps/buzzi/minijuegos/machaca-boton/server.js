@@ -1,11 +1,10 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { VENTAJA } from '../../ventaja.js'
 
 const CUENTA_MS = 1500
 const VENTANA_MS = 8000
 const ENTRE_TOQUES_MS = 85
-// Decisión de Koldo: en los juegos de apretar rápido, el perfil asistido (Atxitxe) lleva ventaja.
-const VALOR_TOQUE_ASISTIDO = 2
 const RITMO_CPU = { facil: [490, 690], normal: [350, 490], dificil: [230, 350] }
 
 export default class MachacaBoton extends JuegoBase {
@@ -49,7 +48,7 @@ export default class MachacaBoton extends JuegoBase {
         t - (this.ultimos.get(id) ?? -Infinity) < ENTRE_TOQUES_MS) return
     const jugador = this.ctx.jugadores().find(jugador => jugador.id === id && jugador.conectado)
     if (!jugador) return
-    const valor = jugador.asistido ? VALOR_TOQUE_ASISTIDO : 1
+    const valor = jugador.asistido ? VENTAJA.TOQUE : 1
     this.ultimos.set(id, t)
     this.toques.set(id, (this.toques.get(id) ?? 0) + valor)
     this.ctx.sumarPuntos(id, valor, 'Toque a tiempo')

@@ -1,5 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { tiempoQueCuenta } from '../../ventaja.js'
 
 const DURACION = 20000
 const DESCANSO = 3000
@@ -54,7 +55,7 @@ export default class QueEsEsto extends JuegoBase {
         input?.tipo !== INPUT.COLOR || !Number.isInteger(input.valor) || input.valor < 0 || input.valor > 3 ||
         this.respuestas.has(id) || !this.ctx.jugadores().some(j => j.id === id && j.conectado)) return
     const acierto = this.elemento.opciones[input.valor] === this.elemento.respuesta
-    const puntos = acierto ? Math.max(20, 100 - Math.floor((t - this.inicio) / 2000) * 10) : 0
+    const puntos = acierto ? Math.max(20, 100 - Math.floor(tiempoQueCuenta(this.ctx, id, t - this.inicio) / 2000) * 10) : 0
     this.respuestas.set(id, { jugadorId: id, acierto, puntos })
     if (puntos) this.ctx.sumarPuntos(id, puntos, 'Respuesta acertada')
     if (this.ctx.jugadores().filter(j => j.conectado).every(j => this.respuestas.has(j.id))) this.cerrar(t)

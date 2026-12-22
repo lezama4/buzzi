@@ -1,5 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { VENTAJA } from '../../ventaja.js'
 
 export const TORTITAS = 10
 const TORTITAS_PRUEBA = 3
@@ -40,14 +41,15 @@ export default class TorreDeTortitas extends JuegoBase {
     this.hasta = ahora + PREPARACION_MS
     this.finalizada = false
     this.ultimoTick = ahora
-    this.jugadores = new Map(this.ctx.jugadores().map(({ id }, i) => [id, {
+    this.jugadores = new Map(this.ctx.jugadores().map(({ id, asistido }, i) => [id, {
+      lentitud: asistido ? VENTAJA.VAIVEN : 1,
       torre: [], caidas: 0, sueltas: 0, desde: 0, lado: i % 2 ? 1 : -1, ultima: null, total: 0, perfectas: 0, margenCpu: 0,
     }]))
   }
 
   vaiven(jugador) {
     const avance = this.tortitas > 1 ? jugador.sueltas / (this.tortitas - 1) : 0
-    return VAIVEN_MS[0] + (VAIVEN_MS[1] - VAIVEN_MS[0]) * avance
+    return (VAIVEN_MS[0] + (VAIVEN_MS[1] - VAIVEN_MS[0]) * avance) * jugador.lentitud
   }
 
   // Dónde está la tortita de ese jugador, o null si no tiene ninguna en el aire.
