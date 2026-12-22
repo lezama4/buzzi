@@ -50,12 +50,6 @@ function material(color) {
   return new THREE.MeshStandardMaterial({ color, roughness: .78, metalness: .02 })
 }
 
-function caja(ancho, alto, fondo, color, x = 0, y = 0, z = 0) {
-  const malla = new THREE.Mesh(new THREE.BoxGeometry(ancho, alto, fondo), material(color))
-  malla.position.set(x, y, z)
-  return malla
-}
-
 function plano(ancho, fondo, color, x, y, z, basico = false) {
   const malla = new THREE.Mesh(new THREE.PlaneGeometry(ancho, fondo),
     basico ? new THREE.MeshBasicMaterial({ color }) : material(color))
@@ -80,6 +74,46 @@ function panelRed(a, b, c, d, divisiones, material) {
   return new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(puntos), material)
 }
 
+// Una malla indexada comparte los cruces de los hilos. El marco no se desplaza.
+function redDeFondo(w, alto, fondo, n, materialRed) {
+  const puntos = []
+  const indices = []
+  const columnas = n * 3 + 1
+  for (let fila = 0; fila <= n; fila++) {
+    for (let col = 0; col < columnas; col++) {
+      const i = puntos.length / 3
+      puntos.push(w * (2 * col / (columnas - 1) - 1), alto * fila / n, fondo)
+      if (col) indices.push(i - 1, i)
+      if (fila) indices.push(i - columnas, i)
+    }
+  }
+  const geo = new THREE.BufferGeometry()
+  const pos = new THREE.Float32BufferAttribute(puntos, 3)
+  geo.setAttribute('position', pos)
+  geo.setIndex(indices)
+  const red = new THREE.LineSegments(geo, materialRed)
+  let enTension = false
+  red.actualizar = (ms, impacto) => {
+    const t = ms - LLEGADA_MS - REBOTE_MS * .45
+    const activa = impacto != null && t > 0 && t < 560
+    if (!activa && !enTension) return
+    const pulso = activa ? Math.sin(t / 72) * (1 - t / 560) ** 2 : 0
+    materialRed.opacity = .34 + Math.abs(pulso) * .34
+    for (let i = columnas; i < pos.count - columnas; i++) {
+      if (i % columnas === 0 || i % columnas === columnas - 1) continue
+      const x = puntos[3 * i]
+      const y = puntos[3 * i + 1]
+      const dx = x - (impacto?.x ?? 0)
+      const dy = y - (impacto?.y ?? 0)
+      const tension = pulso * Math.exp(-1.6 * (dx * dx + dy * dy))
+      pos.setXYZ(i, x - dx * tension * .65, y - dy * tension * .65, fondo - 1.55 * tension)
+    }
+    enTension = activa
+    pos.needsUpdate = true
+  }
+  return red
+}
+
 function crearPorteria(calidad) {
   const grupo = new THREE.Group()
   const blanco = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: .36, metalness: .16 })
@@ -98,7 +132,9 @@ function crearPorteria(calidad) {
   const fondo = -2
   const alto = 1.9
   const n = calidad.red
-  grupo.add(panelRed([-w, 0, fondo], [w, 0, fondo], [w, alto, fondo], [-w, alto, fondo], n, red))
+  const malla = redDeFondo(w, alto, fondo, n, red.clone())
+  grupo.add(malla)
+  grupo.actualizarRed = malla.actualizar
   grupo.add(panelRed([-w, ALTO_PORTERIA, 0], [w, ALTO_PORTERIA, 0], [w, alto, fondo], [-w, alto, fondo], n / 2, red))
   grupo.add(panelRed([-w, 0, 0], [-w, 0, fondo], [-w, alto, fondo], [-w, ALTO_PORTERIA, 0], n / 2, red))
   grupo.add(panelRed([w, 0, 0], [w, 0, fondo], [w, alto, fondo], [w, ALTO_PORTERIA, 0], n / 2, red))
@@ -154,15 +190,27 @@ function crearCesped() {
   return grupo
 }
 
+function lote(padre, nombre, lista, geo, mat) {
+  const piezas = new THREE.InstancedMesh(geo, mat, lista.length)
+  piezas.name = nombre
+  const tono = new THREE.Color()
+  lista.forEach(([matriz, color], i) => {
+    piezas.setMatrixAt(i, matriz)
+    piezas.setColorAt(i, tono.setHex(color))
+  })
+  padre.add(piezas)
+}
+
 // Fondo elíptico en perspectiva forzada: dos anillos de grada y una cubierta en vuelo.
 // El frente de la cercha queda sobre la primera fila, no detrás del graderío.
 function crearGradas(calidad) {
   const grupo = new THREE.Group()
   grupo.name = 'fondo-de-la-catedral'
-  const publico = new THREE.Group()
-  grupo.add(publico)
+  const sectores = Array.from({ length: 3 }, () => ({
+    aficion: new THREE.Group(), bufandas: new THREE.Group(), cuerpos: [], caras: [], telas: [],
+  }))
   const azar = crearAzar(1913)
-  const vigas = [], luces = [], camisetas = [], cabezas = []
+  const vigas = [], luces = []
   const forma = new THREE.Object3D()
   const punto = (a, rx, rz, y) => new THREE.Vector3(rx * Math.sin(a), y, 21 - rz * Math.cos(a))
   function unir(lista, p, q, ancho, alto, color) {
@@ -172,17 +220,6 @@ function crearGradas(calidad) {
     forma.updateMatrix()
     lista.push([forma.matrix.clone(), color])
   }
-  function lote(padre, nombre, lista, geo, mat) {
-    const piezas = new THREE.InstancedMesh(geo, mat, lista.length)
-    piezas.name = nombre
-    const tono = new THREE.Color()
-    lista.forEach(([matriz, color], i) => {
-      piezas.setMatrixAt(i, matriz)
-      piezas.setColorAt(i, tono.setHex(color))
-    })
-    padre.add(piezas)
-  }
-
   const paso = Math.PI / 36
   const chapa = [], tintes = []
   const metal = 0xe1e8ed
@@ -236,11 +273,26 @@ function crearGradas(calidad) {
         forma.rotation.set(0, -a, (azar() - .5) * .32)
         forma.scale.set(.19, alta ? .33 : .245, .145)
         forma.updateMatrix()
-        camisetas.push([forma.matrix.clone(), color])
+        const sector = sectores[(i + 16 + fila + j) % sectores.length]
+        sector.cuerpos.push([forma.matrix.clone(), color])
         forma.position.y += alta ? .34 : .26
         forma.scale.set(.109, .129, .11)
         forma.updateMatrix()
-        cabezas.push([forma.matrix.clone(), azar() < .55 ? 0x452a29 : 0xb77b5c])
+        sector.caras.push([forma.matrix.clone(), azar() < .55 ? 0x452a29 : 0xb77b5c])
+        // Bufandas levantadas en distintas filas de la grada.
+        if (alta && j % 3 === 1) {
+          const centro = forma.position.clone()
+          centro.y += .20
+          const lado = new THREE.Vector3(.36 * Math.cos(a), i % 2 ? .06 : -.06, .36 * Math.sin(a))
+          const izq = centro.clone().sub(lado)
+          const der = centro.clone().add(lado)
+          const hombro = forma.position.clone()
+          hombro.y -= .17
+          unir(sector.telas, hombro, izq, .075, .075, color)
+          unir(sector.telas, hombro, der, .075, .075, color)
+          unir(sector.telas, izq, der, .055, .155, 0xfff3da)
+          unir(sector.telas, izq.lerp(centro, .36), der.lerp(centro, .36), .07, .16, 0xe5163d)
+        }
       }
     }
 
@@ -289,9 +341,27 @@ function crearGradas(calidad) {
   grupo.add(cubierta)
   lote(grupo, 'estructura-y-cerchas', vigas, new THREE.BoxGeometry(), new THREE.MeshLambertMaterial())
   lote(grupo, 'luces-de-cornisa', luces, new THREE.BoxGeometry(), new THREE.MeshBasicMaterial())
-  lote(publico, 'aficion', camisetas, new THREE.SphereGeometry(1, 6, 4), new THREE.MeshLambertMaterial())
-  lote(publico, 'cabezas', cabezas, new THREE.SphereGeometry(1, 5, 3), new THREE.MeshLambertMaterial())
-  return { grupo, publico }
+  const esfera = new THREE.SphereGeometry(1, 5, 3)
+  const tela = new THREE.BoxGeometry()
+  const mate = new THREE.MeshLambertMaterial()
+  const vivo = new THREE.MeshBasicMaterial()
+  for (const sector of sectores) {
+    grupo.add(sector.aficion)
+    sector.aficion.add(sector.bufandas)
+    lote(sector.aficion, 'aficion', sector.cuerpos, esfera, mate)
+    lote(sector.aficion, 'cabezas', sector.caras, esfera, mate)
+    lote(sector.bufandas, 'bufandas', sector.telas, tela, vivo)
+  }
+  function animar(ahora, ms, celebra) {
+    sectores.forEach(({ aficion, bufandas }, i) => {
+      const fase = ahora / 480 + i * 2.1
+      const progreso = limitar((ms - LLEGADA_MS - i * 48) / 360, 0, 1)
+      const salto = celebra && progreso < 1 ? Math.sin(Math.PI * progreso) : 0
+      aficion.position.y = .035 * Math.sin(fase) + .21 * salto
+      bufandas.position.y = .065 * Math.sin(fase * 1.3) + .12 * salto
+    })
+  }
+  return { grupo, animar }
 }
 
 function cieloAbierto() {
@@ -308,6 +378,60 @@ function cieloAbierto() {
   return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }))
 }
 
+// Rasgos de juguete hechos en el plató. Los rasgos fijos comparten una llamada de dibujo.
+function crearCabeza(portero, piel) {
+  const cabeza = new THREE.Group()
+  cabeza.name = 'cabeza'
+  cabeza.position.y = 1.81
+  cabeza.rotation.y = portero ? 0 : Math.PI
+  const partes = []
+  const forma = new THREE.Object3D()
+  const pelo = portero ? 0x341e28 : 0x48212a
+  function pieza(color, x, y, z, ancho, alto, fondo, giro = 0) {
+    forma.position.set(x, y, z)
+    forma.scale.set(ancho, alto, fondo)
+    forma.rotation.z = giro
+    forma.updateMatrix()
+    partes.push([forma.matrix.clone(), color])
+  }
+  pieza(piel, 0, 0, 0, .224, .226, .215)
+  pieza(piel, 0, -.046, .035, .209, .176, .18)
+  pieza(0xe98a63, 0, -.043, .209, .034, .024, .026)
+  for (const lado of [-1, 1]) {
+    const x = lado * .083
+    pieza(piel, lado * .213, -.038, -.008, .041, .063, .038)
+    pieza(0xfffaf0, x, 0, .194, .049, .064, .022)
+    pieza(0x171727, x, -.003, .212, .032, .049, .018)
+    pieza(0xffffff, x - .012, .017, .23, .011, .013, .006)
+    pieza(pelo, x, .076, .191, .066, .016, .014, lado * .19)
+    pieza(0xe77b5c, lado * .139, -.068, .155, .04, .019, .01, -lado * .18)
+  }
+  pieza(pelo, 0, .092, -.073, .246, .19, .211)
+  pieza(pelo, 0, .01, -.132, .217, .164, .107)
+  if (portero) {
+    for (let i = 0; i < 9; i++) {
+      const t = i * 2 * Math.PI / 9
+      pieza(i % 2 ? pelo : 0x502d35, .168 * Math.sin(t), .167 + .024 * Math.cos(3 * t),
+        .134 * Math.cos(t), .096, .112, .091)
+    }
+  } else {
+    for (let i = -1; i <= 1; i++) {
+      pieza(i === 0 ? 0x793d31 : 0x5d2f29, .116 * i, .204 + .032 * i, .05,
+        .119, .116, .184, -.54)
+    }
+    pieza(0x843d2b, .048, .202, .14, .197, .071, .078, .36)
+  }
+  lote(cabeza, 'rasgos', partes, new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial())
+  const sonrisa = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), material(0x45182b))
+  const dientes = new THREE.Mesh(new THREE.SphereGeometry(.83, 8, 5), material(0xfffbee))
+  dientes.scale.set(.92, .36, .35)
+  dientes.position.set(0, .35, .89)
+  sonrisa.add(dientes)
+  sonrisa.position.set(0, -.109, .2)
+  cabeza.add(sonrisa)
+  return { cabeza, sonrisa }
+}
+
 // Figura articulada original; las extremidades mantienen longitudes humanas aproximadas.
 function crearMunieco(colorCamiseta, esPortero) {
   const raiz = new THREE.Group()
@@ -315,11 +439,14 @@ function crearMunieco(colorCamiseta, esPortero) {
   cuerpo.scale.setScalar(1.04)
   raiz.add(cuerpo)
   const camiseta = material(new THREE.Color(colorCamiseta))
-  const pantalon = material(esPortero ? 0x253343 : 0xf0f0eb)
-  const piel = material(PIEL)
+  const pantalon = material(esPortero ? 0x12223c : 0x202442)
+  const tono = esPortero ? 0xcf7853 : PIEL
+  const piel = material(tono)
   const media = material(esPortero ? 0x263344 : 0xf8f8f2)
-  const bota = material(0x171c28)
-  const guante = material(0xfff073)
+  const bota = material(esPortero ? 0xffc42c : 0x242034)
+  const guante = material(0xffeb73)
+  const ribete = material(esPortero ? 0x14283b : 0xfff5dc)
+  const bola = new THREE.SphereGeometry(1, 12, 8)
   const cilindro = (nombre, radio1, radio2, largo, mat, y, padre) => {
     const pieza = new THREE.Mesh(new THREE.CylinderGeometry(radio1, radio2, largo, 10), mat)
     pieza.name = nombre
@@ -331,16 +458,18 @@ function crearMunieco(colorCamiseta, esPortero) {
     const cadera = new THREE.Group()
     cadera.position.set(x, .92, 0)
     cuerpo.add(cadera)
-    cilindro('muslo', .105, .085, .42, pantalon, -.20, cadera)
+    cilindro('muslo', .103, .087, .22, piel, -.317, cadera)
+    cilindro('pernera', .125, .115, .28, pantalon, -.129, cadera)
+    cilindro('bajo', .117, .116, .035, camiseta, -.26, cadera)
     const rodilla = new THREE.Group()
     rodilla.name = 'rodilla'
     rodilla.position.y = -.42
     cadera.add(rodilla)
     cilindro('pantorrilla', .08, .055, .39, media, -.19, rodilla)
-    cilindro('vuelta', .084, .081, .045, camiseta, -.068, rodilla)
-    cilindro('tobillo', .065, .061, .044, bota, -.37, rodilla)
-    const pie = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), bota)
-    pie.scale.set(.088, .065, .18)
+    cilindro('vuelta', .084, .081, .056, camiseta, -.052, rodilla)
+    cilindro('tobillo', .065, .061, .044, camiseta, -.37, rodilla)
+    const pie = new THREE.Mesh(bola, bota)
+    pie.scale.set(.097, .067, .198)
     pie.name = 'pie'
     pie.position.set(0, -.435, esPortero ? .07 : -.075)
     rodilla.add(pie)
@@ -348,67 +477,82 @@ function crearMunieco(colorCamiseta, esPortero) {
   }
   const izquierda = pierna(-.13)
   const derecha = pierna(.13)
-  const torso = cilindro('torso', .32, .24, .62, camiseta, 1.22, cuerpo)
-  // La silueta y el dorsal se leen a distancia, sin escudos ni patrocinadores.
+  // Los perfiles de costura evitan el corte recto del cilindro en cuello y cintura.
+  const perfil = [[.244,.87],[.267,.9],[.263,.97],[.247,1],[.292,1.31],
+    [.321,1.45],[.312,1.515],[.258,1.558],[.118,1.6]]
+  const forma = new THREE.LatheGeometry(perfil.map(([r,y]) => new THREE.Vector2(r, y)), 24)
+  const torso = new THREE.Mesh(forma, camiseta)
+  torso.name = 'torso'
   torso.scale.z = .64
-  const ribete = material(esPortero ? 0x14283b : 0xfff5dc)
-  const cuello = cilindro('cuello-camiseta', .115, .145, .044, ribete, 1.596, cuerpo)
-  cuello.scale.z = .82
-  const espalda = esPortero ? -.181 : .184
-  const numero = new THREE.Group()
-  numero.position.set(0, 1.245, espalda)
-  numero.rotation.x = .085
-  const tinta = esPortero ? 0x132339 : 0xfffbef
-  if (esPortero) {
-    numero.add(caja(.055,.29,.012,tinta), caja(.064,.043,.012,tinta,-.04,.12))
-  } else {
-    for (const y of [-.145, .02, .145]) numero.add(caja(.162,.047,.012,tinta,0,y))
-    numero.add(caja(.046,.29,.012,tinta,.063,0), caja(.046,.15,.012,tinta,-.063,.08))
+  cuerpo.add(torso)
+  // Dos franjas en V sobre el pecho, sin emblemas. El dorsal ocupa la otra cara.
+  const frente = esPortero ? 0 : Math.PI
+  const galon = new THREE.LatheGeometry([1.235, 1.292, 1.327, 1.355].map(y =>
+    new THREE.Vector2(.29 + (y - 1.235) * .21, y)), 16, frente - 1.1, 2.2)
+  const vertices = galon.attributes.position
+  for (let i = 0; i < vertices.count; i++) {
+    vertices.setY(i, vertices.getY(i) + Math.abs(vertices.getX(i)) * .45)
   }
+  // De los tres tramos entre anillos se deja vacío el central.
+  galon.setIndex(Array.from(galon.index.array).filter((_, i) => Math.floor(i / 6) % 3 !== 1))
+  const pecho = new THREE.Mesh(galon, ribete)
+  pecho.scale.z = .655
+  cuerpo.add(pecho)
+  const cuello = cilindro('cuello-camiseta', .123, .16, .038, ribete, 1.593, cuerpo)
+  cuello.scale.z = .88
+  const numero = new THREE.Group()
+  numero.position.set(0, 1.237, esPortero ? -.191 : .191)
+  numero.rotation.x = esPortero ? -.095 : .095
+  const tinta = 0xfffcde
+  const trazos = esPortero ? [[0,0,.056,.29],[-.04,.12,.064,.043]]
+    : [[0,.145,.166,.043],[0,.008,.166,.043],[0,-.145,.166,.043],
+      [.065,0,.044,.29],[-.065,.08,.044,.15]]
+  const dorsal = []
+  for (const [x,y,w,h] of trazos) {
+    for (const borde of [true,false]) {
+      const matriz = new THREE.Matrix4().makeScale(w + (borde ? .022 : 0), h + (borde ? .022 : 0), .006)
+      matriz.setPosition(x, y, (esPortero ? -1 : 1) * (borde ? .006 : .014))
+      dorsal.push([matriz, borde ? 0x28213d : tinta])
+    }
+  }
+  lote(numero, 'dorsal', dorsal, new THREE.BoxGeometry(), new THREE.MeshBasicMaterial())
   cuerpo.add(numero)
   for (const lado of [-1, 1]) {
-    const banda = new THREE.Mesh(new THREE.CylinderGeometry(.325,.248,.62,8,1,
-      (esPortero ? Math.PI : 0) + lado*.84 - .105,.21), ribete)
+    const banda = new THREE.Mesh(new THREE.LatheGeometry(perfil.map(([r,y]) =>
+      new THREE.Vector2(r + .006, y)), 4, lado * Math.PI / 2 - .33, .66), ribete)
     banda.scale.z = .64
-    banda.position.y = 1.22
     cuerpo.add(banda)
   }
-  const hombros = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), camiseta)
-  hombros.name = 'hombros'
-  hombros.scale.set(.32, .12, .19)
-  hombros.position.y = 1.50
-  cuerpo.add(hombros)
-  cilindro('cintura', .22, .23, .18, pantalon, .91, cuerpo)
+  cilindro('cintura', .232, .21, .14, pantalon, .854, cuerpo).scale.z = .63
+  const mangaColor = camiseta.clone()
   const brazo = x => {
     const hombro = new THREE.Group()
     hombro.position.set(x, 1.48, 0)
     cuerpo.add(hombro)
-    cilindro('brazo-superior', .098, .075, .30, camiseta, -.14, hombro)
-    cilindro('bocamanga', .084, .082, .045, ribete, -.249, hombro)
+    const manga = new THREE.Mesh(bola, mangaColor)
+    manga.scale.set(.117, .137, .13)
+    hombro.add(manga)
+    cilindro('brazo-superior', .115, .088, .26, mangaColor, -.135, hombro)
+    cilindro('bocamanga', .096, .092, .04, ribete, -.249, hombro)
     const codo = new THREE.Group()
     codo.name = 'codo'
     codo.position.y = -.30
     hombro.add(codo)
-    cilindro('antebrazo', .068, .05, .26, piel, -.13, codo)
-    const mano = new THREE.Mesh(new THREE.SphereGeometry(esPortero ? .105 : .075, 10, 8), esPortero ? guante : piel)
+    cilindro('antebrazo', .077, .058, .29, esPortero ? camiseta : piel, -.12, codo)
+    cilindro('muñequera', .073, .07, .056, ribete, -.218, codo)
+    const mano = new THREE.Mesh(bola, esPortero ? guante : piel)
+    mano.scale.setScalar(esPortero ? .118 : .082)
+    mano.scale.y *= 1.2
     mano.name = 'mano'
     mano.position.y = -.29
     codo.add(mano)
     return { hombro, codo, mano }
   }
-  const brazoI = brazo(-.31)
-  const brazoD = brazo(.31)
+  const brazoI = brazo(-.286)
+  const brazoD = brazo(.286)
   cilindro('cuello', .065, .075, .13, piel, 1.58, cuerpo)
-  const cabeza = new THREE.Mesh(new THREE.SphereGeometry(.15, 14, 10), piel)
-  cabeza.name = 'cabeza'
-  cabeza.position.y = 1.74
+  const { cabeza, sonrisa } = crearCabeza(esPortero, tono)
   cuerpo.add(cabeza)
-  const pelo = new THREE.Mesh(new THREE.SphereGeometry(.153, 14, 8, 0, Math.PI * 2, 0, Math.PI * .48), material(0x3b2a20))
-  pelo.position.y = 1.76
-  cuerpo.add(pelo)
-  if (esPortero) {
-    for (const x of [-.055, .055]) cuerpo.add(caja(.025, .025, .015, 0x202633, x, 1.75, .145))
-  }
   const sombra = new THREE.Group()
   // Sombras de contacto y penumbra del foco principal, sin mapa de sombras por fotograma.
   const penumbra = new THREE.Mesh(new THREE.CircleGeometry(1,24),
@@ -429,7 +573,7 @@ function crearMunieco(colorCamiseta, esPortero) {
   return { raiz, cuerpo, piernaIzq: izquierda.cadera, piernaDer: derecha.cadera,
     rodillaIzq: izquierda.rodilla, rodillaDer: derecha.rodilla, pieDer: derecha.pie,
     brazoIzq: brazoI.hombro, brazoDer: brazoD.hombro, codoIzq: brazoI.codo, codoDer: brazoD.codo,
-    manoIzq: brazoI.mano, manoDer: brazoD.mano, camiseta, torso, sombra, numero }
+    manoIzq: brazoI.mano, manoDer: brazoD.mano, camiseta, mangaColor, pecho, torso, sombra, numero, cabeza, sonrisa }
 }
 
 // Camino del balón: puntos {ms, p} que la animación recorre en línea recta entre cada par.
@@ -538,6 +682,30 @@ function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
       codo.rotation.x *= 1 - alcance
     }
   }
+  // El contacto es intocable. La reacción solo ocupa la cola del plano existente.
+  const festejo = suavizar((ms - LLEGADA_MS - 60) / 300)
+  const gol = tiroActual?.resultado === 'gol' ? festejo : 0
+  const parada = tiroActual?.resultado === 'parada' ? festejo : 0
+  const saltoFinal = ms >= LLEGADA_MS + 415 ? 0 : Math.sin(Math.PI * Math.max(0, ms - LLEGADA_MS - 70) / 345)
+  lanzador.raiz.position.x -= gol * 1.98 + parada * 1.76
+  lanzador.raiz.position.y = saltoFinal * gol * .25
+  lanzador.cuerpo.rotation.y -= gol * 2.76
+  lanzador.piernaIzq.rotation.z -= gol * .32
+  lanzador.piernaDer.rotation.z += gol * .25
+  lanzador.rodillaDer.rotation.x += gol * .72
+  lanzador.brazoIzq.rotation.z -= gol * 1.74
+  lanzador.brazoDer.rotation.z += gol * 2.4
+  lanzador.cabeza.rotation.x = -.35 * parada - .08 * gol
+  lanzador.sonrisa.scale.set(.066, .012 + .032 * gol, .017)
+  portero.raiz.rotation.z *= 1 - gol - parada
+  portero.raiz.position.y *= 1 - gol - parada
+  portero.raiz.position.y += saltoFinal * parada * .19
+  portero.brazoIzq.rotation.z += (-2.35 - portero.brazoIzq.rotation.z) * parada
+  portero.brazoDer.rotation.z += (2.35 - portero.brazoDer.rotation.z) * parada
+  portero.brazoIzq.rotation.z += gol * 2.4
+  portero.brazoDer.rotation.z -= gol * 2.4
+  portero.sonrisa.scale.set(.068, .012 + .035 * parada, .017)
+  portero.cabeza.rotation.x = gol * .34
   for (const figura of [lanzador, portero]) {
     figura.sombra.position.set(figura.raiz.position.x, .03, figura.raiz.position.z)
     const extension = 1 + figura.raiz.position.y * .3
@@ -578,7 +746,8 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
   escena.add(relleno)
   const camara = new THREE.PerspectiveCamera(34, 2, 0.5, 220)
 
-  escena.add(crearCesped(), crearPorteria(calidad), cieloAbierto())
+  const porteria = crearPorteria(calidad)
+  escena.add(crearCesped(), porteria, cieloAbierto())
   const gradas = crearGradas(calidad)
   escena.add(gradas.grupo)
 
@@ -625,7 +794,8 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
   let inicio = 0
   let inicioRepeticion = null
   let repeticionHecha = false
-  let reducido = false
+  const preferencia = globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)')
+  let reducido = Boolean(preferencia?.matches)
   let reproduccion = null
   const posBalon = new THREE.Vector3()
   const puntoEstela = new THREE.Vector3()
@@ -640,12 +810,16 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
 
   function colorear(figura, jugador) {
     const elegido = jugador?.futbolista
+    // Las mangas conservan el color de la plaza incluso con equipación elegida.
+    figura.mangaColor.color.set(jugador?.color || '#cccccc')
+    figura.mangaColor.emissive.copy(figura.mangaColor.color).multiplyScalar(.16)
     figura.camiseta.color.set(elegido && figura !== portero ? '#b92534' : jugador?.color || '#cccccc')
-    if (figura === portero) figura.camiseta.color.lerp(new THREE.Color(0xc5ff42), .54)
+    figura.camiseta.emissive.copy(figura.camiseta.color).multiplyScalar(.16)
     const clave = elegido ? `${elegido.id}:${elegido.nombre}:${elegido.dorsal}` : ''
     if (figura.claveFutbolista === clave) return
     figura.claveFutbolista = clave
     figura.numero.visible = !elegido
+    figura.pecho.visible = !elegido
     if (figura.rotulo) {
       figura.cuerpo.remove(figura.rotulo)
       figura.rotulo.traverse(pieza => pieza.geometry?.dispose())
@@ -703,7 +877,7 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
     inicioRepeticion = null
     reproduccion = null
     rotuloRepeticion.hidden = true
-    reducido = Boolean(globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    reducido = Boolean(preferencia?.matches)
     repeticionHecha = reducido || !camino.length
     // Con movimiento reducido se salta directamente a la pose final.
     if (reducido) inicio -= 5000
@@ -712,7 +886,10 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
   // Pone a los muñecos y el balón en la pose del instante `ms` del tiro.
   function pose(ms, ahora) {
     const resting = !tiroActual
-    animarFiguras(lanzador, portero, ms, ahora, tiroActual)
+    animarFiguras(lanzador, portero, ms, reducido ? 0 : ahora, tiroActual)
+    const gol = tiroActual?.resultado === 'gol'
+    porteria.actualizarRed(ms, gol && !reducido ? camino.at(-2)?.p : null)
+    gradas.animar(reducido ? 0 : ahora, ms, gol || tiroActual?.resultado === 'parada')
 
     // Balón.
     if (!resting && camino.length) posicionEnCamino(camino, ms, posBalon)
@@ -739,8 +916,8 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
       contacto.quaternion.copy(camara.quaternion)
       contacto.material.opacity = 1 - (ms - LLEGADA_MS) / 220
     }
-    balon.rotation.x = -ms * 0.012
-    balon.rotation.z = ms * 0.006
+    balon.rotation.x = reducido ? 0 : -ms * 0.012
+    balon.rotation.z = reducido ? 0 : ms * 0.006
     sombraBalon.position.set(posBalon.x, 0.03, posBalon.z)
     sombraBalon.scale.setScalar(limitar(1.2 - posBalon.y * 0.25, 0.4, 1.2))
   }
@@ -780,9 +957,6 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
     // La TV mantiene el mismo punto de vista durante todo el tiro y la repetición.
     colocarCamara(camara, false)
     pose(ms, ahora)
-    // El público salta cuando es gol.
-    const celebra = tiroActual?.resultado === 'gol' ? limitar((ahora - inicio - LLEGADA_MS) / 1400, 0, 1) : 1
-    gradas.publico.position.y = celebra > 0 && celebra < 1 ? Math.abs(Math.sin(celebra * Math.PI * 4)) * 0.18 : 0
     if (ancho && alto) {
       renderer.setScissorTest(false)
       renderer.setViewport(0, 0, ancho, alto)
@@ -839,12 +1013,14 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
       lienzo.removeEventListener('webglcontextlost', perdido)
       lanzador.texturaRotulo?.dispose()
       portero.texturaRotulo?.dispose()
+      const recursos = new Set()
       escena.traverse(objeto => {
-        objeto.geometry?.dispose()
+        if (objeto.isInstancedMesh) objeto.dispose()
+        if (objeto.geometry) recursos.add(objeto.geometry)
         const materiales = Array.isArray(objeto.material) ? objeto.material : [objeto.material]
-        materiales.forEach(m => m?.dispose())
+        for (const m of materiales) if (m) recursos.add(m)
       })
-      gradas.grupo.traverse(pieza => { if (pieza.isInstancedMesh) pieza.dispose() })
+      for (const recurso of recursos) recurso.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       lienzo.remove()
