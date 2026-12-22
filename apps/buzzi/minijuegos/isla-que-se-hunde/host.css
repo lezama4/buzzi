@@ -99,7 +99,7 @@
   flex-direction: column;
   align-items: center;
   min-width: 0;
-  max-width: 46%;
+  max-width: 50%;
   line-height: 1.05;
 }
 
@@ -110,7 +110,7 @@
 
 .juego-isla-que-se-hunde .isla-nombre {
   max-width: 100%;
-  padding: .15em .4em;
+  padding: .15em .3em;
   overflow: hidden;
   color: #fff;
   border-radius: 1rem;
@@ -236,9 +236,9 @@
 .juego-isla-que-se-hunde:not(.isla-demo) .isla-escena { height: 52vh; }
 .juego-isla-que-se-hunde:not(.isla-demo) .isla-contenido { grid-template-columns: minmax(0, 1fr) clamp(9rem, 15%, 15rem); }
 .juego-isla-que-se-hunde:not(.isla-demo) .isla-avatar { font-size: clamp(1.5rem, 5.6vh, 4rem); }
-.juego-isla-que-se-hunde:not(.isla-demo) .isla-nombre { font-size: clamp(1rem, 2.5vh, 1.8rem); }
+.juego-isla-que-se-hunde:not(.isla-demo) .isla-nombre { font-size: clamp(.8rem, 1.8vh, 1.35rem); }
 .juego-isla-que-se-hunde:not(.isla-demo) .isla-vidas { font-size: clamp(1rem, 2.4vh, 1.7rem); }
-.juego-isla-que-se-hunde:not(.isla-demo) .isla-etiqueta { font-size: clamp(1.1rem, 2.7vh, 1.95rem); }
+.juego-isla-que-se-hunde:not(.isla-demo) .isla-etiqueta { font-size: clamp(.9rem, 2.1vh, 1.5rem); }
 /* La demo de la explicación era un sello con letra de 9-12 px. */
 .juego-isla-que-se-hunde.isla-demo .isla-escena { height: 30vh; }
 .juego-isla-que-se-hunde.isla-demo .isla-cabecera,

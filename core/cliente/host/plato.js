@@ -39,8 +39,11 @@ export function pintarMarcador(lista, marcador, jugadores, final, sinVictoria = 
     const carrera = typeof entrada.victoriaCarrera === 'boolean'
     const fila = nodo('li', final && !sinVictoria && indice < 3 ? 'escalon' : '')
     fila.style.setProperty('--color-jugador', jugador?.color ?? '#9f8afe')
+    const puesto = carrera ? entrada.puesto : puestoDe(marcador, indice)
+    // La altura y el metal del escalón salen del puesto: quienes empatan quedan a la misma altura.
+    fila.dataset.puesto = puesto
     fila.append(
-      nodo('span', 'puesto', (carrera ? entrada.puesto : puestoDe(marcador, indice)) + '.º'),
+      nodo('span', 'puesto', puesto + '.º'),
       nodo('span', 'avatar', jugador?.avatar ?? ''),
       nodo('strong', 'nombre', jugador?.nombre ?? 'Jugador'),
       nodo('strong', 'puntos', carrera ? entrada.tickets + (entrada.tickets === 1 ? ' ticket' : ' tickets') : puntos + ' pts'),
