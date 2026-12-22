@@ -1,3 +1,16 @@
+// Decorado: la pista de un circo. Cada bandeja es un número de equilibrismo sobre su pedestal.
+const CIRCO = `<svg viewBox="0 0 1950 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><radialGradient id="circo-foco" cx=".5" cy=".62" r=".62"><stop stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#0b0620" stop-opacity=".62"/></radialGradient></defs>
+  <path fill="#f3dcb6" d="M0 0h1950v1000H0z"/>
+  <path fill="#c22f45" d="M975-260L-420 760h230zM975-260L20 760h210zM975-260L430 760h200zM975-260L820 760h310zM975-260l345 1020h200zM975-260l745 1020h210zM975-260l1165 1020h230z"/>
+  <path fill="#f3dcb6" d="M975-260L880 760h190z"/>
+  <path fill="#7c1c36" d="M0 700h1950v190H0z"/><path fill="#ffd447" d="M0 700h1950v16H0z"/>
+  <g fill="#5e1229"><circle cx="90" cy="730" r="34"/><circle cx="210" cy="738" r="34"/><circle cx="330" cy="728" r="34"/><circle cx="450" cy="740" r="34"/><circle cx="570" cy="730" r="34"/><circle cx="690" cy="738" r="34"/><circle cx="810" cy="728" r="34"/><circle cx="930" cy="740" r="34"/><circle cx="1050" cy="730" r="34"/><circle cx="1170" cy="738" r="34"/><circle cx="1290" cy="728" r="34"/><circle cx="1410" cy="740" r="34"/><circle cx="1530" cy="730" r="34"/><circle cx="1650" cy="738" r="34"/><circle cx="1770" cy="728" r="34"/><circle cx="1890" cy="740" r="34"/></g>
+  <path fill="#e0a458" d="M0 880h1950v120H0z"/><path fill="#c22f45" d="M0 850h1950v44H0z"/>
+  <g fill="#fff3d6"><path d="M80 856h90v32H80zM300 856h90v32h-90zM520 856h90v32h-90zM740 856h90v32h-90zM960 856h90v32h-90zM1180 856h90v32h-90zM1400 856h90v32h-90zM1620 856h90v32h-90zM1840 856h90v32h-90z"/></g>
+  <path fill="url(#circo-foco)" d="M0 0h1950v1000H0z"/>
+</svg>`
+
 function elemento(tag, clase, texto = '') {
   const nodo = document.createElement(tag)
   if (clase) nodo.className = clase
@@ -11,7 +24,11 @@ function crearVista(contenedor) {
   const mesa = elemento('div', 'equilibrio-mesa')
   const lista = elemento('ol', 'equilibrio-resultados')
   lista.hidden = true
-  contenedor.replaceChildren(aviso, mesa, lista)
+  const escena = elemento('div', 'decorado')
+  escena.innerHTML = CIRCO
+  aviso.classList.add('decorado-aviso')
+  escena.append(aviso, mesa, lista)
+  contenedor.replaceChildren(escena)
   const bandejas = new Map()
 
   function crearBandeja(id) {
@@ -22,7 +39,9 @@ function crearVista(contenedor) {
     plato.append(diana, bolita)
     const nombre = elemento('strong', 'equilibrio-nombre')
     const tiempo = elemento('span', 'equilibrio-tiempo')
-    caja.append(plato, nombre, tiempo)
+    const pedestal = elemento('div', 'equilibrio-pedestal')
+    pedestal.append(nombre, tiempo)
+    caja.append(plato, pedestal)
     mesa.append(caja)
     const bandeja = { caja, bolita, nombre, tiempo }
     bandejas.set(id, bandeja)

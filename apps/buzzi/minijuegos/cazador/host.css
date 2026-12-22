@@ -1,20 +1,57 @@
-.juego-cazador .cazador-estado { color: var(--oro); margin: .25em 0 .65em; }
+/* Escenario «bosque de noche» (base común: .decorado, en apps/buzzi/host.css). */
+.juego-cazador .cazador-estado { color: var(--oro); font-size: calc(var(--letra) * 4.6); }
+/* En el mismo sitio que los botones del mando: arriba azul y naranja, abajo verde y amarillo. */
 .juego-cazador .cazador-campo {
+  position: absolute;
+  inset: 8cqw 14cqw 7cqw;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .35em;
-  text-align: center;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: 1cqw 12cqw;
 }
+/* Luciérnaga: apagada es solo un contorno; encendida, una bola de luz con alas. */
 .juego-cazador .cazador-campo > div {
-  --luz: #73b9ff;
-  padding: .5em .35em;
-  border: .13em solid var(--luz);
-  border-radius: .65em;
-  background: #192450;
+  --luz: #58b0ff;
+  position: relative;
+  display: grid;
+  grid-template-columns: 13cqw auto;
+  justify-content: center;
+  align-items: center;
+  gap: 1.6cqw;
+  color: #cfe3dd;
+  font-size: calc(var(--letra) * 4.2);
 }
-.juego-cazador .cazador-campo [data-color="1"] { --luz: #ffaf73; }
-.juego-cazador .cazador-campo [data-color="2"] { --luz: #adeb93; }
-.juego-cazador .cazador-campo [data-color="3"] { --luz: #ffe88c; }
-.juego-cazador .cazador-campo [data-activa="true"] { background: var(--luz); color: #141733; font-weight: 800; }
-.juego-cazador .cazador-resumen { margin: .55em 0 0; }
-.demo-juego .juego-cazador .cazador-campo > div { padding: .18em .15em; }
+.juego-cazador .cazador-campo > div::before {
+  display: grid;
+  place-items: center;
+  width: 12cqw;
+  aspect-ratio: 1;
+  margin: 0;
+  border: .5cqw solid var(--luz);
+  border-radius: 50%;
+  background: #06201f;
+  color: var(--luz);
+  font-size: 5.6cqw;
+}
+.juego-cazador .cazador-campo [data-color="1"] { --luz: #ff9c40; }
+.juego-cazador .cazador-campo [data-color="2"] { --luz: #6fe07f; }
+.juego-cazador .cazador-campo [data-color="3"] { --luz: #ffe552; }
+.juego-cazador .cazador-campo [data-activa="true"] { color: #fff; scale: 1.12; }
+.juego-cazador .cazador-campo [data-activa="true"]::before {
+  border-color: #fff;
+  background: radial-gradient(circle, #fff 0 18%, var(--luz) 62%);
+  box-shadow: 0 0 4cqw 1.6cqw var(--luz);
+  color: #0b1030;
+}
+.juego-cazador .cazador-resumen {
+  position: absolute;
+  inset: auto 3cqw 1.2cqw;
+  margin: 0;
+  padding: .35em .8em;
+  border-radius: .7em;
+  background: #06182ce6;
+  font-size: calc(var(--letra) * 2.7);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.demo-juego .juego-cazador .cazador-campo { inset-inline: 4cqw; column-gap: 2cqw; }
+.demo-juego .juego-cazador .cazador-campo > div { font-size: 5cqw; }

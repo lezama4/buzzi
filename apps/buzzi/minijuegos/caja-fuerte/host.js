@@ -1,3 +1,14 @@
+// Decorado: la cámara acorazada de un banco, con sus rayos láser y sus lingotes.
+const BANCO = `<svg viewBox="0 0 1950 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="caja-acero" x2="0" y2="1"><stop stop-color="#26324f"/><stop offset="1" stop-color="#46587f"/></linearGradient></defs>
+  <path fill="url(#caja-acero)" d="M0 0h1950v1000H0z"/>
+  <path stroke="#1b2540" stroke-width="8" d="M0 150h1950M0 860h1950M390 150v710M780 150v710M1170 150v710M1560 150v710"/>
+  <g fill="#7d8fb8"><circle cx="28" cy="178" r="10"/><circle cx="362" cy="178" r="10"/><circle cx="418" cy="178" r="10"/><circle cx="752" cy="178" r="10"/><circle cx="808" cy="178" r="10"/><circle cx="1142" cy="178" r="10"/><circle cx="1198" cy="178" r="10"/><circle cx="1532" cy="178" r="10"/><circle cx="1588" cy="178" r="10"/><circle cx="1922" cy="178" r="10"/><circle cx="28" cy="832" r="10"/><circle cx="362" cy="832" r="10"/><circle cx="418" cy="832" r="10"/><circle cx="752" cy="832" r="10"/><circle cx="808" cy="832" r="10"/><circle cx="1142" cy="832" r="10"/><circle cx="1198" cy="832" r="10"/><circle cx="1532" cy="832" r="10"/><circle cx="1588" cy="832" r="10"/><circle cx="1922" cy="832" r="10"/></g>
+  <path fill="#141b30" d="M0 890h1950v110H0z"/>
+  <g stroke="#ff4d5e" stroke-width="5" opacity=".75"><path d="M0 230l1950 90M0 800l1950-70"/></g>
+  <g stroke="#8a5a00" stroke-width="5" stroke-linejoin="round" fill="#ffc933"><path d="M60 980l22-46h110l22 46zM222 980l22-46h110l22 46zM140 934l22-46h110l22 46zM1574 980l22-46h110l22 46zM1736 980l22-46h110l22 46zM1654 934l22-46h110l22 46z"/></g>
+</svg>`
+
 const CALOR = ['Helado 🧊', 'Frío', 'Tibio', '¡Caliente! 🔥', '¡Casi! 🔓']
 
 function elemento(tag, clase, texto = '') {
@@ -11,7 +22,11 @@ function crearVista(contenedor) {
   const cabecera = elemento('p', 'caja-cabecera')
   cabecera.setAttribute('role', 'status')
   const mesa = elemento('div', 'caja-mesa')
-  contenedor.replaceChildren(cabecera, mesa)
+  const escena = elemento('div', 'decorado')
+  escena.innerHTML = BANCO
+  cabecera.classList.add('decorado-aviso')
+  escena.append(cabecera, mesa)
+  contenedor.replaceChildren(escena)
   const cajas = new Map()
 
   function crearCaja(id) {

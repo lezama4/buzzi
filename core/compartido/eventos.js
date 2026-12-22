@@ -58,6 +58,7 @@ export const ACCION = {
   SALTAR: 'saltar',                   // salta la explicación o el minijuego actual
   RONDA_PRUEBA: 'ronda-prueba',       // durante la explicación: jugar una ronda que no puntúa
   REPETIR_EXPLICACION: 'repetir-explicacion',
+  NARRANDO: 'narrando',               // la tele: { activo } mientras lee la explicación en voz alta (la partida la espera)
   TERMINAR: 'terminar',               // ir al podio
 }
 

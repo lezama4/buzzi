@@ -22,7 +22,7 @@ function bando() {
       zona.dataset.ganador = ganador
       nombre.textContent = equipo.nombre
       personas.textContent = equipo.jugadores.length > 1 ? equipo.jugadores.join(' · ') : ''
-      contador.textContent = equipo.levantadas + ' de ' + total + ' levantadas'
+      contador.textContent = equipo.levantadas + ' de ' + total + ' en pie'
       // Solo se representa la cantidad; ninguna posición corresponde a una ficha real.
       siluetas.forEach((silueta, indice) => {
         silueta.dataset.levantada = indice < equipo.levantadas

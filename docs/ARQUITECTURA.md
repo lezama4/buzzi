@@ -61,7 +61,7 @@ Nombres exactos en `core/compartido/eventos.js` (`EV`). Con respuesta = *ack*.
 |---|---|---|---|
 | `host:crear-sala` | tele → srv | `{ sala? }` (recupera su sala al recargar) | `{ ok, sala, urls, ips, ipElegida }` |
 | `host:elegir-ip` | tele → srv | `{ ip }` | `{ ok, urls }` |
-| `host:accion` | tele → srv | `{ accion, datos? }` (teclado; mismas acciones que el anfitrión) | – |
+| `host:accion` | tele → srv | `{ accion, datos? }` (teclado; mismas acciones que el anfitrión, más `narrando { activo }` mientras lee la explicación en voz alta) | – |
 | `jugador:perfiles` | mando → srv | `{ sala }` | `{ ok, perfiles: [TarjetaPerfil] }` [F2] |
 | `jugador:unirse` | mando → srv | `{ sala, perfilId, dispositivoId }` [F2] | `{ ok }` o `{ ok:false, error: 'sala-no-existe'|'perfil-ocupado' }` |
 | `jugador:foto` | mando → srv | `{ datos }` (JPEG base64, ≤ 256 px, ≤ 60 KB) [F2] | `{ ok }` |

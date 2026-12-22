@@ -6,7 +6,7 @@ function crear(tag, clase, texto = '') {
 }
 
 // Decorado: una sala de recreativas. Dibujo fijo; lo que se mueve son las columnas de luz y los botones.
-const SALA = `<svg class="machaca-sala" viewBox="0 0 1950 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+const SALA = `<svg viewBox="0 0 1950 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <linearGradient id="machaca-pared" x2="0" y2="1"><stop stop-color="#150b33"/><stop offset="1" stop-color="#3d1762"/></linearGradient>
     <linearGradient id="machaca-suelo" x2="0" y2="1"><stop stop-color="#0c2b4d"/><stop offset="1" stop-color="#081327"/></linearGradient>
@@ -24,7 +24,7 @@ const SALA = `<svg class="machaca-sala" viewBox="0 0 1950 1000" preserveAspectRa
 const COLUMNA_MINIMA = 40 // toques que llenan la columna mientras nadie los supere
 
 export function montar(contenedor) {
-  const escena = crear('div', 'machaca-escena')
+  const escena = crear('div', 'decorado')
   escena.innerHTML = SALA
   const aviso = crear('p', 'machaca-aviso')
   aviso.setAttribute('role', 'status')

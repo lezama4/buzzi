@@ -77,3 +77,32 @@
   font-weight: 800;
   text-align: center;
 }
+
+/* ── Decorados de los minijuegos ──
+   Un SVG fijo de fondo y todo lo demás medido en cqw (centésimas del ancho del decorado): vale igual para la
+   tele que para el recuadro de la demostración. `--letra` es la unidad del texto: en la demo, que es pequeña,
+   crece para que se siga leyendo. Mínimo en la tele: 2.2 (unos 32 px a 1080p). */
+.decorado {
+  --letra: 1cqw;
+  container-type: inline-size;
+  position: relative;
+  width: min(100%, 140vh);
+  aspect-ratio: 1.95;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  color: var(--tinta);
+  text-align: center;
+}
+.demo-juego .decorado { --letra: 1.5cqw; }
+.decorado > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.decorado-aviso {
+  position: absolute;
+  z-index: 1;
+  inset: 1.4cqw 3cqw auto;
+  margin: 0;
+  font-size: calc(var(--letra) * 3.8);
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 .06em 0 #05081c, 0 0 .5em #05081c;
+}

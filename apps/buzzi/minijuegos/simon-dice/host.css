@@ -1,16 +1,47 @@
-.juego-simon-dice .simon-estado { color: var(--oro); margin: .25em 0 .6em; }
-.juego-simon-dice .simon-tablero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35em; }
-.juego-simon-dice .simon-casilla {
-  --pintura: #67b9ff;
-  padding: .8em .4em;
-  color: #eff3ff;
-  border: .12em solid var(--pintura);
-  border-radius: .65em;
-  background: #192450;
-  text-align: center;
+/* Escenario «robot de laboratorio» (base común: .decorado, en apps/buzzi/host.css). */
+.juego-simon-dice .simon-estado {
+  position: absolute;
+  inset: 3.6cqw 29.5cqw auto;
+  display: grid;
+  place-content: center;
+  height: 8.8cqw;
+  margin: 0;
+  color: #8ff5c8;
+  font-size: calc(var(--letra) * 3.6);
+  font-weight: 700;
+  line-height: 1.12;
+  white-space: pre-line;
 }
-.juego-simon-dice [data-color="1"] { --pintura: #ffad68; }
-.juego-simon-dice [data-color="2"] { --pintura: #a7e899; }
-.juego-simon-dice [data-color="3"] { --pintura: #ffe891; }
-.juego-simon-dice [data-activa="true"] { background: var(--pintura); color: #151933; font-weight: 800; }
-.demo-juego .juego-simon-dice .simon-casilla { padding: .35em .2em; }
+.juego-simon-dice .simon-estado[data-largo="true"] { font-size: calc(var(--letra) * 2.4); }
+.juego-simon-dice .simon-tablero {
+  position: absolute;
+  inset: 18.2cqw 13.5cqw 4.4cqw;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: 1.4cqw;
+}
+/* Apagado se ve de qué color es; encendido, brilla entero: la diferencia no depende solo del tono. */
+.juego-simon-dice .simon-casilla {
+  --pintura: #2f9bff;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  align-items: center;
+  border: .7cqw solid #22304f;
+  border-radius: 2.4cqw;
+  background: color-mix(in srgb, var(--pintura) 38%, #10182f);
+  color: #fff;
+  font-size: calc(var(--letra) * 4.4);
+  font-weight: 700;
+}
+.juego-simon-dice [data-color="1"] { --pintura: #ff9326; }
+.juego-simon-dice [data-color="2"] { --pintura: #3fc95a; }
+.juego-simon-dice [data-color="3"] { --pintura: #ffe03d; }
+.juego-simon-dice [data-activa="true"] {
+  border-color: #fff;
+  background: color-mix(in srgb, var(--pintura) 88%, white);
+  box-shadow: 0 0 3cqw 1cqw var(--pintura);
+  color: #0b1030;
+  scale: 1.04;
+}
+.demo-juego .juego-simon-dice .simon-casilla { font-size: 5.4cqw; }

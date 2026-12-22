@@ -185,6 +185,7 @@ export class Sesion {
     this.seleccionManual = false
     this.opciones = opcionesIniciales()
     this.entendidos = new Set()
+    this.narrando = false
     // Clips de micrófono de la partida en curso: solo en memoria y se borran al cerrar.
     this.audio = crearAudio()
     this.appsJugadas = new Set()
@@ -411,6 +412,7 @@ export class Sesion {
         break
       case FASE.EXPLICACION:
         if (accion === ACCION.SALTAR || accion === ACCION.SIGUIENTE) this.jugar()
+        else if (accion === ACCION.NARRANDO) this.narrar(datos.activo)
         break
       case FASE.JUGANDO:
         this.llamar('accion', juego => juego.accion?.(accion, datos))
@@ -598,7 +600,15 @@ export class Sesion {
     if (this.errorPreparacion) return this.notificar()
     this.participantes = conectados.map(({ id }) => id)
     this.entendidos.clear()
+    this.narrando = false
     this.cambiarFase(FASE.EXPLICACION)
+  }
+
+  // La tele avisa de que el presentador está leyendo la explicación: aunque todos digan «¡Entendido!»,
+  // se espera a que acabe. Sin tele, sin voz o en silencio nunca avisa y no se espera a nadie.
+  narrar(activo) {
+    this.narrando = activo
+    if (!activo) this.cambioJugadores()
   }
 
   entendido(jugadorId) {
@@ -617,7 +627,7 @@ export class Sesion {
     }
     if (this.fase === FASE.EXPLICACION) {
       const conectados = this.humanosElegidos.filter(jugador => jugador.conectado)
-      if (conectados.length && conectados.every(({ id }) => this.entendidos.has(id))) return this.jugar()
+      if (!this.narrando && conectados.length && conectados.every(({ id }) => this.entendidos.has(id))) return this.jugar()
     }
     if (this.fase === FASE.JUGANDO && this.juego?.cambioJugadores) {
       return this.llamar('cambioJugadores', juego => juego.cambioJugadores())

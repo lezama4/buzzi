@@ -248,3 +248,21 @@
 /* La demostración de la explicación se leía con letra de 11-15 px: se amplía entera para verla desde el sofá. */
 .juego-el-mentiroso.mentiroso-demo { zoom: 1.25; }
 .juego-el-mentiroso.mentiroso-demo :is(small, .mentiroso-autor) { font-size: 1em; }
+
+/* ── Lo que hay que leer, muy grande (decisión de Koldo) ──
+   El título ya está en la cabecera de la tele: repetirlo aquí quitaba sitio a la pregunta. */
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-marca { display: none; }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-cabecera { grid-template-columns: 1fr auto; }
+.juego-el-mentiroso:not(.mentiroso-demo) :is(.mentiroso-ronda, .mentiroso-reloj, .mentiroso-fase, .mentiroso-folio) { font-size: clamp(1rem, 2.4vh, 1.8rem); }
+/* El retrato solo sale al resolver el caso, cuando dice quién ha engañado más. */
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-plato:not([data-fase="revelar"]) .mentiroso-protagonista { display: none; }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-plato:not([data-fase="revelar"]) .mentiroso-escena { grid-template-columns: minmax(0, 1fr); }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-plato[data-fase="revelar"] .mentiroso-escena { grid-template-columns: 17% minmax(0, 1fr); }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-pregunta { font-size: clamp(1.7rem, 5vh, 3.8rem); }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-plato[data-fase="inventar"] .mentiroso-pregunta { font-size: clamp(2rem, 6.4vh, 4.8rem); }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-pista { font-size: clamp(1.1rem, 2.7vh, 2rem); }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-carta { font-size: clamp(1.2rem, 3.4vh, 2.5rem); }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-plato[data-fase="revelar"] .mentiroso-carta { font-size: clamp(1.1rem, 2.8vh, 2.1rem); }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-concursantes { flex-wrap: nowrap; font-size: clamp(1rem, 2.3vh, 1.7rem); }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-concursante { flex: 1 1 0; flex-direction: column; flex-wrap: nowrap; gap: 0; min-width: 0; }
+.juego-el-mentiroso:not(.mentiroso-demo) .mentiroso-enviado { font-size: .95em; }

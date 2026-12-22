@@ -7,6 +7,7 @@ const ROJO_MAX_MS = 6000
 const VERDE_MS = 3000
 const RESULTADOS_MS = 3000
 const VENTAJA_NINO_MS = 150 // Descuento en la reacción para que niños y adultos compitan.
+const VENTAJA_ASISTIDO_MS = 350 // Decisión de Koldo: ventaja para Atxitxe en los juegos de apretar rápido.
 const PUNTOS_PUESTO = [100, 70, 50]
 const PUNTOS_RESTO = 30
 const CASTIGO_ROJO = 50
@@ -92,7 +93,7 @@ export default class Semaforo extends JuegoBase {
       this.ctx.eventoHost('presentador', { animacion: 'burlarse' })
     } else {
       if (t >= this.hasta) return
-      const ventaja = jugador.nivel === NIVEL.NINO ? VENTAJA_NINO_MS : 0
+      const ventaja = jugador.asistido ? VENTAJA_ASISTIDO_MS : jugador.nivel === NIVEL.NINO ? VENTAJA_NINO_MS : 0
       // Se redondea a milisegundos enteros: la tele los muestra tal cual.
       const ms = Math.max(0, Math.round(t - this.verdeDesde - ventaja))
       this.pulsaciones.set(jugadorId, { jugadorId, t, ms, enRojo: false })

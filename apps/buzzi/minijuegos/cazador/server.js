@@ -4,6 +4,8 @@ import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
 const COLORES = ['Azul', 'Naranja', 'Verde', 'Amarillo']
 const VENTANA_MS = 3200
 const PAUSA_MS = 1000
+// Ventaja del perfil asistido (decisión de Koldo): su mando enseña los colores de uno en uno.
+const VENTAJA_ASISTIDO_MS = 1000
 const CPU = { facil: [900, 0.3], normal: [620, 0.15], dificil: [380, 0.04] }
 
 export default class Cazador extends JuegoBase {
@@ -55,7 +57,8 @@ export default class Cazador extends JuegoBase {
     const jugador = this.ctx.jugadores().find(jugador => jugador.id === id && jugador.conectado)
     if (!jugador) return
     const acierto = input.valor === this.objetivo
-    const puntos = acierto ? 40 + Math.floor(60 * (this.hasta - t) / VENTANA_MS) : 0
+    const reaccion = Math.max(0, t - this.desde - (jugador.asistido ? VENTAJA_ASISTIDO_MS : 0))
+    const puntos = acierto ? 40 + Math.floor(60 * (VENTANA_MS - reaccion) / VENTANA_MS) : 0
     this.respuestas.set(id, { nombre: jugador.nombre, acierto, puntos })
     if (acierto) this.ctx.sumarPuntos(id, puntos, 'Luz atrapada')
     this.ctx.actualizar()

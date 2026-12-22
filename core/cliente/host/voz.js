@@ -56,27 +56,35 @@ export function crearVoz({
     }, Math.max(0, ms))
   }
 
-  function interrumpir() {
+  // Lo que sonaba deja de contar: acabó, falló o se cortó. Quien esperaba su final se entera siempre.
+  function soltar() {
+    const previa = actual
     actual = undefined
+    previa?.alTerminar?.()
+  }
+
+  function interrumpir() {
+    soltar()
     sintesis.cancel()
     libreDesde = ahora() + PAUSA_TRAS_CANCELAR
   }
 
-  function pronunciar(texto, tipo, voz) {
+  function pronunciar(texto, tipo, voz, { alEmpezar, alTerminar } = {}) {
     const mensaje = crearMensaje(texto)
     mensaje.voice = voz
     mensaje.lang = idioma(voz)
     if (tipo === 'comentario') mensaje.rate = RITMO_COMENTARIO
     // `vence` protege de los motores que a veces no avisan del final de la frase.
-    const entrada = { mensaje, tipo, vence: ahora() + 2 * duracionEstimada(texto) + 2000 }
+    const entrada = { mensaje, tipo, alTerminar, vence: ahora() + 2 * duracionEstimada(texto) + 2000 }
     const terminar = () => {
       if (actual !== entrada) return
-      actual = undefined
+      soltar()
       bombear()
     }
     mensaje.onend = terminar
     mensaje.onerror = terminar
     actual = entrada
+    alEmpezar?.()
     sintesis.speak(mensaje)
     despertar(entrada.vence - ahora())
   }
@@ -92,7 +100,7 @@ export function crearVoz({
     comentarios = comentarios.filter(comentario => t - comentario.creado < CADUCIDAD_COMENTARIO)
     if (anuncio && t >= anuncio.caduca) anuncio = undefined
     if (plazo !== undefined && t > plazo + MARGEN_PLAZO) plazo = undefined
-    if (actual && t >= actual.vence) actual = undefined
+    if (actual && t >= actual.vence) soltar()
   }
 
   // Decide qué se dice ahora. Se llama con cada novedad y con cada temporizador.
@@ -113,9 +121,10 @@ export function crearVoz({
     }
     if (ahora() < libreDesde) return despertar(libreDesde - ahora())
     if (anuncio) {
-      const texto = anuncio.breve && t - anuncio.desde > RETRASO_BREVE ? anuncio.breve : anuncio.texto
+      const dicho = anuncio
+      const texto = dicho.breve && t - dicho.desde > RETRASO_BREVE ? dicho.breve : dicho.texto
       anuncio = undefined
-      return pronunciar(texto, 'anuncio', voz)
+      return pronunciar(texto, 'anuncio', voz, dicho)
     }
     if (!comentarios.length) return
     if (!cabe(comentarios[0].texto, t)) return despertar(REVISION)
@@ -133,12 +142,13 @@ export function crearVoz({
     // `siguienteEn`: milisegundos hasta el próximo anuncio previsto (la siguiente bola). Con él, el anuncio
     // caduca si no llega a decirse a tiempo y los comentarios se ajustan a ese hueco.
     // `breve`: versión corta por si el anuncio sale con retraso.
-    anunciar(texto, { siguienteEn, breve } = {}) {
+    // `alEmpezar` y `alTerminar`: cuándo suena de verdad. Sin voz o en silencio no se llama a ninguno.
+    anunciar(texto, { siguienteEn, breve, alEmpezar, alTerminar } = {}) {
       if (typeof texto !== 'string' || !texto) return
       const t = ahora()
       const conPlazo = Number.isFinite(siguienteEn) && siguienteEn > 0
       plazo = conPlazo ? t + siguienteEn : undefined
-      anuncio = { texto, breve, desde: t, caduca: conPlazo ? plazo : Infinity }
+      anuncio = { texto, breve, alEmpezar, alTerminar, desde: t, caduca: conPlazo ? plazo : Infinity }
       bombear()
     },
     comentar(texto) {
@@ -162,5 +172,7 @@ export function crearVoz({
       callar()
     },
     reanudar: bombear,
+    // ¿Hay en este ordenador una voz en español que funcione sin Internet?
+    disponible: () => Boolean(vozLocal()),
   }
 }

@@ -48,6 +48,7 @@ export default class Partida extends JuegoBase {
     if (!memoria.has('minijuegos')) memoria.set('minijuegos', new Set())
     this.jugados = memoria.get('minijuegos')
     this.entendidos = new Set()
+    this.narrando = false
     this.puntosAntes = new Map()
     this.ronda = null
     this.bomba = null
@@ -205,6 +206,8 @@ export default class Partida extends JuegoBase {
       if (this.fase === FASE.JUGANDO) return this.terminarRonda()
     }
 
+    if (accion === ACCION.NARRANDO && this.fase === FASE.EXPLICACION) return this.narrar(datos.activo)
+
     if (accion === ACCION.RONDA_PRUEBA && this.fase === FASE.EXPLICACION) return this.jugar(true)
 
     if (accion === ACCION.REPETIR_EXPLICACION && this.fase === FASE.EXPLICACION) {
@@ -319,10 +322,18 @@ export default class Partida extends JuegoBase {
   explicar() {
     this.sorteo = false
     this.entendidos.clear()
+    this.narrando = false
     // Se anuncia una sola vez, ya con la cortinilla pasada (así no tapa el saludo inicial).
     if (this.dobles && !this.anunciadoDobles) this.ctx.presentador?.('puntos-dobles', { prioridad: 'alta' })
     if (this.dobles) this.anunciadoDobles = true
     this.cambiarFase(FASE.EXPLICACION)
+  }
+
+  // La tele avisa de que el presentador está leyendo la explicación: aunque todos digan «¡Entendido!»,
+  // se espera a que acabe. Sin tele, sin voz o en silencio nunca avisa y no se espera a nadie.
+  narrar(activo) {
+    this.narrando = activo
+    if (!activo) this.cambioJugadores()
   }
 
   entendido(jugadorId) {
@@ -336,7 +347,7 @@ export default class Partida extends JuegoBase {
     // Una desconexión también puede desbloquear la explicación.
     if (this.fase === FASE.EXPLICACION) {
       const conectados = this.sala.jugadores.filter(({ conectado, cpu }) => conectado && !cpu)
-      if (conectados.length && conectados.every(jugador => this.entendidos.has(jugador.id))) return this.jugar()
+      if (!this.narrando && conectados.length && conectados.every(jugador => this.entendidos.has(jugador.id))) return this.jugar()
     }
     this.notificar()
   }
