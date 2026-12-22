@@ -42,6 +42,10 @@ export function textoPlanBuzzi(plan, rapida) {
   if (!plan) return ''
   const etiquetas = { reto: 'Reto', duelo: 'Duelo', normal: 'Normal' }
   const mensajes = [plan.porEquipos ? 'Equipos · ' + plan.cantidad + (plan.cantidad === 1 ? ' juego' : ' juegos') : 'Modo ' + etiquetas[plan.modo] + '.']
+  const repetidos = Object.values(plan.veces ?? {}).filter(veces => veces > 1).length
+  if (rapida && repetidos) {
+    mensajes.push(repetidos === 1 ? 'Hay un juego que se repite si sale.' : 'Hay ' + repetidos + ' juegos que se repiten si salen.')
+  }
   for (const { nombre, restante, motivo } of plan.avisos) {
     // Un juego que espera fotos de familia no es un aviso de cada noche: solo se explica si se elige a mano.
     if (motivo) {

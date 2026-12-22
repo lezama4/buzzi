@@ -14,6 +14,7 @@ import { esRegistro, esOpcionParchis } from './seguridad.js'
 import { partidaParchis } from './partidas-parchis.js'
 import { crearAudio } from './audio.js'
 import { crearRecuerdos } from './recuerdos.js'
+import { esVeces } from '../compartido/veces.js'
 import { MIN_CARAS_QUIEN, MIN_FOTOS_BEBE } from '../compartido/familia.js'
 
 const opcionesIniciales = () => ({ modo: 'rapida', juegos: [] })
@@ -330,7 +331,7 @@ export class Sesion {
   planBuzzi(cantidad) {
     if (this.app?.manifest.id !== 'buzzi' || typeof this.app.Clase.planificar !== 'function') return null
     return this.app.Clase.planificar(this.registro, this.partidaRapida, cantidad, this.opciones,
-      this.cpus.length, this.contenido)
+      this.cpus.length, this.contenido, this.recuerdos.leer('vecesMinijuegos'))
   }
 
   estadoHost() {
@@ -349,7 +350,7 @@ export class Sesion {
       seleccion: this.seleccion, participantes: [...this.participantes], opciones: this.opciones,
       ...(this.fase === FASE.PREPARAR && this.app?.manifest.id === 'quien-es-quien' ? { familia: this.carasFamilia() } : {}),
       ...(plan ? { planBuzzi: {
-        modo: plan.modo, avisos: plan.avisos, porEquipos: Boolean(this.opciones.porEquipos), cantidad: plan.juegos.length,
+        modo: plan.modo, avisos: plan.avisos, veces: this.recuerdos.leer('vecesMinijuegos') ?? {}, porEquipos: Boolean(this.opciones.porEquipos), cantidad: plan.juegos.length,
       } } : {}),
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
       admiteCpu: this.fase === FASE.PREPARAR && this.preparacion().admiteCpu,
@@ -549,6 +550,12 @@ export class Sesion {
       if (error) return this.rechazarPreparacion(error)
     } else if (this.app.manifest.id === 'buzzi' && typeof datos?.porEquipos === 'boolean') {
       opciones = { ...this.opciones, porEquipos: datos.porEquipos }
+    } else if (this.app.manifest.id === 'buzzi' && datos?.veces !== undefined) {
+      // Cuántas veces se juega cada minijuego no es de esta partida: se recuerda para otras noches.
+      if (!esVeces(datos.veces) || !this.registro.has(datos.minijuego)) return
+      const { [datos.minijuego]: _anterior, ...resto } = this.recuerdos.leer('vecesMinijuegos') ?? {}
+      this.recuerdos.guardar('vecesMinijuegos', datos.veces === 1 ? resto : { ...resto, [datos.minijuego]: datos.veces })
+      return this.notificar()
     } else if (this.app.manifest.id === 'buzzi' && typeof datos?.bomba === 'boolean') {
       // La bomba solo existe en KabiBuzzi; el juego la lee de ctx.opciones.
       opciones = { ...this.opciones, bomba: datos.bomba }

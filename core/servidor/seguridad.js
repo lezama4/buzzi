@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { isIP } from 'node:net'
 import { ACCION } from '../compartido/eventos.js'
 import { REACCIONES } from '../compartido/reacciones.js'
+import { esVeces } from '../compartido/veces.js'
 import { normalizarLoteTrazos } from '../entrada/dibujo.js'
 import { esFotoDatos } from '../entrada/acciones.js'
 
@@ -139,6 +140,9 @@ export function validaAccion(mensaje) {
         return Object.keys(datos).length === 1 && ['personajes', 'familia'].includes(datos.coleccion)
       }
       if ('porEquipos' in datos) return Object.keys(datos).length === 1 && typeof datos.porEquipos === 'boolean'
+      if ('veces' in datos) {
+        return Object.keys(datos).length === 2 && textoAcotado(datos.minijuego, 64) && esVeces(datos.veces)
+      }
       if ('bomba' in datos) return Object.keys(datos).length === 1 && typeof datos.bomba === 'boolean'
       if ('bolas' in datos || 'partidas' in datos) {
         return Object.keys(datos).every(campo => campo === 'bolas' || campo === 'partidas') &&

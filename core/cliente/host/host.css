@@ -598,6 +598,21 @@ footer small { font-size: 1em; }
 .preparar:has(#seleccion-minijuegos:not([hidden])) #cpu-preparacion .boton-escena { padding-inline: .45em; font-size: 1em; }
 .ficha-juego > strong { font-size: 1.12em; padding: .1em .3em .18em; line-height: 1.08; text-align: center; }
 .preparacion .ficha-juego input { position: absolute; top: .3em; right: .3em; width: 1.5em; height: 1.5em; margin: 0; }
+/* Cuántas partidas se juegan: siempre a la vista, y en oro si es más de una. */
+.ficha-veces {
+  position: absolute;
+  top: .3em;
+  left: .3em;
+  min-width: 2.1em;
+  padding: .05em .4em .12em;
+  border: 3px solid var(--suave);
+  border-radius: .5em;
+  background: #0b1030d9;
+  color: var(--tinta);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ficha-veces:not([data-veces="1"]) { border-color: var(--noche); background: var(--oro); color: var(--noche); }
 .ficha-juego:has(input:checked) { border-color: var(--ok); }
 .ficha-juego:has(input:checked) > strong { background: var(--ok); color: var(--noche); }
 .ficha-juego:has(input:not(:checked)) .ficha-dibujo { opacity: .82; }
