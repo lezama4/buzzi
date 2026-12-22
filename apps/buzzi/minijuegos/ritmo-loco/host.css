@@ -1,115 +1,77 @@
-.juego-ritmo-loco {
-  text-align: center;
+/* Escenario «concierto» (base común: .decorado, en apps/buzzi/host.css). */
+.juego-ritmo-loco :is(.ritmo-ronda, .ritmo-aviso) { margin: 0; font-size: inherit; }
+.juego-ritmo-loco .ritmo-ronda { color: var(--suave); font-size: .68em; }
+.juego-ritmo-loco .ritmo-cuerpo {
+  position: absolute;
+  inset: 13cqw 5cqw 1.4cqw;
+  display: grid;
+  align-items: center;
 }
 
-.juego-ritmo-loco .ritmo-ronda,
-.juego-ritmo-loco .ritmo-aviso {
-  margin: 0.18em 0;
-  line-height: 1.1;
-}
-
-.juego-ritmo-loco .ritmo-ronda {
-  color: #d3d9fa;
-  font-size: clamp(1.25rem, 3.35vh, 2.25rem);
-}
-
-.juego-ritmo-loco .ritmo-aviso {
-  font-size: clamp(1.75rem, 5vh, 3.4rem);
-  font-weight: 700;
-  text-shadow: 0 0.07em #13132e;
-}
+/* Debajo de los focos. */
+.juego-ritmo-loco .decorado-aviso { top: 3.6cqw; }
 
 /* La pista es una línea de tiempo: cada punto es un golpe. */
 .juego-ritmo-loco .ritmo-pista {
   --tinta: #fdd835;
   position: relative;
-  height: clamp(1.8rem, 4.4vh, 3rem);
+  height: 3.6cqw;
   border-radius: 999px;
-  background: #ffffff14;
+  background: #ffffff26;
 }
-
 .juego-ritmo-loco .ritmo-golpe {
   position: absolute;
   top: 50%;
-  height: 72%;
+  height: 78%;
   aspect-ratio: 1;
-  border: 2px solid #0b1030;
+  border: .2cqw solid #0b1030;
   border-radius: 50%;
-  background: var(--tinta);
+  background: color-mix(in srgb, var(--tinta) 80%, white);
   transform: translate(-50%, -50%);
 }
 
-/* Escucha: luces grandes que se encienden con cada golpe. */
-.juego-ritmo-loco .ritmo-luces {
-  width: min(70rem, 86%);
-  height: clamp(5rem, 16vh, 10rem);
-  margin: 6vh auto 0;
-}
-
+/* Escucha: tambores grandes que se encienden con cada golpe. */
+.juego-ritmo-loco .ritmo-luces { height: 13cqw; background: #0a0620cc; }
 .juego-ritmo-loco .ritmo-luces .ritmo-golpe {
-  border-color: #596078;
-  background: color-mix(in srgb, var(--tinta) 16%, #090a12);
+  height: 68%;
+  border: .7cqw solid #77709c;
+  background: #2b2445;
 }
-
 .juego-ritmo-loco .ritmo-luces .ritmo-golpe.encendida {
   border-color: #fff;
   background: var(--tinta);
-  box-shadow: 0 0 1.6rem var(--tinta);
+  box-shadow: 0 0 3cqw .6cqw var(--tinta);
 }
 
 .juego-ritmo-loco .ritmo-filas {
   display: grid;
-  gap: clamp(0.3rem, 0.8vh, 0.6rem);
-  width: min(78rem, 94%);
-  margin: 2vh auto 0;
-  padding: 0;
+  gap: .7cqw;
+  margin: 0;
+  padding: 1.2cqw 1.6cqw;
+  border-radius: 1.4cqw;
+  background: #0a0620d9;
   list-style: none;
-  font-size: clamp(1.1rem, 2.9vh, 1.9rem);
+  font-size: calc(var(--letra) * 2.7);
 }
-
 .juego-ritmo-loco .ritmo-fila {
   display: grid;
-  grid-template-columns: 11em 1fr 5.5em 5.5em;
+  grid-template-columns: 7.2em 1fr 4.6em 4.8em;
   align-items: center;
-  gap: 0.6em;
+  gap: .5em;
   text-align: start;
 }
-
-.juego-ritmo-loco .ritmo-nombre {
-  overflow: hidden;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.juego-ritmo-loco .ritmo-nota,
-.juego-ritmo-loco .ritmo-fila strong {
-  text-align: end;
-  white-space: nowrap;
-}
-
-.juego-ritmo-loco .ritmo-buena {
-  color: #fdd835;
-}
-
-.juego-ritmo-loco .ritmo-buena .ritmo-pista {
-  background: #fdd83526;
-}
+.juego-ritmo-loco[data-fase="repite"] .ritmo-fila { grid-template-columns: 7.2em 1fr 4.6em; font-size: 1.25em; }
+.juego-ritmo-loco[data-fase="repite"] .ritmo-fila strong { display: none; }
+.juego-ritmo-loco .ritmo-nombre { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.juego-ritmo-loco :is(.ritmo-nota, .ritmo-fila strong) { text-align: end; white-space: nowrap; }
+.juego-ritmo-loco .ritmo-fila strong { color: var(--oro); }
+.juego-ritmo-loco .ritmo-buena { color: #fdd835; }
+.juego-ritmo-loco .ritmo-buena .ritmo-pista { background: #fdd83540; }
 
 /* Repite: un hueco por golpe, que se rellena al tocar. */
-.juego-ritmo-loco .ritmo-cuenta {
-  display: flex;
-  gap: 0.5em;
-}
+.juego-ritmo-loco .ritmo-cuenta { display: flex; justify-content: center; gap: .4em; }
+.juego-ritmo-loco .ritmo-cuenta span { width: 1.35em; aspect-ratio: 1; border: .12em solid #8b84ad; border-radius: 50%; }
+.juego-ritmo-loco .ritmo-cuenta .hecho { border-color: #fff; background: var(--tinta, #fdd835); }
 
-.juego-ritmo-loco .ritmo-cuenta span {
-  width: 1.5em;
-  aspect-ratio: 1;
-  border: 2px solid #596078;
-  border-radius: 50%;
-}
-
-.juego-ritmo-loco .ritmo-cuenta .hecho {
-  border-color: #fff;
-  background: var(--tinta, #fdd835);
-}
+.demo-juego .juego-ritmo-loco .ritmo-fila { grid-template-columns: 5.2em 1fr 3.6em; }
+.demo-juego .juego-ritmo-loco .ritmo-fila strong { display: none; }

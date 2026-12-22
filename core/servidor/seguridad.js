@@ -122,6 +122,8 @@ export function validaAccion(mensaje) {
     case ACCION.MENU_MOVER:
       return !!datos && (Number.isFinite(datos.dx) || Number.isFinite(datos.dy)) &&
         opcional(datos.dx, Number.isFinite) && opcional(datos.dy, Number.isFinite)
+    case ACCION.NARRANDO:
+      return typeof datos?.activo === 'boolean'
     case ACCION.ELEGIR_JUGADORES:
       return identificadores(datos?.perfiles, 5)
     case ACCION.EMPEZAR:

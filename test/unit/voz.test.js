@@ -191,3 +191,21 @@ test('si el motor no avisa del final de la frase, la cola no se queda atascada',
   avanzar(100)
   assert.deepEqual(textos(), [CORTO, 'Otro comentario.'])
 })
+
+test('avisa de cuándo empieza y acaba de verdad una explicación, también si se corta o no hay voz', () => {
+  const avisos = []
+  const oir = { alEmpezar: () => avisos.push('empieza'), alTerminar: () => avisos.push('acaba') }
+  const { voz, avanzar } = entorno()
+  voz.anunciar('Así se juega.', oir)
+  assert.deepEqual(avisos, ['empieza'])
+  avanzar(5000)
+  assert.deepEqual(avisos, ['empieza', 'acaba'])
+  voz.anunciar('Una explicación que se corta.', oir)
+  voz.vaciar()
+  assert.deepEqual(avisos, ['empieza', 'acaba', 'empieza', 'acaba'])
+  const muda = entorno({ voces: [] })
+  muda.voz.anunciar('Nadie la oirá.', oir)
+  muda.avanzar(5000)
+  assert.equal(avisos.length, 4)
+  assert.equal(muda.voz.disponible(), false)
+})

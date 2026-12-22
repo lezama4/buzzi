@@ -230,7 +230,8 @@ export default class VocesLocas extends JuegoBase {
       }
       case 'escuchar':
         // Mientras suenan los clips nadie juega: el mando ofrece las reacciones para la tele.
-        return { mando: { modo: MANDO.REACCIONES, texto: 'Escucha: suena la voz ' + this.letras[this.actual].letra + '.' } }
+        return { mando: { modo: MANDO.REACCIONES, 
+          texto: 'Suena la voz ' + this.letras[this.actual].letra + ': «' + this.frase.texto + '»' } }
       case 'votar': {
         const opciones = this.opcionesDe(id)
         if (!opciones.length) return espera('Solo hay tu voz. ¡Mira cómo votan!')

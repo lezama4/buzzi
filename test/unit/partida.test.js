@@ -215,3 +215,23 @@ for (const [metodo, prueba, faseFinal] of [
     assert.equal(causa, error)
   })
 }
+
+test('la partida espera a que el presentador acabe de explicar, y Saltar no espera', async () => {
+  const { partida, jugadores: [uno, dos], avanzar } = await crear()
+  const fase = () => partida.getHostState().fase
+  partida.accion(ACCION.EMPEZAR, { modo: 'manual', juegos: ['eco', 'eco'] })
+  avanzar(2500)
+  partida.accion(ACCION.NARRANDO, { activo: true })
+  partida.entendido(uno)
+  partida.entendido(dos)
+  assert.equal(fase(), FASE.EXPLICACION)
+  partida.accion(ACCION.NARRANDO, { activo: false })
+  assert.equal(fase(), FASE.JUGANDO)
+  partida.accion(ACCION.SALTAR)
+  partida.accion(ACCION.SIGUIENTE)
+  partida.accion(ACCION.SIGUIENTE)
+  assert.equal(fase(), FASE.EXPLICACION)
+  partida.accion(ACCION.NARRANDO, { activo: true })
+  partida.accion(ACCION.SALTAR)
+  assert.equal(fase(), FASE.JUGANDO)
+})

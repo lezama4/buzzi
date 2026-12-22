@@ -5,6 +5,22 @@ function crear(tag, clase, texto = '') {
   return nodo
 }
 
+// Decorado: el escenario de un concierto. Dibujo fijo: lo que se enciende son los golpes del ritmo.
+const CONCIERTO = `<svg viewBox="0 0 1950 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ritmo-fondo" x2="0" y2="1"><stop stop-color="#12082e"/><stop offset="1" stop-color="#4a1550"/></linearGradient>
+    <linearGradient id="ritmo-foco" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path fill="url(#ritmo-fondo)" d="M0 0h1950v1000H0z"/>
+  <g fill="url(#ritmo-foco)"><path d="M420 30l-330 850h420zM760 30l-90 850h420zM1190 30l-330 850h420zM1530 30l-90 850h420z"/></g>
+  <path fill="#2a2140" d="M330 0h1290v34H330z"/>
+  <g fill="#ffd447"><circle cx="420" cy="40" r="26"/><circle cx="1530" cy="40" r="26"/></g><g fill="#5fe3f0"><circle cx="760" cy="40" r="26"/><circle cx="1190" cy="40" r="26"/></g>
+  <path fill="#8d1738" d="M0 0h230q-30 330-110 560T60 900H0zM1950 0h-230q30 330 110 560t60 340h60z"/>
+  <path fill="#6b0f2c" d="M70 0h50q-10 330-60 560T20 900H0V600Q60 330 70 0zM1880 0h-50q10 330 60 560t40 340h20V600q-60-270-70-600z"/>
+  <path fill="#26103c" d="M0 880h1950v120H0z"/><path fill="#ff5fa8" d="M0 880h1950v10H0z"/>
+  <g><path fill="#151022" d="M60 640h170v250H60zM1720 640h170v250h-170z"/><g fill="#3d3358"><circle cx="145" cy="705" r="42"/><circle cx="145" cy="815" r="58"/><circle cx="1805" cy="705" r="42"/><circle cx="1805" cy="815" r="58"/></g></g>
+</svg>`
+
 const NOTA_HZ = 660
 const LUZ_MS = 170
 
@@ -26,7 +42,12 @@ function crearVista(contenedor, api = {}) {
   const aviso = crear('p', 'ritmo-aviso')
   aviso.setAttribute('role', 'status')
   const cuerpo = crear('div', 'ritmo-cuerpo')
-  contenedor.replaceChildren(titulo, aviso, cuerpo)
+  const escena = crear('div', 'decorado')
+  const cabecera = crear('div', 'decorado-aviso')
+  cabecera.append(titulo, aviso)
+  escena.innerHTML = CONCIERTO
+  escena.append(cabecera, cuerpo)
+  contenedor.replaceChildren(escena)
   let clave = ''
   let escucha
   let relojes = []

@@ -95,3 +95,8 @@
 /* En la demostración el micro gigante hacía la escena tan alta que encogía toda la explicación. */
 .juego-tararea.tararea-demo .tararea-micro { font-size: 9vh; }
 .juego-tararea.tararea-demo .tararea-nota { font-size: 8vh; }
+
+/* ── Lo que hay que leer, muy grande (decisión de Koldo) ──
+   El título ya está en la cabecera de la tele: repetirlo aquí quitaba sitio a la pregunta. */
+.juego-tararea:not(.tararea-demo) .tararea-logo { display: none; }
+.juego-tararea:not(.tararea-demo) .tararea-cabecera { grid-template-columns: 1fr auto; font-size: clamp(1rem, 2.4vh, 1.8rem); }

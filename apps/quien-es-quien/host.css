@@ -181,3 +181,13 @@
 .app-quien-es-quien .quien-torneo .quien-duelo .quien-anuncio { font-size: clamp(1.4rem, 4vh, 2.9rem); }
 /* Con el cuadro encima, las siluetas del torneo son algo más bajas: todo cabe sin barra de scroll. */
 .app-quien-es-quien.app-quien-es-quien .quien-torneo .quien-silueta { height: clamp(1.4rem, 4.4vh, 3.2rem); }
+
+/* ── Torneo: lo que hay que leer, muy grande (decisión de Koldo) ──
+   Con los duelos en marcha mandan los duelos: el cuadro se queda en una línea y sobra la cabecera. */
+.app-quien-es-quien .quien-torneo:not([data-etapa="cuadro"]) :is(.quien-cabeza, .quien-ronda-nombre) { display: none; }
+.app-quien-es-quien .quien-torneo:not([data-etapa="cuadro"]) .quien-ronda { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.6em; }
+.app-quien-es-quien .quien-torneo .quien-duelo .quien-anuncio { font-size: clamp(1.7rem, 5.2vh, 3.9rem); }
+.app-quien-es-quien .quien-torneo :is(.quien-detalle, .quien-publica-ultima) { font-size: clamp(1.15rem, 3.2vh, 2.4rem); line-height: 1.12; }
+.app-quien-es-quien .quien-torneo .quien-marcha { font-size: clamp(1.1rem, 2.9vh, 2.1rem); }
+.app-quien-es-quien .quien-torneo .quien-contador { font-size: clamp(1.1rem, 2.9vh, 2.1rem); }
+.app-quien-es-quien .quien-torneo .quien-bando-nombre { font-size: clamp(1.2rem, 3.4vh, 2.5rem); }

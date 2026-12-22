@@ -1,5 +1,5 @@
 // Decorado: una feria al anochecer. Dibujo fijo (sin animar): lo único que se mueve son los globos.
-const FERIA = `<svg class="globo-feria" viewBox="0 0 1950 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+const FERIA = `<svg viewBox="0 0 1950 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <linearGradient id="globo-cielo" x2="0" y2="1">
       <stop stop-color="#1b1552"/><stop offset=".5" stop-color="#5b2a80"/><stop offset=".8" stop-color="#c2527a"/><stop offset="1" stop-color="#f0935f"/>
@@ -50,7 +50,7 @@ function crearVista(contenedor) {
   const aviso = elemento('p', 'globo-aviso')
   aviso.setAttribute('role', 'status')
   const fila = elemento('div', 'globo-fila')
-  const escena = elemento('div', 'globo-escena')
+  const escena = elemento('div', 'decorado')
   escena.innerHTML = FERIA
   escena.append(aviso, fila)
   contenedor.replaceChildren(escena)

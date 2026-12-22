@@ -245,3 +245,9 @@ El mando no cambia: sigue sin animaciones continuas.
 - **La escena crece:** `ajustarEscena()` (host.js) amplía con `zoom` hasta 1,8× en KabiBuzzi, Bingo, Parchís y Quién es quién. Los juegos 3D no se amplían. Al ampliar, el ancho útil baja: un juego nuevo no debe dar por hecho que caben anchos fijos en `vh` y hay que mirarlo con 5 jugadores a 1920×1080 y 1366×768.
 - **Escenarios:** el decorado es un SVG fijo dentro del `host.js` del juego y todo mide en `cqw` sobre una caja `container-type: inline-size` de proporción 1,95. Así vale igual para la tele que para la demostración. Muestras: `infla-el-globo` (feria al anochecer) y `machaca-boton` (sala de recreativas).
 - **Podio:** altura y metal del escalón salen de `data-puesto`; los empates quedan a la misma altura.
+
+## 16. Escenarios, lectura y narrador (2026-12-22)
+
+- **Base común `.decorado`** (`apps/buzzi/host.css`): SVG fijo de fondo y todo en `cqw`; el texto en múltiplos de `--letra`, que crece sola en la demostración. Ocho juegos: Infla el globo (feria), Machaca botón (recreativas), Ritmo loco (concierto), Simón dice (robot), Cazador (bosque de luciérnagas), Teléfono escacharrado (desván de las latas), Caja fuerte (cámara acorazada) y Equilibrio (circo).
+- **Lo que hay que leer, muy grande o repetido en el móvil** (Koldo). En la tele, preguntas y respuestas por encima de 45 px y nada por debajo de unos 28 px; el nombre del juego solo en la cabecera. Al cambiar de fase, la escena vuelve a medirse desde el máximo.
+- **El presentador explica cada juego en voz alta y la partida lo espera**: la tele envía `ACCION.NARRANDO { activo }`; con todos listos y el presentador hablando no se empieza. «Saltar» y la barra espaciadora no esperan. Sin voz local en español o en silencio no hay espera y, si falta la voz, la tele lo avisa en el pie.

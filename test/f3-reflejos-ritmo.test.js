@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import MachacaBoton from '../apps/buzzi/minijuegos/machaca-boton/server.js'
+import Cazador from '../apps/buzzi/minijuegos/cazador/server.js'
 import SimonDice from '../apps/buzzi/minijuegos/simon-dice/server.js'
 import { INPUT, MANDO } from '../core/compartido/eventos.js'
 
@@ -21,6 +22,24 @@ function partida(Clase, jugadores, prueba = false) {
     tick(t) { ahora = t; juego.tick(t) },
   }
 }
+
+test('el perfil asistido lleva ventaja en los juegos de apretar rápido', () => {
+  const atxitxe = { id: 'atxitxe', nombre: 'Atxitxe', conectado: true, asistido: true }
+  const amets = { id: 'amets', nombre: 'Amets', conectado: true }
+  const machaca = partida(MachacaBoton, [atxitxe, amets])
+  machaca.tick(1600)
+  for (const { id } of [atxitxe, amets]) machaca.juego.onPlayerInput(id, { tipo: INPUT.PULSAR }, 1700)
+  assert.deepEqual([...machaca.puntos], [['atxitxe', 2], ['amets', 1]])
+  assert.deepEqual(machaca.juego.getHostState().jugadores.map(({ toques }) => toques), [2, 1])
+
+  const cazador = partida(Cazador, [atxitxe, amets])
+  cazador.tick(2000)
+  const luz = { tipo: INPUT.COLOR, valor: cazador.juego.objetivo }
+  cazador.juego.onPlayerInput('atxitxe', luz, 3000)
+  cazador.juego.onPlayerInput('amets', luz, 2000)
+  assert.equal(cazador.puntos.get('atxitxe'), cazador.puntos.get('amets'))
+  assert.equal(cazador.puntos.get('atxitxe'), 100)
+})
 
 const humano = { id: 'amets', nombre: 'Amets', conectado: true }
 const cpu = { id: 'cpu-1', nombre: 'Robotín', conectado: true, cpu: true }

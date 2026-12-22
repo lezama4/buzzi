@@ -49,6 +49,7 @@ avisoPlanBuzzi.setAttribute('role', 'status')
 el('aviso-minijuegos').after(avisoPlanBuzzi)
 let audio
 const avisoAudio = el('aviso-audio')
+let vocesRevisadas = false
 const sintesis = window.speechSynthesis
 // Toda la voz de la tele pasa por una sola cola (voz.js) para que nunca suenen dos frases a la vez.
 const voz = sintesis ? crearVoz({
@@ -62,6 +63,8 @@ avisoActualizacion.hidden = true
 el('pantalla-completa').before(avisoActualizacion)
 let actualizacionLista = false
 let mejorando = false
+// El presentador está leyendo la explicación: la partida no empieza hasta que acabe.
+let narrando = false
 
 function pintarAvisoActualizacion() {
   const texto = mejorando ? '¡KabiGames mejora! Vuestros puntos están a salvo.' :
@@ -73,6 +76,17 @@ function pintarAvisoActualizacion() {
 
 function enviarAccion(accion, datos) {
   if (socket.connected && estado) socket.emit(EV.HOST_ACCION, { accion, datos })
+}
+
+function narrar(nombre, frases) {
+  const avisar = activo => {
+    narrando = activo
+    if (escenaActual() !== FASE.EXPLICACION) return
+    enviarAccion(ACCION.NARRANDO, { activo })
+    pintarEntendidos()
+  }
+  const presentacion = 'Vamos a jugar a ' + nombre + (/[.!?…]$/.test(nombre) ? '' : '.')
+  voz?.anunciar([presentacion, ...frases].join(' '), { alEmpezar: () => avisar(true), alTerminar: () => avisar(false) })
 }
 
 // BUZZI conserva sus propias escenas dentro de la fase jugando de la sesión.
@@ -89,6 +103,7 @@ const CRECER_MAXIMO = 1.8
 // Los juegos con lienzo propio (3D) ya llenan su hueco: solo crecen los de cartas, tablero y texto.
 const APPS_QUE_CRECEN = ['buzzi', 'bingo', 'parchis', 'quien-es-quien']
 let topeEscena = 1
+let faseMedida
 
 function ajustarEscena() {
   const escena = vistas[escenaActual()]
@@ -442,7 +457,7 @@ function pintarAtriles() {
   }
   const escena = escenaActual()
   const enExplicacion = escena === FASE.EXPLICACION
-  const listos = enExplicacion ? estado.juego?.entendidos ?? estado.entendidos ?? [] : []
+  const listos = enExplicacion ? entendidos() : []
   // El foco y la corona van al que más puntos tiene (a todos si empatan); con 0 nadie lidera.
   const maximo = Math.max(0, ...estado.jugadores.map((jugador) => jugador.puntos))
   for (const jugador of estado.jugadores) {
@@ -477,11 +492,18 @@ function pintarAtriles() {
     atril.setAttribute('aria-label', texto + estadoAtril)
   }
   el('zona-atriles').hidden = ![FASE.SALA, FASE.MENU, FASE.EXPLICACION, FASE.JUGANDO].includes(escena)
-  if (enExplicacion) {
-    const conectados = estado.jugadores.filter(({ id, conectado, espectador }) =>
-      conectado && !espectador && estado.participantes.includes(id))
-    el('entendidos').textContent = `${conectados.filter(({ id }) => listos.includes(id)).length} de ${conectados.length} listos`
-  }
+  if (enExplicacion) pintarEntendidos()
+}
+
+const entendidos = () => estado.juego?.entendidos ?? estado.entendidos ?? []
+
+function pintarEntendidos() {
+  const conectados = estado.jugadores.filter(({ id, conectado, espectador }) =>
+    conectado && !espectador && estado.participantes.includes(id))
+  const listos = conectados.filter(({ id }) => entendidos().includes(id)).length
+  // Con todos listos y el presentador a media frase, se dice por qué no ha empezado aún.
+  el('entendidos').textContent = narrando && conectados.length && listos === conectados.length
+    ? 'Todos listos: el presentador termina y empezamos' : `${listos} de ${conectados.length} listos`
 }
 
 function sonido(nombre) {
@@ -668,7 +690,7 @@ function cambiarVista(juego) {
       const demo = minijuego ?? (estado.app.id !== 'buzzi' ? estado.app : null)
       el('demo-juego').hidden = !demo || yaJugado
       presentador('hablar')
-      voz?.anunciar(frases.join(' '))
+      narrar(meta.nombre, frases)
       if (demo && !yaJugado) montarJuego(demo, true)
       break
     }
@@ -775,6 +797,12 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
     if (avisoPlanBuzzi.textContent !== textoPlan) avisoPlanBuzzi.textContent = textoPlan
   }
   if (escenaActual() === FASE.JUGANDO && juego) vistaJuego?.modulo?.actualizar?.(juego.estado)
+  // Cada fase del juego (preguntar, votar, resolver…) enseña cosas distintas: vuelve a crecer desde el máximo.
+  const claveFase = [clave, juego?.estado?.fase, juego?.estado?.etapa, juego?.estado?.ronda].join('|')
+  if (claveFase !== faseMedida) {
+    faseMedida = claveFase
+    reiniciarAjuste()
+  }
   // Se recalcula desde 1 con cada estado: un desborde pasajero no deja el juego encogido para siempre.
   reajustarEscena()
   // Segunda medida con la escena ya asentada (fuentes, imágenes y primer pintado del juego).
@@ -898,7 +926,13 @@ function activarAudio() {
   if (audio.state !== 'running') audio.resume().catch(() => {})
 }
 function actualizarAvisoAudio() {
-  avisoAudio.hidden = silencio || !window.AudioContext || audio?.state === 'running'
+  // Las voces tardan en cargarse: solo se avisa de que faltan cuando ya ha habido tiempo.
+  const sinVoz = vocesRevisadas && !voz?.disponible()
+  avisoAudio.textContent = sinVoz
+    ? 'Falta una voz en español en este ordenador: el presentador no puede hablar'
+    : 'Pulsa cualquier tecla para activar el sonido'
+  avisoAudio.dataset.motivo = sinVoz ? 'sin-voz' : 'sin-activar'
+  avisoAudio.hidden = silencio || (!sinVoz && (!window.AudioContext || audio?.state === 'running'))
 }
 function pintarSilencio() {
   botonSilencio.textContent = silencio ? '🔇' : '🔊'
@@ -958,6 +992,13 @@ document.addEventListener('keydown', (evento) => {
 })
 
 // El catálogo inicial puede estar vacío y completarse durante la explicación.
-sintesis?.addEventListener('voiceschanged', () => voz.reanudar())
+sintesis?.addEventListener('voiceschanged', () => {
+  voz.reanudar()
+  actualizarAvisoAudio()
+})
+setTimeout(() => {
+  vocesRevisadas = true
+  actualizarAvisoAudio()
+}, 4000)
 sintesis?.getVoices()
 socket.connect()

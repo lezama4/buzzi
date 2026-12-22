@@ -160,7 +160,7 @@ footer small { font-size: 1em; }
   background: #fff3d6;
   box-shadow: 0 .2em 0 #c9a96a;
 }
-.explicacion .bocadillo { font-size: var(--tam-texto); line-height: 1.17; }
+.explicacion .bocadillo { font-size: clamp(1.8rem, 2.6vw, 3.2rem); line-height: 1.15; }
 .explicacion .bocadillo p + p { margin-top: .55em; }
 .demo-juego {
   min-width: 0;
@@ -574,6 +574,6 @@ footer small { font-size: 1em; }
 .plato[data-fase="jugando"] .ajustes button { padding-block: .1em; }
 .plato[data-fase="jugando"] #ayuda-teclado { display: none; }
 .plato[data-fase="jugando"] footer { justify-content: end; }
-.plato[data-fase="jugando"] footer:has(#aviso-audio[hidden]) { display: none; }
+.plato[data-fase="jugando"] footer:has(#aviso-audio:is([hidden], [data-motivo="sin-voz"])) { display: none; }
 /* El título ya está en la cabecera: aquí queda solo para lectores de pantalla. */
 #titulo-partida { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }

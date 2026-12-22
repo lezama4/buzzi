@@ -198,6 +198,12 @@ export default class TelefonoEscacharrado extends JuegoBase {
   }
 
   getPlayerState(id) {
+    if (this.fase === 'galeria') {
+      // Lo mismo que se lee en la tele, para quien la tiene lejos: cómo empezó la cadena y cómo ha acabado.
+      const frases = this.cadenas[this.indiceGaleria].entradas.filter(({ texto }) => texto).map(({ texto }) => '«' + texto + '»')
+      const texto = frases.length > 1 ? frases[0] + ' acabó siendo ' + frases.at(-1) : frases[0] ?? 'Mira la galería en la tele.'
+      return { mando: { modo: MANDO.ESPERA, texto } }
+    }
     if (this.fase !== 'cadena' || !this.cadenaDe(id)) {
       return { mando: { modo: MANDO.ESPERA, texto: 'Mira la galería en la tele.' } }
     }

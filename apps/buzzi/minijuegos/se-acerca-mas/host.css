@@ -224,3 +224,17 @@
 /* La demostración de la explicación se leía con letra de 12-15 px: se amplía entera para verla desde el sofá. */
 .juego-se-acerca-mas.acerca-demo { zoom: 1.3; }
 .juego-se-acerca-mas.acerca-demo :is(small, .acerca-pista, .acerca-distancia) { font-size: 1em; }
+
+/* ── Lo que hay que leer, muy grande (decisión de Koldo) ──
+   El título ya está en la cabecera de la tele: repetirlo aquí quitaba sitio a la pregunta. */
+.juego-se-acerca-mas:not(.acerca-demo) .acerca-logo { display: none; }
+.juego-se-acerca-mas:not(.acerca-demo) .acerca-encabezado { grid-template-columns: 1fr auto; }
+.juego-se-acerca-mas:not(.acerca-demo) :is(.acerca-turno, .acerca-tiempo, .acerca-titular) { font-size: clamp(1rem, 2.3vh, 1.7rem); }
+.juego-se-acerca-mas:not(.acerca-demo) .acerca-turno { text-align: start; }
+.juego-se-acerca-mas:not(.acerca-demo) .acerca-pregunta { font-size: clamp(1.8rem, 5.2vh, 4rem); }
+.juego-se-acerca-mas:not(.acerca-demo) .acerca-valor { font-size: clamp(1.8rem, 5vh, 3.8rem); }
+.juego-se-acerca-mas:not(.acerca-demo) .acerca-pista { font-size: .92em; }
+.juego-se-acerca-mas:not(.acerca-demo) .acerca-fila { font-size: 1em; }
+.juego-se-acerca-mas:not(.acerca-demo) :is(.acerca-aviso, .acerca-distancia) { font-size: .95em; }
+.juego-se-acerca-mas:not(.acerca-demo) .acerca-avatar { font-size: clamp(2.6rem, 8.6vh, 6.4rem); }
+.juego-se-acerca-mas:not(.acerca-demo) .acerca-escenario { grid-template-columns: 20fr 22fr 50fr; }
