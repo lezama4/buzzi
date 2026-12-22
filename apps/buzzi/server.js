@@ -11,11 +11,11 @@ const DIBUJO_EQUIPOS = 'pictionary-equipos'
 // Premio de La bomba: pequeño, para que nadie se hunda ni se escape de golpe.
 const PUNTOS_BOMBA = 15
 const modoDeJuego = cantidad => cantidad === 1 ? 'reto' : cantidad === 2 ? 'duelo' : 'normal'
-// La rápida juega unos pocos minijuegos al azar para no pasar de ~10 minutos (decisión de Koldo).
+// La rápida juega unos pocos minijuegos distintos, al azar.
 export const MINIJUEGOS_RAPIDA = 10
 
-// Elige al azar los de la rápida, primero los que no salieron la última vez. Un juego que se repite gasta
-// varias de las partidas de la rápida: así no se alarga por muchos favoritos que haya.
+// Elige al azar los de la rápida, primero los que no salieron la última vez. Son diez juegos distintos y cada
+// uno se juega las veces que se haya puesto, sin recortar (decisión de Koldo).
 export function sortearRapida(juegos, aleatorio, ultima = [], veces = () => 1) {
   const ultimaRapida = new Set(ultima)
   const barajar = lista => {
@@ -30,16 +30,9 @@ export function sortearRapida(juegos, aleatorio, ultima = [], veces = () => 1) {
   }
   const nuevos = barajar(juegos.filter(({ meta }) => !ultimaRapida.has(meta.id)))
   const repetidos = barajar(juegos.filter(({ meta }) => ultimaRapida.has(meta.id)))
-  const elegidos = new Map()
-  let quedan = MINIJUEGOS_RAPIDA
-  for (const juego of [...nuevos, ...repetidos]) {
-    if (!quedan) break
-    const partidas = Math.min(quedan, veces(juego.meta.id))
-    elegidos.set(juego, partidas)
-    quedan -= partidas
-  }
+  const elegidos = [...nuevos, ...repetidos].slice(0, MINIJUEGOS_RAPIDA)
   // Se juegan en el orden de la lista de la rápida, para que el ritmo de la noche no cambie.
-  return juegos.filter(juego => elegidos.has(juego)).flatMap(juego => Array(elegidos.get(juego)).fill(juego))
+  return juegos.filter(juego => elegidos.includes(juego)).flatMap(juego => Array(veces(juego.meta.id)).fill(juego))
 }
 
 export default class Partida extends JuegoBase {
@@ -256,6 +249,8 @@ export default class Partida extends JuegoBase {
     const avisos = []
     const juegos = compatibles.filter(({ meta, Clase }) => {
       if (meta.usa_contenido === false) return true
+      // Con banco propio nunca se queda sin nada: si se acaba lo nuevo, vuelve lo más antiguo (jugar()).
+      if (contenido?.renovable?.(meta.id)) return true
       const restante = contenido?.restanteMinijuego?.(meta.id) ?? (meta.usa_contenido ? 0 : null)
       if (restante === null || restante >= 2 * (Clase?.elementosPorPartida ?? 1)) return true
       const motivo = contenido?.motivoMinijuego?.(meta.id) ?? undefined
@@ -268,12 +263,7 @@ export default class Partida extends JuegoBase {
       ? agotados.find(({ motivo }) => motivo)?.motivo ??
         'Ya no quedan cosas nuevas en: ' + agotados.map(({ nombre }) => nombre).join(', ') + '. Elige otro minijuego.'
       : null
-    // Con poco contenido nuevo se juega menos veces, nunca con cosas repetidas.
-    const veces = Object.fromEntries(juegos.map(({ meta, Clase }) => {
-      const restante = meta.usa_contenido === false ? null : contenido?.restanteMinijuego?.(meta.id) ?? null
-      const alcanza = restante === null ? Infinity : Math.max(1, Math.floor(restante / (Clase?.elementosPorPartida ?? 1)))
-      return [meta.id, Math.min(vecesDe(guardadas, meta.id), alcanza)]
-    }))
+    const veces = Object.fromEntries(juegos.map(({ meta }) => [meta.id, vecesDe(guardadas, meta.id)]))
     return { modo: modoDeJuego(cantidad), juegos: error ? [] : juegos, avisos, error, veces }
   }
 
@@ -383,6 +373,8 @@ export default class Partida extends JuegoBase {
 
   jugar(prueba = false) {
     const { meta, Clase } = this.actual
+    // Antes de cada partida se asegura contenido: primero lo que no ha salido y, si no llega, lo más antiguo.
+    if (!prueba) this.ctx.contenido?.renovarMinijuego?.(meta.id, Clase.elementosPorPartida ?? 1)
     const ronda = { prueba }
     const rondaFinal = this.dobles
     // El ctx solo puede modificar la partida entre la construcción y el cierre.

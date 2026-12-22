@@ -62,7 +62,7 @@ test('el aviso se calcula en partidas, no en elementos individuales', () => {
   assert.equal(plan(10).avisos.length, 0)
 })
 
-test('la preparación consulta el historial real y no deja arrancar una selección agotada', t => {
+test('un juego con todo ya visto se puede elegir igual: vuelve lo más antiguo', t => {
   const dirSaves = mkdtempSync(join(tmpdir(), 'buzzi-f3-'))
   t.after(() => rmSync(dirSaves, { recursive: true, force: true }))
   const contenido = crearContenidoDeSesion({ dirSaves, aleatorio: () => 0.5 })
@@ -81,14 +81,15 @@ test('la preparación consulta el historial real y no deja arrancar una selecci�
   })
   sesion.preparar()
   sesion.accion(ACCION.OPCIONES_APP, { modo: 'manual', juegos: ['que-es-esto'] })
-  assert.equal(sesion.estadoHost().planBuzzi.avisos[0]?.restante, 1)
   contenido.mostrado(clave, ultimo.id)
-  assert.equal(sesion.estadoHost().planBuzzi.avisos[0]?.restante, 0)
+  assert.equal(contenido.restanteMinijuego('que-es-esto'), 0)
+  assert.deepEqual(sesion.estadoHost().planBuzzi.avisos, [])
   sesion.accion(ACCION.MENU_OK)
-  assert.equal(sesion.fase, FASE.PREPARAR)
-  assert.match(sesion.errorPreparacion, /Ya no quedan cosas nuevas en: que-es-esto/)
-  assert.deepEqual(sesion.opciones.juegos, ['que-es-esto'])
-  assert.deepEqual(contenido.elegir(clave, { n: 1 }), [])
+  assert.equal(sesion.fase, FASE.EXPLICACION)
+  contenido.renovarMinijuego('que-es-esto', 1)
+  const vuelven = contenido.elegir(clave, { n: 99 }).map(({ id }) => id)
+  assert.ok(vuelven.length >= 1)
+  assert.ok(!vuelven.includes(ultimo.id), 'lo último que salió no vuelve el primero')
 })
 
 test('los puntos del marcador pasan del valor anterior al nuevo sin tocar el resultado', () => {

@@ -132,6 +132,18 @@ export function crearContenido({ dirSaves = directorioDatos(), perfilHistorial =
     restante(coleccion, opciones = {}) {
       return disponibles(coleccion, opciones).length
     },
+    // Deja al menos `n` cosas por salir olvidando las que hace más que salieron. Si ya las hay, no toca nada.
+    renovar(coleccion, n) {
+      const faltan = n - disponibles(coleccion).length
+      if (faltan <= 0 || !Object.hasOwn(historial, coleccion)) return
+      const usados = historial[coleccion]
+      // En la misma fecha manda el orden en que se apuntaron (la ordenación es estable).
+      const antiguos = (colecciones.get(coleccion) || []).map(({ id }) => id).filter(id => Object.hasOwn(usados, id))
+      const orden = new Map(Object.keys(usados).map((id, indice) => [id, indice]))
+      antiguos.sort((a, b) => usados[a] < usados[b] ? -1 : usados[a] > usados[b] ? 1 : orden.get(a) - orden.get(b))
+      for (const id of antiguos.slice(0, faltan)) delete usados[id]
+      guardar()
+    },
     reiniciar(coleccion) {
       if (coleccion === 'todo') historial = {}
       else delete historial[coleccion]
