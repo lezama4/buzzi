@@ -597,7 +597,11 @@ export class Sesion {
     const { manifest, Clase } = this.app
     const cantidad = humanos + this.cpus.length
     if (this.opciones.porEquipos && cantidad < 2) return 'Añade otro jugador o una CPU para formar equipos.'
-    if (!humanos || cantidad < manifest.jugadores_min || cantidad > Math.min(5, manifest.jugadores_max)) {
+    const maximo = Math.min(5, manifest.jugadores_max)
+    if (humanos && cantidad > maximo) {
+      return `${manifest.nombre} es para ${maximo} como máximo. Marca solo a quienes juegan; los demás miran.`
+    }
+    if (!humanos || cantidad < manifest.jugadores_min) {
       return 'Elige cuántos jugadores van a jugar.'
     }
     if (this.cpus.length && !this.admiteCpu(cantidad)) return 'Esta selección no admite CPU.'
