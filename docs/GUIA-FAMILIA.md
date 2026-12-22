@@ -54,7 +54,9 @@ al final hay podio. **La última ronda vale puntos dobles.**
 
 - **Partida rápida**: la tele elige 10 minijuegos al azar y procura no
   repetir los de la última vez.
-- **Elegir minijuegos**: el anfitrión marca los que quiere.
+- **Elegir minijuegos**: salen fichas con dibujo en cuatro grupos (Rápidos,
+  Pulso y oído, Dibujar y mirar, Risas en familia). Se marcan en la tele con el
+  ratón o con las flechas e Intro. «Marcar estos» marca el grupo entero.
 - Se puede jugar **por equipos** y activar **«La bomba»**, una sorpresa final.
 
 Los minijuegos están explicados uno a uno en el apartado 3.

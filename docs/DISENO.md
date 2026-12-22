@@ -258,3 +258,9 @@ El mando no cambia: sigue sin animaciones continuas.
 
 - **Presentador** (`core/cliente/host/personaje.js`): el mismo micrófono por piezas. Mueve la boca mientras suena la voz o, si solo hay globo, lo que se tarda en leerlo. Cinco caras (`normal`, `contento`, `guasa`, `sorpresa`, `pena`): las manda el servidor en `cara` según lo que cuenta, o salen de la animación. Callado, hace un gesto cada 9 s. Con `prefers-reduced-motion` no gesticula.
 - **Carátulas** (`core/cliente/host/caratulas.js`): un SVG propio por juego del menú. Un juego nuevo sin dibujo enseña su icono; `test/unit/personaje.test.js` pide uno para cada app.
+
+## 18. Elegir minijuegos (2026-12-22)
+
+- Fichas con dibujo propio (`core/cliente/host/fichas.js`) en cuatro grupos de 12 como mucho: todo lo que se ve se lee desde el sofá. Una prueba exige dibujo y grupo a cada minijuego.
+- Con el teclado, las flechas siguen la rejilla; por los lados se pasa de grupo, por arriba a las pestañas y por abajo a «Continuar». Intro marca.
+- En esta pantalla se ocultan el presentador y el título para dar sitio.
