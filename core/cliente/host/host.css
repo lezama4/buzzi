@@ -188,7 +188,7 @@ footer small { font-size: 1em; }
 .plato[data-fase="jugando"] .micro { width: min(63%, 10.7rem); }
 .presentador .bocadillo {
   position: absolute;
-  bottom: 94%;
+  bottom: 101%;
   right: 0;
   width: 100%;
   font-size: var(--tam-pequeno);
@@ -207,6 +207,41 @@ footer small { font-size: 1em; }
 .micro[data-efecto="hablar"] { animation: habla-micro 650ms ease-in-out infinite; }
 .micro[data-efecto="celebrar"] { animation: celebra-micro 680ms ease-out both; }
 .micro[data-efecto="burlarse"] { animation: burla-micro 225ms ease-in-out 3; }
+/* El presentador por piezas (personaje.js): cada una gira sobre su articulación. */
+.micro svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pr-brazo, .pr-cabeza, .pr-gafas, .pr-pupilas { transition: transform 220ms cubic-bezier(.3, 1.4, .5, 1); }
+.pr-izquierdo { transform-origin: 78px 134px; }
+.pr-derecho { transform-origin: 160px 138px; }
+.pr-cabeza { transform-origin: 121px 142px; }
+.pr-gafas { transform-origin: 121px 84px; }
+.pr-bocas > * { visibility: hidden; }
+.micro[data-boca="normal"] [data-boca="normal"], .micro[data-boca="contento"] [data-boca="contento"],
+.micro[data-boca="guasa"] [data-boca="guasa"], .micro[data-boca="sorpresa"] [data-boca="sorpresa"],
+.micro[data-boca="pena"] [data-boca="pena"], .micro[data-boca="cerrada"] [data-boca="cerrada"],
+.micro[data-boca="media"] [data-boca="media"], .micro[data-boca="abierta"] [data-boca="abierta"],
+.micro[data-boca="redonda"] [data-boca="redonda"] { visibility: visible; }
+.micro[data-cara="contento"] .pr-izquierdo { transform: rotate(62deg); }
+.micro[data-cara="contento"] .pr-derecho { transform: rotate(-48deg); }
+.micro[data-cara="guasa"] .pr-cabeza { transform: rotate(-7deg); }
+.micro[data-cara="guasa"] .pr-gafas { transform: translateY(8px) rotate(5deg); }
+.micro[data-cara="guasa"] .pr-pupilas { transform: translate(-5px, -5px); }
+.micro[data-cara="sorpresa"] .pr-gafas { transform: translateY(-30px); }
+.micro[data-cara="sorpresa"] .pr-izquierdo { transform: rotate(38deg); }
+.micro[data-cara="sorpresa"] .pr-derecho { transform: rotate(-30deg); }
+.micro[data-cara="pena"] .pr-cabeza { transform: translateY(4px) rotate(8deg); }
+.micro[data-cara="pena"] .pr-gafas { transform: translateY(10px) rotate(-4deg); }
+.micro[data-cara="pena"] .pr-pupilas { transform: translate(2px, 3px); }
+.micro[data-cara="pena"] .pr-izquierdo { transform: rotate(-32deg); }
+.micro[data-cara="pena"] .pr-derecho { transform: rotate(38deg); }
+.micro[data-habla="true"]:not([data-cara="contento"]) .pr-izquierdo { animation: gesticula-izquierdo 1.7s ease-in-out infinite; }
+.micro[data-habla="true"]:not([data-cara="contento"]) .pr-derecho { animation: gesticula-derecho 2.3s ease-in-out infinite; }
+.micro[data-gesto="gafas"] .pr-gafas { transform: translateY(-9px); }
+.micro[data-gesto="gafas"] .pr-derecho { transform: rotate(-58deg); }
+.micro[data-gesto="mirar"] .pr-cabeza { transform: rotate(-9deg); }
+.micro[data-gesto="saludar"] .pr-izquierdo { animation: saluda 430ms ease-in-out 3; }
+@keyframes gesticula-izquierdo { 35% { transform: rotate(26deg); } 70% { transform: rotate(6deg); } }
+@keyframes gesticula-derecho { 30% { transform: rotate(-8deg); } 65% { transform: rotate(-30deg); } }
+@keyframes saluda { 0%, 100% { transform: rotate(48deg); } 50% { transform: rotate(78deg); } }
 @keyframes entrada-micro { from { transform: translateX(30%); opacity: 0; } }
 @keyframes habla-micro { 50% { transform: translateY(-4%) rotate(-2deg); } }
 @keyframes celebra-micro {
@@ -417,7 +452,7 @@ footer small { font-size: 1em; }
   to { transform: translate(var(--deriva), 107vh) rotate(540deg); opacity: .22; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .micro, .atril, .cortinilla::before,
+  .micro, .micro .pr-brazo, .atril, .cortinilla::before,
   #clasificacion li, .barra-puntos { animation: none !important; }
   .atril[data-efecto="iluminar"], .atril[data-efecto="saltar"] { outline: 2px solid #fff3b1; }
   .atril[data-efecto="apagar"] { filter: brightness(.58); }
@@ -445,32 +480,49 @@ footer small { font-size: 1em; }
 .boton-escena:disabled { opacity: .5; cursor: default; box-shadow: none; }
 .acciones-escena { display: flex; flex-wrap: wrap; gap: .45em; margin-top: .55em; }
 /* Todas las apps a la vista en dos filas: una lista con scroll no se puede manejar desde el sofá. */
+#vista-menu #titulo-menu { font-size: calc(var(--tam-titulo) * .8); }
 #lista-apps {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: .45em;
+  gap: .5em;
   padding: .3em;
-  margin: .55em 0;
+  margin: .3em 0;
   list-style: none;
 }
+/* Carátula: el dibujo llena la tarjeta y el nombre va en una franja abajo. */
 .tarjeta-app {
+  position: relative;
   display: grid;
-  gap: .1em;
-  min-height: 4.6em;
-  padding: .35em .6em;
-  overflow-wrap: anywhere;
-  border: 3px solid #323d8c;
-  border-radius: .8em;
+  grid-template-rows: minmax(0, 1fr) auto;
+  aspect-ratio: 1.22;
+  overflow: hidden;
+  border: 4px solid #323d8c;
+  border-radius: .7em;
   background: var(--panel);
+  transition: scale 180ms cubic-bezier(.3, 1.4, .5, 1);
+}
+.caratula-app { display: grid; place-items: center; min-height: 0; overflow: hidden; }
+.caratula-app svg { display: block; width: 100%; height: 100%; }
+.tarjeta-app > strong {
+  display: grid;
+  place-items: center;
+  min-height: 2.3em;
+  padding: .1em .3em .15em;
+  background: #0b1030;
+  font-size: clamp(1.1rem, 1.6vw, 2rem);
+  line-height: 1.08;
+  text-align: center;
 }
 .tarjeta-app[aria-current="true"] {
-  border: .15em solid var(--oro);
-  background: var(--panel-alto);
-  box-shadow: 0 0 2.5rem #ffd44755;
-  transform: scale(1.04);
+  z-index: 1;
+  border-color: var(--oro);
+  box-shadow: 0 0 0 4px var(--oro), 0 0 3rem #ffd44788;
+  scale: 1.07;
 }
+.tarjeta-app[aria-current="true"] > strong { background: var(--oro); color: var(--noche); }
 .tarjeta-app[aria-disabled="true"] { opacity: .55; }
-.icono-app { font-size: 2.2em; line-height: 1.1; }
+.tarjeta-app > small { position: absolute; top: .4em; right: .4em; padding: .1em .5em; border-radius: .5em; background: #0b1030; }
+.icono-app { font-size: 3.4em; line-height: 1.1; }
 .tarjeta-app small, #aviso-minijuegos { color: var(--suave); }
 .preparacion {
   display: grid;
@@ -559,7 +611,7 @@ footer small { font-size: 1em; }
 
 @media (prefers-reduced-motion: reduce) {
   .escena:not([hidden]), #clasificacion-final .escalon { animation: none !important; }
-  .objeto-pasa, .atril[data-lider="true"] { transition: none; }
+  .objeto-pasa, .atril[data-lider="true"], .tarjeta-app, .micro g { transition: none; }
 }
 
 /* ── Jugando: el juego manda ──

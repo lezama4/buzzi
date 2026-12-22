@@ -5,6 +5,8 @@ import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 import { crearVoz } from './voz.js'
 import { crearMusica, temaPara } from './musica.js'
+import { caratulaDe } from './caratulas.js'
+import { crearPersonaje } from './personaje.js'
 import { crearEfectos, efectoEn, efectosDelCambio, hayPrisa } from './efectos.js'
 import { pintarReaccion } from './reacciones.js'
 import { duracionGlobo } from '/core/compartido/globo.js'
@@ -178,7 +180,11 @@ function pintarMenu(desplazar) {
     const tarjeta = nodo('li', 'tarjeta-app')
     tarjeta.setAttribute('aria-current', seleccion === app.id ? 'true' : 'false')
     tarjeta.setAttribute('aria-disabled', app.estado !== 'disponible')
-    tarjeta.append(nodo('span', 'icono-app', app.icono), nodo('strong', '', app.nombre))
+    const caratula = nodo('span', 'caratula-app')
+    const dibujo = caratulaDe(app.id)
+    if (dibujo) caratula.innerHTML = dibujo
+    else caratula.append(nodo('span', 'icono-app', app.icono))
+    tarjeta.append(caratula, nodo('strong', '', app.nombre))
     if (app.estado !== 'disponible') tarjeta.append(nodo('small', '', 'Próximamente'))
     return tarjeta
   }))
@@ -524,10 +530,16 @@ function ocultarMensajePresentador() {
   clearTimeout(temporizadorMensaje)
   mensajePresentador.hidden = true
   delete mensajePresentador.dataset.animacion
+  personaje.callar()
   if (micro.dataset.efecto === 'hablar' && escenaActual() !== FASE.EXPLICACION) animar(micro)
 }
 
-function presentador(animacion, texto) {
+const personaje = crearPersonaje(micro, { sonando: () => Boolean(sintesis?.speaking) })
+const CARA_DE = { celebrar: 'contento', burlarse: 'guasa' }
+
+function presentador(animacion, texto, cara = CARA_DE[animacion] ?? 'normal') {
+  // La cara dura lo que el globo; sin globo, lo justo para verla.
+  personaje.poner(cara, texto ? duracionGlobo(texto) : 2500)
   if (typeof texto === 'string') {
     if (!texto) return ocultarMensajePresentador()
     clearTimeout(temporizadorMensaje)
@@ -535,6 +547,7 @@ function presentador(animacion, texto) {
     mensajePresentador.dataset.animacion = animacion ?? 'hablar'
     mensajePresentador.hidden = false
     temporizadorMensaje = setTimeout(ocultarMensajePresentador, duracionGlobo(texto))
+    personaje.decir(texto)
   }
   if (animacion === 'hablar' || (!animacion && texto)) animar(micro, 'hablar')
   else if (['entrar', 'celebrar', 'burlarse'].includes(animacion)) {
@@ -695,6 +708,7 @@ function cambiarVista(juego) {
       el('demo-juego').hidden = !demo || yaJugado
       presentador('hablar')
       narrar(meta.nombre, frases)
+      personaje.decir(frases.join(' '))
       if (demo && !yaJugado) montarJuego(demo, true)
       break
     }
@@ -720,6 +734,7 @@ function cambiarVista(juego) {
         break
       }
       presentador('celebrar')
+      personaje.poner('contento')
       celebrar()
       sonido('fanfarria')
       break
@@ -852,7 +867,7 @@ socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
           voz?.comentar(datos.texto)
         }
       }
-      presentador(datos?.animacion, datos?.texto)
+      presentador(datos?.animacion, datos?.texto, datos?.cara)
       break
     case 'confeti':
       celebrar()

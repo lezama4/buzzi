@@ -39,6 +39,18 @@ function cargarBanco() {
 
 const tieneValor = valor => Number.isFinite(valor) || (typeof valor === 'string' && valor.trim() !== '')
 
+// Cara del presentador para lo que cuenta; sin entrada, la tele la deduce de la animación.
+const CARA_POR_TIPO = {
+  sorpresa: ['acierto-espectacular', 'remontada', 'tres-seises', 'barrera', 'bomba', 'casi', 'tension', 'puntos-dobles'],
+  pena: ['racha-mala', 'va-perdiendo', 'sin-micro', 'bateria-baja', 'fallo-tonto', 'quien-fallo'],
+}
+
+function cara(tipo, tono) {
+  if (tono === 'burla') return {}
+  const elegida = Object.keys(CARA_POR_TIPO).find(nombre => CARA_POR_TIPO[nombre].includes(tipo))
+  return elegida ? { cara: elegida } : {}
+}
+
 function animacion(tipo, tono) {
   if (tono === 'burla') return 'burlarse'
   return CELEBRAR.has(tipo) ? 'celebrar' : 'hablar'
@@ -201,7 +213,7 @@ export function crearPresentador({
       disponibleDesde = t + INTERVALO
       mostrando = true
       if (jugadorId) menciones.set(jugadorId, (menciones.get(jugadorId) ?? 0) + 1)
-      eventoHost(EV.PRESENTADOR, { animacion: animacion(aviso.tipo, frase.tono), texto, ...aludido })
+      eventoHost(EV.PRESENTADOR, { animacion: animacion(aviso.tipo, frase.tono), texto, ...cara(aviso.tipo, frase.tono), ...aludido })
       if (frase.tono === 'burla' && jugadorId && aleatorio() < 0.25) eventoJugador(jugadorId, EV.SUSURRO, { texto })
       return
     }
