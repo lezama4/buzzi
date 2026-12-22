@@ -77,9 +77,9 @@
 .obstaculos-3d-layout .obstaculos-multicelda strong,
 .obstaculos-3d-layout .obstaculos-multicelda > span { font-size: 2.78vh; }
 
-/* En cinco, la señal de cada jugador ocupa una franja fuera de la imagen 3D. */
+/* La imagen ocupa toda la vista; la señal solo aparece sobre ella cuando hace falta. */
 .obstaculos-multivista[data-cantidad="5"] .obstaculos-multicelda { --franja-salto: clamp(1.8rem, 3.8vh, 2.6rem); }
-.obstaculos-multivista[data-cantidad="5"] .obstaculos-ventana { position: absolute; inset: 0 0 0 var(--franja-salto); pointer-events: none; }
+.obstaculos-multivista[data-cantidad="5"] .obstaculos-ventana { position: absolute; inset: 0; pointer-events: none; }
 .obstaculos-multivista[data-cantidad="5"] .obstaculos-senal-propia:not([hidden]) {
   position: absolute; z-index: 3; left: 0; top: 50%; bottom: auto; width: var(--franja-salto); padding: 0;
   transform: translateY(-50%); background: #101a33; color: #fff; text-align: center;

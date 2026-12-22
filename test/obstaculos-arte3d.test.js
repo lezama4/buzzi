@@ -11,8 +11,8 @@ const comun = data(`
   import * as THREE from '${three}'; export { THREE };
   export function crearEscena(raiz) {
     const canvas={dataset:{},getBoundingClientRect(){return {left:0,top:0,width:1200,height:600}}};raiz.prepend(canvas);
-    const renderer={setScissorTest(){},setViewport(){},setScissor(){},clear(){},getSize(v){return v.set(1200,600)},render(scene,camera){
-      globalThis.__renders.push({camera:camera.clone(),visibles:scene.children.filter(o=>o.name==='piloto-obstaculos').map(o=>o.visible)})}};
+    const renderer={setScissorTest(){},setViewport(...v){this.viewport=v},setScissor(...v){this.scissor=v},clear(){},getSize(v){return v.set(1200,600)},render(scene,camera){
+      globalThis.__renders.push({camera:camera.clone(),viewport:this.viewport,scissor:this.scissor,visibles:scene.children.filter(o=>o.name==='piloto-obstaculos').map(o=>o.visible)})}};
     const materiales=new Map();const escena={scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),renderer,canvas,
       material(c,{opacidad=1}={}){if(!materiales.has(c+opacidad))materiales.set(c+opacidad,new THREE.MeshBasicMaterial({color:c,transparent:opacidad<1,opacity:opacidad}));return materiales.get(c+opacidad)},
       alCuadro(fn){this.cuadro=fn},liberar(){this.liberada=true}};globalThis.__escenaArte=escena;return escena;
@@ -89,7 +89,12 @@ test('dos, tres y cinco cámaras dibujan figuras y conservan los avisos', t => {
       assert.equal(figura.userData.brazos.length, 2)
       assert.equal(figura.userData.cuerpo.geometry.type, 'SphereGeometry')
     }
-    for (let i = 0; i < cantidad; i++) assert.equal(globalThis.__renders[i].visibles[i], true)
+    for (let i = 0; i < cantidad; i++) {
+      assert.equal(globalThis.__renders[i].visibles[i], true)
+      const region = [(i % 3) * 400, 600 - (Math.floor(i / 3) + 1) * 300, 400, 300]
+      assert.deepEqual(globalThis.__renders[i].viewport, region)
+      assert.deepEqual(globalThis.__renders[i].scissor, region)
+    }
     vista.desmontar()
     assert.equal(escena.liberada, true)
   }
@@ -163,4 +168,103 @@ test('la cámara conserva el cuerpo y el casco completos en dos y cinco vistas',
     }
     vista.desmontar()
   }
+})
+
+test('la ventana de cinco ocupa toda la celda y mantiene la señal accesible', async t => {
+  instalar(t)
+  const css = await readFile(new URL('../apps/obstaculos/host.css', import.meta.url), 'utf8')
+  assert.match(css, /\.obstaculos-ventana\s*\{[^}]*inset:\s*0\s*;/)
+  assert.doesNotMatch(css, /inset:\s*0\s+0\s+0\s+var\(--franja-salto\)/)
+  const raiz = new Elemento(), vista = montar(raiz, {}, 'media', () => {})
+  const estado = estadoReal(5)
+  estado.corredores[0].alerta = true
+  vista.actualizar(estado)
+  const cuadricula = raiz.children[0].children[0].children.find(e => e.className === 'obstaculos-multivista')
+  const celda = cuadricula.children.find(e => e.dataset.jugadorId === 's0')
+  const senal = celda.children.find(e => e.className === 'obstaculos-senal-propia')
+  assert.equal(senal.hidden, false)
+  assert.match(celda.children[1].textContent, /¡SALTA!.*Carril/)
+  estado.corredores[0].alerta = false
+  vista.actualizar(estado)
+  assert.equal(senal.hidden, true)
+  vista.desmontar()
+})
+
+test('la llegada celebra una sola vez, termina, respeta movimiento reducido y libera el efecto', t => {
+  instalar(t, true)
+  const vista = montar(new Elemento(), {}, 'media', () => {})
+  const estado = estadoReal(2)
+  vista.actualizar(estado)
+  const escena = globalThis.__escenaArte
+  const figura = escena.scene.children.find(o => o.name === 'piloto-obstaculos')
+  const efecto = figura.userData.celebracion
+  assert.equal(efecto.visible, false)
+  const llegada = structuredClone(estado)
+  llegada.corredores[0].llegada = 17000
+  llegada.corredores[0].distancia = llegada.pista.meta
+  vista.actualizar(llegada)
+  const inicio = performance.now()
+  escena.cuadro(.016, inicio + 100)
+  assert.equal(efecto.visible, true)
+  assert.equal(efecto.rotation.y, 0)
+  assert.ok(Math.abs(figura.userData.brazos[0].rotation.z) > 1)
+  vista.actualizar(structuredClone(llegada))
+  escena.cuadro(.016, inicio + 1600)
+  assert.equal(efecto.visible, false)
+  vista.actualizar(structuredClone(llegada))
+  escena.cuadro(.016, inicio + 1700)
+  assert.equal(efecto.visible, false, 'Una instantánea repetida no reinicia la celebración')
+  let liberado = 0
+  efecto.addEventListener('dispose', () => liberado++)
+  const restante = structuredClone(llegada)
+  restante.corredores.shift()
+  vista.actualizar(restante)
+  assert.equal(liberado, 1, 'Retirar un corredor libera su instancia')
+  vista.desmontar()
+  const reconectada = montar(new Elemento(), {}, 'media', () => {})
+  reconectada.actualizar(llegada)
+  const nuevaEscena = globalThis.__escenaArte
+  nuevaEscena.cuadro(.016, performance.now() + 50)
+  assert.equal(nuevaEscena.scene.children.find(o => o.name === 'piloto-obstaculos').userData.celebracion.visible, false,
+    'Montar con una llegada ya conocida no repite el efecto')
+  reconectada.desmontar()
+})
+
+test('cada obstáculo tiene una marca geométrica propia sin cambiar su tipo', async () => {
+  const fuente = (await readFile(new URL('../apps/obstaculos/escena3d.js', import.meta.url), 'utf8'))
+    .replace("'/core/cliente/comun/carreras3d.js'", `'${comun}'`) + '\nexport { crearPieza };'
+  const { crearPieza } = await import(data(fuente))
+  const materiales = new Map()
+  const escena = { material(color) {
+    if (!materiales.has(color)) materiales.set(color, new THREE.MeshBasicMaterial({ color }))
+    return materiales.get(color)
+  } }
+  for (const [tipo, marca] of [
+    ['rodillo', 'tope-rodillo'], ['martillo', 'marca-martillo'], ['puerta', 'aspa-puerta'],
+    ['rampa', 'franja-rampa'], ['cinta', 'guia-cinta'], ['giratoria', 'balizas-giratoria'],
+    ['tobogan', 'franja-tobogan'],
+  ]) {
+    const { grupo, animar } = crearPieza(escena, tipo, 0, true)
+    assert.equal(grupo.name, 'pieza-' + tipo)
+    assert.ok(grupo.getObjectByName(marca), `Falta la marca de ${tipo}`)
+    if (['rodillo', 'martillo', 'puerta', 'cinta', 'giratoria'].includes(tipo)) {
+      assert.equal(typeof animar, 'function')
+      animar(0)
+      grupo.updateMatrixWorld(true)
+      const antes = JSON.stringify(grupo.toJSON().object)
+      animar(1)
+      grupo.updateMatrixWorld(true)
+      assert.notEqual(JSON.stringify(grupo.toJSON().object), antes, `${tipo} debe mostrar movimiento`)
+    }
+    grupo.traverse(objeto => { if (objeto.isInstancedMesh) objeto.dispose(); objeto.geometry?.dispose() })
+  }
+  for (const material of materiales.values()) material.dispose()
+})
+
+
+test('la infraestructura mantiene setSize sin estilos y canvas al cien por cien', async () => {
+  const renderer = await readFile(new URL('../core/cliente/comun/carreras3d.js', import.meta.url), 'utf8')
+  const css = await readFile(new URL('../core/cliente/comun/carreras-vista.js', import.meta.url), 'utf8')
+  assert.match(renderer, /renderer\.setSize\(ancho,\s*alto,\s*false\)/)
+  assert.match(css, /\.v3d-canvas\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%/)
 })

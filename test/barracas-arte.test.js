@@ -7,15 +7,15 @@ import { crearTablero } from '../apps/barracas/host.js'
 const url = ruta => new URL(ruta, import.meta.url)
 const fuente = (await readFile(url('../apps/barracas/escena3d.js'), 'utf8'))
   .replace('/core/cliente/vendor/three/three.module.js', url('../core/cliente/vendor/three/three.module.js').href)
-const { crearDardos, escaparate, liberar } = await import('data:text/javascript;base64,' +
-  Buffer.from(fuente + '\nexport { crearDardos, escaparate, liberar }').toString('base64'))
+const { crearDardos, escaparate, crearRecinto, liberar } = await import('data:text/javascript;base64,' +
+  Buffer.from(fuente + '\nexport { crearDardos, escaparate, crearRecinto, liberar }').toString('base64'))
 
 function instalar(t) {
   const antes = globalThis.document
   const cifras = []
   const ctx = {
     beginPath() {}, moveTo() {}, arc() {}, fill() {}, save() {}, restore() {}, translate() {}, scale() {},
-    fillText(valor, x, y) { cifras.push({ valor, x: x/1000, y: y/1000 }) },
+    fillText(valor, x, y, ancho) { cifras.push({ valor, x: x/1000, y: y/1000, ancho }) },
   }
   globalThis.document = {
     createElement: () => ({ getContext: () => ctx }),
@@ -88,4 +88,50 @@ test('Tómbola: seis regalos estables en quieto y liberación de instancias', ()
   vista.escena.traverse(n => { if (n.isInstancedMesh) n.addEventListener('dispose', () => liberados++) })
   liberar(vista.escena)
   assert.equal(liberados, 9)
+})
+
+test('Globos: cifras completas, con margen y centradas en perspectiva en las cinco vistas', t => {
+  const cifras = instalar(t)
+  const jugadores = Array.from({ length: 5 }, (_, i) => ({ id: 's' + i }))
+  for (const extremo of [0, .5, .999]) {
+    const disposicion = crearGlobos(() => extremo)
+    const vista = crearDardos(motor, new Map(), { disposicion, jugadores })
+    const globos = []
+    vista.escena.traverse(o => { if (o.material?.map) globos.push(o.parent) })
+    assert.equal(globos.length, 60)
+    vista.escena.updateMatrixWorld(true)
+    globos.forEach((g, i) => {
+      const camara = vista.vistas[Math.floor(i / 12)].camara
+      camara.updateMatrixWorld(true)
+      const centro = g.getWorldPosition(g.position.clone()).project(camara)
+      const numero = g.children[0]
+      const impreso = numero.getWorldPosition(g.position.clone()).project(camara)
+      assert.ok(Math.hypot(centro.x - impreso.x, centro.y - impreso.y) < 1e-8)
+      const ancho = numero.geometry.parameters.width * cifras.at(-1).ancho / numero.material.map.image.width
+      assert.ok(ancho < 1.4, 'los dígitos usan menos del 70 % del diámetro')
+      assert.ok(Math.abs(impreso.x) < .8 && Math.abs(impreso.y) < .8)
+    })
+    liberar(vista.escena)
+  }
+})
+
+test('Feria en reposo: casetas centradas sobre su tarjeta, con y sin tómbola', () => {
+  for (const cantidad of [3, 4]) {
+    const atracciones = ['globos','diana','camellos','tombola'].slice(0,cantidad).map(id => ({ id }))
+    const paseo = crearRecinto(motor, { etapa: 'feria', atracciones, seleccion: 'globos' }, {})
+    const rect = { width: 1416, height: 259 }
+    paseo.tick(.02, 1, rect)
+    const grupo = paseo.escena.children.find(n => n.isGroup && n.children.length === cantidad)
+    assert.ok(grupo)
+    const posiciones = grupo.children.map(n => n.position.x)
+    paseo.actualizar({ seleccion: 'camellos' })
+    paseo.tick(.03, 2, rect)
+    assert.deepEqual(grupo.children.map(n => n.position.x), posiciones)
+    const ancho = paseo.camara.right - paseo.camara.left
+    grupo.children.forEach((g, i) => {
+      assert.ok(Math.abs((g.position.x - paseo.camara.left) / ancho - (i+.5)/cantidad) < .001)
+      assert.ok(g.scale.x * 4.5 < ancho / cantidad)
+    })
+    liberar(paseo.escena)
+  }
 })

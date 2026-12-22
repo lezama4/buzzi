@@ -1,54 +1,10 @@
 // Vista 3D de la Huida por carriles: pista en perspectiva con trenes, vallas, barreras, túneles y monedas.
 import {
-  THREE, crearEscena, crearPistaCarriles, quitarGrupo, caja3d, colocar,
+  THREE, crearEscena, caja3d, colocar,
   carrilX, suavizar, Interpolador,
 } from '/core/cliente/comun/carreras3d.js'
 
 const DURACION_SALTO = 1.0
-
-function crearObstaculo(escena, tipo) {
-  const g = new THREE.Group()
-  if (tipo === 'valla') {
-    colocar(caja3d(escena, 2.2, .35, .3, '#ffffff'), 0, .75, 0, g)
-    colocar(caja3d(escena, 2.2, .35, .31, '#ff8a2a'), 0, .4, 0, g)
-    for (const x of [-1, 1]) colocar(caja3d(escena, .2, .95, .3, '#d9dde6'), x, .45, 0, g)
-  } else if (tipo === 'barrera') {
-    colocar(caja3d(escena, 2.2, 1.7, .6, '#d83a52'), 0, .85, 0, g)
-    colocar(caja3d(escena, 2.25, .3, .62, '#ffffff'), 0, 1.2, 0, g)
-    colocar(caja3d(escena, 2.25, .3, .62, '#ffffff'), 0, .45, 0, g)
-    // La X refuerza la barrera en el mundo, en la misma posición que el obstáculo.
-    const aviso = colocar(caja3d(escena, 1, .7, .12, '#20213b'), 0, 2.08, .36, g)
-    aviso.name = 'senal-barrera-volumen'
-    for (const giro of [-Math.PI / 4, Math.PI / 4]) {
-      const trazo = colocar(caja3d(escena, .09, .66, .05, '#fff8e6'), 0, 2.08, .44, g)
-      trazo.rotation.z = giro
-    }
-  } else if (tipo === 'tren') {
-    colocar(caja3d(escena, 2.1, 2.6, 5.5, '#3b82d6'), 0, 1.4, 0, g)
-    colocar(caja3d(escena, 2.14, .6, 4.6, '#cfe6ff'), 0, 1.9, 0, g)
-    colocar(caja3d(escena, 1.9, .5, .1, '#ffe27a'), 0, .9, 2.78, g)
-  } else {
-    // Túnel: dos columnas y un dintel con el hueco oscuro.
-    for (const x of [-1.05, 1.05]) colocar(caja3d(escena, .5, 2.6, 2.6, '#8c95a6'), x, 1.3, 0, g)
-    colocar(caja3d(escena, 2.6, .7, 2.6, '#8c95a6'), 0, 2.6, 0, g)
-    colocar(caja3d(escena, 1.6, 2.2, .1, '#1a2030'), 0, 1.1, -1, g)
-  }
-  return g
-}
-
-// Perfil frontal estable: una moneda nunca queda de canto al girar.
-function crearMoneda(escena) {
-  const moneda = new THREE.Group()
-  moneda.name = 'moneda-huida'
-  const contorno = new THREE.Mesh(new THREE.CircleGeometry(.78, 24), escena.material('#fff5d6'))
-  const borde = new THREE.Mesh(new THREE.CircleGeometry(.68, 24), escena.material('#1a1725'))
-  const cara = new THREE.Mesh(new THREE.CircleGeometry(.54, 24), escena.material('#ffe47a', { emisivo: '#6b4c00' }))
-  borde.position.z = .01
-  cara.position.z = .02
-  moneda.add(contorno, borde, cara)
-  colocar(caja3d(escena, .14, .66, .025, '#1a1725'), 0, 0, .04, moneda)
-  return moneda
-}
 
 // Placas junto al suelo: X = obstáculo, círculo = moneda, flecha = tramo sin obstáculo.
 function crearPlaca(escena, tipo, carril, distancia) {
@@ -95,55 +51,16 @@ function senalVisible(distancia, referencia) {
   return distancia > referencia && distancia <= referencia + 32
 }
 
-// Separa visualmente a quienes coinciden sin sacarlos de su carril real.
-function distribuirCoincidentes(corredores, interpolador, ahora) {
-  const poses = new Map()
-  for (let carril = 0; carril < 3; carril++) {
-    const grupo = corredores.map((corredor, indice) => ({ corredor, indice, actual: interpolador.leer(corredor.id, ahora) }))
-      .filter(p => p.actual && Math.round(p.actual.carril) === carril)
-      .sort((a, b) => a.actual.distancia - b.actual.distancia || a.indice - b.indice)
-    for (let inicio = 0; inicio < grupo.length;) {
-      let fin = inicio + 1
-      while (fin < grupo.length && grupo[fin].actual.distancia - grupo[fin - 1].actual.distancia < 1) fin++
-      const conjunto = grupo.slice(inicio, fin).sort((a, b) => a.indice - b.indice)
-      const paso = conjunto.length > 1 ? Math.min(.86, 1.8 / (conjunto.length - 1)) : 0
-      const escala = conjunto.length > 1 ? Math.min(1, paso / .82) : 1
-      conjunto.forEach(({ corredor }, i) => poses.set(corredor.id, { desplazamiento: (i - (conjunto.length - 1) / 2) * paso, escala }))
-      inicio = fin
-    }
-  }
-  return poses
-}
-
-function crearCorredor(escena, color) {
-  const g = new THREE.Group()
-  const cuerpo = colocar(caja3d(escena, .8, .95, .5, color), 0, 1.0, 0, g)
-  colocar(new THREE.Mesh(new THREE.SphereGeometry(.34, 8, 6), escena.material('#ffd9b8')), 0, 1.75, 0, g)
-  const piernas = [-.2, .2].map(x => colocar(caja3d(escena, .3, .6, .35, '#243049'), x, .3, 0, g))
-  colocar(new THREE.Mesh(new THREE.CircleGeometry(.6, 10), escena.material('#000000', { opacidad: .35 })), 0, .03, 0, g).rotation.x = -Math.PI / 2
-  const marcador = new THREE.Group()
-  marcador.name = 'marcador-corredor-propio'
-  for (const [interior, exterior, tono] of [[.40, .49, '#ffffff'], [.49, .58, color]]) {
-    const aro = new THREE.Mesh(new THREE.RingGeometry(interior, exterior, 24), escena.material(tono))
-    aro.rotation.x = -Math.PI / 2
-    marcador.add(aro)
-  }
-  marcador.position.set(0, .06, 1.8)
-  marcador.visible = false
-  g.add(marcador)
-  g.userData = { cuerpo, piernas, marcador }
-  return g
-}
-
-// Puerto de Bruma. Todo el decorado se genera en la tele, sin descargar modelos.
+// Puerto de Bruma. La tele y el mando comparten el decorado, sin descargar modelos.
 // Las instancias comparten primitivas y se agrupan por tramo, no por edificio.
-function tallerPuerto(escena) {
+function tallerPuerto(escena, movil) {
   const geo = {
     bloque: new THREE.BoxGeometry(1, 1, 1),
-    redondo: new THREE.CylinderGeometry(.5, .5, 1, 12),
+    suelo: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    redondo: new THREE.CylinderGeometry(.5, .5, 1, movil ? 6 : 12),
     copa: new THREE.IcosahedronGeometry(.5, 0),
-    bola: new THREE.SphereGeometry(.5, 8, 6),
-    cono: new THREE.CylinderGeometry(.32, .5, 1, 12),
+    bola: new THREE.SphereGeometry(.5, movil ? 5 : 8, movil ? 3 : 6),
+    cono: new THREE.CylinderGeometry(.32, .5, 1, movil ? 6 : 12),
   }
   const mate = escena.material('#ffffff')
   const vivo = new THREE.MeshBasicMaterial()
@@ -176,7 +93,7 @@ function tallerPuerto(escena) {
     Object.values(geo).forEach(g => g.dispose())
     vivo.dispose()
   }
-  return { construir, vivo, liberar }
+  return { construir, vivo, liberar, movil }
 }
 
 function cieloDelPuerto(aspecto) {
@@ -218,12 +135,19 @@ function cieloDelPuerto(aspecto) {
   return textura
 }
 
+// Cinco zonas de 120 m. El recorrido largo de Monedas vuelve al puerto sin arco de meta.
 function tramoPuerto(taller, sector, detalle) {
+  const zona = Math.floor(sector / 5)
+  const { movil } = taller
   const fachadas = ['#ea805d', '#f0bc58', '#73cac9', '#ec967a', '#e7dcad', '#64b2d8']
   const azul = '#183757'
   const blanco = '#fff5d5'
   return taller.construir(p => {
-    const bloque = (...args) => p('bloque', ...args)
+    // Las marcas del suelo en el mando solo necesitan la cara superior.
+    const bloque = (color, x, y, z, ancho, alto, largo, ...giro) => {
+      if (movil && alto <= .14 && !giro.length) p('suelo', color, x, y + alto/2, z, ancho, 1, largo)
+      else p('bloque', color, x, y, z, ancho, alto, largo, ...giro)
+    }
     // Muelle de piedra, juntas de los tres carriles y defensas del paseo.
     bloque('#354967', 0, -.32, -12, 8.6, .62, 24)
     bloque('#188ca4', 36, -.78, -12, 64, .1, 24)
@@ -234,33 +158,86 @@ function tramoPuerto(taller, sector, detalle) {
       for (const lado of [-1, 1]) {
         bloque(blanco, lado*1.3, .017, z, .093, .018, 2.4)
         bloque(j % 2 ? '#f65c47' : blanco, lado*4.02, .04, z, .27, .14, 4)
+        if (movil) continue
         bloque(azul, lado*4.36, .34, z, .17, .9, .18)
         bloque('#ffc34f', lado*4.36, .84, z, .21, .15, .22)
       }
-      bloque('#72dfd4', 6.7 + (j*7+sector)%13, -.71, z, 2 + j%3, .04, .2)
+      if (!movil) bloque('#72dfd4', 6.7 + (j*7+sector)%13, -.71, z, 2 + j%3, .04, .2)
     }
     for (const lado of [-1, 1]) bloque('#57b7bf', lado*4.36, .61, -12, .09, .11, 24)
 
     // Casas marineras con tejado de teja, balcones y toldos a rayas.
-    for (let i = 0; i < 4; i++) {
-      const z = -i*6-3
-      const k = (sector*2 + i*5) % 6
-      const h = [5.1, 7, 4.4, 6, 8, 5.7][k]
-      bloque(fachadas[k], -10, h/2, z, 6, h, 5.85)
-      bloque(blanco, -6.94, .42, z, .15, .8, 5.85)
-      for (const lado of [-1, 1]) {
-        bloque('#ba4c3b', -10, h+.47, z+lado*1.49, 6.7, .27, 3.42, lado*.36)
-        bloque(azul, -6.94, h-1.42, z+lado*1.26, .2, 1.65, 1.35)
-        bloque('#85cadd', -6.8, h-1.22, z+lado*1.26, .11, .94, 1.11)
+    if (zona === 0) {
+      for (let i = 0; i < 4; i++) {
+        const z = -i*6-3
+        const k = (sector*2 + i*5) % 6
+        const h = [5.1, 7, 4.4, 6, 8, 5.7][k]
+        bloque(fachadas[k], -10, h/2, z, 6, h, 5.85)
+        if (movil) {
+          bloque('#ba4c3b', -10, h, z, 6.7, .45, 6)
+          bloque(azul, -6.9, h*.61, z, .24, 1.34, 3.9)
+          bloque(blanco, -6.43, 2.32, z, 1.48, .17, 4.5, 0, 0, -.2)
+          continue
+        }
+        bloque(blanco, -6.94, .42, z, .15, .8, 5.85)
+        for (const lado of [-1, 1]) {
+          bloque('#ba4c3b', -10, h+.47, z+lado*1.49, 6.7, .27, 3.42, lado*.36)
+          bloque(azul, -6.94, h-1.42, z+lado*1.26, .2, 1.65, 1.35)
+          bloque('#85cadd', -6.8, h-1.22, z+lado*1.26, .11, .94, 1.11)
+        }
+        bloque(blanco, -6.63, h-2.1, z, .84, .19, 4.98)
+        bloque(azul, -6.92, 1.11, z, .22, 2.2, 3.6)
+        if (detalle) {
+          for (let j = -2; j <= 2; j++) bloque(j%2 ? '#dd4044' : blanco, -6.38, 2.33, z+j*.91, 1.6, .21, .92, 0, 0, -.23)
+          bloque(blanco, -10.8, h+1, z+1.6, .64, 1.95, .7)
+        }
       }
-      bloque(blanco, -6.63, h-2.1, z, .84, .19, 4.98)
-      bloque(azul, -6.92, 1.11, z, .22, 2.2, 3.6)
-      if (detalle) {
-        for (let j = -2; j <= 2; j++) bloque(j%2 ? '#dd4044' : blanco, -6.38, 2.33, z+j*.91, 1.6, .21, .92, 0, 0, -.23)
-        bloque(blanco, -10.8, h+1, z+1.6, .64, 1.95, .7)
+    } else if (zona === 1) {
+      // Lonja: toldos festoneados y cajas de fruta a pie del muelle.
+      for (const z of [-6,-18]) {
+        bloque('#137786', -10, 1.48, z, 5, 3, 10.8)
+        bloque(azul, -7.3, 1.15, z, .42, 2, 9.5)
+        for (let j = -3; j <= 3; j++) {
+          const color = j % 2 ? blanco : sector % 2 ? '#f34d42' : '#ffae12'
+          bloque(color, -6.95, 3, z+j*1.52, 3.86, .32, 1.53, 0, 0, -.29)
+          if (detalle) bloque(color, -5.15, 2.27, z+j*1.52, .16, .51, 1.53)
+        }
+        bloque('#be7241', -6, .44, z, 1.35, .9, 8.6)
+        for (const j of [-3,0,3]) p('copa', fachadas[j+3] || '#78c548', -6, .98, z+j, 1.2, 1, 2.8)
       }
+    } else if (zona === 2) {
+      // Astillero con contenedores escalonados.
+      for (let i=0; i<4; i++) {
+        for (let j=0; j<1+(i+sector)%3; j++) {
+          bloque(fachadas[(i+2*j+sector)%6], -8.7, 1.29+j*2.6, -3-i*6, 4, 2.53, 5.86)
+          if (detalle) for (let k=0; k<7; k++) bloque(azul,-6.69,1.29+j*2.6,-.6-i*6-k*.8,.08,2.4,.065)
+        }
+      }
+    } else if (zona === 3) {
+      // Acantilados: cascadas, roca y pinos.
+      for (const z of [-5,-16]) {
+        p('copa','#5c7293',-12,1.8,z,12,10+sector%4,17)
+        p('copa','#87c954',-12,5.1,z,11,5,16)
+        bloque('#64d5ef', -6.52,2.68,z,1.25,5.6,2.38,0,0,.18)
+        p('copa',blanco,-5.95,.28,z,1.8,1.1,3.8)
+      }
+    } else {
+      // Paseo de llegada, tribunas y banderas.
+      for (const lado of [-1,1]) {
+        bloque(azul, lado*8.4,1,-12,6,2,24)
+        bloque('#e44b49', lado*8.4,4.7,-12,7,.35,24)
+        for (const z of [-4,-12,-20]) {
+          bloque(blanco,lado*6.1,3.15,z,.2,3.3,.22)
+          bloque(fachadas[sector%6],lado*6.1,5.8,z, .22,1.34,2.5)
+          if (detalle) for(let j=0;j<8;j++){
+            bloque(fachadas[(j+sector)%6],lado*6.05,2.42,z+j-3,.6,.87,.64)
+            p('copa',blanco,lado*6.05,3,z+j-3,.53,.58,.54)
+          }
+        }
+      }
+      return
     }
-    for (const z of [-4, -15]) {
+    if (zona === 0 || zona === 3) for (const z of [-4, -15]) {
       bloque('#784444', -5.68, 1.4, z, .28, 2.8, .28)
       p('copa', '#208674', -5.68, 3.28, z, 2.48, 3.6, 2.6)
       p('copa', '#91cf52', -5.6, 4.18, z, 2.1, 2.5, 2.1)
@@ -276,13 +253,25 @@ function tramoPuerto(taller, sector, detalle) {
       p('redondo', '#ffdb69', 10, 8.94, -11, 1.95, 1.52, 1.95)
       p('cono', '#ca3243', 10, 10, -11, 3, .77, 3)
       bloque(azul, 10, 10.77, -11, .16, 1.1, .16)
+    } else if (zona === 2) {
+      const oro = '#ffaf25'
+      bloque(azul, 12, 0, -12, 7, 1, 24)
+      bloque(oro, 12, 4.9, -12, 1.1, 10, 1.1)
+      bloque(oro, 11, 9.42, -12, 12, .75, .88)
+      bloque(azul, 13, 8.03, -12, 3, 2, 2)
+      bloque(azul, 6.55,7.53,-12,.14,3.2,.15)
+      bloque('#ef4a39', 6.55,5.28,-12,2.9,1.73,2.86)
+    } else if (zona === 3) {
+      p('copa',azul,11,-.32,-12,9,6,10)
+      p('copa','#8ac94a',11,1.6,-12,7,3.8,8)
     } else {
-      const x = sector === 1 ? 12 : 17
+      const x = sector % 2 ? 12 : 17
       bloque('#eb5646', x, -.28, -10, 5, .86, 2.5)
       bloque(blanco, x, .18, -10, 5.1, .2, 2.6)
       bloque(azul, x, 3.25, -10, .12, 6.3, .12)
-      for (let i = 0; i < 7; i++) bloque(blanco, x+.24+i*.16, 5.45-i*.72, -10, .36+i*.32, .75, .1)
+      for (let i = 0; i < 7; i++) bloque(zona === 1 && i%2 ? '#f14959' : blanco, x+.24+i*.16, 5.45-i*.72, -10, .36+i*.32, .75, .1)
     }
+    if (movil) return
     // Farolas dobles dan escala humana sin invadir el gálibo de los carriles.
     bloque(azul, 4.82, 2.19, -20, .14, 4.5, .14)
     bloque(azul, 4.57, 4.41, -20, .7, .15, .21)
@@ -418,11 +407,12 @@ function soltarInstancias(grupo) {
   grupo.traverse(pieza => { if (pieza.isInstancedMesh) pieza.dispose() })
 }
 
-function crearVistaPuerto(escena, calidad) {
-  const taller = tallerPuerto(escena)
+function crearVistaPuerto(escena, calidad, movil = false) {
+  const taller = tallerPuerto(escena, movil)
   let cielo, proporcion
-  escena.scene.fog = new THREE.Fog('#b9e8ef', 30, 94)
-  const tramos = Array.from({length: 4}, (_, i) => tramoPuerto(taller, i, calidad !== 'baja'))
+  escena.scene.fog = new THREE.Fog('#b9e8ef', movil ? 19 : 30, movil ? 42 : 76)
+  const tramos = new Map()
+  const visibles = []
   const objetos = new Map()
   const sombra = taller.construir(p => {
     p('redondo', '#20263e', 0, .057, 0, 1.63, .024, 1.04)
@@ -440,9 +430,22 @@ function crearVistaPuerto(escena, calidad) {
       p('bloque', (i+j)%2 ? '#0c2348' : '#fffcec', (i-5.5)*.65,.04,j*.65,.65,.05,.65)
     }
     for (const x of [-4,4]) p('bloque','#ffffff',x,2.4,0,.24,4.8,.24)
-    p('bloque','#f6435f',0,4.9,0,8.48,.67,.41)
+    p('bloque','#f6435f',0,4.9,0,8.48,1.2,.41)
+    for (const lado of [-1,1]) {
+      for (let i=0; i<4; i++) {
+        p('bloque',i%2 ? '#fffcec' : '#102441',lado*4, .58+i*1.06,0,.39,1.06,.4)
+        p('bloque',i%2 ? '#fffcec' : '#102441',lado*(2.18+i*.53),4.9,.26,.54,1.12,.1)
+      }
+      p('copa','#ffce46',lado*4,5.9,0,1,1,1)
+    }
+    // Meta rotulada sin fuentes ni recursos de red.
+    const letras = ['101011101110010','111010000100101','111011100100111','101010000100101','101011100100101']
+    letras.forEach((fila,j) => {
+      for (let i=0; i<fila.length; i++) if (fila[i] === '1') p('bloque','#fffcec',(i-7)*.21,5.32-j*.21,.245,.21,.21,.06)
+    })
   })
-  escena.scene.add(...tramos, sombra, meta, peligro)
+  meta.name = 'arco-meta'
+  escena.scene.add(sombra, meta, peligro)
   function obtener(tipo, indice) {
     if (!objetos.has(tipo)) objetos.set(tipo, [])
     const grupo = objetos.get(tipo)
@@ -469,10 +472,23 @@ function crearVistaPuerto(escena, calidad) {
       sombra.position.set(figuras.get(id).position.x, 0, -d)
       meta.position.z = -estado.pista.meta
       meta.visible = estado.modo === 'meta' && estado.pista.meta - d < 72
-      const numero = Math.floor((d-5) / 24)
-      for (let i = 0; i < tramos.length; i++) {
-        const tramo = numero + i
-        tramos[(tramo + tramos.length) % tramos.length].position.z = -24*tramo
+      // Cada cámara coloca solo su vecindario: una persona puede ir varias zonas por detrás.
+      const numero = Math.floor((d-8) / 24)
+      for (const tramo of visibles) tramo.visible = false
+      visibles.length = 0
+      for (let i = 0; i < (movil ? 3 : 4); i++) {
+        const indice = numero + i
+        const sector = (indice + 25) % 25
+        if (!tramos.has(sector)) {
+          const tramo = tramoPuerto(taller, sector, calidad !== 'baja')
+          tramo.name = 'muelle'
+          tramos.set(sector, tramo)
+          escena.scene.add(tramo)
+        }
+        const tramo = tramos.get(sector)
+        tramo.position.z = -24 * indice
+        tramo.visible = true
+        visibles.push(tramo)
       }
       for (const lista of objetos.values()) for (const m of lista) m.visible = false
       peligro.visible = false
@@ -480,7 +496,7 @@ function crearVistaPuerto(escena, calidad) {
       for (const lote of [estado.pista.obstaculos, estado.pista.monedas]) {
         for (const o of lote) {
           const delta = o.distancia - d
-          if (delta <= 0 || delta > 68) continue
+          if (delta <= 0 || delta > (movil ? 39 : 64)) continue
           const tipo = o.tipo ?? 'moneda'
           const i = usados.get(tipo) ?? 0
           usados.set(tipo, i + 1)
@@ -528,7 +544,7 @@ function crearMundo(contenedor, calidad, alPerder, movil = false) {
   const escena = crearEscena(contenedor, calidad, { fov: 62, fondo: '#243a5c', alPerder })
   escena.scene.fog = new THREE.Fog('#243a5c', 60, 150)
   const renderer = escena.renderer
-  const puerto = movil ? null : crearVistaPuerto(escena, calidad)
+  const puerto = crearVistaPuerto(escena, calidad, movil)
   const movimiento = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   if (movil) renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, .75))
   renderer.info.autoReset = false
@@ -542,8 +558,6 @@ function crearMundo(contenedor, calidad, alPerder, movil = false) {
   let grupoPista
   let clavePista
   let estado
-  let monedas = []
-  let obstaculos = []
   let senales = []
   let vistas = []
   let ultimoRender = 0
@@ -551,45 +565,15 @@ function crearMundo(contenedor, calidad, alPerder, movil = false) {
   let ahoraActual = 0
   let dtActual = .016
   const tamanoLogico = new THREE.Vector2()
-  const rayo = new THREE.Raycaster()
-  const punto = new THREE.Vector3()
-  const direccion = new THREE.Vector3()
   let desdeFps = 0
   let contador = 0
 
   function construirPista(pista) {
     if (grupoPista) quitarGrupo(escena, grupoPista)
-    grupoPista = crearPistaCarriles(escena, { meta: pista.meta })
-    // Una baranda baja y postes instanciados aportan profundidad sin ocupar carriles.
-    const largo = pista.meta + 70
-    const centroZ = -pista.meta / 2 + 10
-    for (const lado of [-1, 1]) {
-      const barra = colocar(caja3d(escena, .1, .12, largo, '#c7d9de'), lado * 4.25, .75, centroZ, grupoPista)
-      barra.name = 'baranda-huida'
-    }
-    const cantidad = Math.ceil(largo / 12)
-    const postes = new THREE.InstancedMesh(new THREE.BoxGeometry(.14, .8, .14), escena.material('#8499a4'), cantidad * 2)
-    postes.name = 'postes-huida'
-    const matriz = new THREE.Object3D()
-    for (let i = 0; i < cantidad; i++) for (const [j, lado] of [-1, 1].entries()) {
-      matriz.position.set(lado * 4.25, .38, centroZ - largo / 2 + (i + .5) * 12)
-      matriz.updateMatrix()
-      postes.setMatrixAt(i * 2 + j, matriz.matrix)
-    }
-    postes.instanceMatrix.needsUpdate = true
-    grupoPista.add(postes)
-    escena.scene.add(grupoPista)
+    grupoPista = new THREE.Group()
     senales = crearSenales(escena, pista)
-    for (const senal of senales) grupoPista.add(senal)
-    obstaculos = pista.obstaculos.map(o => ({
-      distancia: o.distancia,
-      figura: colocar(crearObstaculo(escena, o.tipo), carrilX(o.carril), 0, -o.distancia, grupoPista),
-    }))
-    monedas = pista.monedas.map(m => {
-      const pieza = colocar(crearMoneda(escena), carrilX(m.carril), 1.1, -m.distancia, grupoPista)
-      pieza.userData.distancia = m.distancia
-      return pieza
-    })
+    grupoPista.add(...senales)
+    escena.scene.add(grupoPista)
   }
 
   function camaraDe(id, aspecto) {
@@ -623,28 +607,6 @@ function crearMundo(contenedor, calidad, alPerder, movil = false) {
     return camara
   }
 
-  function actualizarIndicador(vista, camara, figura, actual) {
-    const marca = vista.indicador
-    marca.hidden = true
-    if (!figura || estado.fase !== 'corriendo') return
-    figura.updateWorldMatrix(true, false)
-    punto.set(0, 1, 0).applyMatrix4(figura.matrixWorld)
-    direccion.subVectors(punto, camara.position)
-    const distancia = direccion.length()
-    rayo.set(camara.position, direccion.normalize())
-    rayo.far = Math.max(0, distancia - .01)
-    const cubierto = obstaculos.some(o => {
-      if (o.distancia < actual.distancia - 9 || o.distancia > actual.distancia + 2) return false
-      o.figura.updateWorldMatrix(true, true)
-      return rayo.intersectObject(o.figura, true).length > 0
-    })
-    if (!cubierto) return
-    punto.project(camara)
-    if (punto.z < -1 || punto.z > 1 || punto.x < -1 || punto.x > 1) return
-    marca.style.left = `${Math.max(3, Math.min(97, (punto.x + 1) * 50))}%`
-    marca.hidden = false
-  }
-
   renderer.render = mundo => {
     if (!estado || globalThis.document?.hidden || ahoraActual - ultimoRender < (movil ? 66 : 33)) return
     ultimoRender = ahoraActual
@@ -664,15 +626,8 @@ function crearMundo(contenedor, calidad, alPerder, movil = false) {
       const actual = interpolador.leer(vista.id, ahoraActual)
       const camara = camaraDe(vista.id, region.aspecto)
       if (!camara || !actual) continue
-      if (puerto) {
-        puerto.preparar(estado, vista.id, actual, corredores, ahoraActual/1000, movimiento?.matches, region.aspecto)
-      } else {
-        for (const [id, figura] of corredores) figura.userData.marcador.visible = id === vista.id
-        actualizarIndicador(vista, camara, corredores.get(vista.id), actual)
-        // Cada cámara ve las señales próximas a su corredor, no las del líder o rezagado.
-        for (const m of monedas) m.visible = m.userData.distancia > actual.distancia - 2
-        for (const senal of senales) senal.visible = estado.fase === 'corriendo' && senalVisible(senal.userData.distancia, actual.distancia)
-      }
+      puerto.preparar(estado, vista.id, actual, corredores, ahoraActual/1000, movimiento?.matches, region.aspecto)
+      for (const senal of senales) senal.visible = estado.fase === 'corriendo' && senalVisible(senal.userData.distancia, actual.distancia)
       renderer.setViewport(...region.vista)
       renderer.setScissor(...region.recorte)
       renderer.clear(true, true, true)
@@ -700,14 +655,11 @@ function crearMundo(contenedor, calidad, alPerder, movil = false) {
     ahoraActual = ahora
     if (!estado) return
     const tiempo = ahora / 1000
-    const poses = movil ? distribuirCoincidentes(estado.corredores, interpolador, ahora) : null
     for (const c of estado.corredores) {
       const actual = interpolador.leer(c.id, ahora)
       const malla = corredores.get(c.id)
       if (!actual || !malla) continue
-      const pose = poses?.get(c.id) ?? { desplazamiento: 0, escala: 1 }
-      const x = carrilX(actual.carril) + pose.desplazamiento
-      malla.scale.setScalar(pose.escala)
+      const x = carrilX(actual.carril)
       let y = 0
       const inicio = saltos.get(c.id)
       if (inicio !== undefined) {
@@ -718,16 +670,12 @@ function crearMundo(contenedor, calidad, alPerder, movil = false) {
       malla.position.set(x, y, -actual.distancia)
       const parado = c.llegada !== null && c.llegada !== undefined
       const paso = parado || movimiento?.matches ? 0 : Math.sin(tiempo * 14)
-      if (puerto) {
-        const golpe = !movimiento?.matches && tiempo - (choques.get(c.id) ?? -9) < .5
-        animarMensajero(malla, paso * (1 - y/1.4), y/1.4, c.carril-actual.carril,
-          golpe ? Math.sin(tiempo*29)*.25 : 0)
-        continue
+      const golpe = !movimiento?.matches && tiempo - (choques.get(c.id) ?? -9) < .5
+      animarMensajero(malla, paso * (1 - y/1.4), y/1.4, c.carril-actual.carril,
+        golpe ? Math.sin(tiempo*29)*.25 : 0)
+      if (parado && estado.modo === 'meta') {
+        for (const { brazo, lado } of malla.userData.miembros) brazo.rotation.z = lado * 2.55
       }
-      malla.userData.piernas[0].rotation.x = paso * .8
-      malla.userData.piernas[1].rotation.x = -paso * .8
-      const golpe = tiempo - (choques.get(c.id) ?? -9)
-      malla.userData.cuerpo.rotation.z = golpe < .5 ? Math.sin(golpe * 40) * .3 : 0
     }
   })
 
@@ -745,16 +693,14 @@ function crearMundo(contenedor, calidad, alPerder, movil = false) {
     const ids = new Set(nuevo.corredores.map(c => c.id))
     for (const [id, malla] of corredores) {
       if (ids.has(id)) continue
-      if (puerto) {
-        soltarInstancias(malla)
-        escena.scene.remove(malla)
-      } else quitarGrupo(escena, malla)
+      soltarInstancias(malla)
+      escena.scene.remove(malla)
       corredores.delete(id)
       camaras.delete(id)
     }
     for (const c of nuevo.corredores) {
       if (!corredores.has(c.id)) {
-        const malla = puerto ? puerto.corredor(c.color || '#ffffff', c.plaza) : crearCorredor(escena, c.color || '#ffffff')
+        const malla = puerto.corredor(c.color || '#ffffff', c.plaza)
         malla.userData.jugadorId = c.id
         corredores.set(c.id, malla)
         escena.scene.add(malla)
@@ -771,19 +717,11 @@ function crearMundo(contenedor, calidad, alPerder, movil = false) {
   return {
     actualizar,
     vistas(nuevas) {
-      vistas = nuevas.map(vista => {
-        const indicador = document.createElement('span')
-        indicador.className = 'carriles-indicador-oculto'
-        indicador.ariaHidden = 'true'
-        indicador.hidden = true
-        vista.elemento.append(indicador)
-        return { ...vista, indicador }
-      })
+      vistas = nuevas
     },
     desmontar() {
       renderer.render = renderizar
-      if (puerto) puerto.liberar()
-      else soltarInstancias(escena.scene)
+      puerto.liberar()
       escena.liberar()
     },
   }

@@ -67,7 +67,15 @@ function distanciaAlTrazado(punto, puntos) {
 }
 
 // Colinas de facetas suaves, planas cerca del trazado canónico.
-function crearTerreno(escena, circuito, posicion) {
+function envolventeCosta(circuito) {
+  const centro = circuito.puntos.reduce((p, q) => ({ x: p.x + q.x, y: p.y + q.y }), { x: 0, y: 0 })
+  centro.x /= circuito.puntos.length
+  centro.y /= circuito.puntos.length
+  const radio = Math.max(...circuito.puntos.map(p => Math.hypot(p.x - centro.x, p.y - centro.y)))
+  return { ...centro, radio }
+}
+
+function crearTerreno(escena, circuito, posicion, arteTv) {
   const curva = circuito.tramos.slice(0, 3).reduce((a, b) => Math.abs(a.curva) >= Math.abs(b.curva) ? a : b)
   const centro = posicion(circuito, curva.inicio + curva.largo / 2, 0)
   const ladoMar = curva.curva >= 0 ? 1 : -1
@@ -77,6 +85,7 @@ function crearTerreno(escena, circuito, posicion) {
   const color = new THREE.Color()
   const arena = new THREE.Color('#f3d9a1'), mar = new THREE.Color('#146080'), roca = new THREE.Color('#927f73')
   const mezcla = new THREE.Color(), espuma = new THREE.Color('#80dce0')
+  const costa = arteTv ? envolventeCosta(circuito) : null
   for (let i = 0; i < posiciones.count; i++) {
     const x = posiciones.getX(i) + 440
     const y = 300 - posiciones.getY(i)
@@ -101,6 +110,16 @@ function crearTerreno(escena, circuito, posicion) {
       altura += risco * (24 + ondas * 26)
       color.set(tono).lerp(roca, risco)
     } else color.set(tono)
+    if (costa) {
+      // Solo se abre el mar fuera del perímetro y lejos de cualquier carril.
+      const fondo = Math.hypot(x - costa.x, y - costa.y) - costa.radio
+      const aguaLejana = Math.min(1, Math.max(0, (fondo - 35) / 140), Math.max(0, (distancia - 95) / 95))
+      if (aguaLejana > 0) {
+        altura = altura * (1 - aguaLejana) + (-5 + ondas * .5) * aguaLejana
+        mezcla.copy(mar).lerp(espuma, .14 + ondas * .26)
+        color.lerp(mezcla, aguaLejana)
+      }
+    }
     posiciones.setZ(i, altura)
     colores.push(color.r, color.g, color.b)
   }
@@ -277,25 +296,48 @@ function crearCostaTv(escena, circuito, posicion) {
     })
     grupo.add(lote)
   }
-  const islas = [[560,-155,70,26,47], [610,-90,105,42,52], [670,18,106,32,63], [710,118,92,42,58], [650,215,76,23,41]]
-  instancias('islas-costa', new THREE.IcosahedronGeometry(1, 1), '#ffffff', islas.map(([d,l,x,y,z],i) => ({
+  const { x: centroX, y: centroZ, radio } = envolventeCosta(circuito)
+  const sectores = Array.from({ length: 10 }, (_, i) => (i + .5) * 2 * Math.PI / 10)
+  const horizonte = (angulo, d, y) => [centroX + Math.cos(angulo) * d, y, centroZ + Math.sin(angulo) * d]
+  const islas = [[560,-155,70,26,47], [610,-90,105,42,52], [670,18,106,32,63], [710,118,92,42,58], [650,215,76,23,41]].map(([d,l,x,y,z],i) => ({
     lugar: mundo(d,l,-9), escala: [x,y,z], tinta: i % 2 ? '#63998e' : '#407b89',
-  })))
+  }))
+  for (const [i, angulo] of sectores.entries()) {
+    islas.push({ lugar: horizonte(angulo, radio + 340 + (i % 3) * 42, -8), escala: [83 + (i % 3) * 13, 30 + (i % 4) * 9, 67],
+      angulo: -angulo, tinta: i % 2 ? '#589187' : '#3f7a8b' })
+    if (i % 2 === 0) islas.push({ lugar: horizonte(angulo + .15, radio + 410, -8), escala: [76, 29, 59],
+      angulo: -angulo, tinta: '#408d93' })
+  }
+  instancias('islas-costa', new THREE.IcosahedronGeometry(1, 0), '#ffffff', islas)
   const gruposNube = [[490,-222,100], [560,-45,122], [480,140,100], [610,300,120]]
-  instancias('nubes-costa', new THREE.IcosahedronGeometry(1, 1), '#ffffff', gruposNube.flatMap(([d,l,y]) =>
+  const nubes = gruposNube.flatMap(([d,l,y]) =>
     [[-24,0,34,10,'#eef6ff'],[0,7,30,15,'#fffdf4'],[24,1,32,10,'#f7fbff']].map(([dx,dy,w,h,tinta]) =>
-      ({ lugar: mundo(d,l+dx,y+dy), escala:[w,h,16], tinta }))), true)
+      ({ lugar: mundo(d,l+dx,y+dy), escala:[w,h,16], tinta })))
+  for (const [i, angulo] of sectores.entries()) {
+    const distancia = radio + 310 + (i % 3) * 39
+    const altura = 93 + (i % 3) * 13
+    for (const [giro, dy, ancho, alto, tinta] of [[-.052, 0, 40, 11, '#eef6ff'], [0, 7, 37, 17, '#fffdf4'], [.057, 1, 39, 10, '#f7fbff']]) {
+      nubes.push({ lugar: horizonte(angulo + giro, distancia, altura + dy), escala: [ancho, alto, 21], angulo: -angulo, tinta })
+    }
+  }
+  instancias('nubes-costa', new THREE.IcosahedronGeometry(1, 0), '#ffffff', nubes, true)
   const barcos = [[320,-115],[405,-172],[390,112],[485,210]].filter(([d,l]) => {
     const [x,, y] = mundo(d,l,0)
     return distanciaAlTrazado({ x,y }, circuito.puntos) > 85
   })
-  instancias('cascos-veleros', new THREE.BoxGeometry(1,1,1), '#d99b69', barcos.map(([d,l]) => ({
-    lugar: mundo(d,l,.4), escala: [15,3,7], angulo:-origen.angulo,
-  })))
+  const veleros = barcos.map(([d,l]) => ({ lugar: mundo(d,l,.4), escala: [15,3,7], angulo:-origen.angulo }))
+  for (const [i, angulo] of sectores.entries()) if (i % 2 === 0) {
+    for (const lado of [-.045, .041]) {
+      veleros.push({ lugar: horizonte(angulo + lado, radio + 234 + i * 6, 0), escala: [18, 3, 7], angulo: -angulo + .3 })
+    }
+  }
+  instancias('cascos-veleros', new THREE.BoxGeometry(1,1,1), '#d99b69', veleros)
   const vela = new THREE.BufferGeometry()
   vela.setAttribute('position', new THREE.Float32BufferAttribute([0,0,0, 0,22,0, 9,0,0, 9,0,0, 0,22,0, 0,0,0],3))
   vela.computeVertexNormals()
-  instancias('velas-costa', vela, '#fff0bd', barcos.map(([d,l]) => ({lugar: mundo(d,l,2),escala:[1,1,1],angulo:-origen.angulo+.45})))
+  instancias('velas-costa', vela, '#fff0bd', veleros.map(({ lugar: [x,y,z], angulo }, i) => ({
+    lugar: [x,y+1.6,z], escala: [1, i % 2 ? 1 : .85, 1], angulo: angulo + .45,
+  })))
   const postes = [], banderas = []
   const tintas = ['#ff705c','#ffd36c','#52d0bc']
   for (const distancia of [75,102,132,165,233,260,288]) for (const lado of [-1,1]) {
@@ -307,16 +349,88 @@ function crearCostaTv(escena, circuito, posicion) {
   }
   instancias('postes-festival', new THREE.BoxGeometry(1,1,1), '#476378', postes)
   instancias('banderines-costa', new THREE.BoxGeometry(1,1,1), '#ffffff', banderas)
+
+  const gradas = [], publico = [], palmas = [], troncos = [], senales = [], mosaico = []
+  const patron = ['#ec7261', '#fff1be', '#49aaa1', '#486bb4']
+  function juntoAPista(distancia, lado, lateral, huella) {
+    const p = posicion(circuito, distancia, lado * lateral)
+    const angulo = -p.angulo
+    if (!huellaLibre(circuito, p, angulo, ...huella)) return null
+    return {
+      angulo,
+      lugar(x, y, z) {
+        return [p.x + Math.cos(angulo) * x + Math.sin(angulo) * z, y,
+          p.y - Math.sin(angulo) * x + Math.cos(angulo) * z]
+      },
+    }
+  }
+  const casetas = [], tejados = []
+  // Pequeñas terrazas escalonadas durante toda la vuelta, sin cruzar el margen de seguridad.
+  for (let d = 114, i = 0; d < circuito.longitud - 60; d += 137, i++) {
+    const lado = i % 2 ? 1 : -1
+    const huella = [-17, 18, -11, 11]
+    const puesto = juntoAPista(d, lado, 3.8, huella) ?? juntoAPista(d, -lado, 4.4, huella)
+    if (!puesto) continue
+    casetas.push({ lugar: puesto.lugar(0, 1.4, 0), escala: [31, 3.6, 19], angulo: puesto.angulo, tinta: '#b48065' })
+    for (const [x, alto, color] of [[-8, 8, '#ffe4ae'], [7, 11, '#ffd1a0']]) {
+      casetas.push({ lugar: puesto.lugar(x, 3 + alto / 2, 0), escala: [12, alto, 11], angulo: puesto.angulo, tinta: color })
+      tejados.push({ lugar: puesto.lugar(x, 4 + alto, 0), escala: [8.6, 4.8, 8], angulo: puesto.angulo + Math.PI / 4,
+        tinta: i % 2 ? '#c36558' : '#347a83' })
+    }
+  }
+  instancias('terrazas-costa', new THREE.BoxGeometry(1, 1, 1), '#ffffff', casetas)
+  instancias('tejados-costa', new THREE.ConeGeometry(1, 1, 4), '#ffffff', tejados)
+  for (const [distancia, lado] of [[122, 1], [244, -1], [418, 1], [690, -1]]) {
+    const puesto = juntoAPista(distancia, lado, 4.4, [-29, 29, -19, 19]) ??
+      juntoAPista(distancia, -lado, 5.3, [-29, 29, -19, 19])
+    if (!puesto) continue
+    for (let fila = 0; fila < 3; fila++) {
+      const z = (fila - 1) * 7
+      gradas.push({ lugar: puesto.lugar(0, 2.1 + fila * 2.35, z), escala: [39, 4 + fila * 4.7, 7],
+        angulo: puesto.angulo, tinta: fila % 2 ? '#f5cb91' : '#dfa881' })
+      for (let i = 0; i < 7; i++) {
+        const x = (i - 3) * 4.5
+        publico.push({ lugar: puesto.lugar(x, 6.3 + fila * 4.7, z), escala: [1.75, 2.65, 1.55],
+          angulo: puesto.angulo, tinta: patron[(i + 2 * fila) % patron.length] })
+      }
+    }
+  }
+  for (const [distancia, lado] of [[52,-1], [92,1], [160,1], [225,-1], [310,1], [520,-1], [785,1]]) {
+    const puesto = juntoAPista(distancia, lado, 4.25, [-10, 10, -10, 10])
+    if (!puesto) continue
+    troncos.push({ lugar: puesto.lugar(0, 10, 0), escala: [1.4, 20, 1.4] })
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * 2 / 5
+      palmas.push({ lugar: puesto.lugar(Math.cos(a) * 3.2, 20, Math.sin(a) * 3.2), escala: [5.4, 1.1, 2.6],
+        angulo: -a + puesto.angulo, tinta: i % 2 ? '#3d9870' : '#89b36a' })
+    }
+  }
+  // Azulejos originales de meta a ras de pista: indican la llegada sin pórticos en el plano.
+  for (const lado of [-1, 1]) {
+    const puesto = juntoAPista(0, lado, 3.65, [-4, 4, -10, 10])
+    if (!puesto) continue
+    senales.push({ lugar: puesto.lugar(0, 5.5, 0), escala: [2.4, 10, 18], angulo: puesto.angulo })
+    for (const frente of [-1, 1]) for (let col = 0; col < 5; col++) for (let fila = 0; fila < 2; fila++) {
+      mosaico.push({ lugar: puesto.lugar(frente * 1.24, 4.2 + fila * 3.4, (col - 2) * 3.25),
+        escala: [.18, 3.35, 3.2], angulo: puesto.angulo, tinta: (fila + col) % 2 ? '#143756' : '#fff1cb' })
+    }
+  }
+  instancias('gradas-calas', new THREE.BoxGeometry(1, 1, 1), '#ffffff', gradas)
+  instancias('publico-calas', new THREE.IcosahedronGeometry(1, 0), '#ffffff', publico)
+  instancias('troncos-paseo', new THREE.CylinderGeometry(.8, 1, 1, 5), '#a9734e', troncos)
+  instancias('palmas-paseo', new THREE.IcosahedronGeometry(1, 0), '#ffffff', palmas)
+  instancias('carteles-meta', new THREE.BoxGeometry(1, 1, 1), '#187785', senales)
+  instancias('azulejos-meta', new THREE.BoxGeometry(1, 1, 1), '#ffffff', mosaico)
   return grupo
 }
 
 function construirCircuito(escena, circuito, posicion, arteTv) {
   const g = new THREE.Group()
-  g.add(crearTerreno(escena, circuito, posicion))
+  g.add(crearTerreno(escena, circuito, posicion, arteTv))
   if (arteTv) g.add(crearCostaTv(escena, circuito, posicion))
   g.add(cinta(escena, circuito, posicion, MEDIO_BORDE, .1, i => (Math.floor(i / 3) % 2 ? '#d66c87' : '#f8e9ca')))
-  g.add(cinta(escena, circuito, posicion, MEDIO_ASFALTO, .4, i => (arteTv ? (i % 8 < 4 ? '#293e58' : '#3a5068') : (i % 8 < 4 ? '#355d76' : '#416d83'))))
-  g.add(cinta(escena, circuito, posicion, 1.6, .6, i => (i % 6 < 3 ? '#f2d89c' : (arteTv ? '#3a5068' : '#416d83'))))
+  g.add(cinta(escena, circuito, posicion, MEDIO_ASFALTO, .4, i => (i % 8 < 4 ? '#293e58' : '#3a5068')))
+  g.add(cinta(escena, circuito, posicion, 1.6, .6, i => (i % 6 < 3 ? '#f2d89c' : '#3a5068')))
 
   // Parrilla de salida a cuadros.
   const salida = posicion(circuito, 0, 0)
@@ -420,9 +534,9 @@ function construirCircuito(escena, circuito, posicion, arteTv) {
         ? new THREE.Mesh(new THREE.OctahedronGeometry(7), escena.material('#6edef1', { emisivo: '#237f97' }))
         : caja3d(escena, 11, 11, 11, '#6edef1', { emisivo: '#1a7f99' })
       const cubo = colocar(objeto, 0, 12, 0, pieza)
+      cubo.userData.distancia = e.distancia
       if (arteTv) {
         cubo.name = 'caja-festival'
-        cubo.userData.distancia = e.distancia
         colocar(caja3d(escena, 9, 1.6, 9, '#fff2a1'), 0, 0, 0, cubo)
       }
       animados.push(cubo)
@@ -497,7 +611,24 @@ function insigniaLibre(propio, rivales, camara) {
   return true
 }
 
-function crearKart(escena, color, identidad = 0, arteTv = false) {
+function pintarCascoBaja(geometria, tono) {
+  const posiciones = geometria.attributes.position
+  const marfil = new THREE.Color('#fff0d4')
+  const vertice = new THREE.Color()
+  const colores = []
+  // La cinta marfil está en los vértices del casco existente: no añade otro dibujo.
+  for (let i = 0; i < posiciones.count; i++) {
+    const y = posiciones.getY(i)
+    const banda = Math.max(0, 1 - Math.abs(y - 3.5) / 1.6)
+    vertice.copy(tono).lerp(marfil, banda)
+    colores.push(vertice.r, vertice.g, vertice.b)
+  }
+  geometria.setAttribute('color', new THREE.Float32BufferAttribute(colores, 3))
+  return geometria
+}
+
+function crearKart(escena, color, identidad, materialCascoBaja) {
+  const arteTv = !materialCascoBaja
   const g = new THREE.Group()
   g.name = 'kart-festival'
   const tono = new THREE.Color(color)
@@ -505,7 +636,7 @@ function crearKart(escena, color, identidad = 0, arteTv = false) {
   const brillo = arteTv ? '#' + tono.clone().multiplyScalar(.07).getHexString() : undefined
   const pintura = escena.material(acento, { emisivo: brillo })
   const equipacion = arteTv ? escena.material('#' + tono.clone().lerp(new THREE.Color('#fff1dc'), .12).getHexString(), { emisivo: brillo }) : pintura
-  const mono = escena.material(arteTv ? '#' + tono.clone().multiplyScalar(.37).getHexString() : '#304b63')
+  const mono = escena.material('#' + tono.clone().multiplyScalar(.37).getHexString())
   const ovalo = (nombre, x, y, z, rx, ry, rz, mat) => {
     const malla = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat)
     malla.name = nombre
@@ -514,8 +645,8 @@ function crearKart(escena, color, identidad = 0, arteTv = false) {
   }
   ovalo('carroceria', 0, 6, 0, 14, 4.5, 8, pintura)
   ovalo('morro', 11, 6.5, 0, 7, 3.2, 6.5, pintura)
-  const cubierta = colocar(caja3d(escena, 14, 2, 15, '#f5ead1'), -1, 8, 0, g)
-  if (arteTv) cubierta.material = pintura
+  const cubierta = colocar(caja3d(escena, 14, 2, 15, color), -1, 8, 0, g)
+  cubierta.material = pintura
   colocar(caja3d(escena, 7, 7, 8, '#273e56'), -4, 12, 0, g)
   ovalo('torso-piloto', -4, 15, 0, 4.3, 5.2, 5.4, mono)
   if (arteTv) for (const z of [-4.6, 4.6]) {
@@ -528,10 +659,10 @@ function crearKart(escena, color, identidad = 0, arteTv = false) {
     () => new THREE.CylinderGeometry(3.2, 6.4, 12, 6),
     () => new THREE.BoxGeometry(10.5, 10, 11),
   ]
-  const casco = new THREE.Mesh(cascos[identidad % cascos.length](), arteTv ? pintura : escena.material('#f4e7ce'))
+  const forma = cascos[identidad % cascos.length]()
+  const casco = new THREE.Mesh(arteTv ? forma : pintarCascoBaja(forma, tono), arteTv ? equipacion : materialCascoBaja)
   casco.name = 'casco-piloto'
   casco.scale.setScalar(arteTv ? 1.23 : 1.1)
-  if (arteTv) casco.material = equipacion
   colocar(casco, -3, 20.5, 0, g)
   if (arteTv) {
     const anillo = new THREE.Mesh(new THREE.CylinderGeometry(5.75, 6.7, 2, 14), escena.material('#fff0d4'))
@@ -544,14 +675,14 @@ function crearKart(escena, color, identidad = 0, arteTv = false) {
   const rasgos = new THREE.Group()
   rasgos.name = 'rasgos-piloto'
   g.add(rasgos)
-  const pelo = (x, y, z, radio) => colocar(new THREE.Mesh(new THREE.SphereGeometry(radio, 10, 8), arteTv ? pintura : escena.material('#293b4c')), x, y, z, rasgos)
+  const pelo = (x, y, z, radio) => colocar(new THREE.Mesh(new THREE.SphereGeometry(radio, 10, 8), pintura), x, y, z, rasgos)
   switch (identidad % 5) {
     case 0:
       for (const z of [-4, 0, 4]) pelo(-3, 29, z, 3.2)
       break
     case 1:
       if (arteTv) ovalo('cresta-casco', -3, 30, 0, 4.5, 2.4, 6, equipacion)
-      else colocar(caja3d(escena, 9, 3, 17, '#293b4c'), -3, 28, 0, rasgos)
+      else colocar(caja3d(escena, 9, 3, 17, color), -3, 28, 0, rasgos)
       break
     case 2:
       pelo(-3, 24, -7.5, 3)
@@ -581,7 +712,7 @@ function crearKart(escena, color, identidad = 0, arteTv = false) {
     respaldo.scale.set(2.4, 5.2, 9.2)
     respaldo.material = equipacion
     for (const z of [-8, 8]) ovalo('lateral-kart', -1, 7, z, 11.5, 2.7, 2.6, pintura)
-  }
+  } else respaldo.material = pintura
   for (const lado of [-1, 1]) {
     const brazo = colocar(caja3d(escena, 6, 2.6, 2.6, '#304b63'), 1, 14, lado * 4.5, g)
     brazo.rotation.y = lado * .28
@@ -709,6 +840,39 @@ function despejarVista(propio, rivales, cajas, camara, distancia, longitud) {
   return ocultos
 }
 
+function despejarVistaMovil(propio, rivales, cajas, camara, distancia, longitud) {
+  if (!propio) return []
+  const ocultos = []
+  // En Baja basta separar dos coches prácticamente coincidentes, sin proyectar cajas.
+  for (const rival of rivales) {
+    if (rival.position.distanceToSquared(propio.position) >= 64) continue
+    for (const objeto of [rival, rival.userData.sombra]) {
+      if (!objeto.visible) continue
+      objeto.visible = false
+      ocultos.push(objeto)
+    }
+  }
+  // Solo las cajas próximas al tramo de la cámara pueden llegar a tapar la zaga.
+  const cercanas = cajas.filter(caja => {
+    const avance = (caja.userData.distancia - distancia % longitud + longitud) % longitud
+    return Math.min(avance, longitud - avance) <= 130
+  })
+  if (!cercanas.length) return ocultos
+  const silueta = cajaEnPantalla(propio, camara, { x: [-17, 18], y: [0, 33], z: [-13, 13] })
+  if (!silueta || silueta.fuera) return ocultos
+  const punto = new THREE.Vector3()
+  const profundidadPropia = propio.getWorldPosition(punto).applyMatrix4(camara.matrixWorldInverse).z
+  for (const caja of cercanas) {
+    if (!caja.visible || caja.getWorldPosition(punto).applyMatrix4(camara.matrixWorldInverse).z <= profundidadPropia) continue
+    const proyeccion = cajaEnPantalla(caja, camara, { x: [-5.5, 5.5], y: [-5.5, 5.5], z: [-5.5, 5.5] })
+    if (!proyeccion || proyeccion.fuera || silueta.izquierda >= proyeccion.derecha || proyeccion.izquierda >= silueta.derecha ||
+        silueta.abajo >= proyeccion.arriba || proyeccion.abajo >= silueta.arriba) continue
+    caja.visible = false
+    ocultos.push(caja)
+  }
+  return ocultos
+}
+
 // Los buffers de instancias tienen un ciclo de vida distinto al de geometría y material.
 function liberarInstancias(raiz) {
   raiz.traverse(objeto => {
@@ -718,9 +882,10 @@ function liberarInstancias(raiz) {
 
 // Una escena y un contexto; cada vista recibe su propia cámara y región del lienzo.
 function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
-  const cielo = movil ? '#a0d9df' : '#83c7f1'
+  const cielo = '#83c7f1'
   const escena = crearEscena(contenedor, calidad, { fov: 48, fondo: cielo, alPerder })
-  escena.scene.fog = new THREE.Fog(cielo, movil ? 1000 : 380, movil ? 1800 : 1450)
+  escena.scene.fog = new THREE.Fog(cielo, 380, 1450)
+  const materialCascoBaja = movil ? new THREE.MeshBasicMaterial({ vertexColors: true }) : null
   const reducirTv = !movil && globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const renderer = escena.renderer
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, movil ? .75 : 1))
@@ -812,13 +977,14 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
       ajustarPortico(camara, grupoCircuito, [karts.get(vista.id)].filter(Boolean))
       const propio = karts.get(vista.id)
       const rivales = [...karts.values()].filter(k => k !== propio)
-      const ocultos = movil ? [] : despejarVista(propio, rivales, grupoCircuito.userData.animados, camara,
+      const despejar = movil ? despejarVistaMovil : despejarVista
+      const ocultos = despejar(propio, rivales, grupoCircuito.userData.animados, camara,
         interpolador.leer(vista.id, ahoraActual).distancia, estado.circuito.longitud)
       for (const [id, kart] of karts) {
         kart.userData.marcaPropia.visible = id === vista.id
         kart.userData.insigniaPropia.visible = false
       }
-      if (propio) propio.userData.insigniaPropia.visible = insigniaLibre(propio, rivales.filter(k => k.visible), camara)
+      if (propio) propio.userData.insigniaPropia.visible = insigniaLibre(propio, movil ? rivales : rivales.filter(k => k.visible), camara)
       renderer.setViewport(izquierda, tamanoLogico.y - arriba - alto, ancho, alto)
       renderer.setScissor(x0, tamanoLogico.y - y1, x1 - x0, y1 - y0)
       renderer.clear(true, true, true)
@@ -906,7 +1072,7 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
     const ahora = performance.now()
     for (const kart of nuevo.clasificacion) {
       if (!karts.has(kart.id)) {
-        const malla = crearKart(escena, kart.color || '#ffffff', kart.plaza ?? 0, !movil)
+        const malla = crearKart(escena, kart.color || '#ffffff', kart.plaza ?? 0, materialCascoBaja)
         malla.userData.jugadorId = kart.id
         karts.set(kart.id, malla)
         escena.scene.add(malla.userData.sombra, malla)
@@ -952,6 +1118,8 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
       renderer.render = renderizar
       liberarInstancias(escena.scene)
       escena.liberar()
+      // Si todos se retiraron antes del cierre, el material ya no cuelga de la escena.
+      if (!karts.size) materialCascoBaja?.dispose()
     },
   }
 }

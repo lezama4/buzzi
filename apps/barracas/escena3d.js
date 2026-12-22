@@ -89,13 +89,13 @@ function camello(color) {
 // Número en un lienzo pequeño, para pegarlo en globos y sectores.
 function textura(texto, color) {
   const lienzo = document.createElement('canvas')
-  lienzo.width = lienzo.height = 64
+  lienzo.width = lienzo.height = 128
   const c = lienzo.getContext('2d')
   c.fillStyle = color
-  c.font = '900 52px sans-serif'
+  c.font = '900 102px sans-serif'
   c.textAlign = 'center'
   c.textBaseline = 'middle'
-  c.fillText(texto, 32, 34, 56)
+  c.fillText(texto, 64, 68, 87)
   const mapa = new THREE.CanvasTexture(lienzo)
   mapa.colorSpace = THREE.SRGBColorSpace
   return mapa
@@ -155,23 +155,40 @@ function escaparate(motor, estado, el) {
   const premios = estado.premios.map((_, i) => {
     const x = (i - (n-1)/2)*2.5
     const fondo = i%2 ? '#0d5962' : '#53316a'
+    // Proscenio de terciopelo y tarima de latón, una por cada premio real.
+    for (const lado of [-1,1]) {
+      for (let j=0; j<3; j++) {
+        const color = ['#7c1745','#c92652','#f45464'][j]
+        baldas.push([color,x+lado*(1.16-j*.073),1.25,-.67+j*.06,.155,2.1,.14,lado*(.06+j*.076)])
+      }
+      baldas.push([DORADO,x+lado*1.08,.82,-.38,.29,.085,.1,lado*.24])
+      luces.push([MARFIL,x+lado*.86,1.18,-.24,.043,.12,.04],[MARFIL,x+lado*.86,1.18,-.24,.11,.041,.04])
+    }
+    for (let j=-3;j<=3;j++) {
+      baldas.push([j%2 ? CEREZA : MARFIL,x+j*.35,2.02+.032*j*j,-.4,.36,.33,.13,j*.13])
+    }
+    baldas.push([TINTA,x,.18,.04,2,.15,1.44],[DORADO,x,.25,.04,1.95,.055,1.4])
     baldas.push([fondo,x,1,-1,2.44,2.5,.1],[DORADO,x-1.23,1,-.9,.05,2.6,.1])
     const grupo = new THREE.Group()
     const tono = ['#ff4e62','#32bec7','#ffab33','#be6ef9','#45bd71','#ff729f'][i%6]
     const formas = [[tono,0,0,0,1.22,.84,1.04],[tono,0,.44,0,1.32,.19,1.14],
       [MARFIL,0,.06,0,.23,.96,1.15],[MARFIL,0,.06,0,1.34,.96,.16]]
+    for (const lado of [-1,1]) {
+      formas.push([DORADO,lado*.51,.43,.58,.055,.17,.025])
+      formas.push([MARFIL,lado*.36,-.09,.536,.16,.16,.02,Math.PI/4])
+    }
     loteFeria(grupo, cubo, formas)
-    grupo.position.set(x,.67,0)
+    grupo.position.set(x,.71,0)
     escena.add(grupo)
     for (const lado of [-1,1]) {
-      lazos.push([DORADO,x+lado*.205,1.37,0,.155,.33,.2,-lado*1.03])
-      lazos.push(['#c64b48',x+lado*.211,1.37,.1,.079,.218,.14,-lado*1.03])
+      lazos.push([DORADO,x+lado*.205,1.41,0,.155,.33,.2,-lado*1.03])
+      lazos.push(['#c64b48',x+lado*.211,1.41,.1,.079,.218,.14,-lado*1.03])
     }
-    lazos.push([MARFIL,x,1.29,.17,.13,.13,.15])
+    lazos.push([MARFIL,x,1.33,.17,.13,.13,.15])
     for (let j=-2;j<=2;j++) {
       const px = x+j*.48
       luces.push([MARFIL,px,.075,1.04,.083,.083,.083])
-      luces.push([j%2 ? DORADO : MARFIL,px,1.97-.15*Math.abs(j),-.72,.11,.11,.11])
+      luces.push([j%2 ? DORADO : MARFIL,px,1.71+.038*j*j,-.72,.11,.11,.11])
     }
     return grupo
   })
@@ -229,11 +246,13 @@ function crearRecinto(motor, estado, el) {
   const escena = new THREE.Scene()
   escena.background = new THREE.Color(NOCHE)
   escena.fog = new THREE.Fog(NOCHE, 18, 48)
-  escena.add(new THREE.HemisphereLight('#8fa4ff', '#3a2440', 1.2))
-  const sol = new THREE.DirectionalLight('#ffd9a8', .9)
+  escena.add(new THREE.HemisphereLight('#fff8e9', '#946392', 2.35))
+  const sol = new THREE.DirectionalLight('#ffdfae', 1.8)
   sol.position.set(-4, 8, 6)
   escena.add(sol)
-  const camara = new THREE.PerspectiveCamera(48, 1, .1, 80)
+  const feria = estado.etapa === 'feria'
+  const camara = feria ? new THREE.OrthographicCamera(-12, 12, 2.75, -2.75, .1, 80)
+    : new THREE.PerspectiveCamera(48, 1, .1, 80)
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), lambert('#2d2a4a'))
   suelo.rotation.x = -Math.PI / 2
   escena.add(suelo)
@@ -242,49 +261,74 @@ function crearRecinto(motor, estado, el) {
   const separacion = 5.4
   const casetas = new THREE.Group()
   const posX = i => (i - (lista.length - 1) / 2) * separacion
+  const cubo = new THREE.BoxGeometry()
+  const perla = new THREE.SphereGeometry(1, 8, 5)
   lista.forEach((atraccion, i) => {
     const color = COLOR_CASETA[atraccion.id] ?? '#ffffff'
     const g = new THREE.Group()
     g.position.x = posX(i)
-    g.add(caja(4, 1.1, 1.4, lambert('#5a3a3a'), 0, .55, 0), caja(4, 3, .2, lambert('#3b3560'), 0, 1.5, -.8),
-      caja(.15, 3.3, .15, lambert('#d9c7a0'), -1.9, 1.65, .6), caja(.15, 3.3, .15, lambert('#d9c7a0'), 1.9, 1.65, .6),
-      caja(3.4, .75, .15, basico(color), 0, 3.85, -.4))
-    for (let k = 0; k < 8; k++) {
-      const franja = caja(.5, .1, 1.7, lambert(k % 2 ? '#fff2d6' : color), -1.75 + k * .5, 3.25, .05)
-      franja.rotation.x = .3
-      g.add(franja)
+    const tablas = [[TINTA,0,1.94,-.81,4.24,2.88,.18],['#67304d',0,.52,0,4,.93,1.4],
+      [color,0,.55,.72,3.8,.66,.08],[DORADO,0,1,.05,4.38,.12,1.65],
+      [TINTA,0,.87,.81,4.34,.1,.1],[DORADO,0,.12,.72,4.18,.16,.2]]
+    const lamparas = []
+    for (const lado of [-1,1]) {
+      tablas.push([DORADO,lado*2,2,.5,.18,2.9,.26])
+      tablas.push([CEREZA,lado*1.78,2,-.48,.26,2.4,.16,lado*.15])
+      tablas.push([MARFIL,lado*.97,4.04,0,2.34,.11,.36,-lado*.38])
+      for (let j=0; j<6; j++) lamparas.push([MARFIL,lado*2,1.3+j*.31,.68,.069,.069,.069])
     }
+    for (let j=-4; j<=4; j++) {
+      const tono = j%2 ? MARFIL : color
+      const x = j*.49
+      tablas.push([tono,x,3.56,0,.5,.78,1.95],[tono,x,3.16,1,.49,.3,.13])
+      tablas.push([tono,x,3.87-.09*Math.abs(j),0,.5,.76-.18*Math.abs(j),.25])
+      tablas.push([j%2 ? TINTA : MARFIL,j*.386,.52,.78,.26,.26,.04,Math.PI/4])
+      lamparas.push([DORADO,x,3.54,1.03,.095,.095,.095])
+      lamparas.push([tono,x,3.02,1.045,.246,.15,.092])
+    }
+    tablas.push([DORADO,0,4.61,0,.43,.43,.22,Math.PI/4])
+    loteFeria(g, cubo, tablas)
+    loteFeria(g, perla, lamparas, true)
     if (atraccion.id === 'globos') {
       for (let k = 0; k < 7; k++) {
         const globo = new THREE.Mesh(new THREE.SphereGeometry(.28, 8, 6), lambert(COLORES_JUGADOR[k % 5]))
-        globo.position.set(-1.5 + k * .5, 1.9 + (k % 2) * .5, -.6)
+        globo.scale.set(.74, 1.13, 1)
+        globo.position.set(-1.41 + k * .47, 1.6 + (k % 2) * .76, -.15)
         g.add(globo)
       }
     } else if (atraccion.id === 'diana') {
       for (const [r, c, z] of [[.8, '#c65868', 0], [.55, '#f5e5c1', .02], [.3, '#253c5c', .04], [.1, '#ef8280', .06]]) {
         const disco = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .06, 20), lambert(c))
         disco.rotation.x = Math.PI / 2
-        disco.position.set(0, 1.9, -.65 + z)
+        disco.scale.x = .76
+        disco.position.set(0, 1.98, -.65 + z)
         g.add(disco)
       }
     } else if (atraccion.id === 'camellos') {
       for (const x of [-1.1, 0, 1.1]) {
         const c = camello(COLORES_JUGADOR[Math.round(x + 1.1)])
-        c.grupo.scale.setScalar(.55)
-        c.grupo.position.set(x, 1.1, 0)
+        c.grupo.scale.setScalar(.85)
+        c.grupo.position.set(x - .1, 1.16, 0)
         g.add(c.grupo)
       }
     } else {
-      for (const [x, c] of [[-1, '#ff9ad5'], [0, '#6bc7ff'], [1, '#ffd166']]) g.add(caja(.7, .6, .6, lambert(c), x, 1.4, 0))
+      const regalos = []
+      for (const [x, c] of [[-1, '#ff9ad5'], [0, '#6bc7ff'], [1, '#ffd166']]) {
+        regalos.push([c,x,1.55,0,.81,.9,.72],[MARFIL,x,1.58,.38,.16,.98,.08],
+          [c,x,2,.05,.95,.18,.82],[DORADO,x,2.22,0,.3,.3,.3,Math.PI/4])
+      }
+      loteFeria(g,cubo,regalos)
     }
     casetas.add(g)
   })
   escena.add(casetas)
 
-  // Guirnaldas: dos cables a lo ancho y otro entre cada par de postes.
-  const ancho = posX(lista.length - 1) + 2.8
+  // Guirnaldas por detrás de los toldos, fuera de las tarjetas.
+  const ancho = feria ? 18 : posX(lista.length - 1) + 2.8
   const luces = []
-  const hileras = [[-ancho, 3.9, 1.8, ancho, 3.9, 1.8, 1.1, 26], [-ancho, 4.6, -1.6, ancho, 4.6, -1.6, 1.3, 26]]
+  const hileras = feria
+    ? [[-ancho, 5.7, -2, ancho, 5.7, -2, 1.37, 86], [-ancho, 6, -5, ancho, 6, -5, 1.9, 60]]
+    : [[-ancho, 3.9, 1.8, ancho, 3.9, 1.8, 1.1, 26], [-ancho, 4.6, -1.6, ancho, 4.6, -1.6, 1.3, 26]]
   for (const [x0, y0, z0, x1, y1, z1, caida, n] of hileras) {
     const { cable, puntos } = guirnalda(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1), caida, n)
     escena.add(cable)
@@ -294,6 +338,9 @@ function crearRecinto(motor, estado, el) {
   const noria = new THREE.Group()
   noria.position.set(ancho * .7 + 2, 5.2, -12)
   noria.add(new THREE.Mesh(new THREE.TorusGeometry(4, .08, 4, 28), lambert('#c9b8ff')))
+  const radios = []
+  for (let i=0; i<6; i++) radios.push([DORADO,0,0,0,.073,8,.06,Math.PI*i/6])
+  loteFeria(noria,cubo,radios,true)
   const cabinas = []
   for (let k = 0; k < 8; k++) {
     const cabina = caja(.6, .6, .5, lambert(COLORES_JUGADOR[k % 5]))
@@ -304,18 +351,34 @@ function crearRecinto(motor, estado, el) {
   const lucesNoria = bombillas(aro, q.bombillas)
   noria.add(lucesNoria.malla)
   escena.add(noria)
-  escena.add(caja(.3, 5.4, .3, lambert('#8f7fb8'), noria.position.x, 2.6, -12.2))
+  const soporte = caja(.3, 5.4, .3, lambert('#8f7fb8'), noria.position.x, 2.6, -12.2)
+  escena.add(soporte)
 
+  if (feria) {
+    // Recorte de tejados y ventanas iluminadas bajo la noria.
+    const villa = []
+    for (let i=-18; i<=18; i++) {
+      const h = 1.1 + 1.32 * repartir(i)
+      villa.push(['#563966',i,h/2,-7,1,h,.4])
+      for (let k=0; k<3; k++) villa.push([k%2 ? MARFIL : DORADO,i-.28+k*.28,h-.35,-6.76,.14,.21,.08])
+    }
+    loteFeria(escena,cubo,villa,true)
+    noria.scale.setScalar(.545)
+    soporte.scale.y = .48
+    soporte.position.set(0, 1.26, -6.1)
+  }
   const lucesFeria = bombillas(luces, q.bombillas)
   escena.add(lucesFeria.malla)
   // Estrellas.
   const estrellas = new Float32Array(150 * 3)
-  for (let i = 0; i < 150; i++) estrellas.set([(repartir(i) - .5) * 90, 8 + repartir(i + 200) * 20, -20 - repartir(i + 400) * 10], i * 3)
+  for (let i = 0; i < 150; i++) {
+    const y = feria ? 1 + repartir(i + 200) * 3.7 : 8 + repartir(i + 200) * 20
+    estrellas.set([(repartir(i) - .5) * (feria ? 36 : 90), y, feria ? -9 : -20 - repartir(i + 400) * 10], i * 3)
+  }
   const cielo = new THREE.BufferGeometry()
   cielo.setAttribute('position', new THREE.BufferAttribute(estrellas, 3))
-  escena.add(new THREE.Points(cielo, new THREE.PointsMaterial({ color: '#fff4d0', size: .14 })))
+  escena.add(new THREE.Points(cielo, new THREE.PointsMaterial({ color: '#fff4d0', size: feria ? 2 : .14 })))
 
-  // Estantería de premios para la tómbola.
   // Confeti para la entrega de premios.
   let confeti
   const trozos = 120
@@ -326,7 +389,7 @@ function crearRecinto(motor, estado, el) {
     escena.add(confeti)
   }
 
-  // Cámara: se acerca a la caseta elegida; en otras etapas, plano general con balanceo lento.
+  // El paseo queda fijo. Solo el plano general de resultados admite balanceo.
   const posicion = new THREE.Vector3(0, 3, 12)
   const mira = new THREE.Vector3(0, 1.8, 0)
   let primera = true
@@ -336,11 +399,24 @@ function crearRecinto(motor, estado, el) {
   return {
     el: el ?? motor.plato, escena, camara,
     actualizar(dato) { seleccion = dato.seleccion },
-    tick(dt, t) {
-      if (estado.etapa === 'feria') {
-        const x = posX(Math.max(0, lista.findIndex(({ id }) => id === seleccion)))
-        objetivo.pos.set(x, 3.3, 10.6)
-        objetivo.mira.set(x, 1.9, 0)
+    tick(dt, t, rect) {
+      if (motor.quieto) t = 0
+      if (feria) {
+        // La caseta queda encima de su tarjeta, incluso después de abrir la tómbola.
+        const anchoVista = 5.5 * rect.width / rect.height
+        const hueco = anchoVista / lista.length
+        camara.left = -anchoVista / 2
+        camara.right = anchoVista / 2
+        camara.updateProjectionMatrix()
+        casetas.children.forEach((g, i) => {
+          g.position.x = (i - (lista.length - 1)/2) * hueco
+          const activa = lista[i].id === seleccion
+          g.scale.set(Math.min(1.38,hueco/5), activa ? 1.07 : .96, 1)
+        })
+        noria.position.set(hueco * (lista.length/2 - 1), 2.42, -5.8)
+        soporte.position.x = noria.position.x
+        objetivo.pos.set(0, 3.24, 10.6)
+        objetivo.mira.set(0, 2.62, 0)
       } else {
         objetivo.pos.set(Math.sin(t * .18) * 3, 3.4, 11.5)
         objetivo.mira.set(Math.sin(t * .18) * 1.5, 2, 0)
@@ -351,9 +427,10 @@ function crearRecinto(motor, estado, el) {
       mira.lerp(objetivo.mira, k)
       camara.position.copy(posicion)
       camara.lookAt(mira)
-      if (motor.quieto) return
-      lucesFeria.tick(t)
-      lucesNoria.tick(t + 2)
+      if (!motor.quieto) {
+        lucesFeria.tick(t)
+        lucesNoria.tick(t + 2)
+      }
       noria.rotation.z = t * .12
       cabinas.forEach((cabina, i) => {
         const a = i / 8 * Math.PI * 2
@@ -386,6 +463,7 @@ function crearDardos(motor, huecos, estado) {
   const disp = estado.disposicion
   const hilo = new THREE.LineBasicMaterial({ color: '#cde4e4' })
   const SEPARACION = 6
+  const distanciaCamara = 3.15
   const tableros = new Map()
   const luces = []
 
@@ -403,8 +481,11 @@ function crearDardos(motor, huecos, estado) {
       const cuerpo = new THREE.Mesh(formaGlobo, tonos.get(g.puntos))
       cuerpo.scale.set(g.radio, 1.15*g.radio, .7*g.radio)
       cuerpo.position.set(g.x, -g.y, .08)
-      const cifra = numero(cache, String(g.puntos), '#142139', 2.06)
-      cifra.position.set(0, 0, 1.09)
+      const cifra = numero(cache, String(g.puntos), '#142139', 2)
+      // Acercar el rótulo a la cámara sin descentrarlo por paralaje en los globos laterales.
+      const frente = 1.09
+      const factor = frente * cuerpo.scale.z / (distanciaCamara - cuerpo.position.z)
+      cifra.position.set(-g.x * factor / cuerpo.scale.x, g.y * factor / cuerpo.scale.y, frente)
       cuerpo.add(cifra)
       const cuerda = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(g.x, -g.y - g.radio * 1.15, .08), new THREE.Vector3(g.x, -g.y - g.radio * 1.15 - .24, .08)]), hilo)
@@ -429,7 +510,7 @@ function crearDardos(motor, huecos, estado) {
     luces.push(hilera)
     escena.add(grupo)
     const camara = new THREE.PerspectiveCamera(40, 1, .1, 30)
-    camara.position.set(i * SEPARACION, 0, 3.15)
+    camara.position.set(i * SEPARACION, 0, distanciaCamara)
     tableros.set(jugador.id, { grupo, camara, i, disparo: undefined, dardos: [], vuelos: [] })
   })
 
