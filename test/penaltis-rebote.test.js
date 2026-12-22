@@ -60,6 +60,7 @@ function partida() {
   const { ctx, registro } = crearCtxFalso({ jugadores, ahora: () => ahora, aleatorio: () => .5 })
   const juego = new Penaltis(ctx)
   juego.init()
+  for (const jugador of jugadores) juego.onPlayerInput(jugador.id, { tipo: INPUT.CONFIRMAR }, ahora)
   return {
     juego, registro,
     estado: () => juego.getHostState().juego.estado,

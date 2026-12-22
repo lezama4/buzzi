@@ -11,6 +11,13 @@ export function montar(contenedor, api) {
   contenedor.classList.add('app-penaltis')
   const titulo = crear('h2', 'penal-mando-titulo')
   const instruccion = crear('p', 'penal-mando-instruccion')
+  const etiquetaFutbolista = crear('label', 'penal-futbolista-etiqueta', 'Elige futbolista (opcional)')
+  const futbolista = crear('select', 'penal-futbolista')
+  futbolista.id = 'penal-futbolista'
+  etiquetaFutbolista.htmlFor = futbolista.id
+  const confirmarFutbolista = crear('button', 'penal-futbolista-listo', '¡Listo!')
+  confirmarFutbolista.type = 'button'
+  etiquetaFutbolista.hidden = futbolista.hidden = confirmarFutbolista.hidden = true
   const objetivo = crear('div', 'penal-objetivo')
   objetivo.setAttribute('role', 'img')
   objetivo.setAttribute('aria-label', 'Portería para apuntar')
@@ -55,10 +62,19 @@ export function montar(contenedor, api) {
   const cancelar = crear('button', 'penal-cancelar', 'Cancelar carga')
   cancelar.type = 'button'
   cancelar.hidden = true
+  const espera = crear('div', 'penal-mando-espera', '⚽  ·  🥅  ·  En espera')
+  espera.setAttribute('role', 'img')
+  espera.setAttribute('aria-label', 'Estadio. En espera de tu turno')
   const estado = crear('p', 'penal-mando-estado')
   estado.setAttribute('role', 'status')
-  contenedor.replaceChildren(titulo, instruccion, objetivo, flechas, efectos, accion, indicador, cancelar, estado)
+  contenedor.replaceChildren(titulo, instruccion, objetivo, flechas, efectos, accion, indicador, cancelar, estado, espera, etiquetaFutbolista, futbolista, confirmarFutbolista)
   let mando
+  confirmarFutbolista.addEventListener('click', () => {
+    if (mando?.rol === 'seleccion' && !mando.hecho) api.enviar({ tipo: INPUT.CONFIRMAR })
+  })
+  futbolista.addEventListener('change', () => {
+    if (mando?.rol === 'seleccion' && !mando.hecho) api.enviar({ tipo: INPUT.ELEGIR, valor: futbolista.value })
+  })
   let sencillo
   let punto = { x: 0.5, y: 0.5 }
   let arrastrando = false
@@ -338,7 +354,32 @@ export function montar(contenedor, api) {
       }
       sencillo = estadoJugador.yo?.control === 'sencillo'
       mando = estadoJugador.mando
+      const eligiendo = mando?.rol === 'seleccion'
+      etiquetaFutbolista.hidden = futbolista.hidden = confirmarFutbolista.hidden = !eligiendo
+      if (eligiendo) {
+        if (!futbolista.options.length) {
+          const propio = crear('option', '', 'Mi perfil')
+          propio.value = 'perfil'
+          futbolista.append(propio)
+          for (const jugador of mando.futbolistas ?? []) {
+            const opcion = crear('option', '', `${jugador.dorsal == null ? '' : jugador.dorsal + ' · '}${jugador.nombre}`)
+            opcion.value = jugador.id
+            futbolista.append(opcion)
+          }
+        }
+        if (document.activeElement !== futbolista) futbolista.value = mando.elegido || 'perfil'
+        futbolista.disabled = confirmarFutbolista.disabled = Boolean(mando.hecho)
+        confirmarFutbolista.textContent = mando.hecho ? '¡Listo! Espera al rival' : '¡Listo!'
+        espera.hidden = true
+        objetivo.hidden = flechas.hidden = efectos.hidden = accion.hidden = true
+        indicador.hidden = cancelar.hidden = true
+        titulo.textContent = 'Elige cómo jugar'
+        instruccion.textContent = 'Elige o usa tu perfil y pulsa ¡Listo! La tanda empieza sola si esperas.'
+        estado.textContent = 'La elección no cambia tu habilidad ni tus puntos.'
+        return
+      }
       if (!mando || !['tirador', 'portero', 'espectador'].includes(mando.rol)) {
+        espera.hidden = false
         objetivo.hidden = flechas.hidden = efectos.hidden = accion.hidden = true
         indicador.hidden = cancelar.hidden = true
         cargando = false
@@ -351,6 +392,7 @@ export function montar(contenedor, api) {
         return
       }
       const espectador = mando.rol === 'espectador'
+      espera.hidden = !espectador
       titulo.textContent = espectador ? '¡Anima!' : mando.rol === 'tirador' ? 'Te toca tirar' : 'Eres portero'
       instruccion.textContent = espectador ? 'Anima durante este tiro' : mando.rol === 'tirador'
         ? 'Apunta; toca Picado o deslízalo ↑ / ↓ para cambiar.' : 'Toca o usa las flechas para apuntar'

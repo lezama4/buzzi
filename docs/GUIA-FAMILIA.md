@@ -84,77 +84,14 @@ Los minijuegos están explicados uno a uno en el apartado 3.
   con sí o no. Toca una cara para tumbarla cuando sepas que no es; tócala otra
   vez para levantarla. Cuando lo sepas, pulsa **«¡Ya lo sé!»** y elige la cara.
 - **Ojo**: si fallas al adivinar, gana el otro lado.
-- **Cuántos**: con 2 es un duelo. Con 3, 4 o 5 es un **torneo rápido por
-  parejas**: la tele sortea el cuadro y se juegan duelos cortos, uno contra
-  uno. Quien gana su duelo sigue; el último que queda es el campeón.
-  - **Duelos cortos**: tablero de 16 caras y 5 turnos para cada uno. Si se
-    acaban los turnos y nadie ha adivinado, gana quien tenga **menos caras en
-    pie** (sin haber tumbado la del rival), así que ¡ve tumbando caras!
-  - **Con 4**: dos semifinales a la vez en la tele y luego la final.
-  - **Con 3 o con 5**: uno pasa directo a la ronda siguiente por sorteo
-    (nadie descansa dos veces). Si no queréis que nadie descanse, añadid una
-    CPU al preparar la partida para ser 4.
-  - **Mientras miras**: si no te toca jugar, puedes **apostar** en tu móvil
-    quién va a ganar (aciertas: +10 puntos) y animar con los emojis.
-  - **Puntos**: campeón 100, finalista 60 y los demás 30.
-  - **Si un móvil se queda sin conexión** en mitad de su duelo, se le espera
-    unos segundos; si no vuelve, pierde ese duelo y el torneo sigue.
-  - **Cuánto dura**: unos 4 minutos con 3 o 4 jugadores y unos 5 o 6 con 5;
-    como mucho 8 minutos (con 3 o 4) u 11 y medio (con 5).
-- **Niños**: tienen un botón de «Sugerencias de preguntas».
-- **Mando sencillo**: las caras salen más grandes.
-- **Con nuestras caras**: en lugar de los dibujos se puede jugar con fotos de
-  la familia. Al preparar la partida, en «Caras del tablero», elige **«Fotos
-  de familia»** (hacen falta al menos 8 fotos; mira «Fotos de familia» más
-  abajo). Contra la CPU solo se puede si todas las fotos tienen sus rasgos.
-
-### 📷 Fotos de familia
-
-Sirven para dos cosas: jugar a **Quién es quién** con nuestras caras y al
-minijuego **¿Quién es el bebé?** de KabiBuzzi. Las sube **el anfitrión**, con
-calma, antes de jugar (durante una partida no se pueden cambiar).
-
-- **Desde el móvil del anfitrión**: en el menú de juegos, pulsa **«📷 Fotos
-  de familia»**. Toca «Foto», haz la foto con la cámara o elígela de la
-  galería, escribe el nombre y pulsa **«Guardar foto»**. Sale mejor si la cara
-  está en el centro: la foto se recorta cuadrada.
-  Desde el móvil solo se **suben** fotos: no se ven las que ya hay.
-- **Desde el portátil**: abre en Chrome `http://localhost:3000/familia`. Ahí
-  se ven todas las fotos, y es más cómodo para subir muchas seguidas.
-- **Caras para Quién es quién**: una foto por persona (abuelos, primos, la
-  mascota...). Con **8 caras** ya se puede jugar; caben hasta 24 en el tablero.
-- **Rasgos (opcional)**: marca «Poner rasgos» y di si lleva gafas, de qué
-  color tiene el pelo, etc. Solo hacen falta para jugar contra la CPU.
-- **Fotos de bebé**: en «¿Es una foto de bebé?» elige de quién es (Atxitxe,
-  Leire, Belén, Amets o Koldobika). Con **3 fotos de bebé de 2 personas
-  distintas** aparece el minijuego ¿Quién es el bebé?
-- **Cambiar o borrar**: solo en el portátil (`http://localhost:3000/familia`).
-  Cada foto tiene sus botones «Cambiar» (nombre, rasgos o de quién es) y
-  «Borrar». Caben 40 fotos en total.
-- **Las fotos no salen de casa**: se guardan solo en el portátil. No van a
-  Internet ni a ninguna otra parte.
-
-### 🎲 Parchís
-
-- **Qué hay que hacer**: pulsa «Tirar dado». Con un **5** sacas una ficha al
-  tablero. Con un **6** vuelves a tirar (pero con tres seises seguidos, la
-  última ficha que moviste vuelve a casa). Si te comes una ficha de otro,
-  avanzas **20 casillas**. Gana quien lleva todas sus fichas a la meta.
-- **Mando**: «Tirar dado» y un botón por ficha. Si solo puedes mover una, se
-  mueve sola. Si tardas más de 20 segundos, el juego mueve por ti.
-- **Mando sencillo**: los mismos botones, más grandes.
-- La partida se guarda, así que se puede seguir otro día.
-- Vale **solo por partida**: sus puntos no suman a la clasificación de la noche.
-
-### ⚽ Penaltis
-
-- **Qué hay que hacer**: cuando tiras, toca la portería para apuntar, elige
-  si la pelota va recta o con curva, y **mantén pulsado y suelta** para
-  chutar: cuanto más mantienes, más fuerte (pero si te pasas, sale peor).
-  Cuando eres portero, eliges en secreto dónde te tiras.
-- **Cuántos**: con 2 es un duelo. Con 3 o más es una liguilla de todos contra
-  todos. Los que no juegan ese partido pueden pulsar **«¡Animar!»**.
-- **Tiros por tanda**: 5 si sois 2 o 3, 3 si sois 4 y 2 si sois 5.
+- **Antes de empezar** podéis elegir un futbolista del Athletic o jugar con
+  vuestro perfil. No cambia nada: es solo por gusto. Pulsad **«¡Listo!»**.
+- **Cuántos**: de 2 a 5, siempre de dos en dos. **El ganador se queda** y
+  entra el siguiente, hasta que hayan jugado todos. Gana quien quede en pie
+  al final. El orden de entrada se sortea.
+- **Tiros**: cinco cada uno. Si empatáis, seguís tirando hasta que uno
+  marque y el otro no. En el desempate el portero llega más lejos.
+- **Mientras esperas** puedes pulsar **«¡Animar!»**.
 - **Mando sencillo**: toca para tirar y mantén para darle más fuerza.
 - **Para jugar una sola persona**: el anfitrión tiene que añadir una CPU.
 

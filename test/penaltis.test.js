@@ -13,6 +13,8 @@ function crear(cantidad = 2, cpu = false) {
   ctx.terminar = datos => { resultados = datos; registro.terminado = true }
   const juego = new Penaltis(ctx)
   juego.init()
+  for (const jugador of jugadores) if (!jugador.cpu) juego.onPlayerInput(jugador.id, { tipo: INPUT.CONFIRMAR }, hora)
+  if (juego.fase === 'seleccion') { hora += 20000; juego.tick(hora) }
   return { juego, ctx, registro, jugadores, ahora: () => hora, resultados: () => resultados,
     avanzar(ms) { hora += ms; juego.tick(hora) } }
 }
@@ -33,7 +35,7 @@ function tiro(p, gol) {
 }
 
 test('potencia usa tiempo del servidor y no revela decisiones hasta resolver', () => {
-  const p = crear(3)
+  const p = crear(2)
   const { juego } = p
   const entrada = (id, dato) => juego.onPlayerInput(id, dato, p.ahora())
   entrada('j0', { tipo: INPUT.APUNTAR, x: 0.9, y: 0.2 })
@@ -43,9 +45,7 @@ test('potencia usa tiempo del servidor y no revela decisiones hasta resolver', (
   assert.ok(!publico.includes('objetivo') && !publico.includes('parada'))
   assert.deepEqual(juego.getPlayerState('j0').mando.objetivo, { x: 0.9, y: 0.2 })
   assert.ok(!JSON.stringify(juego.getPlayerState('j0')).includes('0.7'))
-  assert.equal(juego.getPlayerState('j2').mando.rol, 'espectador')
-  entrada('j2', { tipo: INPUT.CONFIRMAR })
-  assert.equal(juego.getPlayerState('j2').mando.hecho, true)
+  assert.equal(juego.getHostState().juego.estado.plazas.length, 2)
   entrada('j0', { tipo: INPUT.CARGAR, fase: FASE_CARGA.INICIO })
   p.avanzar(800)
   entrada('j0', { tipo: INPUT.CARGAR, fase: FASE_CARGA.FIN, intensidad: 0 })
@@ -76,37 +76,26 @@ test('resolución distingue gol, parada y salida con condiciones reproducibles',
   assert.equal(resolverTiro({ ...base, cargaMs: 1600, azar: () => 1, objetivo: { x: 1, y: 1 }, parada: { x: 0, y: 0 } }).resultado, 'fuera')
 })
 
-test('cinco tiros por lado y muerte súbita solo se resuelve tras pareja completa', () => {
+test('con cinco tiros iguales hay desempate y solo se cierra tras la pareja completa', () => {
   const p = crear()
   for (let i = 0; i < 10; i++) { tiro(p, true); p.avanzar(2500) }
   assert.deepEqual(p.juego.tiros, [5, 5])
   assert.equal(p.juego.getHostState().juego.estado.muerteSubita, true)
-  tiro(p, true)
-  p.avanzar(2500)
+  tiro(p, true); p.avanzar(2500)
   assert.equal(p.registro.terminado, false)
-  tiro(p, false)
-  p.avanzar(2500)
+  tiro(p, false); p.avanzar(2500)
   assert.equal(p.registro.terminado, true)
-  assert.equal(p.resultados()[0].jugadorId, 'j0')
-  assert.equal(p.resultados()[0].puesto, 1)
+  assert.deepEqual(p.resultados().map(j => [j.jugadorId, j.puesto, j.puntos]), [['j0', 1, 100], ['j1', 2, 80]])
 })
 
-test('liguilla 3–5 enfrenta todas las parejas y concede puntos sin revelar empates arbitrarios', () => {
-  for (const n of [3, 4, 5]) {
-    const p = crear(n)
-    const parejas = n * (n - 1) / 2
-    for (let encuentro = 0; encuentro < parejas; encuentro++) {
-      // Con 4 participantes la tanda es de 3 tiros por lado y con 5 de 2 (liguilla ≤ 4 min).
-      const tiros = n === 5 ? 4 : n === 4 ? 6 : 10
-      for (let i = 0; i < tiros; i++) { tiro(p, i % 2 === 0); p.avanzar(2500) }
-    }
-    assert.equal(p.registro.terminado, true)
-    assert.equal(p.resultados().length, n)
-    assert.equal(p.resultados().reduce((suma, jugador) => suma + jugador.puntos, 0), parejas * 3)
-  }
-  const empate = crear(3).juego
-  empate.clasificacion = empate.clasificacion.map(() => ({ puntos: 3, favor: 5, contra: 5, victorias: 1 }))
-  assert.deepEqual(empate.resultados().map(jugador => jugador.puesto), [1, 1, 1])
+test('quien sigue en pie va primero; los demás, por duelos y goles, con empates reales', () => {
+  const { juego } = crear(4)
+  juego.encuentro = 3
+  juego.enPie = 2
+  juego.clasificacion = [{ victorias: 2, favor: 8, contra: 5 }, { victorias: 0, favor: 2, contra: 4 },
+    { victorias: 1, favor: 3, contra: 2 }, { victorias: 0, favor: 2, contra: 4 }]
+  assert.deepEqual(juego.resultados().map(j => [j.jugadorId, j.puesto, j.puntos]),
+    [['j2', 1, 100], ['j0', 2, 80], ['j1', 3, 60], ['j3', 3, 60]])
 })
 
 test('sin respuesta caduca el tiro; CPU usa las mismas acciones', () => {
@@ -114,7 +103,7 @@ test('sin respuesta caduca el tiro; CPU usa las mismas acciones', () => {
   p.avanzar(20000)
   assert.equal(p.juego.fase, 'resultado')
   p.avanzar(2500)
-  assert.equal(p.juego.ronda, 2)
+  assert.equal(p.juego.ronda, 3)
   const cpu = crear(2, true)
   const id = cpu.juego.jugadores[cpu.juego.tirador].id
   assert.equal(cpu.juego.turnoCpu(id, 'normal'), null)
@@ -122,8 +111,8 @@ test('sin respuesta caduca el tiro; CPU usa las mismas acciones', () => {
   assert.equal(cpu.juego.turnoCpu(id, 'normal').tipo, INPUT.APUNTAR)
 })
 
-test('la carga bloqueada sigue privada hasta confirmar el portero y acepta ánimo sin puntos', () => {
-  const p = crear(3)
+test('la carga bloqueada sigue privada hasta confirmar el portero y rechaza entradas de terceros sin puntos', () => {
+  const p = crear(2)
   const { juego } = p
   juego.onPlayerInput('j0', { tipo: INPUT.CARGAR, fase: FASE_CARGA.INICIO }, p.ahora())
   p.avanzar(700)
@@ -131,9 +120,9 @@ test('la carga bloqueada sigue privada hasta confirmar el portero y acepta ánim
   assert.equal(juego.fase, 'preparar')
   assert.equal(juego.getPlayerState('j0').mando.hecho, true)
   assert.equal(juego.getHostState().juego.estado.ultimo, null)
-  juego.onPlayerInput('j2', { tipo: INPUT.CONFIRMAR }, p.ahora())
-  juego.onPlayerInput('j2', { tipo: INPUT.CONFIRMAR }, p.ahora())
-  assert.equal(juego.apoyos.size, 1)
+  juego.onPlayerInput('intruso', { tipo: INPUT.CONFIRMAR }, p.ahora())
+  juego.onPlayerInput('intruso', { tipo: INPUT.CONFIRMAR }, p.ahora())
+  assert.equal(juego.apoyos.size, 0)
   assert.equal(p.registro.puntos.length, 0)
   juego.onPlayerInput('j1', { tipo: INPUT.CONFIRMAR }, p.ahora())
   assert.equal(juego.fase, 'resultado')
@@ -200,18 +189,16 @@ test('el efecto propio permanece privado hasta que ambos confirman', () => {
 })
 
 test('picado es privado, reversible antes de cargar y vuelve a normal en el siguiente intento', () => {
-  const p = crear(3)
+  const p = crear(2)
   const { juego } = p
   const elegir = (id, valor) => juego.onPlayerInput(id, { tipo: INPUT.ELEGIR, valor }, p.ahora())
   assert.equal(juego.getPlayerState('j0').mando.tipoTiro, 'normal')
   elegir('j1', 'picado')
-  elegir('j2', 'picado')
   elegir('j0', 'invalido')
   assert.equal(juego.tiro.tipoTiro, 'normal')
   elegir('j0', 'picado')
   assert.equal(juego.getPlayerState('j0').mando.tipoTiro, 'picado')
   assert.equal(Object.hasOwn(juego.getPlayerState('j1').mando, 'tipoTiro'), false)
-  assert.equal(Object.hasOwn(juego.getPlayerState('j2').mando, 'tipoTiro'), false)
   assert.ok(!JSON.stringify(juego.getHostState()).includes('tipoTiro'))
   elegir('j0', 'normal')
   assert.equal(juego.tiro.tipoTiro, 'normal')
@@ -296,4 +283,40 @@ test('un mando ausente no tiene a todos esperando 20 s en cada penalti', () => {
   p.avanzar(10_000)
   assert.equal(juego.fase, 'preparar')
   assert.equal(juego.jugadores[juego.tirador].id, 'j0')
+})
+
+test('en el desempate el portero llega más lejos cada ronda, igual para los dos', () => {
+  const { juego } = crear()
+  const alcance = (tiros, lado) => {
+    juego.tiros = tiros
+    juego.lado = lado
+    return juego.fisicaDelTiro().alcanceMaximo
+  }
+  assert.equal(alcance([4, 4], 0), juego.fisica.alcanceMaximo)
+  assert.ok(alcance([5, 5], 0) > juego.fisica.alcanceMaximo)
+  assert.equal(alcance([5, 5], 0), alcance([6, 5], 1))
+  assert.ok(alcance([6, 6], 0) > alcance([5, 5], 0))
+  assert.equal(alcance([20, 20], 0), alcance([7, 7], 0))
+})
+
+test('el desempate acaba en pocas rondas también cuando los dos tiran bien', () => {
+  let semilla = 11
+  const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647
+  const sitio = () => ({ x: .15 + azar() * .7, y: .2 + azar() * .5 })
+  const p = crear()
+  let total = 0
+  for (let caso = 0; caso < 300; caso++) {
+    p.juego.tiros = [5, 5]
+    let goles
+    do {
+      goles = [0, 1].map(lado => {
+        p.juego.lado = lado
+        const tiro = resolverTiro({ objetivo: sitio(), parada: sitio(), cargaMs: 700, tiempoParada: 1200, azar, fisica: p.juego.fisicaDelTiro() })
+        p.juego.tiros[lado]++
+        return tiro.resultado === 'gol'
+      })
+      total++
+    } while (goles[0] === goles[1])
+  }
+  assert.ok(total / 300 < 3.5, `media de ${total / 300} rondas`)
 })

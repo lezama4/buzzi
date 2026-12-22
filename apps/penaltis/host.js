@@ -183,14 +183,16 @@ function animarBalon(balon, porteria, tiro, rebote, reposo) {
   return balon.animate?.(pasos, { duration: duracion, easing: 'linear' })
 }
 
+const SITUACIONES = { juega: 'Juega', espera: 'Espera', fuera: 'Ya jugó' }
+
 function tablaLiguilla() {
   const panel = nodo('section', 'penal-liguilla')
   const tabla = nodo('table', 'penal-clasificacion')
-  const leyenda = nodo('caption', 'penal-clasificacion-titulo', 'Liguilla · Tandas cerradas')
+  const leyenda = nodo('caption', 'penal-clasificacion-titulo', 'El ganador se queda')
   const cabeza = nodo('thead')
   const columnas = nodo('tr')
   for (const [texto, descripcion] of [
-    ['Pos.', 'Posición'], ['Jugador', 'Jugador'], ['GF', 'Goles a favor'], ['GC', 'Goles en contra'], ['Pts', 'Puntos'],
+    ['Pos.', 'Posición'], ['Jugador', 'Jugador'], ['GF', 'Goles a favor'], ['GC', 'Goles en contra'], ['Duelos', 'Duelos ganados'],
   ]) {
     const casilla = nodo('th', '', texto)
     casilla.setAttribute('scope', 'col')
@@ -200,7 +202,11 @@ function tablaLiguilla() {
   cabeza.append(columnas)
   const cuerpo = nodo('tbody')
   tabla.append(leyenda, cabeza, cuerpo)
-  panel.append(tabla)
+  const compacto = nodo('div', 'penal-liguilla-compacta')
+  const listaCompacta = nodo('ol', 'penal-liguilla-compacta-lista')
+  listaCompacta.setAttribute('aria-label', 'Quién juega, quién espera y quién ya ha terminado')
+  compacto.append(listaCompacta)
+  panel.append(tabla, compacto)
   let anterior
   return {
     panel,
@@ -208,13 +214,22 @@ function tablaLiguilla() {
       const clave = JSON.stringify(filas)
       if (clave === anterior) return
       anterior = clave
-      cuerpo.replaceChildren(...filas.map(({ puesto, nombre, favor, contra, puntos }) => {
+      cuerpo.replaceChildren(...filas.map(({ puesto, nombre, favor, contra, victorias }) => {
         const fila = nodo('tr')
         const jugador = nodo('th', 'penal-clasificacion-nombre', nombre || 'Jugador')
         jugador.setAttribute('scope', 'row')
         fila.append(nodo('td', 'penal-clasificacion-puesto', puesto + 'º'), jugador,
           nodo('td', '', String(favor)), nodo('td', '', String(contra)),
-          nodo('td', 'penal-clasificacion-puntos', String(puntos)))
+          nodo('td', 'penal-clasificacion-puntos', String(victorias)))
+        return fila
+      }))
+      listaCompacta.replaceChildren(...filas.map(({ nombre, enPie, situacion, victorias }) => {
+        const fila = nodo('li', 'penal-liguilla-compacta-fila')
+        const alias = nombre || 'Jugador'
+        fila.setAttribute('aria-label', `${alias}: ${SITUACIONES[situacion] ?? ''}, ${victorias} duelos ganados`)
+        fila.dataset.situacion = situacion
+        fila.append(nodo('strong', 'penal-liguilla-compacta-nombre', enPie ? '👑 ' + alias : alias),
+          nodo('span', 'penal-liguilla-compacta-puntos', SITUACIONES[situacion] ?? ''))
         return fila
       }))
     },
@@ -244,7 +259,7 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   const escena = nodo('section', 'penal-escena')
   const cabecera = nodo('header', 'penal-cabecera')
   const directo = nodo('span', 'penal-directo', '⚽ TANDA DE PENALTIS')
-  const prototipo = nodo('span', 'penal-prototipo', 'Tanda de penaltis')
+  const prototipo = nodo('span', 'penal-prototipo', 'San Mamés · Tanda de penaltis')
   cabecera.append(directo, prototipo)
   const marcador = nodo('div', 'penal-marcador')
   const campo = nodo('div', 'penal-campo')
@@ -265,6 +280,7 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   let desmontado = false
   let rotulo = null
   let chips = null
+  let liguilla
   // La demo del menú es pequeña: se queda en 2D para no abrir un contexto WebGL de adorno.
   const selector = !sin3d && hayCanvas() ? nodo('select', 'penal-calidad') : null
   selector?.setAttribute('aria-label', 'Calidad de la vista')
@@ -279,6 +295,8 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   }
 
   function quitar3d() {
+    // La tabla debe sobrevivir al desmontaje del lienzo al volver a 2D.
+    if (liguilla?.panel.parentNode && liguilla.panel.parentNode !== escena) escena.append(liguilla.panel)
     vista3d?.desmontar()
     vista3d = null
     rotulo?.remove()
@@ -292,7 +310,7 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
     if (selector) selector.value = calidad
     if (calidad === '2d' || !selector) return
     try {
-      const { crearEscena3d } = await import('/core/cliente/comun/penaltis-3d.js')
+      const { crearEscena3d } = await import('/apps/penaltis/escena3d.js')
       if (desmontado || calidad === '2d') return
       vista3d = crearEscena3d(campo, calidad, { alFallar: () => { calidad = '2d'; activar3d() } })
       rotulo = nodo('div', 'penal-rotulo')
@@ -311,6 +329,9 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   function refrescar3d(estado) {
     if (!vista3d) return
     vista3d.actualizar(estado)
+    // La liguilla permanece fuera del campo único.
+    if (liguilla && liguilla.panel.parentNode !== escena) escena.append(liguilla.panel)
+    chips.hidden = Boolean(estado.plazas?.length)
     const jugadores = estado.jugadores || []
     const tirador = jugadores.find(j => j.id === estado.tiradorId)
     const porteroActual = jugadores.find(j => j.id === estado.porteroId)
@@ -340,7 +361,6 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   const sondeo = audio ? setInterval(audio.sincronizar, PAUSA_AUDIO_MS) : null
   let ultimaAnimada
   let animacionBalon
-  let liguilla
   return {
     actualizar(estado) {
       if (!estado) return
@@ -361,7 +381,9 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
       const jugadores = estado.jugadores || []
       marcador.replaceChildren(...jugadores.map((jugador, i) => {
         const bloque = nodo('div', 'penal-equipo')
-        const nombre = nodo('strong', '', jugador.nombre || 'Jugador')
+        const futbolista = jugador.futbolista
+        const elegido = futbolista ? `${futbolista.dorsal == null ? '' : futbolista.dorsal + ' · '}${futbolista.nombre}` : ''
+        const nombre = nodo('strong', '', `${jugador.nombre || 'Jugador'}${elegido ? ' · ' + elegido : ''}`)
         const goles = nodo('span', 'penal-goles', String(estado.goles?.[i] ?? 0))
         const intentos = nodo('span', 'penal-intentos', (estado.historial?.[i] || []).map(gol => gol ? '●' : '○').join(' '))
         bloque.append(nombre, goles, intentos)
@@ -370,14 +392,19 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
       const tirador = jugadores.find(j => j.id === estado.tiradorId)
       const porteroActual = jugadores.find(j => j.id === estado.porteroId)
       const tiro = estado.fase === 'resultado' ? estado.ultimo : null
-      if (estado.fase === 'esperando-rival') mensaje.textContent = 'Esperando a un rival.'
+      if (estado.fase === 'seleccion') mensaje.textContent = 'Elige futbolista en tu mando o juega con tu perfil.'
+      else if (estado.fase === 'esperando-rival') mensaje.textContent = 'Esperando a un rival.'
       else if (tiro) {
         const textos = { gol: '¡GOOOL!', parada: '¡PARADA!', fuera: '¡FUERA!',
           poste: '¡AL POSTE!', larguero: '¡AL LARGUERO!', tiempo: 'TIEMPO AGOTADO' }
         mensaje.textContent = textos[tiro.resultado] || 'Tiro terminado'
         if (tiro.tipoTiro === 'picado') mensaje.textContent += ' · Tiro picado'
+      } else if (estado.encuentro > 1 && !(estado.tiros?.[0] || estado.tiros?.[1])) {
+        // Primer tiro de cada relevo: se dice quién sigue y quién entra.
+        mensaje.textContent = `${jugadores[0]?.nombre || 'Jugador'} sigue en pie · Entra ${jugadores[1]?.nombre || 'Jugador'}`
       } else mensaje.textContent = `${tirador?.nombre || 'Jugador'} lanza · ${porteroActual?.nombre || 'Jugador'} defiende`
-      directo.textContent = estado.muerteSubita ? '⚽ MUERTE SÚBITA' : `⚽ TANDA ${estado.encuentro || 1} / ${estado.totalEncuentros || 1}`
+      const numero = estado.totalEncuentros > 1 ? ` ${Math.min(estado.encuentro, estado.totalEncuentros)} / ${estado.totalEncuentros}` : ''
+      directo.textContent = estado.muerteSubita ? `⚽ DUELO${numero} · ¡DESEMPATE!` : `⚽ DUELO${numero} · 5 TIROS CADA UNO`
       refrescar3d(estado)
       balon.hidden = !tiro || tiro.resultado === 'tiempo'
       if (vista3d) {

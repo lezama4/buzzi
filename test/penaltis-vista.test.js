@@ -21,6 +21,7 @@ class ElementoFalso {
     this.hidden = false
     this.disabled = false
   }
+  get options() { return this.children }
   append(...elementos) { this.children.push(...elementos) }
   replaceChildren(...elementos) { this.children = [...elementos] }
   setAttribute(nombre, valor) { this.atributos[nombre] = String(valor) }
@@ -59,6 +60,8 @@ test('una vista nueva de mando sencillo no puede soltar la carga que seguía abi
   const { ctx } = crearCtxFalso({ jugadores, ahora: () => performance.now(), aleatorio: () => .5 })
   const juego = new Penaltis(ctx)
   juego.init()
+  juego.onPlayerInput('m1', { tipo: INPUT.CONFIRMAR }, 0)
+  juego.onPlayerInput('m2', { tipo: INPUT.CONFIRMAR }, 0)
   juego.onPlayerInput('m1', { tipo: INPUT.CARGAR, fase: FASE_CARGA.INICIO }, 0)
   juego.onPlayerInput('m2', { tipo: INPUT.CONFIRMAR }, 0)
   reloj.avanzar(700)
@@ -379,5 +382,29 @@ test('la tele identifica el tiro picado solo en el resultado', t => {
   vista.actualizar({ ...estado, fase: 'resultado', ultimo: { resultado: 'parada', tipoTiro: 'picado', x: .5, y: .5,
     parada: { x: .5 }, trayectoria: [{ x: .5, y: 1 }, { x: .5, y: .5 }] } })
   assert.match(contenedor.children[0].children[3].textContent, /PARADA.*Tiro picado/)
+  vista.desmontar()
+})
+
+test('el selector accesible confirma una vez y conserva la opción sin obligar a cambiar perfil', t => {
+  instalar(t)
+  const entradas = []
+  const contenedor = new ElementoFalso('div')
+  const vista = montarMando(contenedor, { enviar: entrada => entradas.push(entrada) })
+  const mando = { modo: MANDO.APUNTAR, rol: 'seleccion', elegido: 'perfil', hecho: false,
+    futbolistas: [{ id: 'athletic-0', nombre: 'Unai Simón', dorsal: 1 }] }
+  vista.actualizar({ ronda: 1, yo: { control: 'sencillo' }, mando })
+  const selector = contenedor.children.find(e => e.id === 'penal-futbolista')
+  const confirmar = contenedor.children.find(e => e.className === 'penal-futbolista-listo')
+  assert.ok(selector && confirmar && !selector.hidden && !confirmar.hidden)
+  assert.equal(selector.children[0].textContent, 'Mi perfil')
+  selector.value = 'athletic-0'
+  selector.eventos.change()
+  confirmar.eventos.click()
+  assert.deepEqual(entradas, [{ tipo: INPUT.ELEGIR, valor: 'athletic-0' }, { tipo: INPUT.CONFIRMAR }])
+  vista.actualizar({ ronda: 1, yo: { control: 'sencillo' }, mando: { ...mando, elegido: 'athletic-0', hecho: true } })
+  assert.equal(selector.disabled, true)
+  assert.equal(confirmar.disabled, true)
+  confirmar.eventos.click()
+  assert.equal(entradas.length, 2)
   vista.desmontar()
 })
