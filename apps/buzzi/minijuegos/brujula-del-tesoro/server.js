@@ -1,6 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
-import { puestoQueCobra } from '../../ventaja.js'
+import { esAsistido, VENTAJA } from '../../ventaja.js'
 
 const TESOROS = 3
 const MAX_JUGADORES = 5
@@ -90,6 +90,7 @@ export default class BrujulaDelTesoro extends JuegoBase {
     for (const [i, { id }] of this.ctx.jugadores().entries()) {
       const { tesoro, salida } = this.isla.puestos[i % MAX_JUGADORES]
       this.exploradores.set(id, {
+        margen: esAsistido(this.ctx, id) ? VENTAJA.TESORO : 0,
         x: salida.x, y: salida.y, tesoro, angulo: -Math.PI / 2, giro: 0, hoyos: [], tendencia: 0,
         encontrado: false, puesto: 0, puntos: 0, pausaHasta: 0, cpu: null,
       })
@@ -97,7 +98,7 @@ export default class BrujulaDelTesoro extends JuegoBase {
   }
 
   distancia(explorador) {
-    return Math.hypot(explorador.tesoro.x - explorador.x, explorador.tesoro.y - explorador.y)
+    return Math.max(0, Math.hypot(explorador.tesoro.x - explorador.x, explorador.tesoro.y - explorador.y) - explorador.margen)
   }
 
   onPlayerInput(jugadorId, input) {
@@ -132,7 +133,7 @@ export default class BrujulaDelTesoro extends JuegoBase {
     explorador.encontrado = true
     explorador.giro = 0
     explorador.puesto = ++this.encontrados
-    const base = PUNTOS_PUESTO[puestoQueCobra(this.ctx, jugadorId, explorador.puesto) - 1] ?? PUNTOS_PUESTO.at(-1)
+    const base = PUNTOS_PUESTO[explorador.puesto - 1] ?? PUNTOS_PUESTO.at(-1)
     explorador.puntos = this.ctx.opciones.prueba ? 0 : base * this.multiplicador
     this.ctx.sumarPuntos(jugadorId, base, 'Encontró su tesoro')
     this.ctx.eventoHost('sonido', { nombre: 'acierto' })

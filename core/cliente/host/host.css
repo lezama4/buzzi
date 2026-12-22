@@ -86,6 +86,7 @@ button, select { font: inherit; }
   padding: .3em .8em;
 }
 .ajustes button { cursor: pointer; min-width: 2.6em; }
+#musica[aria-pressed="false"] { opacity: .5; text-decoration: line-through .12em var(--stop); }
 button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 4px solid var(--oro); outline-offset: 4px; }
 a { color: var(--cian); text-decoration: none; overflow-wrap: anywhere; }
 .rotulo {

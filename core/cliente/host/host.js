@@ -4,6 +4,7 @@ import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
 import { crearCaricatura } from './caricatura.js'
 import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 import { crearVoz } from './voz.js'
+import { crearMusica, temaPara } from './musica.js'
 import { pintarReaccion } from './reacciones.js'
 import { duracionGlobo } from '/core/compartido/globo.js'
 
@@ -23,6 +24,7 @@ const socket = window.io({ autoConnect: false })
 const claveSala = 'jec:host:sala'
 const claveTokenTele = 'jec:host:tokenTele'
 const claveSilencio = 'jec:host:silencio'
+const claveMusica = 'jec:host:musica'
 const plato = document.querySelector('.plato')
 const micro = el('presentador').querySelector('.micro')
 const mensajePresentador = el('mensaje-presentador')
@@ -31,6 +33,7 @@ const confeti = el('celebracion')
 const duracionAtril = { iluminar: 600, saltar: 500, apagar: 1000 }
 let silencio = localStorage.getItem(claveSilencio) === '1'
 let ganancia
+let conMusica = localStorage.getItem(claveMusica) !== '0'
 let temporizadorMensaje
 let temporizadorConfeti
 const atriles = new Map()
@@ -640,6 +643,15 @@ function limpiarVista() {
   confeti.replaceChildren()
 }
 
+const musica = crearMusica({
+  salida: () => !silencio && audio?.state === 'running' ? ganancia : null,
+  hablando: () => Boolean(sintesis?.speaking),
+})
+
+function ponerMusica() {
+  musica.poner(conMusica && estado ? temaPara(escenaActual(), estado.app?.id, estado.fase === FASE.JUGANDO ? estado.juego : null) : null)
+}
+
 function cambiarVista(juego) {
   limpiarVista()
   const escena = escenaActual()
@@ -651,6 +663,7 @@ function cambiarVista(juego) {
   el('ayuda-teclado').textContent = [FASE.MENU, FASE.PREPARAR].includes(escena)
     ? 'Usa las flechas y pulsa Intro para elegir.'
     : 'Pulsa la barra espaciadora para avanzar.'
+  ponerMusica()
   const titulo = juego?.meta.nombre
   switch (escena) {
     case FASE.SALA:
@@ -951,6 +964,18 @@ botonSilencio.addEventListener('click', () => {
   }
 })
 pintarSilencio()
+const botonMusica = el('musica')
+function pintarMusica() {
+  botonMusica.setAttribute('aria-pressed', conMusica)
+  botonMusica.setAttribute('aria-label', conMusica ? 'Quitar la música' : 'Poner música')
+}
+botonMusica.addEventListener('click', () => {
+  conMusica = !conMusica
+  localStorage.setItem(claveMusica, conMusica ? '1' : '0')
+  pintarMusica()
+  ponerMusica()
+})
+pintarMusica()
 document.addEventListener('pointerdown', activarAudio)
 document.addEventListener('keydown', (evento) => {
   if (evento.repeat) return

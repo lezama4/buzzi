@@ -162,6 +162,9 @@ function ganadorDelPodio(marcador) {
   if (primero?.puntos !== segundo?.puntos) return primero
 }
 
+// Lo que la tele y los móviles pueden saber de un jugador: `asistido` se queda en el servidor.
+const visible = ({ asistido, ...jugador }) => jugador
+
 export class Sesion {
   constructor({ sala, apps, registro, partidaRapida, dirDatos, publicar = () => {}, liberar = () => {},
     // guardar(): escribe el checkpoint de sesión ahora (el servidor ya lo hace solo al cambiar a una fase segura).
@@ -307,7 +310,7 @@ export class Sesion {
     const perfiles = this.sala.jugadores.filter(({ conectado }) => conectado)
     const cantidad = perfiles.filter(({ id }) => this.participantes.includes(id)).length
     return {
-      perfiles: perfiles.map(perfil => ({ ...perfil })), participantes: [...this.participantes],
+      perfiles: perfiles.map(visible), participantes: [...this.participantes],
       cpu: this.cpus.map(({ dificultad }) => ({ dificultad })),
       ...(['bingo', 'parchis', 'carriles'].includes(this.app?.manifest.id) ? this.opciones : {}),
       ...(this.app?.manifest.id === 'buzzi' ? { porEquipos: Boolean(this.opciones.porEquipos), bomba: Boolean(this.opciones.bomba) } : {}),
@@ -340,7 +343,7 @@ export class Sesion {
       marcador: partida?.marcador ?? this.marcador,
       ...(carreraSinVictoria(partida?.juego?.estado?.tickets ?? this.marcador) ? { carreraSinVictoria: true } : {}),
       puntosNoche: { ...this.sala.puntosNoche },
-      jugadores: this.jugadoresVisibles().map(jugador => ({ ...jugador, espectador: this.espectador(jugador.id) })),
+      jugadores: this.jugadoresVisibles().map(jugador => ({ ...visible(jugador), espectador: this.espectador(jugador.id) })),
       app: this.app?.manifest ?? null, apps: [...this.apps.values()].map(({ manifest }) => manifest),
       yaJugado: this.appsJugadas.has(this.app?.manifest.id),
       seleccion: this.seleccion, participantes: [...this.participantes], opciones: this.opciones,
@@ -378,7 +381,7 @@ export class Sesion {
     }
     const esAnfitrion = this.sala.anfitrionId === jugadorId
     return {
-      yo: { ...yo }, esAnfitrion, espectador,
+      yo: visible(yo), esAnfitrion, espectador,
       fase: this.fase, faseJuego: faseJuego ?? this.juego?.fase ?? null, juego: juego ?? null, estado: estado ?? {},
       mando: adaptarMando(mando, yo.control),
       ronda: this.ronda,
