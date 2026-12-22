@@ -540,25 +540,75 @@ footer small { font-size: 1em; }
 }
 .preparacion legend { color: var(--oro); padding-inline: .3em; }
 .preparacion label { display: block; min-height: 1.35em; }
-/* Con once minijuegos, una sola columna dejaba el botón Continuar fuera de la tele. */
+/* Eligiendo minijuegos mandan las fichas: el presentador deja su columna y los jugadores van a un lado. */
+.plato:has(#vista-preparar:not([hidden]) #seleccion-minijuegos:not([hidden])) { grid-template-columns: minmax(0, 1fr) 0; column-gap: 0; padding-block: clamp(.5rem, 1.4vh, 1rem); }
+.plato:has(#vista-preparar:not([hidden]) #seleccion-minijuegos:not([hidden])) :is(.presentador, #nombre-plataforma) { display: none; }
+.plato:has(#vista-preparar:not([hidden]) #seleccion-minijuegos:not([hidden])) h1 { font-size: clamp(1.9rem, 3.1vw, 3.7rem); }
 .preparar:has(#seleccion-minijuegos:not([hidden])) {
-  font-size: clamp(1.25rem, 3.1vh, 2.1rem);
-}
-.preparar:has(#seleccion-minijuegos:not([hidden])) h2 { font-size: 5.5vh; }
-.preparar:has(#seleccion-minijuegos:not([hidden])) .boton-escena { font-size: 1.15em; }
-.preparacion:has(#seleccion-minijuegos:not([hidden])) { grid-template-columns: 1fr 3fr; }
-/* Los 24 minijuegos a la vista en tres columnas: sin lista con scroll. */
-#lista-minijuegos {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .1em .5em;
-  padding: .25em;
+  grid-template: auto auto auto 1fr / minmax(0, 1fr) minmax(0, 4.1fr);
+  gap: .4em .5em;
+  font-size: clamp(1.25rem, 3vh, 2.1rem);
 }
+.preparar:has(#seleccion-minijuegos:not([hidden])) > :not(.preparacion) { grid-column: 1; }
+/* Los botones van bajo los jugadores: así las fichas usan todo el alto. */
+.preparar:has(#seleccion-minijuegos:not([hidden])) > .acciones-escena { grid-row: 4; flex-flow: column-reverse; align-self: end; margin: 0; }
+.preparar:has(#seleccion-minijuegos:not([hidden])) > .acciones-escena button { width: 100%; padding-inline: .3em; }
+.preparacion:has(#seleccion-minijuegos:not([hidden])) #opciones-app { grid-area: 1 / 2 / 5 / 3; }
+.preparar:has(#seleccion-minijuegos:not([hidden])) #titulo-preparar { display: none; }
+.preparar:has(#seleccion-minijuegos:not([hidden])) .boton-escena { font-size: 1.15em; }
+.preparacion:has(#seleccion-minijuegos:not([hidden])) { display: contents; }
+#opciones-app:has(#seleccion-minijuegos:not([hidden])) > label { display: inline-block; margin-inline-end: .5em; }
+#seleccion-minijuegos { padding: 0; border: 0; }
+#seleccion-minijuegos > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.grupos-minijuegos { display: flex; align-items: center; gap: .5em; margin-block: .3em .15em; }
+#pestanas-minijuegos { display: flex; flex: 1; gap: .35em; }
+.pestana-grupo, #grupo-entero {
+  padding: .25em .7em .3em;
+  border: 3px solid #323d8c;
+  border-radius: .6em;
+  background: var(--noche);
+  color: var(--suave);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pestana-grupo[aria-selected="true"] { border-color: var(--oro); background: var(--oro); color: var(--noche); }
+.pestana-grupo b:not(:empty) { display: inline-block; min-width: 1.4em; margin-inline-start: .4em; border-radius: 1em; background: var(--ok); color: var(--noche); font-size: .85em; }
+#cuenta-minijuegos { color: var(--oro); white-space: nowrap; }
+/* Siempre tres filas, aunque el grupo no las llene: al cambiar de pestaña nada salta de sitio. */
+.grupo-fichas {
+  display: grid;
+  grid-template: repeat(3, 22.6vh) / repeat(4, minmax(0, 1fr));
+  gap: .45em;
+  padding: .2em;
+}
+.preparacion .ficha-juego {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 4px solid #323d8c;
+  border-radius: .6em;
+  background: var(--noche);
+  cursor: pointer;
+}
+.ficha-dibujo { display: grid; place-items: center; min-height: 0; overflow: hidden; }
+.ficha-dibujo svg { display: block; width: 100%; height: 100%; }
+.preparar:has(#seleccion-minijuegos:not([hidden])) #cpu-preparacion .boton-escena { padding-inline: .45em; font-size: 1em; }
+.ficha-juego > strong { font-size: 1.12em; padding: .1em .3em .18em; line-height: 1.08; text-align: center; }
+.preparacion .ficha-juego input { position: absolute; top: .3em; right: .3em; width: 1.5em; height: 1.5em; margin: 0; }
+.ficha-juego:has(input:checked) { border-color: var(--ok); }
+.ficha-juego:has(input:checked) > strong { background: var(--ok); color: var(--noche); }
+.ficha-juego:has(input:not(:checked)) .ficha-dibujo { opacity: .82; }
+.ficha-juego:has(input:focus-visible) { outline: 6px solid var(--oro); outline-offset: 1px; }
+.preparacion .ficha-juego input:focus-visible { outline: none; }
 /* Casilla grande: a 3 m la nativa (14 px) no se ve */
 .preparacion input[type="checkbox"] { font-size: inherit; width: 1em; height: 1em; margin-inline-end: .3em; vertical-align: -.12em; accent-color: var(--oro); }
 .preparacion input[type="checkbox"]:focus-visible { outline: 4px solid var(--oro); outline-offset: 3px; }
 #cpu-preparacion .dificultades-cpu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2em; }
 #cpu-preparacion .dificultades-cpu label { white-space: nowrap; }
+.preparar:has(#seleccion-minijuegos:not([hidden])) #cpu-preparacion .dificultades-cpu { grid-template-columns: minmax(0, 1fr); }
 #error-preparacion { color: var(--oro); }
 #error-preparacion:empty, #aviso-minijuegos:empty { display: none; }
 #podio-volver { margin-top: .6em; }

@@ -6,6 +6,7 @@ import { animar, iniciarCuentaAtras, nodo, pintarMarcador } from './plato.js'
 import { crearVoz } from './voz.js'
 import { crearMusica, temaPara } from './musica.js'
 import { caratulaDe } from './caratulas.js'
+import { dibujoDe, moverEnRejilla, repartirEnGrupos } from './fichas.js'
 import { crearPersonaje } from './personaje.js'
 import { crearEfectos, efectoEn, efectosDelCambio, hayPrisa } from './efectos.js'
 import { pintarReaccion } from './reacciones.js'
@@ -217,6 +218,98 @@ function pintarCasillas(lista, filas, seleccionados, cambiar) {
   for (const entrada of lista.querySelectorAll('input')) entrada.checked = seleccionados.includes(entrada.value)
 }
 
+const COLUMNAS_FICHAS = 4
+let grupoAbierto
+
+// Fichas con dibujo repartidas en pestañas. Todas están en la página: cambiar de grupo no pierde lo marcado.
+function pintarFichas(juegos, seleccionados) {
+  const lista = el('lista-minijuegos')
+  const pestanas = el('pestanas-minijuegos')
+  const clave = juegos.map(({ id }) => id).join()
+  // Se conserva el foco cuando otro mando cambia algo: solo se rehace si cambian los juegos disponibles.
+  if (lista.dataset.clave !== clave) {
+    lista.dataset.clave = clave
+    const grupos = repartirEnGrupos(juegos)
+    lista.replaceChildren(...grupos.map(grupo => {
+      const panel = nodo('div', 'grupo-fichas')
+      panel.dataset.grupo = grupo.id
+      panel.setAttribute('role', 'tabpanel')
+      panel.setAttribute('aria-label', grupo.nombre)
+      panel.append(...grupo.juegos.map(({ id, nombre, icono }) => {
+        const ficha = nodo('label', 'ficha-juego')
+        const entrada = nodo('input')
+        entrada.type = 'checkbox'
+        entrada.value = id
+        entrada.addEventListener('change', cambiarMinijuegos)
+        const dibujo = nodo('span', 'ficha-dibujo')
+        const propio = dibujoDe(id)
+        if (propio) dibujo.innerHTML = propio
+        else dibujo.append(nodo('span', 'icono-app', icono))
+        ficha.append(entrada, dibujo, nodo('strong', '', nombre))
+        return ficha
+      }))
+      return panel
+    }))
+    pestanas.replaceChildren(...grupos.map(grupo => {
+      const pestana = nodo('button', 'pestana-grupo')
+      pestana.type = 'button'
+      pestana.dataset.grupo = grupo.id
+      pestana.setAttribute('role', 'tab')
+      pestana.append(nodo('span', '', grupo.nombre), nodo('b'))
+      pestana.addEventListener('click', () => abrirGrupo(grupo.id))
+      return pestana
+    }))
+    if (!grupos.some(({ id }) => id === grupoAbierto)) grupoAbierto = grupos[0]?.id
+  }
+  for (const entrada of lista.querySelectorAll('input')) entrada.checked = seleccionados.includes(entrada.value)
+  abrirGrupo(grupoAbierto)
+}
+
+function abrirGrupo(id) {
+  grupoAbierto = id
+  const lista = el('lista-minijuegos')
+  for (const panel of lista.children) panel.hidden = panel.dataset.grupo !== id
+  for (const pestana of el('pestanas-minijuegos').children) {
+    const { grupo } = pestana.dataset
+    pestana.setAttribute('aria-selected', String(grupo === id))
+    const marcados = lista.querySelectorAll(`[data-grupo="${grupo}"] input:checked`).length
+    pestana.lastElementChild.textContent = marcados || ''
+  }
+  const total = seleccionadas(lista).length
+  el('cuenta-minijuegos').textContent = total === 1 ? '1 elegido' : total + ' elegidos'
+  const entradas = [...lista.querySelectorAll(`[data-grupo="${id}"] input`)]
+  el('grupo-entero').textContent = entradas.every(({ checked }) => checked) ? 'Quitar estos' : 'Marcar estos'
+}
+
+el('grupo-entero').addEventListener('click', () => {
+  const entradas = [...el('lista-minijuegos').querySelectorAll(`[data-grupo="${grupoAbierto}"] input`)]
+  const marcar = !entradas.every(({ checked }) => checked)
+  for (const entrada of entradas) entrada.checked = marcar
+  cambiarMinijuegos()
+})
+
+// Las flechas se mueven por la rejilla como se ve; por los lados se pasa de grupo y por arriba a las pestañas.
+function navegarFichas(tecla, activo) {
+  const pestanas = [...el('pestanas-minijuegos').children]
+  const abierta = pestanas.findIndex(({ dataset }) => dataset.grupo === grupoAbierto)
+  const fichas = () => [...el('lista-minijuegos').querySelectorAll(`[data-grupo="${grupoAbierto}"] input`)]
+  if (pestanas.includes(activo)) {
+    if (tecla === 'ArrowDown') return fichas()[0]
+    const otra = pestanas[pestanas.indexOf(activo) + ({ ArrowLeft: -1, ArrowRight: 1 }[tecla] ?? NaN)]
+    if (otra) abrirGrupo(otra.dataset.grupo)
+    return otra
+  }
+  const indice = fichas().indexOf(activo)
+  if (indice < 0) return undefined
+  const destino = moverEnRejilla(indice, fichas().length, COLUMNAS_FICHAS, tecla)
+  if (destino.indice !== undefined) return fichas()[destino.indice]
+  if (destino.vertical) return destino.salir < 0 ? pestanas[abierta] : el('preparar-empezar')
+  const vecina = pestanas[abierta + destino.salir]
+  if (!vecina) return undefined
+  abrirGrupo(vecina.dataset.grupo)
+  return destino.salir > 0 ? fichas()[0] : fichas().at(-1)
+}
+
 function seleccionadas(lista) {
   return [...lista.querySelectorAll('input:checked')].map(entrada => entrada.value)
 }
@@ -288,6 +381,12 @@ function navegarPreparacion(evento) {
     const controles = [...vistas[FASE.PREPARAR].querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), summary')]
       .filter(control => control.getClientRects().length)
     if (!controles.length) return false
+    const ficha = navegarFichas(evento.key, activo)
+    if (ficha) {
+      evento.preventDefault()
+      ficha.focus()
+      return true
+    }
     const indice = controles.indexOf(activo)
     const siguiente = indice < 0 ? (flecha > 0 ? 0 : controles.length - 1) : (indice + flecha + controles.length) % controles.length
     evento.preventDefault()
@@ -381,7 +480,7 @@ function pintarPreparacion() {
       (!opciones.porEquipos || meta.admite_equipos) && cantidad >= (meta.humanos_min ?? 1) &&
       (meta.id === 'semaforo' || meta.jugadores_min <= cantidad + cpu.length) &&
       meta.jugadores_max >= cantidad + cpu.length && (!cpu.length || meta.admite_cpu))
-    pintarCasillas(el('lista-minijuegos'), disponibles, opciones.juegos ?? [], cambiarMinijuegos)
+    pintarFichas(disponibles, opciones.juegos ?? [])
   }
   pintarPerfilesOcupados(jugadores, perfilesOcupados)
   el('error-preparacion').textContent = errorPreparacion ?? ''
@@ -812,7 +911,8 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
   if (fase === FASE.PREPARAR && estado.app) {
     pintarPreparacion()
     const textoPlan = textoPlanBuzzi(estado.planBuzzi, estado.opciones.modo === 'rapida')
-    avisoPlanBuzzi.hidden = !textoPlan
+    // «Modo Normal.» no dice nada: solo se avisa de lo que se sale de lo normal.
+    avisoPlanBuzzi.hidden = !textoPlan || textoPlan === 'Modo Normal.'
     if (avisoPlanBuzzi.textContent !== textoPlan) avisoPlanBuzzi.textContent = textoPlan
   }
   if (escenaActual() === FASE.JUGANDO && juego) {
