@@ -135,7 +135,7 @@ function dibujarKart(ctx, circuito, kart, indice) {
   ctx.fillStyle = '#e8ffff'
   ctx.font = 'bold 12px system-ui, sans-serif'
   ctx.textAlign = 'center'
-  ctx.fillText(String(indice + 1), x, y - 11)
+  ctx.fillText(String((kart.plaza ?? indice) + 1), x, y - 11)
 }
 
 function crono(ms) {
@@ -217,15 +217,17 @@ function montar2d(contenedor) {
       anuncio.hidden = estado.etapa === 'carrera'
       anuncio.textContent = estado.etapa === 'salida' ? String(estado.salida) : '¡META!'
       const posiciones = estado.clasificacion.map(({ id, vuelta, llegada }) => [id, vuelta, llegada])
-      const siguienteClave = JSON.stringify([posiciones, estado.resultados])
+      const siguienteClave = JSON.stringify([posiciones, estado.resultados, estado.etapa, estado.vueltas])
       if (siguienteClave === clave) return
       clave = siguienteClave
       lista.replaceChildren(...estado.clasificacion.map((kart, i) => {
         const fila = nodo('li', 'karts-fila')
         const puesto = estado.resultados.find(resultado => resultado.jugadorId === kart.id)?.puesto ?? i + 1
-        const vuelta = kart.llegada !== null ? 'META' : estado.etapa === 'meta' ? 'Sin meta' : kart.vuelta + '/' + estado.vueltas
-        fila.append(nodo('strong', 'karts-puesto', puesto + 'º'),
-          nodo('span', 'karts-nombre', (kart.avatar || '●') + ' ' + kart.nombre),
+        const meta = kart.llegada != null ? ' · Meta' : estado.etapa === 'meta' ? ' · Sin meta' : ''
+        const vuelta = 'Vuelta ' + kart.vuelta + '/' + estado.vueltas + meta
+        const plaza = Number.isInteger(kart.plaza) ? 'Plaza ' + (kart.plaza + 1) + ' · ' : ''
+        fila.append(nodo('strong', 'karts-puesto', 'Puesto ' + puesto + 'º'),
+          nodo('span', 'karts-nombre', plaza + (kart.avatar || '●') + ' ' + kart.nombre),
           nodo('small', 'karts-vuelta', vuelta))
         fila.style.borderLeftColor = kart.color
         return fila
@@ -249,7 +251,7 @@ export function montar(contenedor, api) {
     if (cerrado) return
     vista = comun.montarCarrera(contenedor, api, {
       nombre: 'Karts', montar2d,
-      cargar3d: () => import('/core/cliente/comun/karts3d.js').then(modulo =>
+      cargar3d: () => import('/apps/karts/escena3d.js').then(modulo =>
         (caja, apiJuego, calidad, alPerder) => modulo.default(caja, apiJuego, calidad, alPerder, posicionEnPista)),
     })
     if (ultimo) vista.actualizar(ultimo)

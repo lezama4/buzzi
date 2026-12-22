@@ -204,3 +204,19 @@ test('si todos están frenados no se gasta la ventana de un fantasma ni se afirm
   assert.equal(p.juego.jugadores[2].trampas, 0)
   assert.deepEqual(p.juego.getHostState().juego.estado.trampas, [])
 })
+
+test('la clasificación de TV conserva las cinco plazas y los empates de la carrera', () => {
+  const { juego, registro } = crear({ cantidad: 5 })
+  const ver = () => juego.getHostState().juego.estado.corredores
+  const salida = ver()
+  assert.deepEqual(salida.map(c => c.puesto), [1, 1, 1, 1, 1])
+  juego.jugadores[4].distancia = 30
+  juego.jugadores[3].distancia = 30
+  juego.jugadores[1].distancia = 20
+  juego.jugadores[2].eliminado = true
+  const actual = ver()
+  assert.deepEqual(actual.map(c => c.id), salida.map(c => c.id))
+  assert.deepEqual(actual.map(c => c.puesto), [4, 3, 5, 1, 1])
+  assert.equal(actual[2].fantasma, true)
+  assert.deepEqual(registro.puntos, [])
+})

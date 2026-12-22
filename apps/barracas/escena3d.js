@@ -14,7 +14,7 @@ const COLORES_BOMBILLA = ['#ff6b6b', '#ffd166', '#6bf0a8', '#6bc7ff', '#d28bff']
 const COLORES_JUGADOR = ['#fa826a', '#8dd8f5', '#ffcf70', '#a8eab9', '#d2adff']
 const COLOR_CASETA = { globos: '#fa826a', diana: '#8dd8f5', camellos: '#ffcf70', tombola: '#ff9ad5' }
 const PIXELES_POR_UNIDAD = 100
-const ELEVACION = 58 * Math.PI / 180
+const ELEVACION = 55 * Math.PI / 180
 
 const lambert = color => new THREE.MeshLambertMaterial({ color })
 const basico = color => new THREE.MeshBasicMaterial({ color })
@@ -434,25 +434,138 @@ function crearDardos(motor, huecos, estado) {
 }
 
 // ───────────── Camellos: carriles 3D alineados con las filas HTML ─────────────
-function crearCamellos(motor, calles, estado) {
+// Figura de madera pintada para la carrera; la decoración de la feria no usa este modelo.
+function dromedarioCarrera(color) {
+  const grupo = new THREE.Group()
+  const pintura = lambert(color)
+  const sombraPintura = lambert(new THREE.Color(color).multiplyScalar(.7))
+  const oscuro = lambert('#354052')
+  const metal = lambert('#c7ad79')
+  function ovalo(nombre, x, y, z, rx, ry, rz, material) {
+    const pieza = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), material)
+    pieza.name = nombre
+    pieza.position.set(x, y, z)
+    pieza.scale.set(rx, ry, rz)
+    grupo.add(pieza)
+    return pieza
+  }
+  ovalo('cuerpo', -.08, .62, 0, .44, .25, .22, pintura)
+  ovalo('joroba', -.12, .88, 0, .19, .23, .18, pintura)
+  const cuello = new THREE.Mesh(new THREE.CylinderGeometry(.085, .13, .52, 10), pintura)
+  cuello.name = 'cuello'
+  cuello.position.set(.37, .85, 0)
+  cuello.rotation.z = -.35
+  grupo.add(cuello)
+  ovalo('cabeza', .51, 1.11, 0, .18, .13, .13, pintura)
+  ovalo('hocico', .70, 1.07, 0, .19, .09, .11, pintura)
+  for (const z of [-.08, .08]) {
+    ovalo('oreja', .46, 1.23, z, .05, .09, .04, pintura)
+    ovalo('ojo', .54, 1.13, z * 1.6, .025, .028, .016, oscuro)
+  }
+  const cola = caja(.045, .30, .045, sombraPintura, -.49, .57, 0)
+  cola.rotation.z = -.38
+  grupo.add(cola)
+  const manta = caja(.27, .035, .30, metal, -.10, .79, 0)
+  manta.name = 'manta-mecanica'
+  grupo.add(manta)
+  // El patín y la sombra dejan claro que es una figura mecánica sobre su guía.
+  const guia = caja(.82, .055, .14, metal, -.05, .06, 0)
+  guia.name = 'patin'
+  grupo.add(guia)
+  const sombra = new THREE.Mesh(new THREE.CircleGeometry(.46, 24),
+    new THREE.MeshBasicMaterial({ color: '#1b1420', transparent: true, opacity: .35, depthWrite: false }))
+  sombra.name = 'sombra'
+  sombra.rotation.x = -Math.PI / 2
+  sombra.position.set(-.05, .015, 0)
+  sombra.scale.set(1, .40, 1)
+  grupo.add(sombra)
+  const piernas = [[.19, .10], [.19, -.10], [-.31, .10], [-.31, -.10]].map(([x, z]) => {
+    const pivote = new THREE.Group()
+    pivote.name = 'pierna-articulada'
+    pivote.position.set(x, .48, z)
+    pivote.add(caja(.095, .37, .095, sombraPintura, 0, -.18, 0), caja(.14, .075, .13, oscuro, .025, -.36, 0))
+    grupo.add(pivote)
+    return pivote
+  })
+  return { grupo, piernas }
+}
+
+function crearCamellos(motor, calles, estado, zona) {
   const escena = new THREE.Scene()
-  escena.background = new THREE.Color('#161a3a')
+  escena.background = new THREE.Color('#291d30')
   escena.add(new THREE.HemisphereLight('#ffffff', '#8a7060', 2.8))
   const sol = new THREE.DirectionalLight('#ffe6b8', 1.1)
   sol.position.set(-3, 8, 4)
   escena.add(sol)
+  const luzCalida = new THREE.DirectionalLight('#ffc77a', .25)
+  luzCalida.name = 'luz-calida-camellos'
+  luzCalida.position.set(1, 5, 3)
+  escena.add(luzCalida)
   const camara = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 200)
   camara.position.set(0, 50 * Math.sin(ELEVACION), 50 * Math.cos(ELEVACION))
   camara.lookAt(0, 0, 0)
   const luz = new THREE.Group()
   escena.add(luz)
+  const fondo = caja(1, .12, 1, lambert('#513626'))
+  fondo.name = 'fondo-caseta-camellos'
+  escena.add(fondo)
+  const geometriaBombilla = new THREE.SphereGeometry(.052, 8, 6)
+  const materialBombilla = basico('#ffd16a')
+
+  const mostrador = new THREE.Group()
+  mostrador.name = 'mostrador-bolas'
+  const madera = lambert('#a2683a')
+  const borde = lambert('#f2c583')
+  const baseMostrador = caja(1, .16, .42, madera)
+  const frenteMostrador = caja(1, .09, .06, madera, 0, .1, .18)
+  frenteMostrador.name = 'frente-madera-camellos'
+  const vetaClara = lambert('#d99e61')
+  const vetaOscura = lambert('#75401f')
+  const vetas = [
+    caja(1, .012, .012, vetaClara, 0, .125, .215),
+    caja(1, .012, .012, vetaOscura, 0, .085, .216),
+  ]
+  mostrador.add(baseMostrador, frenteMostrador, ...vetas)
+  const bolas = estado.jugadores.map((_, i) => {
+    const bola = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), lambert(COLORES_JUGADOR[i % 5]))
+    bola.name = 'bola-mostrador'
+    mostrador.add(bola)
+    return bola
+  })
+  escena.add(mostrador)
+
+  // Una sola línea de meta atraviesa todas las guías paralelas.
+  const meta = new THREE.Group()
+  meta.name = 'meta-camellos'
+  meta.add(caja(.20, .14, 1, lambert('#fff2d0')))
+  for (let tramo = 0; tramo < 8; tramo += 2) {
+    meta.add(caja(.20, .025, .125, lambert('#17243a'), 0, .085, -.5 + (tramo + .5) / 8))
+  }
+  escena.add(meta)
 
   const carriles = estado.jugadores.map((jugador, i) => {
-    const suelo = caja(1, .1, 1, lambert(i % 2 ? '#8a6a48' : '#9c7a52'))
-    const meta = caja(.14, .12, 1, lambert('#fff2d0'))
-    const { grupo, piernas } = camello(COLORES_JUGADOR[i % 5])
-    escena.add(suelo, meta, grupo)
-    return { id: jugador.id, suelo, meta, grupo, piernas, x: undefined, mueve: false }
+    const marco = caja(1, .32, 1, lambert('#78472b'))
+    const suelo = caja(1, .06, 1, lambert(i % 2 ? '#8a6a48' : '#9c7a52'))
+    const guia = caja(1, .035, .045, lambert('#3d3140'))
+    guia.name = 'guia-mecanica'
+    const referencias = [0, 1, 2].map(() => caja(.025, .02, 1, lambert('#f5dfb3')))
+    referencias.forEach(marca => { marca.name = 'referencia-carrera' })
+    const frontal = caja(1, .14, .09, borde)
+    frontal.name = 'marco-relieve-frontal'
+    const posterior = caja(1, .11, .08, borde)
+    posterior.name = 'marco-relieve-posterior'
+    const laterales = [0, 1].map(() => caja(.09, .16, 1, madera))
+    const { grupo, piernas } = dromedarioCarrera(COLORES_JUGADOR[i % 5])
+    const bombillas = Array.from({ length: 5 }, () => {
+      const bombilla = new THREE.Mesh(geometriaBombilla, materialBombilla)
+      bombilla.name = 'luz-camellos'
+      return bombilla
+    })
+    marco.name = 'marco-camellos'
+    grupo.name = 'corredor-camello'
+    grupo.userData.jugadorId = jugador.id
+    escena.add(marco, suelo, guia, frontal, posterior, ...laterales, grupo, ...referencias, ...bombillas)
+    return { id: jugador.id, marco, suelo, guia, frontal, posterior, laterales, grupo, piernas, referencias, bombillas, x: undefined, mueve: false }
   })
   let medida = 0
   const medir = rect => {
@@ -462,42 +575,85 @@ function crearCamellos(motor, calles, estado) {
     camara.top = rect.height / 2 / PIXELES_POR_UNIDAD
     camara.bottom = -rect.height / 2 / PIXELES_POR_UNIDAD
     camara.updateProjectionMatrix()
+    fondo.scale.set(rect.width / PIXELES_POR_UNIDAD, 1, rect.height / PIXELES_POR_UNIDAD / Math.sin(ELEVACION))
+    fondo.position.set(0, -.38, 0)
+    const primera = calles.get(carriles[0]?.id)?.avance.getBoundingClientRect()
+    const ultima = calles.get(carriles.at(-1)?.id)?.avance.getBoundingClientRect()
+    if (primera && ultima) {
+      const ancho = (primera.right - primera.left) / PIXELES_POR_UNIDAD
+      const centroX = ((primera.left + primera.right) / 2 - centro.x) / PIXELES_POR_UNIDAD
+      const zEnPantalla = (pantalla, y) => ((pantalla - centro.y) / PIXELES_POR_UNIDAD + y * Math.cos(ELEVACION)) / Math.sin(ELEVACION)
+      mostrador.position.set(centroX, .12, zEnPantalla(ultima.top + ultima.height + 35, .12))
+      baseMostrador.scale.x = ancho
+      frenteMostrador.scale.x = ancho
+      vetas.forEach(veta => { veta.scale.x = ancho })
+      bolas.forEach((bola, i) => bola.position.set(-ancho / 2 + ancho * (i + .5) / bolas.length, .18, 0))
+      const inicioMeta = zEnPantalla(primera.top, 0)
+      const finMeta = zEnPantalla(ultima.top + ultima.height, 0)
+      meta.scale.z = Math.max(.15, Math.abs(finMeta - inicioMeta))
+      meta.position.set((primera.right - centro.x) / PIXELES_POR_UNIDAD - .07, .02, (inicioMeta + finMeta) / 2)
+    }
     for (const c of carriles) {
       const pista = calles.get(c.id)?.avance.getBoundingClientRect()
       if (!pista) continue
       const fila = pista.top + pista.height / 2
-      const izq = (pista.left - centro.x) / PIXELES_POR_UNIDAD
-      const der = (pista.right - centro.x) / PIXELES_POR_UNIDAD
+      // Todas las guías comparten el mismo anclaje horizontal de la caseta.
+      const izq = ((primera?.left ?? pista.left) - centro.x) / PIXELES_POR_UNIDAD
+      const der = ((primera?.right ?? pista.right) - centro.x) / PIXELES_POR_UNIDAD
       const alto = Math.max(.3, pista.height * 1.15 / PIXELES_POR_UNIDAD / Math.sin(ELEVACION))
       c.zfila = (fila - centro.y) / PIXELES_POR_UNIDAD / Math.sin(ELEVACION)
       c.izq = izq
       c.der = der
-      c.suelo.scale.set(der - izq, 1, alto)
-      c.suelo.position.set((izq + der) / 2, -.06, c.zfila)
-      c.meta.scale.set(1, 1, alto)
-      c.meta.position.set(der - .07, .02, c.zfila)
+      c.marco.scale.set(der - izq, 1, alto)
+      c.marco.position.set((izq + der) / 2, -.17, c.zfila)
+      c.suelo.scale.set(Math.max(.02, der - izq - .16), 1, Math.max(.15, alto - .16))
+      c.suelo.position.set((izq + der) / 2, .02, c.zfila)
+      c.guia.scale.x = Math.max(.02, der - izq - .16)
+      c.guia.position.set((izq + der) / 2, .075, c.zfila)
+      for (const [pieza, lado] of [[c.frontal, 1], [c.posterior, -1]]) {
+        pieza.scale.x = der - izq
+        const margen = lado < 0 ? .18 : .05
+        const altura = lado > 0 ? 0 : .13
+        const retroceso = lado > 0 ? .045 : 0
+        pieza.position.set((izq + der) / 2, altura, c.zfila + lado * Math.max(.05, alto / 2 - margen) - retroceso)
+      }
+      c.laterales.forEach((pieza, indice) => {
+        pieza.scale.z = alto
+        pieza.position.set(indice ? der - .045 : izq + .045, .10, c.zfila)
+      })
+      c.referencias.forEach((marca, indice) => {
+        marca.position.set(izq + (der - izq) * (indice + 1) / 4, .06, c.zfila)
+        marca.scale.z = Math.max(.15, alto - .16)
+      })
+      c.bombillas.forEach((bombilla, indice) => {
+        bombilla.position.set(izq + (der - izq) * (.08 + indice * .21), .12, c.zfila + alto * .45)
+      })
       c.escala = Math.min(1.4, Math.max(.45, pista.height * 1.1 / PIXELES_POR_UNIDAD / .8))
       // El camello es alto: se retrasa un poco para que su cuerpo quede en el centro de la fila.
-      c.z = c.zfila + .55 * c.escala * Math.cos(ELEVACION) / Math.sin(ELEVACION)
-      c.grupo.scale.setScalar(c.escala)
+      c.z = c.zfila + .55 * c.escala * .84 * Math.cos(ELEVACION) / Math.sin(ELEVACION) + .02
+      c.grupo.scale.set(c.escala, c.escala * .84, c.escala * .60)
     }
   }
   let datos = estado
   return {
-    escena, el: motor.zonaCamellos, camara,
+    escena, el: zona, camara, esCamellos: true,
     actualizar(dato) { datos = dato },
     tick(dt, t, rect) {
       if (medida++ % 20 === 0) medir(rect)
-      for (const c of carriles) {
+      for (const [indice, c] of carriles.entries()) {
         if (c.izq === undefined) continue
         const jugador = datos.jugadores.find(({ id }) => id === c.id)
-        const objetivo = c.izq + (c.der - c.izq) * Math.min(1, (jugador?.pasos ?? 0) / datos.disposicion.meta)
+        bolas[indice].position.z = jugador?.rodando ? -.06 + .08 * Math.sin(t * 8) : 0
+        const avance = Math.max(0, Math.min(1, (jugador?.pasos ?? 0) / datos.disposicion.meta))
+        const inicio = c.izq + .55 * c.escala
+        const final = Math.max(inicio, c.der - .86 * c.escala)
+        const objetivo = inicio + (final - inicio) * avance
         c.x = c.x === undefined ? objetivo : c.x + (objetivo - c.x) * suavizar(dt, 4)
         c.mueve = Math.abs(objetivo - c.x) > .01
-        c.grupo.position.set(Math.min(c.x, c.der - .45 * c.escala), 0, c.z)
+        c.grupo.position.set(c.x, 0, c.z)
         const paso = c.mueve ? Math.sin(t * 12) * .6 : 0
         c.piernas.forEach((p, k) => { p.rotation.z = k % 2 ? -paso : paso })
-        c.grupo.position.y = c.mueve ? Math.abs(Math.sin(t * 12)) * .05 : 0
+        c.grupo.position.y = c.mueve ? Math.abs(Math.sin(t * 12)) * .01 : 0
       }
     },
   }
@@ -552,8 +708,7 @@ export function crearMotor(plato, calidad, alFallar) {
       return vista
     },
     camellos(zona, calles, estado) {
-      this.zonaCamellos = zona
-      return this.anadir(crearCamellos(this, calles, estado))
+      return this.anadir(crearCamellos(this, calles, estado, zona))
     },
     anadir(vista) {
       vistas.push(vista)
@@ -577,7 +732,7 @@ export function crearMotor(plato, calidad, alFallar) {
     ultimo = ahora
     reloj += dt
     const cr = lienzo.getBoundingClientRect()
-    // La tele escala la escena con «zoom»: los rectángulos vienen ya escalados y el tamaño del lienzo no.
+    // Los rectángulos de la TV ya incluyen el zoom de la escena.
     const k = cr.width ? lienzo.clientWidth / cr.width : 1
     renderer.setScissorTest(false)
     renderer.clear()
@@ -586,13 +741,28 @@ export function crearMotor(plato, calidad, alFallar) {
     for (const v of vistas) {
       const r = v.el?.getBoundingClientRect()
       if (!r || r.width < 2 || r.height < 2) continue
-      const x = Math.max(0, r.left - cr.left)
-      const y = Math.max(0, r.top - cr.top)
-      const w = Math.min(r.width, cr.width - x)
-      const h = Math.min(r.height, cr.height - y)
+      let x = Math.max(0, r.left - cr.left)
+      let y = Math.max(0, r.top - cr.top)
+      let w = Math.min(r.width, cr.width - x)
+      let h = Math.min(r.height, cr.height - y)
       if (w < 2 || h < 2) continue
-      renderer.setViewport(x * k, (cr.height - y - h) * k, w * k, h * k)
-      renderer.setScissor(x * k, (cr.height - y - h) * k, w * k, h * k)
+      if (v.esCamellos) {
+        const tamano = renderer.getSize(new THREE.Vector2())
+        const izq = (r.left - cr.left) * tamano.x / cr.width
+        const arriba = (r.top - cr.top) * tamano.y / cr.height
+        const ancho = r.width * tamano.x / cr.width
+        const alto = r.height * tamano.y / cr.height
+        const x0 = Math.max(0, izq)
+        const y0 = Math.max(0, arriba)
+        const x1 = Math.min(tamano.x, izq + ancho)
+        const y1 = Math.min(tamano.y, arriba + alto)
+        if (x1 <= x0 || y1 <= y0) continue
+        renderer.setViewport(izq, tamano.y - arriba - alto, ancho, alto)
+        renderer.setScissor(x0, tamano.y - y1, x1 - x0, y1 - y0)
+      } else {
+        renderer.setViewport(x * k, (cr.height - y - h) * k, w * k, h * k)
+        renderer.setScissor(x * k, (cr.height - y - h) * k, w * k, h * k)
+      }
       if (v.camara.isPerspectiveCamera) {
         v.camara.aspect = w / h
         v.camara.updateProjectionMatrix()

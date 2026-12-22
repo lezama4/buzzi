@@ -287,13 +287,15 @@ export default class Obstaculos extends JuegoBase {
   }
 
   getHostState() {
+    // Mismo desempate que al cierre, sin conceder puntos durante la carrera.
+    const puestos = new Map(this.resultados().map(fila => [fila.jugadorId, fila.puesto]))
     return { fase: FASE.JUGANDO, juego: { id: 'obstaculos', meta: this.ctx.meta, estado: {
       fase: this.fase, ronda: this.ronda, totalRondas: ETAPAS.length, pista: this.pista, eliminadoId: this.eliminadoId,
       plataformas: (this.pista.plataformas || []).map(plataforma => ({ ...plataforma, estado: this.estadoPlataforma(plataforma, this.motor.transcurrido) })),
       trampas: this.trampasActivas.filter(trampa => this.motor.transcurrido < trampa.hasta)
         .map(({ autorId, victimaId }) => ({ autorId, victimaId })),
       corredores: this.jugadores.map(({ jugador, equipo, eliminado, distancia, carril, choques, saltoHasta, llegada }) => ({
-        id: jugador.id, nombre: jugador.nombre, avatar: jugador.avatar, color: jugador.color, equipo,
+        id: jugador.id, puesto: puestos.get(jugador.id), nombre: jugador.nombre, avatar: jugador.avatar, color: jugador.color, cpu: Boolean(jugador.cpu), equipo,
         fantasma: eliminado, distancia, carril, choques, alerta: this.alerta(this.jugadores.find(j => j.jugador.id === jugador.id)), saltando: saltoHasta > this.motor.transcurrido, llegada,
       })),
     } } }

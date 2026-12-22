@@ -49,3 +49,9 @@
 .app-barracas .barracas-fuerza { width: 100%; accent-color: #ffc968; }
 .app-barracas .barracas-boton { touch-action: manipulation; }
 .app-barracas :is(.barracas-elecciones, .barracas-taller, .barracas-boton, .barracas-fuerza, .barracas-ajustes)[hidden] { display: none; }
+
+.app-barracas .barracas-mando-carril { order: -1; position: relative; height: 2.8rem; margin: 0 1.5rem; border-bottom: .35rem solid #ddb47a; border-right: .4rem dashed #fff3ce; background: #60442f; }
+.app-barracas .barracas-mando-carril[hidden] { display: none; }
+.app-barracas .barracas-mando-camello { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 2rem; line-height: 1; }
+
+.app-barracas .barracas-mando-acciones .barracas-carga-camellos { min-height: 5.5rem; font-size: 1.35rem; font-weight: 800; }

@@ -5,6 +5,7 @@ const PLAZO = 45000
 const RODAR_MS = 640
 const REPOSO_MS = 850
 const TOPE_CARGA = 4000
+const CARGA_MINIMA_MS = 120
 const acotar = (n, min, max) => Math.min(max, Math.max(min, n))
 const redondear = n => Math.round(n * 1000) / 1000
 
@@ -63,7 +64,8 @@ export class Camellos {
       if (input.fase === FASE_CARGA.INICIO && calle.cargando === null) calle.cargando = t
       else if (input.fase === FASE_CARGA.FIN && calle.cargando !== null && t >= calle.cargando) {
         const held = t - calle.cargando
-        if (held >= 120 && held < TOPE_CARGA) this.lanzar(calle, 0, potencia(t, calle.cargando), t)
+        // Un toque breve equivale a la fuerza que antes se obtenía a los 120 ms.
+        if (held < TOPE_CARGA) this.lanzar(calle, 0, potencia(calle.cargando + Math.max(CARGA_MINIMA_MS, held), calle.cargando), t)
         calle.cargando = null
       } else return false
     } else if (input.tipo === INPUT.APUNTAR && esUnidad(input.x) && esUnidad(input.y)) {
@@ -170,7 +172,7 @@ export class Camellos {
       },
       mando: {
         modo: calle.sencillo ? MANDO.POTENCIA : MANDO.APUNTAR,
-        texto: calle.sencillo ? 'Mantén y suelta para lanzar' : 'Apunta y rueda una bola',
+        texto: calle.sencillo ? 'Toca para lanzar una bola' : 'Apunta y rueda una bola',
         puedeTirar: this.disponible(calle, ahora), apuntado: calle.objetivo !== null,
         disparos: calle.disparos, cargando,
       },

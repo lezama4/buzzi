@@ -107,6 +107,65 @@
   align-items: center;
   gap: clamp(.5rem, 1.4vw, 1.3rem);
 }
+.app-barracas .barracas-caseta-camellos {
+  position: relative;
+  min-width: 0;
+  padding: 0 1rem .5rem;
+  border: .3rem solid #a76b3d;
+  border-radius: .8rem;
+  background: linear-gradient(#38243a, #583826);
+  box-shadow: inset 0 0 1.5rem #120c1c, 0 .4rem 0 #4c291c;
+}
+.app-barracas .barracas-caseta-camellos::before,
+.app-barracas .barracas-caseta-camellos::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: .55rem;
+  background: repeating-linear-gradient(3deg, #6b3b22 0 5px, #a96d3c 6px 9px, #75401f 10px 15px);
+  box-shadow: inset 1px 0 #e0b276, inset -1px 0 #482512;
+  pointer-events: none;
+}
+.app-barracas .barracas-caseta-camellos::before { left: 0; }
+.app-barracas .barracas-caseta-camellos::after { right: 0; }
+.app-barracas .barracas-caseta-titulo {
+  position: relative;
+  margin: 0 -.3rem .5rem;
+  padding: .3rem 1rem .55rem;
+  border: 2px solid #e8b66d;
+  border-radius: .35rem;
+  color: #fff0c1;
+  background: linear-gradient(#ffffff12, transparent 38%, #30150755),
+    repeating-linear-gradient(3deg, #784323 0 6px, #9b6035 7px 10px, #653719 11px 16px);
+  box-shadow: inset 0 2px #e6bb7c, inset 0 -3px #4c291c, 0 .25rem 0 #4c291c, 0 .35rem .45rem #1c0c12aa;
+  font-size: clamp(2rem, 3vh, 2.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+/* Rebordo corto sobre la marquesina: no ocupa altura de las calles. */
+.app-barracas .barracas-caseta-titulo::before {
+  content: '';
+  position: absolute;
+  left: -.15rem;
+  right: -.15rem;
+  top: -.25rem;
+  height: .25rem;
+  border-radius: .2rem .2rem 0 0;
+  background: linear-gradient(#f3cd8c, #9a5c2f 60%, #5d301a);
+  pointer-events: none;
+}
+.app-barracas .barracas-caseta-titulo::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: .1rem;
+  height: .3rem;
+  background: radial-gradient(circle, #fff4bf 0 28%, #ffc564 32% 42%, transparent 48%) 0 0 / 1.5rem .3rem repeat-x;
+  filter: drop-shadow(0 0 .15rem #ffbd51);
+}
 .app-barracas .barracas-calles { display: grid; gap: .42rem; }
 .app-barracas .barracas-calle {
   display: grid;
@@ -220,6 +279,9 @@
 .app-barracas .barracas-3d .barracas-poster[data-elegida="true"] { background: #b45c5ed0; }
 .app-barracas .barracas-estante3d { height: 30vh; }
 .app-barracas .barracas-3d .barracas-calles { position: relative; }
+.app-barracas .barracas-3d .barracas-carrera { grid-template-columns: minmax(0, 1fr) minmax(6rem, 15%); }
+.app-barracas .barracas-3d .barracas-caseta-camellos { grid-column: 1; grid-row: 1; background: transparent; }
+.app-barracas .barracas-3d .barracas-carrera > .barracas-tablero { grid-column: 2; grid-row: 1; width: min(100%, 22vh); }
 .app-barracas .barracas-3d .barracas-calle { background: transparent; border-color: transparent; }
 .app-barracas .barracas-3d .barracas-avance { background: none; border-right-color: transparent; }
 .app-barracas .barracas-3d .barracas-camello { display: none; }
@@ -266,3 +328,62 @@
 .app-barracas .barracas-resumen .barracas-tickets { width: 100%; }
 /* La estantería cede alto a los premios y a la lista de jugadores. */
 .app-barracas .barracas-estante3d { height: 23vh; }
+
+/* Las vistas conservan el orden de asiento dentro de la misma caseta. */
+.app-barracas .barracas-calles[data-plazas="2"],
+.app-barracas .barracas-calles[data-plazas="3"],
+.app-barracas .barracas-calles[data-plazas="4"],
+.app-barracas .barracas-calles[data-plazas="5"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* La carrera comparte una sola caseta. No repetir la marca que ya encabeza la TV. */
+.app-barracas:not(.barracas-demo) .barracas-plato.barracas-3d:has(.barracas-carrera) {
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 63vh;
+  gap: .7vh;
+  padding: 1vh .85vw;
+}
+.app-barracas .barracas-3d:has(.barracas-carrera) .barracas-marca { display: none; }
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-rotulo-camellos {
+  font-size: clamp(1.55rem, 3.8vh, 3rem);
+  line-height: 1.08;
+  text-align: left;
+}
+.app-barracas .barracas-3d .barracas-carrera {
+  height: 100%;
+  gap: 1vw;
+}
+.app-barracas .barracas-3d .barracas-caseta-camellos {
+  display: grid;
+  align-self: stretch;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0 .9vw;
+}
+.app-barracas .barracas-3d .barracas-caseta-titulo {
+  font-size: 3.4vh;
+  margin-bottom: .45vh;
+}
+.app-barracas .barracas-3d .barracas-calles[data-plazas] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: .22vh;
+  padding: .6vh 0 4vh;
+}
+.app-barracas .barracas-3d .barracas-carrera .barracas-calle {
+  grid-template-columns: 19% minmax(0, 1fr) 21%;
+  gap: .28vw;
+  padding: .1vh .1vw;
+}
+.app-barracas .barracas-3d .barracas-carrera .barracas-avance {
+  height: min(81%, 12vh);
+  margin-inline: .5vw;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-carrera :is(.barracas-jugador, .barracas-cuenta) {
+  font-size: 3.75vh;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.app-barracas .barracas-3d .barracas-calle[data-ganador="true"] .barracas-jugador {
+  color: #ffea81;
+  text-decoration: underline;
+}

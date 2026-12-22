@@ -8,3 +8,8 @@
 .app-obstaculos .obstaculos-saltar, .app-obstaculos .obstaculos-trampa { width: 100%; min-height: clamp(8rem, 28vh, 15rem); margin-top: .6rem; font-size: 1.8rem; font-weight: 900; }
 .app-obstaculos .obstaculos-saltar { color: #17162d; background: #ffcf6a; }
 .app-obstaculos .obstaculos-trampa { background: #8662c7; }
+
+.app-obstaculos .obstaculos-mando-vista { position: relative; height: clamp(5rem, 17vh, 9rem); overflow: hidden; border: 2px solid #e8defc; border-radius: .7rem; background: repeating-linear-gradient(90deg, #65557f 0 32.8%, #ded4f0 32.8% 33.3%); }
+.app-obstaculos .obstaculos-mando-vista[hidden] { display: none; }
+.app-obstaculos .obstaculos-mando-vista[data-alerta="true"]::before { content: '¡SALTA!'; position: absolute; top: .2rem; left: 0; right: 0; text-align: center; color: #fff; font-weight: 900; text-shadow: 0 1px 3px #000; }
+.app-obstaculos .obstaculos-mando-corredor { position: absolute; bottom: .1rem; transform: translateX(-50%); font-size: 3rem; }

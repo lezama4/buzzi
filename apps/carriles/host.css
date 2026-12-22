@@ -18,3 +18,21 @@
 .app-carriles.carriles-demo .carriles-obstaculo { font-size: 1rem; }
 .app-carriles.carriles-demo .carriles-corredor { width: 1.5rem; font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) { .app-carriles .carriles-corredor { transition: none; } }
+
+/* Un lienzo para las vistas por plaza; la sexta celda muestra solo clasificación. */
+.app-carriles .carriles-multivista { height: 50vh; }
+.app-carriles .carriles-multicabecera { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; gap: .5rem; padding: .3rem .6rem; color: #fff3bb; background: #10192fe8; font-size: clamp(1rem, 2.2vh, 1.5rem); }
+.app-carriles .carriles-multicuadricula { position: absolute; inset: 2.5rem .25rem .25rem; display: grid; gap: .3rem; z-index: 1; pointer-events: none; }
+.app-carriles .carriles-multicuadricula[data-cantidad="1"] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.app-carriles .carriles-multicuadricula[data-cantidad="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; }
+.app-carriles .carriles-multicuadricula[data-cantidad="3"],
+.app-carriles .carriles-multicuadricula[data-cantidad="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.app-carriles .carriles-multicuadricula[data-cantidad="3"] .carriles-multicelda:nth-child(3) { grid-column: 1 / -1; }
+.app-carriles .carriles-multicuadricula[data-cantidad="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.app-carriles .carriles-multicelda { position: relative; min-width: 0; min-height: 0; border: 2px solid #d5dfeb; border-radius: .4rem; overflow: hidden; }
+.app-carriles .carriles-multinombre { position: absolute; top: .2rem; left: .25rem; max-width: calc(100% - .5rem); padding: .12em .4em; border-radius: .3rem; color: #fff; background: #10192fe8; font-size: clamp(.9rem, 1.9vh, 1.3rem); overflow-wrap: anywhere; line-height: 1.1; }
+.app-carriles .carriles-multiranking { display: grid; align-content: center; padding: .5rem; border: 2px solid #ffd66f; border-radius: .4rem; background: #17243b; }
+.app-carriles .carriles-multiclasificacion { margin: 0; padding: 0; list-style: none; color: #fff3bb; font-size: clamp(.9rem, 1.9vh, 1.3rem); line-height: 1.5; }
+
+/* La marca del borde señala al propio corredor sin dibujarlo sobre el obstáculo. */
+.app-carriles .carriles-indicador-oculto:not([hidden]) { position: absolute; z-index: 3; bottom: 0; width: 20px; height: 4px; transform: translateX(-50%); background: #fff; box-shadow: 0 -1px #111; pointer-events: none; }

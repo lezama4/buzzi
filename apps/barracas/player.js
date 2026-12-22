@@ -58,6 +58,10 @@ export function montar(contenedor, { enviar }) {
   const menu = nodo('div', 'barracas-elecciones')
   const taller = nodo('section', 'barracas-taller')
   const tablero = crearTablero()
+  const carril = nodo('div', 'barracas-mando-carril')
+  carril.setAttribute('aria-label', 'Tu camello avanza hacia la meta')
+  const figura = nodo('span', 'barracas-mando-camello', '🐪')
+  carril.append(figura)
   const pista = nodo('p', 'barracas-mando-pista')
   const tiempo = nodo('span', 'barracas-mando-tiempo')
   const acciones = nodo('div', 'barracas-mando-acciones')
@@ -72,7 +76,8 @@ export function montar(contenedor, { enviar }) {
     enviar({ tipo: INPUT.LANZAR, intensidad })
   })
   const centro = boton('Apuntar al centro', () => enviarMira({ x: .5, y: .5 }))
-  const carga = boton('Mantén para dar fuerza')
+  const carga = boton('Toca para lanzar')
+  carga.classList.add('barracas-carga-camellos')
   acciones.append(centro, lanzar, digital, carga)
   const ajustes = nodo('details', 'barracas-ajustes')
   const resumen = nodo('summary', '', 'Ajustar la mira')
@@ -96,7 +101,7 @@ export function montar(contenedor, { enviar }) {
   posicionActual.setAttribute('role', 'status')
   posicionActual.setAttribute('aria-live', 'polite')
   ajustes.append(resumen, instrucciones, etiquetaX, etiquetaY, posicionActual)
-  taller.append(tablero.svg, pista, fuerza, acciones, ajustes)
+  taller.append(tablero.svg, pista, fuerza, acciones, ajustes, carril)
   raiz.append(titulo, texto, menu, taller)
   contenedor.replaceChildren(raiz)
 
@@ -105,6 +110,8 @@ export function montar(contenedor, { enviar }) {
   let gesto
   let ultimaMira
   let cargaActiva
+  let ignorarClick = false
+  let temporizadorClick
   let anteriorMenu
   let menuSencillo
   let etapa
@@ -190,9 +197,10 @@ export function montar(contenedor, { enviar }) {
   }
 
   function soltarCarga(tipo, id) {
-    if (cargaActiva?.tipo !== tipo || cargaActiva.id !== id) return
+    if (cargaActiva?.tipo !== tipo || cargaActiva.id !== id) return false
     cargaActiva = null
     enviar({ tipo: INPUT.CARGAR, fase: FASE_CARGA.FIN })
+    return true
   }
 
   function cancelarCarga(tipo, id) {
@@ -205,8 +213,24 @@ export function montar(contenedor, { enviar }) {
     if (evento.button !== 0) return
     if (empezarCarga('puntero', evento.pointerId)) carga.setPointerCapture(evento.pointerId)
   })
-  carga.addEventListener('pointerup', evento => soltarCarga('puntero', evento.pointerId))
-  const cancelarPunteroCarga = evento => cancelarCarga('puntero', evento.pointerId)
+  function suprimirClickPosterior() {
+    ignorarClick = true
+    clearTimeout(temporizadorClick)
+    temporizadorClick = setTimeout(() => { ignorarClick = false }, 0)
+  }
+  carga.addEventListener('pointerup', evento => {
+    if (soltarCarga('puntero', evento.pointerId)) suprimirClickPosterior()
+  })
+  carga.addEventListener('click', evento => {
+    if (ignorarClick || evento?.detail > 0) return
+    // Un clic accesible sin puntero ni teclado conserva el mismo protocolo de carga.
+    if (empezarCarga('clic', 0)) soltarCarga('clic', 0)
+  })
+  const cancelarPunteroCarga = evento => {
+    const eraCarga = cargaActiva?.tipo === 'puntero' && cargaActiva.id === evento.pointerId
+    cancelarCarga('puntero', evento.pointerId)
+    if (eraCarga) suprimirClickPosterior()
+  }
   carga.addEventListener('pointercancel', cancelarPunteroCarga)
   carga.addEventListener('lostpointercapture', cancelarPunteroCarga)
   carga.addEventListener('blur', () => cancelarCarga('tecla'))
@@ -218,7 +242,7 @@ export function montar(contenedor, { enviar }) {
   carga.addEventListener('keyup', evento => {
     if (!['Space', 'Enter'].includes(evento.code)) return
     evento.preventDefault()
-    soltarCarga('tecla', evento.code)
+    if (soltarCarga('tecla', evento.code)) suprimirClickPosterior()
   })
 
   function cancelarTodo() {
@@ -269,6 +293,8 @@ export function montar(contenedor, { enviar }) {
       }
       anteriorMenu = null
       const dardos = etapa === 'dardos'
+      carril.hidden = dardos
+      if (!dardos && estado.disposicion?.meta > 0) figura.style.left = 100 * Math.max(0, Math.min(1, estado.pasos / estado.disposicion.meta)) + '%'
       if (!gesto) tablero.actualizar(estado.disposicion, estado)
       pista.textContent = dardos
         ? mando.disparos + '/3 dardos · ' + estado.puntos + ' pts · ' + estado.segundos + ' s'
@@ -295,12 +321,13 @@ export function montar(contenedor, { enviar }) {
       digital.textContent = mando.barrido === 'x' ? 'Fijar columna' : 'Fijar altura y tirar'
       carga.hidden = !estado.sencillo || dardos
       carga.disabled = !mando.puedeTirar
-      carga.textContent = mando.cargando ? 'Suelta para lanzar' : 'Mantén para dar fuerza'
+      carga.textContent = mando.cargando ? 'Suelta para lanzar' : 'Toca para lanzar'
       fuerza.hidden = carga.hidden
       fuerza.value = estado.potencia ?? 0
     },
     desmontar() {
       cancelarTodo()
+      clearTimeout(temporizadorClick)
       globalThis.removeEventListener?.('blur', cancelarTodo)
       globalThis.removeEventListener?.('pagehide', cancelarTodo)
       contenedor.replaceChildren()
