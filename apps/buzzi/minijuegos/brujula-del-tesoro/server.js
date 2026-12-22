@@ -1,5 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { puestoQueCobra } from '../../ventaja.js'
 
 const TESOROS = 3
 const MAX_JUGADORES = 5
@@ -131,7 +132,7 @@ export default class BrujulaDelTesoro extends JuegoBase {
     explorador.encontrado = true
     explorador.giro = 0
     explorador.puesto = ++this.encontrados
-    const base = PUNTOS_PUESTO[explorador.puesto - 1] ?? PUNTOS_PUESTO.at(-1)
+    const base = PUNTOS_PUESTO[puestoQueCobra(this.ctx, jugadorId, explorador.puesto) - 1] ?? PUNTOS_PUESTO.at(-1)
     explorador.puntos = this.ctx.opciones.prueba ? 0 : base * this.multiplicador
     this.ctx.sumarPuntos(jugadorId, base, 'Encontró su tesoro')
     this.ctx.eventoHost('sonido', { nombre: 'acierto' })

@@ -1,5 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { tiempoQueCuenta } from '../../ventaja.js'
 
 const DURACION = 20000
 const DESCANSO = 6000
@@ -103,7 +104,7 @@ export default class QuienEsElBebe extends JuegoBase {
     for (const { id } of rivales) {
       const voto = this.votos.get(id)
       if (voto?.valor !== this.respuesta) continue
-      const rapidez = 1 - (voto.t - this.inicio) / DURACION
+      const rapidez = 1 - tiempoQueCuenta(this.ctx, id, voto.t - this.inicio) / DURACION
       this.ctx.sumarPuntos(id, PUNTOS_ACIERTO + Math.round(PUNTOS_RAPIDEZ * rapidez), 'Reconoció al bebé')
       this.aciertos.push(id)
     }

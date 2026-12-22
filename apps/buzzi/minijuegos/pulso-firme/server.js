@@ -1,5 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
+import { puestoQueCobra } from '../../ventaja.js'
 
 const TRAMOS = 3
 const PUNTOS_TRAMO = 10 // el cable tiene un punto de control por unidad de avance
@@ -136,7 +137,7 @@ export default class PulsoFirme extends JuegoBase {
     this.resultados = this.nombres().map(({ jugadorId, ...resto }) => {
       const { x, toques, puesto, tiempo } = this.aros.get(jugadorId)
       const limpio = puesto > 0 && toques === 0
-      const base = (puesto > 0 ? PUNTOS_PUESTO[puesto - 1] ?? PUNTOS_PUESTO.at(-1) : PUNTOS_SIN_LLEGAR) + (limpio ? PUNTOS_SIN_TOCAR : 0)
+      const base = (puesto > 0 ? PUNTOS_PUESTO[puestoQueCobra(this.ctx, jugadorId, puesto) - 1] ?? PUNTOS_PUESTO.at(-1) : PUNTOS_SIN_LLEGAR) + (limpio ? PUNTOS_SIN_TOCAR : 0)
       this.ctx.sumarPuntos(jugadorId, base, puesto > 0 ? 'Llegó al final del cable' : 'Recorrió parte del cable')
       const puntos = this.ctx.opciones.prueba ? 0 : base * this.multiplicador
       return { jugadorId, ...resto, x, toques, puesto, limpio, tiempo: tiempo === null ? null : redondear(tiempo), puntos }

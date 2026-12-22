@@ -35,6 +35,7 @@ apps/<id>/   apps/buzzi/minijuegos/<id>/   apps/buzzi/data/<id>/   saves/   scri
 - **Datos persistentes** solo en el directorio de datos (env `BUZZI_DATOS`, en desarrollo `saves/`), con escritura atómica y campo `formato`.
 - **Seguridad**: no confíes en el cliente; valida tamaño y forma de cada mensaje. Ningún secreto en el repo, en logs, en el navegador ni en Socket.IO (van en `.env`). Las fotos de la familia nunca salen del portátil.
 - Nadie pasa más de 30 s sin poder hacer nada.
+- **Ventaja de Atxitxe** (perfil `asistido`): todo minijuego de pulsar mucho o de hacer algo rápido se la da, con las cifras de `apps/buzzi/ventaja.js`.
 
 ## Estilo de código
 
