@@ -233,3 +233,18 @@ test('el comentarista del núcleo calla durante la explicación y comenta el mar
   assert.equal(marcador[0].tipo, 'va-ganando')
   assert.equal(marcador[0].jugadorId, sesion.jugadoresElegidos.toSorted((a, b) => b.puntos - a.puntos)[0].id)
 })
+
+test('preparación: si sobran jugadores, el aviso dice el máximo y basta con desmarcar', async () => {
+  const { sesion } = await crear()
+  // Copia de la app con un máximo de dos: el manifest real no se toca.
+  const buzzi = sesion.apps.get('buzzi')
+  sesion.apps.set('buzzi', { ...buzzi, manifest: { ...buzzi.manifest, jugadores_max: 2 } })
+  sesion.accion(ACCION.EMPEZAR)
+  sesion.accion(ACCION.MENU_OK)
+  sesion.accion(ACCION.MENU_OK)
+  assert.equal(sesion.fase, FASE.PREPARAR)
+  assert.match(sesion.estadoHost().errorPreparacion, /es para 2 como máximo/)
+  sesion.accion(ACCION.ELEGIR_JUGADORES, { perfiles: ['atxitxe', 'leire'] })
+  sesion.accion(ACCION.MENU_OK)
+  assert.equal(sesion.fase, FASE.EXPLICACION)
+})
