@@ -12,6 +12,8 @@ const VOLUMEN = 0.32
 // Mientras habla el presentador la música se queda casi en nada: lo primero es entenderle.
 const VOLUMEN_HABLANDO = 0.07
 const FUNDIDO_S = 0.35
+// Con el tiempo a punto de acabarse la música corre un poco más.
+const AIRE_CON_PRISA = 1.14
 
 // Juegos en los que hay que oír, contar por dentro, estar en silencio o usar el micrófono.
 const SIN_MUSICA = ['que-suena', 'tararea', 'voces-locas', 'ritmo-loco', 'cuenta-a-ciegas', 'cosquillas', 'infla-el-globo']
@@ -93,8 +95,39 @@ export function temaPara(escena, app, juego) {
   return APPS_TRANQUILAS.includes(app) ? 'tranquilo' : null
 }
 
+// Cada juego toca el mismo tema a su manera: otro tono, otro aire y otros instrumentos. Sale del nombre del
+// juego, así que cada uno suena siempre igual y se acaba reconociendo.
+const VOCES_MELODIA = ['campana', 'flauta', 'organillo', 'marimba']
+const VOCES_ARPEGIO = [null, 'pizzicato', 'marimba', 'metal'] // null: el del tema
+const NORMAL = { tono: 0, aire: 1, melodia: 0, arpegio: 0 }
+
+export function variacionDe(juego) {
+  if (!juego) return NORMAL
+  let numero = 7
+  for (const letra of juego) numero = (numero * 31 + letra.charCodeAt(0)) >>> 0
+  return {
+    tono: numero % 8 - 3, // de tres semitonos por debajo a cuatro por encima
+    aire: [.94, 1, 1.06][Math.floor(numero / 8) % 3],
+    melodia: Math.floor(numero / 24) % VOCES_MELODIA.length,
+    arpegio: Math.floor(numero / 96) % VOCES_ARPEGIO.length,
+  }
+}
+
 // Notas que empiezan en un paso (contado desde el principio del tema): [{ instrumento, midi, pasos }].
-export function notasEn(tema, paso) {
+// Las vueltas tampoco son iguales: la segunda cambia la voz de la melodía y la tercera va sin percusión.
+export function notasEn(tema, paso, variacion = NORMAL) {
+  const base = notasDelTema(tema, paso)
+  const vuelta = Math.floor(paso / (PASOS * TEMAS[tema].acordes.length)) % 3
+  const melodia = VOCES_MELODIA[(variacion.melodia + vuelta) % VOCES_MELODIA.length]
+  const arpegio = VOCES_ARPEGIO[variacion.arpegio]
+  return base.filter(({ midi }) => midi !== undefined || vuelta !== 2).map(nota => nota.midi === undefined ? nota : {
+    ...nota,
+    midi: nota.midi + variacion.tono,
+    instrumento: nota.instrumento === 'campana' ? melodia : nota.instrumento === 'bajo' ? 'bajo' : arpegio ?? nota.instrumento,
+  })
+}
+
+function notasDelTema(tema, paso) {
   const { acordes, bajo, arpegio, melodia, percusion } = TEMAS[tema]
   const compas = Math.floor(paso / PASOS) % acordes.length
   const dentro = paso % PASOS
@@ -116,6 +149,8 @@ const INSTRUMENTOS = {
   pizzicato: { onda: 'triangle', volumen: 0.085, cola: 0.14, golpe: true },
   metal: { onda: 'sawtooth', volumen: 0.03, cola: 0.1, filtro: 1500 },
   campana: { onda: 'triangle', volumen: 0.075, cola: 0.35 },
+  flauta: { onda: 'sine', volumen: 0.085, cola: 0.18 },
+  organillo: { onda: 'square', volumen: 0.022, cola: 0.12, filtro: 2200 },
 }
 
 let ruido // un cuarto de segundo de ruido, igual siempre
@@ -184,6 +219,9 @@ export function tocarNota(contexto, destino, { instrumento, midi, pasos }, cuand
 // `salida()` da el nodo de volumen general de la tele (o null sin audio); `hablando()`, si suena la voz.
 export function crearMusica({ salida, hablando }) {
   let tema = null
+  let juego = null
+  let variacion = NORMAL
+  let prisa = false
   let bus // volumen del tema que suena; al cambiar de tema se funde y se estrena otro
   let paso = 0
   let siguiente = 0
@@ -216,11 +254,11 @@ export function crearMusica({ salida, hablando }) {
       volumen = deseado
       bus.gain.setTargetAtTime(deseado, context.currentTime, FUNDIDO_S / 2)
     }
-    const dura = duracionPaso(tema)
+    const dura = duracionPaso(tema) / variacion.aire / (prisa ? AIRE_CON_PRISA : 1)
     // Tras un parón largo no se tocan de golpe las notas atrasadas: se sigue desde ahora.
     if (siguiente < context.currentTime) siguiente = context.currentTime + 0.05
     while (siguiente < context.currentTime + ADELANTO_S) {
-      for (const nota of notasEn(tema, paso)) tocarNota(context, bus, nota, siguiente, dura)
+      for (const nota of notasEn(tema, paso, variacion)) tocarNota(context, bus, nota, siguiente, dura)
       siguiente += dura
       paso++
     }
@@ -228,10 +266,14 @@ export function crearMusica({ salida, hablando }) {
 
   setInterval(avanzar, CADA_MS)
   return {
-    poner(nuevo) {
-      if (nuevo === tema) return
+    poner(nuevo, nuevoJuego = null) {
+      if (nuevo === tema && nuevoJuego === juego) return
       tema = nuevo
+      juego = nuevoJuego
+      variacion = variacionDe(juego)
+      prisa = false
       soltarBus()
     },
+    correr(si) { prisa = si },
   }
 }

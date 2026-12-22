@@ -185,11 +185,11 @@ export default class Parchis extends JuegoBase {
         // Con el nombre del rival el presentador puede decir a quién le han comido la ficha.
         const rival = this.jugadores[enemigos[0].jugador]
         this.comentar('comida', { rivalId: rival.id, rival: rival.nombre })
-        this.ctx.eventoHost('sonido', { nombre: 'acierto' })
+        this.ctx.eventoHost('sonido', { nombre: 'comida' })
       }
     }
     if (destino === this.meta) {
-      this.ctx.eventoHost('sonido', { nombre: 'acierto' })
+      this.ctx.eventoHost('sonido', { nombre: 'meta' })
       this.comentar('meta')
     }
     if (this.fichas[this.turno].every(posicion => posicion === this.meta)) {

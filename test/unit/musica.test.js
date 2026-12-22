@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
-import { duracionPaso, notasEn, temaPara, TEMAS } from '../../core/cliente/host/musica.js'
+import { duracionPaso, notasEn, temaPara, TEMAS, variacionDe } from '../../core/cliente/host/musica.js'
 import { FASE } from '../../core/compartido/eventos.js'
 
 const carpeta = new URL('../../apps/buzzi/minijuegos/', import.meta.url)
@@ -34,9 +34,28 @@ test('los temas duran, repiten igual y no se salen de notas razonables', () => {
     assert.equal(acordes.length, 16)
     const total = 16 * acordes.length
     assert.ok(total * duracionPaso(tema) > 25, tema)
-    assert.deepEqual(notasEn(tema, 0), notasEn(tema, total))
+    // Tres vueltas distintas y vuelta a empezar.
+    const vuelta = n => Array.from({ length: total }, (_, paso) => notasEn(tema, n * total + paso))
+    assert.deepEqual(vuelta(0), vuelta(3))
+    assert.notDeepEqual(vuelta(0), vuelta(1))
+    assert.notDeepEqual(vuelta(1), vuelta(2))
     for (let paso = 0; paso < total; paso++) {
       for (const { midi } of notasEn(tema, paso)) assert.ok(midi === undefined || (midi >= 28 && midi <= 96), tema + ' ' + paso)
     }
   }
+})
+
+test('cada juego tiene su versión, siempre la misma, y ninguna se sale del registro', () => {
+  const versiones = new Set()
+  for (const { id } of metas) {
+    const variacion = variacionDe(id)
+    assert.deepEqual(variacion, variacionDe(id))
+    versiones.add(JSON.stringify(variacion))
+    const tema = jugando(id)
+    if (!tema) continue
+    for (let paso = 0; paso < 16 * 16 * 3; paso++) {
+      for (const { midi } of notasEn(tema, paso, variacion)) assert.ok(midi === undefined || (midi >= 28 && midi <= 96), id)
+    }
+  }
+  assert.ok(versiones.size > 20, 'versiones distintas: ' + versiones.size)
 })
