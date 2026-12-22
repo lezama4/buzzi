@@ -229,7 +229,7 @@ export default class Karts extends JuegoBase {
     this.finalizar()
   }
 
-  getHostState() {
+  getHostState(efectosTv = true) {
     return { fase: this.fase, juego: { id: ID, meta: this.ctx.meta, numero: 1, total: 1, estado: {
       etapa: this.etapa, circuito: this.circuito, vueltas: VUELTAS,
       cronometro: Math.max(0, Math.round(this.tiempo - SALIDA_MS)),
@@ -237,6 +237,7 @@ export default class Karts extends JuegoBase {
       clasificacion: this.orden().map(kart => ({
         id: kart.id, plaza: this.karts.indexOf(kart), cpu: kart.cpu, nombre: kart.nombre, avatar: kart.avatar, color: kart.color,
         distancia: num(kart.distancia), lateral: num(kart.lateral), llegada: kart.llegada,
+        ...(efectosTv && this.tiempo < kart.turboHasta ? { turbo: true } : {}),
         aire: this.tiempo < kart.aireHasta, escudo: this.tiempo < kart.escudoHasta,
         vuelta: Math.min(VUELTAS, 1 + Math.floor(kart.distancia / this.largo)),
       })),
@@ -250,8 +251,8 @@ export default class Karts extends JuegoBase {
     if (!kart) return { mando: { modo: MANDO.ESPERA, texto: 'Mira la carrera en la tele.' } }
     const vuelta = Math.min(VUELTAS, 1 + Math.floor(kart.distancia / this.largo))
     const sencillo = kart.control === 'sencillo'
-    // La vista del mando recibe exactamente la información pública de la TV.
-    const carrera = this.getHostState().juego.estado
+    // El efecto decorativo del turbo solo viaja a la TV; el mando conserva su carga.
+    const carrera = this.getHostState(false).juego.estado
     const estado = { vuelta, vueltas: VUELTAS, sencillo, objeto: kart.objeto, etapa: this.etapa, objetivo: kart.objetivo, carrera }
     if (this.etapa !== 'carrera' || kart.llegada !== null) {
       return { estado, mando: {

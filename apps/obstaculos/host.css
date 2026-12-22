@@ -72,9 +72,10 @@
 .obstaculos-multicelda[data-lider="true"] strong { color: #ffde75; }
 .obstaculos-3d-panel .obstaculos-3d-aviso {
   padding: .3vh .4vw; border: 0; border-top: 1px solid #718cc1; border-radius: 0;
-  font-size: 2.35vh; line-height: 1.12; color: #a4efff;
+  font-size: 2.78vh; line-height: 1.12; color: #a4efff;
 }
-.obstaculos-3d-layout .obstaculos-multicelda strong { font-size: 2.35vh; }
+.obstaculos-3d-layout .obstaculos-multicelda strong,
+.obstaculos-3d-layout .obstaculos-multicelda > span { font-size: 2.78vh; }
 
 /* En cinco, la señal de cada jugador ocupa una franja fuera de la imagen 3D. */
 .obstaculos-multivista[data-cantidad="5"] .obstaculos-multicelda { --franja-salto: clamp(1.8rem, 3.8vh, 2.6rem); }
@@ -85,13 +86,25 @@
   font: 900 clamp(1.25rem, 3vh, 2rem)/1 system-ui, sans-serif; pointer-events: none;
 }
 
-/* El rótulo se coloca solo en espacio proyectado fuera de pista y figuras. */
-.obstaculos-multivista[data-cantidad="5"] .obstaculos-salto-cercano:not([hidden]) {
-  position: absolute; z-index: 4; left: 0; top: 0; bottom: auto; width: max-content;
-  padding: .08em .25em; border: 2px solid #fff; border-radius: .25em;
-  background: #101a33; color: #fff; white-space: nowrap; text-align: center;
-  font: 900 clamp(1.48rem, 3.38vh, 2.4rem)/1 system-ui, sans-serif; pointer-events: none;
-}
 .obstaculos-multivista[data-cantidad="5"] .obstaculos-senal-propia:not([hidden]) {
   font-size: clamp(1.45rem, 3.5vh, 2.3rem);
+}
+
+/* Rótulos del juego a escala de tele; la demo conserva su composición compacta. */
+.app-obstaculos:not(.obstaculos-demo) .v3d-calidad,
+.app-obstaculos:not(.obstaculos-demo) .v3d-cabecera,
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-cabecera,
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-pieza,
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-mensaje,
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-jugador { font-size: 2.78vh; }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-prototipo { font-size: 1em; }
+
+/* La cabecera no debe perder contraste sobre el cielo claro. */
+.app-obstaculos .v3d-cabecera {
+  box-sizing: border-box;
+  padding-top: .55vh;
+  padding-bottom: .55vh;
+  line-height: 1.05;
+  background: #101a33;
+  color: #fff;
 }

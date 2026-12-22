@@ -27,7 +27,7 @@
 .app-carriles .carriles-multicuadricula[data-cantidad="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; }
 .app-carriles .carriles-multicuadricula[data-cantidad="3"],
 .app-carriles .carriles-multicuadricula[data-cantidad="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
-.app-carriles .carriles-multicuadricula[data-cantidad="3"] .carriles-multicelda:nth-child(3) { grid-column: 1 / -1; }
+
 .app-carriles .carriles-multicuadricula[data-cantidad="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .app-carriles .carriles-multicelda { position: relative; min-width: 0; min-height: 0; border: 2px solid #d5dfeb; border-radius: .4rem; overflow: hidden; }
 .app-carriles .carriles-multinombre { position: absolute; top: .2rem; left: .25rem; max-width: calc(100% - .5rem); padding: .12em .4em; border-radius: .3rem; color: #fff; background: #10192fe8; font-size: clamp(.9rem, 1.9vh, 1.3rem); overflow-wrap: anywhere; line-height: 1.1; }
@@ -36,3 +36,28 @@
 
 /* La marca del borde señala al propio corredor sin dibujarlo sobre el obstáculo. */
 .app-carriles .carriles-indicador-oculto:not([hidden]) { position: absolute; z-index: 3; bottom: 0; width: 20px; height: 4px; transform: translateX(-50%); background: #fff; box-shadow: 0 -1px #111; pointer-events: none; }
+
+/* El contorno de cada cámara es del color de su protagonista. */
+.app-carriles:has(.carriles-multivista) .v3d-calidad { font-size: 2.8vh; margin-bottom: .3vh; padding: .08em .6em; }
+.app-carriles .carriles-multivista { height: 61vh; }
+.app-carriles .carriles-multicabecera {
+  height: 5vh; align-items: center; padding: 0 .8vw; background: #101d39; font-size: 3vh;
+}
+.app-carriles .carriles-multicuadricula { inset: 5vh .25vw .45vh; gap: .55vh; }
+.app-carriles .carriles-multicelda { border: .32vh solid var(--tono); border-radius: 1.17vh; }
+.app-carriles .carriles-multinombre, .app-carriles .carriles-dato {
+  position: absolute; top: 0; padding: .14em .46em; background: #101d39;
+  font-size: 2.85vh; line-height: 1.05; color: white; font-weight: 800;
+}
+.app-carriles .carriles-multinombre { left: 0; border-radius: 0 0 .45em 0; max-width: 57%; }
+.app-carriles .carriles-dato { right: 0; border-radius: 0 0 0 .45em; color: #ffda7c; }
+.app-carriles .carriles-dato[data-alerta="true"] { color: #18203a; background: #ffdc64; }
+.app-carriles .carriles-multiranking { background: #101d39; padding: .3vw 1.5vw; }
+.app-carriles .carriles-multiclasificacion { font-size: 3vh; line-height: 1.39; }
+
+.app-carriles .carriles-posicion {
+  position: absolute; inset: auto 0 0;
+  background: #101a33; color: #fff; text-align: center;
+  font-size: 2.8vh; line-height: 1.45; font-weight: 700;
+}
+.app-carriles .carriles-multicuadricula:is([data-cantidad="3"],[data-cantidad="4"],[data-cantidad="5"]) .carriles-posicion { display: none; }
