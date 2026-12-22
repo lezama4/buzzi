@@ -1,6 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
-import { puestoQueCobra } from '../../ventaja.js'
+import { esAsistido, VENTAJA } from '../../ventaja.js'
 
 const CAJAS = 3
 const TIEMPO_CAJA_MS = 20000
@@ -54,12 +54,12 @@ export default class CajaFuerte extends JuegoBase {
       const secreto = Math.floor(this.ctx.aleatorio() * NUMEROS)
       // La rueda empieza lejos del secreto para que haya algo que buscar.
       const rueda = (secreto + 30 + Math.floor(this.ctx.aleatorio() * 40)) % NUMEROS
-      this.cerraduras.set(id, { secreto, rueda, giro: 0, abierta: false, puesto: 0, bloqueadoHasta: 0, cerca: false, cpu: null })
+      this.cerraduras.set(id, { margen: esAsistido(this.ctx, id) ? VENTAJA.CAJA : 0, secreto, rueda, giro: 0, abierta: false, puesto: 0, bloqueadoHasta: 0, cerca: false, cpu: null })
     }
   }
 
   distancia(cerradura) {
-    return Math.abs(diferencia(cerradura.rueda, cerradura.secreto))
+    return Math.max(0, Math.abs(diferencia(cerradura.rueda, cerradura.secreto)) - cerradura.margen)
   }
 
   onPlayerInput(jugadorId, input, t) {
@@ -83,7 +83,7 @@ export default class CajaFuerte extends JuegoBase {
     cerradura.abierta = true
     cerradura.giro = 0
     cerradura.puesto = ++this.abiertas
-    const base = PUNTOS_PUESTO[puestoQueCobra(this.ctx, jugadorId, cerradura.puesto) - 1] ?? PUNTOS_PUESTO.at(-1)
+    const base = PUNTOS_PUESTO[cerradura.puesto - 1] ?? PUNTOS_PUESTO.at(-1)
     cerradura.puntos = this.ctx.opciones.prueba ? 0 : base * this.multiplicador
     this.ctx.sumarPuntos(jugadorId, base, 'Abrió la caja fuerte')
     this.ctx.eventoHost('sonido', { nombre: 'acierto' })

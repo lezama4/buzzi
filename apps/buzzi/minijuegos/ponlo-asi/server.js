@@ -1,7 +1,7 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
 import { POSTURAS } from '../../../../core/compartido/calibracion.js'
-import { puestoQueCobra } from '../../ventaja.js'
+import { esAsistido, VENTAJA } from '../../ventaja.js'
 
 // Posturas del móvil. El índice es el valor que viaja en el estado; el mando las detecta con el
 // sensor de gravedad (o con un botón por postura) y solo avisa cuando cambia.
@@ -109,14 +109,14 @@ export default class PonloAsi extends JuegoBase {
     for (const [id, jugador] of this.jugadores) {
       if (jugador.puesto || jugador.postura !== this.objetivo) continue
       // Quien ya estaba así al salir la postura cuenta desde que salió.
-      const llegada = Math.max(jugador.desde, this.revelado) + MANTENER_MS
+      const llegada = Math.max(jugador.desde, this.revelado) + (esAsistido(this.ctx, id) ? VENTAJA.QUIETO_MS : MANTENER_MS)
       if (ahora >= llegada) nuevos.push({ id, jugador, llegada })
     }
     nuevos.sort((a, b) => a.llegada - b.llegada)
     for (const { id, jugador } of nuevos) {
       jugador.puesto = ++this.llegados
       if (jugador.puesto === 1) jugador.primeros++
-      const base = PUNTOS_PUESTO[puestoQueCobra(this.ctx, id, jugador.puesto) - 1] ?? PUNTOS_PUESTO.at(-1)
+      const base = PUNTOS_PUESTO[jugador.puesto - 1] ?? PUNTOS_PUESTO.at(-1)
       this.ctx.sumarPuntos(id, base, 'Puso el móvil como la tele')
       jugador.puntosRonda = this.ctx.opciones.prueba ? 0 : base * this.multiplicador
       jugador.total += jugador.puntosRonda

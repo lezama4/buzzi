@@ -28,9 +28,11 @@ test('el perfil asistido lleva ventaja en los juegos de apretar rápido', () => 
   const amets = { id: 'amets', nombre: 'Amets', conectado: true }
   const machaca = partida(MachacaBoton, [atxitxe, amets])
   machaca.tick(1600)
-  for (const { id } of [atxitxe, amets]) machaca.juego.onPlayerInput(id, { tipo: INPUT.PULSAR }, 1700)
-  assert.deepEqual([...machaca.puntos], [['atxitxe', 2], ['amets', 1]])
-  assert.deepEqual(machaca.juego.getHostState().jugadores.map(({ toques }) => toques), [2, 1])
+  for (const { id } of [atxitxe, amets]) {
+    for (const t of [1700, 1900]) machaca.juego.onPlayerInput(id, { tipo: INPUT.PULSAR }, t)
+  }
+  assert.deepEqual([...machaca.puntos], [['atxitxe', 3], ['amets', 2]])
+  assert.deepEqual(machaca.juego.getHostState().jugadores.map(({ toques }) => toques), [3, 2])
 
   const cazador = partida(Cazador, [atxitxe, amets])
   cazador.tick(2000)

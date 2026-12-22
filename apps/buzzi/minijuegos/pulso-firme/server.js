@@ -1,6 +1,6 @@
 import JuegoBase from '../../../../core/compartido/JuegoBase.js'
 import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
-import { puestoQueCobra } from '../../ventaja.js'
+import { esAsistido, VENTAJA } from '../../ventaja.js'
 
 const TRAMOS = 3
 const PUNTOS_TRAMO = 10 // el cable tiene un punto de control por unidad de avance
@@ -65,7 +65,7 @@ export default class PulsoFirme extends JuegoBase {
     this.finalizada = false
     this.aros = new Map()
     for (const { id } of this.ctx.jugadores()) {
-      this.aros.set(id, { x: 0, y: 0, iy: 0, toques: 0, aturdidoHasta: null, inmuneHasta: 0, puesto: 0, tiempo: null })
+      this.aros.set(id, { asistido: esAsistido(this.ctx, id), x: 0, y: 0, iy: 0, toques: 0, aturdidoHasta: null, inmuneHasta: 0, puesto: 0, tiempo: null })
     }
   }
 
@@ -108,7 +108,7 @@ export default class PulsoFirme extends JuegoBase {
       aro.x += AVANCE * paso
       aro.y = recortar(aro.y + aro.iy * VELOCIDAD_ARO * paso, -1, 1)
       if (aro.x >= this.largo) return this.llegar(id, aro, ahora)
-      if (ahora >= aro.inmuneHasta && Math.abs(aro.y - alturaCable(this.cable, aro.x)) > HOLGURA) {
+      if (ahora >= aro.inmuneHasta && Math.abs(aro.y - alturaCable(this.cable, aro.x)) > HOLGURA * (aro.asistido ? VENTAJA.HOLGURA : 1)) {
         return this.tocar(id, aro, ahora, humano)
       }
     }
@@ -116,7 +116,7 @@ export default class PulsoFirme extends JuegoBase {
 
   tocar(id, aro, ahora, humano) {
     aro.toques++
-    aro.aturdidoHasta = ahora + ATURDIDO_MS
+    aro.aturdidoHasta = ahora + ATURDIDO_MS * (aro.asistido ? VENTAJA.ATURDIDO : 1)
     this.ctx.eventoHost('sonido', { nombre: 'fallo' })
     // Vibración corta solo en el chispazo.
     if (humano) this.ctx.eventoJugador(id, 'vibrar', { ms: VIBRACION_MS })
@@ -137,7 +137,7 @@ export default class PulsoFirme extends JuegoBase {
     this.resultados = this.nombres().map(({ jugadorId, ...resto }) => {
       const { x, toques, puesto, tiempo } = this.aros.get(jugadorId)
       const limpio = puesto > 0 && toques === 0
-      const base = (puesto > 0 ? PUNTOS_PUESTO[puestoQueCobra(this.ctx, jugadorId, puesto) - 1] ?? PUNTOS_PUESTO.at(-1) : PUNTOS_SIN_LLEGAR) + (limpio ? PUNTOS_SIN_TOCAR : 0)
+      const base = (puesto > 0 ? PUNTOS_PUESTO[puesto - 1] ?? PUNTOS_PUESTO.at(-1) : PUNTOS_SIN_LLEGAR) + (limpio ? PUNTOS_SIN_TOCAR : 0)
       this.ctx.sumarPuntos(jugadorId, base, puesto > 0 ? 'Llegó al final del cable' : 'Recorrió parte del cable')
       const puntos = this.ctx.opciones.prueba ? 0 : base * this.multiplicador
       return { jugadorId, ...resto, x, toques, puesto, limpio, tiempo: tiempo === null ? null : redondear(tiempo), puntos }

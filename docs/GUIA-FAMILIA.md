@@ -19,7 +19,11 @@ tablet hace de mando. No hace falta Internet.
    portátil.
 7. Antes de cada juego la tele lo explica. Cuando lo tengas claro, pulsa
    **«¡Entendido!»** en tu móvil.
+   El presentador lo lee en voz alta y el juego espera a que termine.
 8. Para terminar la noche, cierra Chrome en el portátil.
+
+La tele pone **música de fondo**. Si molesta, se quita y se pone con el botón
+🎵 de arriba; el botón 🔊 apaga todo el sonido.
 
 Hacen falta **de 2 a 5 jugadores**. Si falta gente, el anfitrión puede añadir
 jugadores automáticos con el botón **«+ CPU»** y elegir si son fáciles,

@@ -14,6 +14,7 @@ export default class MachacaBoton extends JuegoBase {
     this.hasta = 0
     this.restantes = Math.ceil(CUENTA_MS / 1000)
     this.toques = new Map()
+    this.pulsados = new Map()
     this.ultimos = new Map()
     this.turnosCpu = new Map()
     this.cambio = false
@@ -48,9 +49,13 @@ export default class MachacaBoton extends JuegoBase {
         t - (this.ultimos.get(id) ?? -Infinity) < ENTRE_TOQUES_MS) return
     const jugador = this.ctx.jugadores().find(jugador => jugador.id === id && jugador.conectado)
     if (!jugador) return
-    const valor = jugador.asistido ? VENTAJA.TOQUE : 1
+    const antes = this.toques.get(id) ?? 0
+    const pulsados = (this.pulsados.get(id) ?? 0) + 1
+    const cuentan = Math.floor(pulsados * (jugador.asistido ? VENTAJA.TOQUE : 1))
+    const valor = cuentan - antes
     this.ultimos.set(id, t)
-    this.toques.set(id, (this.toques.get(id) ?? 0) + valor)
+    this.pulsados.set(id, pulsados)
+    this.toques.set(id, cuentan)
     this.ctx.sumarPuntos(id, valor, 'Toque a tiempo')
     // Los toques se agrupan en la siguiente actualización del servidor.
     this.cambio = true
