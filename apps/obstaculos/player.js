@@ -6,6 +6,13 @@ export function montar(contenedor, api) {
   titulo.className = 'obstaculos-mando-titulo'
   const texto = document.createElement('p')
   texto.className = 'obstaculos-mando-texto'
+  const vista = document.createElement('div')
+  vista.className = 'obstaculos-mando-vista'
+  vista.setAttribute('role', 'img')
+  const corredor = document.createElement('span')
+  corredor.className = 'obstaculos-mando-corredor'
+  corredor.textContent = '🏃'
+  vista.append(corredor)
   const direcciones = document.createElement('div')
   direcciones.className = 'obstaculos-direcciones'
   function boton(etiqueta, clase, input) {
@@ -21,18 +28,25 @@ export function montar(contenedor, api) {
   direcciones.append(izquierda, derecha)
   const saltar = boton('¡Saltar!', 'obstaculos-saltar', { tipo: INPUT.SALTAR })
   const trampa = boton('👻 ¡Trampa!', 'obstaculos-trampa', { tipo: INPUT.SABOTAJE, valor: 'trampa' })
-  contenedor.replaceChildren(titulo, texto, direcciones, saltar, trampa)
+  contenedor.replaceChildren(titulo, texto, vista, direcciones, saltar, trampa)
   let alertaAnterior = false
   return {
     actualizar({ mando }) {
       if (!mando || ![MANDO.PULSADOR, MANDO.CRUCETA, MANDO.FANTASMA].includes(mando.modo)) {
         titulo.textContent = 'Carrera de obstáculos'
         texto.textContent = mando?.texto || 'Mira la tele'
+        vista.hidden = true
         direcciones.hidden = saltar.hidden = trampa.hidden = true
         alertaAnterior = false
         return
       }
       const fantasma = mando.modo === MANDO.FANTASMA
+      vista.hidden = fantasma || Boolean(mando.hecho)
+      if (!fantasma) {
+        corredor.style.left = (mando.carril + .5) * 100 / 3 + '%'
+        vista.dataset.alerta = String(Boolean(mando.alerta))
+        vista.setAttribute('aria-label', `Tu corredor en el carril ${mando.carril + 1}${mando.alerta ? '. ¡Salta!' : ''}`)
+      }
       const sencillo = mando.modo === MANDO.PULSADOR
       titulo.textContent = fantasma ? '¡Eres fantasma!' : mando.hecho ? '¡Has llegado!' : '¡Corre y salta!'
       texto.textContent = fantasma ? (mando.confirmacion || (mando.hecho ? 'Espera un momento para otra trampa' : 'Activa una trampa'))

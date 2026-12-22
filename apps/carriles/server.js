@@ -175,8 +175,8 @@ export default class Carriles extends JuegoBase {
     return { fase: FASE.JUGANDO, juego: { id: 'carriles', meta: this.ctx.meta, estado: {
       fase: this.fase, modo: this.modo, pista: this.pista, transcurrido: this.motor.transcurrido,
       ...(this.modo === 'monedas' ? { duracionMs: LIMITE_MONEDAS_MS } : {}),
-      corredores: this.corredores.map(({ jugador, carril, distancia, monedas, choques, saltoHasta, llegada }) => ({
-        id: jugador.id, nombre: jugador.nombre, avatar: jugador.avatar, color: jugador.color,
+      corredores: this.corredores.map(({ jugador, carril, distancia, monedas, choques, saltoHasta, llegada }, plaza) => ({
+        id: jugador.id, plaza, cpu: Boolean(jugador.cpu), nombre: jugador.nombre, avatar: jugador.avatar, color: jugador.color,
         carril, distancia, monedas, choques, saltando: saltoHasta > this.motor.transcurrido, llegada,
       })),
     } } }
@@ -185,7 +185,9 @@ export default class Carriles extends JuegoBase {
   getPlayerState(id) {
     const corredor = this.corredores.find(entrada => entrada.jugador.id === id)
     if (!corredor) return { fase: FASE.JUGANDO, mando: { modo: MANDO.ESPERA, texto: 'Mira la carrera en la tele' } }
-    return { fase: FASE.JUGANDO, mando: { modo: MANDO.CRUCETA, carril: corredor.carril, monedas: corredor.monedas,
+    // Cada mando recibe la misma carrera pública que la TV.
+    const carrera = this.getHostState().juego.estado
+    return { fase: FASE.JUGANDO, estado: { carrera }, mando: { modo: MANDO.CRUCETA, carril: corredor.carril, monedas: corredor.monedas,
       distancia: corredor.distancia, control: corredor.jugador.control, hecho: corredor.llegada !== null } }
   }
 }

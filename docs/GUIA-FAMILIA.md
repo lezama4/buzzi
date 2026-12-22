@@ -165,6 +165,8 @@ calma, antes de jugar (durante una partida no se pueden cambiar).
   esquivarlo. Si chocas, vas despacito un momento y pierdes una moneda.
 - **Se puede elegir** que gane quien llegue antes a la meta o quien reúna más
   monedas.
+- **En la tele** cada uno tiene su propia ventana, y en el móvil también ves
+  tu carrera.
 - **Mando**: «Izquierda», «Derecha» y «¡Saltar!».
 - **Mando sencillo**: solo izquierda y derecha; salta solo.
 
@@ -174,6 +176,8 @@ calma, antes de jugar (durante una partida no se pueden cambiar).
   para conseguir un objeto (turbo, escudo, plátano o bola de nieve) y pulsa el
   botón «Usar» cuando quieras. Los charcos frenan y las rampas te hacen
   saltar. Son **tres vueltas**.
+- **Cuántos**: es una carrera para **dos**. Si estáis más, marcad en la tele
+  quién corre; los demás miran y luego cambiáis.
 - **Mando**: «Izquierda», «Derecha» y el botón del objeto.
 - **Mando sencillo**: el kart gira solo; tú solo usas el objeto.
 
@@ -199,8 +203,8 @@ Una feria con varios puestos. Uno de vosotros (el anfitrión) elige el puesto.
 - **Tómbola**: cada puesto da tickets. Cuando queráis acabar, id a la tómbola
   y cambiadlos por premios de broma. Al abrir la tómbola se termina la feria.
 - **Mando sencillo**: en dardos, la mira se mueve sola y tú pulsas «Fijar
-  columna» y luego «Fijar altura y tirar». En camellos, mantén pulsado para
-  dar fuerza.
+  columna» y luego «Fijar altura y tirar». En camellos, toca para
+  lanzar la bola.
 
 ## 3. Los minijuegos de KabiBuzzi
 

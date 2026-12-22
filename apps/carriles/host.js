@@ -101,7 +101,7 @@ export function montar(contenedor, api) {
     if (cerrado) return
     vista = comun.montarCarrera(contenedor, api, {
       nombre: 'Huida', montar2d,
-      cargar3d: () => import('/core/cliente/comun/carriles3d.js').then(modulo => modulo.default),
+      cargar3d: () => import('/apps/carriles/escena3d.js').then(modulo => modulo.default),
     })
     if (ultimo) vista.actualizar(ultimo)
   }).catch(() => {

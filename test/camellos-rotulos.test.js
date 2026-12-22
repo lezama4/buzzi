@@ -32,7 +32,11 @@ test('la carrera rotula pasos y segundos del estado sin alterar su mecánica', t
   assert.deepEqual(estado, copia)
   const plato = raiz.hijos[0]
   const rotulo = plato.hijos[0].hijos[1]
-  const calles = plato.hijos[1].hijos[0].hijos[1].hijos
+  const panel = plato.hijos[1].hijos[0]
+  const caseta = panel.hijos.find(n => n.className === 'barracas-caseta-camellos')
+  const circuito = caseta.hijos.find(n => n.className === 'barracas-calles')
+  assert.equal(circuito.dataset.plazas, '5')
+  const calles = circuito.hijos
   assert.equal(rotulo.textContent, 'Carrera de camellos · 45 s restantes')
   assert.equal(rotulo.className, 'barracas-rotulo barracas-rotulo-camellos')
   assert.equal(calles.length, 5)

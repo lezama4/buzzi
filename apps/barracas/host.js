@@ -282,9 +282,15 @@ function montarCamellos(estado, api, motor) {
   const tablero = crearTablero()
   tablero.actualizar(estado.disposicion)
   const circuito = nodo('div', 'barracas-calles')
-  panel.append(tablero.svg, circuito)
+  circuito.dataset.plazas = String(estado.jugadores.length)
+  const caseta = nodo('div', 'barracas-caseta-camellos')
+  const titulo = nodo('div', 'barracas-caseta-titulo', motor
+    ? `Meta: ${estado.disposicion.meta} pasos` : 'Carrera de camellos')
+  caseta.append(titulo, circuito)
+  panel.append(tablero.svg, caseta)
   const calles = new Map(estado.jugadores.map((jugador, i) => {
     const zona = nodo('div', 'barracas-calle')
+    zona.dataset.plaza = String(i)
     const avance = nodo('div', 'barracas-avance')
     const camello = nodo('span', 'barracas-camello', '🐪')
     const cuenta = nodo('span', 'barracas-cuenta')
@@ -294,16 +300,27 @@ function montarCamellos(estado, api, motor) {
     circuito.append(zona)
     return [jugador.id, { zona, camello, cuenta, avance }]
   }))
-  const vista3d = motor?.camellos(circuito, calles, estado)
+  const vista3d = motor?.camellos(caseta, calles, estado)
+  const vistos = new Map(estado.jugadores.map(j => [j.id, j.ultimo?.disparo ?? 0]))
   return { panel, actualizar(dato) {
     vista3d?.actualizar(dato)
+    if (vista3d) {
+      const activos = dato.jugadores.filter(j => j.rodando)
+      const resueltos = dato.jugadores.filter(j => (j.ultimo?.disparo ?? 0) > (vistos.get(j.id) ?? 0))
+      if (activos.length === 1) tablero.actualizar(dato.disposicion, { rodando: true })
+      else if (activos.length > 1 || resueltos.length > 1) tablero.actualizar(dato.disposicion)
+      else if (resueltos.length === 1) tablero.actualizar(dato.disposicion, { ultimo: resueltos[0].ultimo })
+      for (const jugador of dato.jugadores) vistos.set(jugador.id, jugador.ultimo?.disparo ?? 0)
+    }
     for (const jugador of dato.jugadores) {
       const calle = calles.get(jugador.id)
       calle.camello.style.left = 100 * jugador.pasos / dato.disposicion.meta + '%'
       calle.zona.dataset.ganador = dato.ganadores.includes(jugador.id)
       calle.zona.dataset.rodando = jugador.rodando
-      calle.cuenta.textContent = jugador.pasos + '/' + dato.disposicion.meta + ' pasos' +
-        (jugador.ultimo?.valor ? ' · +' + jugador.ultimo.valor : '')
+      const ultimo = jugador.ultimo?.valor ? ' · +' + jugador.ultimo.valor : ''
+      calle.cuenta.textContent = jugador.pasos + '/' + dato.disposicion.meta + (vista3d ? '' : ' pasos') + ultimo
+      if (vista3d) calle.cuenta.setAttribute('aria-label', jugador.pasos + ' de ' + dato.disposicion.meta + ' pasos' +
+        (jugador.ultimo?.valor ? ' · última bola: +' + jugador.ultimo.valor : ''))
     }
   } }
 }
@@ -420,12 +437,15 @@ export function montar(contenedor, api) {
   let etapa
   let vista
   let pulsoAudio
+  let temporizadorLlegada
 
   function etiquetaCalidad() {
     if (botonCalidad) botonCalidad.textContent = 'Gráficos: ' + NOMBRE_CALIDAD[calidad] + (fallo ? ' (sin WebGL)' : '')
   }
   // Vuelve a montar la etapa actual sin tocar el estado del servidor.
   function remontar() {
+    clearTimeout(temporizadorLlegada)
+    temporizadorLlegada = undefined
     etiquetaCalidad()
     plato.classList.toggle('barracas-3d', Boolean(motor))
     etapa = undefined
@@ -473,7 +493,24 @@ export function montar(contenedor, api) {
         (estado.etapa === 'camellos' ? ' · ' + estado.segundos + ' s restantes' : '')
       if (estado.etapa === 'tombola') rotulo.textContent += ' · ' + estado.segundos + ' s'
       if (etapa !== estado.etapa) {
+        const llegadaCamellos = etapa === 'camellos' && estado.etapa === 'tickets' &&
+          estado.atraccion === 'camellos' && estado.ganadores?.length > 0 && motor && vista
+        clearTimeout(temporizadorLlegada)
+        temporizadorLlegada = undefined
         etapa = estado.etapa
+        if (llegadaCamellos) {
+          // El servidor ya cerró la carrera; solo se conserva un instante su imagen final.
+          vista.actualizar(estado)
+          temporizadorLlegada = setTimeout(() => {
+            temporizadorLlegada = undefined
+            if (etapa !== 'tickets') return
+            motor?.limpiar()
+            vista = montarTickets(ultimoEstado, api, motor)
+            zona.replaceChildren(vista.panel)
+            vista.actualizar(ultimoEstado)
+          }, 1400)
+          return
+        }
         clearInterval(pulsoAudio)
         pulsoAudio = etapa === 'feria' ? setInterval(audio.sincronizar, 180) : undefined
         motor?.limpiar()
@@ -489,6 +526,7 @@ export function montar(contenedor, api) {
       if (hay3d) window.removeEventListener('keydown', teclaCalidad)
       motor?.destruir()
       motor = null
+      clearTimeout(temporizadorLlegada)
       clearInterval(pulsoAudio)
       audio.desmontar()
       contenedor.replaceChildren()

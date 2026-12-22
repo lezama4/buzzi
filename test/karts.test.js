@@ -72,8 +72,10 @@ test('el circuito es cerrado, tiene piezas/obstáculos y pasa por el historial c
   assert.ok(p.juego.motor instanceof MotorCarrera)
 })
 
-test('1, 3 y 5 corren simultáneamente tres vueltas y completan clasificación sin duplicar premios', () => {
-  for (const cantidad of [1, 3, 5]) {
+test('uno o dos corren tres vueltas; el formato de dos rechaza tres y cinco sin perder el control de premios', () => {
+  assert.equal(meta.jugadores_max, 2)
+  for (const cantidad of [3, 5]) assert.throws(() => preparar({ cantidad }), /uno o dos participantes/)
+  for (const cantidad of [1, 2]) {
     const cpu = Array.from({ length: cantidad - 1 }, (_, i) => i + 1)
     const p = preparar({ cantidad, cpu, sencillos: [0] })
     p.avanzar(2900)

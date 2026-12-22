@@ -23,6 +23,8 @@ const opcion = (valor, etiqueta) => ({ valor, etiqueta })
 
 export default class Karts extends JuegoBase {
   init() {
+    const jugadores = this.ctx.jugadores()
+    if (jugadores.length < 1 || jugadores.length > 2) throw new RangeError('Karts admite uno o dos participantes.')
     const crear = () => generarCircuito(this.ctx.aleatorio)
     this.circuito = this.ctx.recorrido?.(crear) ?? crear()
     this.largo = this.circuito.longitud
@@ -36,7 +38,7 @@ export default class Karts extends JuegoBase {
     this.terminado = false
     this.peligros = []
     this.tabla = []
-    this.karts = this.ctx.jugadores().map((jugador, indice) => {
+    this.karts = jugadores.map((jugador, indice) => {
       const carril = [0, -1, 1, -.5, .5][indice]
       return {
         id: jugador.id, nombre: jugador.nombre, avatar: jugador.avatar, color: jugador.color ?? COLORES[indice],
@@ -233,7 +235,7 @@ export default class Karts extends JuegoBase {
       cronometro: Math.max(0, Math.round(this.tiempo - SALIDA_MS)),
       salida: Math.max(0, Math.ceil((SALIDA_MS - this.tiempo - 1e-6) / 1000)),
       clasificacion: this.orden().map(kart => ({
-        id: kart.id, nombre: kart.nombre, avatar: kart.avatar, color: kart.color,
+        id: kart.id, plaza: this.karts.indexOf(kart), cpu: kart.cpu, nombre: kart.nombre, avatar: kart.avatar, color: kart.color,
         distancia: num(kart.distancia), lateral: num(kart.lateral), llegada: kart.llegada,
         aire: this.tiempo < kart.aireHasta, escudo: this.tiempo < kart.escudoHasta,
         vuelta: Math.min(VUELTAS, 1 + Math.floor(kart.distancia / this.largo)),
@@ -248,7 +250,9 @@ export default class Karts extends JuegoBase {
     if (!kart) return { mando: { modo: MANDO.ESPERA, texto: 'Mira la carrera en la tele.' } }
     const vuelta = Math.min(VUELTAS, 1 + Math.floor(kart.distancia / this.largo))
     const sencillo = kart.control === 'sencillo'
-    const estado = { vuelta, vueltas: VUELTAS, sencillo, objeto: kart.objeto, etapa: this.etapa, objetivo: kart.objetivo }
+    // La vista del mando recibe exactamente la información pública de la TV.
+    const carrera = this.getHostState().juego.estado
+    const estado = { vuelta, vueltas: VUELTAS, sencillo, objeto: kart.objeto, etapa: this.etapa, objetivo: kart.objetivo, carrera }
     if (this.etapa !== 'carrera' || kart.llegada !== null) {
       return { estado, mando: {
         modo: MANDO.ESPERA, texto: this.etapa === 'salida' ? '¡Prepara el volante!' : 'Mira la clasificación en la tele.',

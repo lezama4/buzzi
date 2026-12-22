@@ -7,6 +7,12 @@ export function montar(contenedor, api) {
   titulo.textContent = '¡Corre y esquiva!'
   const texto = document.createElement('p')
   texto.className = 'carriles-mando-texto'
+  const vistaCarrera = document.createElement('div')
+  vistaCarrera.className = 'carriles-mando-3d'
+  const estado3d = document.createElement('p')
+  estado3d.className = 'carriles-mando-3d-estado'
+  estado3d.textContent = 'Preparando la vista de carrera…'
+  estado3d.setAttribute?.('role', 'status')
   const mitades = document.createElement('div')
   mitades.className = 'carriles-mitades'
   function boton(textoBoton, clase, input) {
@@ -21,9 +27,38 @@ export function montar(contenedor, api) {
   const derecha = boton('Derecha →', 'carriles-derecha', { tipo: INPUT.MOVER, x: 1, y: 0 })
   const saltar = boton('¡Saltar!', 'carriles-saltar', { tipo: INPUT.SALTAR })
   mitades.append(izquierda, derecha)
-  contenedor.replaceChildren(titulo, texto, mitades, saltar)
+  contenedor.replaceChildren(titulo, texto, mitades, saltar, vistaCarrera, estado3d)
+  let vision
+  let carrera
+  let intentado = false
+  let desmontado = false
+  function sin3d() {
+    if (desmontado) return
+    const anterior = vision
+    vision = null
+    anterior?.desmontar()
+    vistaCarrera.replaceChildren()
+    contenedor.classList.remove('carriles-con-3d')
+    estado3d.textContent = 'Vista 3D no disponible; controles activos.'
+  }
+  function iniciar3d(id) {
+    if (intentado || !id) return
+    intentado = true
+    import('./escena3d.js').then(modulo => {
+      if (desmontado) return
+      try {
+        vision = modulo.montarMando3d(vistaCarrera, id, sin3d)
+        contenedor.classList.add('carriles-con-3d')
+        estado3d.textContent = ''
+        if (carrera) vision.actualizar(carrera)
+      } catch { sin3d() }
+    }).catch(sin3d)
+  }
   return {
-    actualizar({ mando }) {
+    actualizar({ mando, estado, yo }) {
+      carrera = estado?.carrera
+      if (carrera && yo?.id) iniciar3d(yo.id)
+      if (carrera && vision) vision.actualizar(carrera)
       if (!mando || mando.modo !== 'cruceta') {
         titulo.textContent = 'Huida por carriles'
         texto.textContent = mando?.texto || 'Mira la tele'
@@ -38,6 +73,6 @@ export function montar(contenedor, api) {
       derecha.disabled = mando.carril === 2
       if (mando.control === 'sencillo' && !mando.hecho) texto.textContent += ' · Salto automático'
     },
-    desmontar() { contenedor.replaceChildren() },
+    desmontar() { desmontado = true; vision?.desmontar(); contenedor.classList.remove('carriles-con-3d'); contenedor.replaceChildren() },
   }
 }
