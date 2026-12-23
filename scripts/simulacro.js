@@ -505,8 +505,10 @@ export async function simular(opciones) {
     for (const [clave, valor] of Object.entries(etapa.opciones ?? {})) {
       if (estado.opciones?.[clave] !== valor) return unaVez('opcion:' + clave, ACCION.OPCIONES_APP, { [clave]: valor })
     }
-    const humanos = estado.jugadores.filter(jugador => jugador.conectado && !jugador.cpu).map(({ id }) => id)
-    const cpus = 5 - humanos.length
+    // Karts es para dos: juegan los primeros y los demás miran, como en casa.
+    const plazas = Math.min(5, estado.app?.jugadores_max ?? 5)
+    const humanos = estado.jugadores.filter(jugador => jugador.conectado && !jugador.cpu).map(({ id }) => id).slice(0, plazas)
+    const cpus = plazas - humanos.length
     const mismos = estado.participantes.length === humanos.length && humanos.every(id => estado.participantes.includes(id))
     if (!mismos || estado.cpu.length !== cpus) {
       return unaVez('jugadores:' + humanos.join() + cpus, ACCION.ELEGIR_JUGADORES, {
