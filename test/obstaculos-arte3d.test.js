@@ -113,6 +113,8 @@ test('un rival delante no tapa al propio y se restaura en la otra cámara', t =>
   // El estado de cámara coincide con el corredor de la primera vista.
   const entrada = estado.corredores.find(c => c.id === 's0')
   entrada.carril = 0; entrada.distancia = 20
+  const rezagado = estado.corredores.find(c => c.id === 's1')
+  rezagado.carril = 0; rezagado.distancia = 19
   vista.actualizar(estado)
   figuras[0].position.set(-2.6, 0, -20)
   figuras[1].position.set(-2.6, 0, -19)
@@ -267,4 +269,47 @@ test('la infraestructura mantiene setSize sin estilos y canvas al cien por cien'
   const css = await readFile(new URL('../core/cliente/comun/carreras-vista.js', import.meta.url), 'utf8')
   assert.match(renderer, /renderer\.setSize\(ancho,\s*alto,\s*false\)/)
   assert.match(css, /\.v3d-canvas\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%/)
+})
+
+test('en cinco, el rezagado cercano que tapa se oculta solo en la cámara propia', t => {
+  instalar(t)
+  // Reloj fijo: con el equipo cargado, el tiempo real cambia la postura y el solape.
+  t.mock.method(performance, 'now', () => 1000)
+  const vista = montar(new Elemento(), {}, 'media', () => {})
+  const estado = estadoReal(5)
+  for (const [i, corredor] of estado.corredores.entries()) {
+    corredor.carril = i < 3 ? 0 : i - 2
+    corredor.distancia = [30, 26, 34, 26, 24][i]
+    corredor.fantasma = false
+    corredor.alerta = false
+    corredor.saltando = false
+  }
+  vista.actualizar(estado)
+  const escena = globalThis.__escenaArte
+  escena.cuadro(.016, performance.now() + 50)
+  globalThis.__renders = []
+  escena.renderer.render(escena.scene, escena.camera)
+  assert.equal(globalThis.__renders.length, 5)
+  const figuras = escena.scene.children.filter(o => o.name === 'piloto-obstaculos')
+  const proyectar = figura => {
+    const caja = new THREE.Box3().setFromObject(figura.userData.blando)
+    const puntos = []
+    for (const x of [caja.min.x, caja.max.x]) for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z]) {
+      puntos.push(new THREE.Vector3(x, y, z).project(globalThis.__renders[0].camera))
+    }
+    return { izquierda: Math.min(...puntos.map(p => p.x)), derecha: Math.max(...puntos.map(p => p.x)),
+      abajo: Math.min(...puntos.map(p => p.y)), arriba: Math.max(...puntos.map(p => p.y)) }
+  }
+  const propio = proyectar(figuras[0]), rival = proyectar(figuras[1]), delantero = proyectar(figuras[2])
+  const solapan = (a, b) => a.izquierda < b.derecha && b.izquierda < a.derecha &&
+    a.abajo < b.arriba && b.abajo < a.arriba
+  assert.ok(solapan(propio, rival), 'La reproducción debe tener solape proyectado con el rezagado')
+  assert.ok(solapan(propio, delantero), 'El corredor de delante también se proyecta sobre el propio')
+  assert.equal(globalThis.__renders[0].visibles[0], true, 'La propia figura nunca se oculta')
+  assert.equal(globalThis.__renders[0].visibles[1], false, 'El rezagado que invade la vista debe ocultarse')
+  assert.equal(globalThis.__renders[0].visibles[2], true, 'El corredor de delante se conserva')
+  assert.equal(globalThis.__renders[0].visibles[3], true, 'El lateral que no tapa se conserva')
+  assert.equal(globalThis.__renders[1].visibles[1], true, 'La figura se restaura en su propia cámara')
+  assert.ok(escena.scene.children.filter(o => o.name === 'piloto-obstaculos').every(o => o.visible))
+  vista.desmontar()
 })

@@ -11,7 +11,13 @@ export function montar(contenedor, api) {
   vista.setAttribute('role', 'img')
   const corredor = document.createElement('span')
   corredor.className = 'obstaculos-mando-corredor'
-  corredor.textContent = '🏃'
+  corredor.setAttribute('aria-hidden', 'true')
+  for (const clase of ['sombra', 'pierna izquierda', 'pierna derecha', 'cuerpo', 'mochila',
+    'brazo izquierda', 'brazo derecha', 'casco', 'cinta', 'insignia']) {
+    const pieza = document.createElement('span')
+    pieza.className = clase.split(' ').map(nombre => 'obstaculos-muñeco-' + nombre).join(' ')
+    corredor.append(pieza)
+  }
   vista.append(corredor)
   const direcciones = document.createElement('div')
   direcciones.className = 'obstaculos-direcciones'
@@ -31,7 +37,7 @@ export function montar(contenedor, api) {
   contenedor.replaceChildren(titulo, texto, vista, direcciones, saltar, trampa)
   let alertaAnterior = false
   return {
-    actualizar({ mando }) {
+    actualizar({ mando, yo }) {
       if (!mando || ![MANDO.PULSADOR, MANDO.CRUCETA, MANDO.FANTASMA].includes(mando.modo)) {
         titulo.textContent = 'Carrera de obstáculos'
         texto.textContent = mando?.texto || 'Mira la tele'
@@ -43,6 +49,10 @@ export function montar(contenedor, api) {
       const fantasma = mando.modo === MANDO.FANTASMA
       vista.hidden = fantasma || Boolean(mando.hecho)
       if (!fantasma) {
+        const plaza = Number.isInteger(mando.plaza) && mando.plaza >= 0 && mando.plaza < 5 ? mando.plaza : 0
+        corredor.dataset.plaza = String(plaza)
+        corredor.dataset.pose = mando.frenadoPor ? 'frenado' : mando.alerta ? 'alerta' : 'carrera'
+        corredor.style.setProperty('--color-corredor', yo?.color || '#ffffff')
         corredor.style.left = (mando.carril + .5) * 100 / 3 + '%'
         vista.dataset.alerta = String(Boolean(mando.alerta))
         vista.setAttribute('aria-label', `Tu corredor en el carril ${mando.carril + 1}${mando.alerta ? '. ¡Salta!' : ''}`)

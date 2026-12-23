@@ -75,17 +75,72 @@ function envolventeCosta(circuito) {
   return { ...centro, radio }
 }
 
+function fundirCostaBaja(terreno, colores, costa) {
+  const posiciones = Array.from(terreno.attributes.position.array)
+  const indices = Array.from(terreno.index.array)
+  const faceta = new THREE.IcosahedronGeometry(1, 0)
+  const barco = new THREE.BoxGeometry(1, 1, 1)
+  const punto = new THREE.Vector3()
+  const color = new THREE.Color()
+
+  // El horizonte comparte el dibujo del terreno. Convertimos de mundo al plano local.
+  function pieza(geometria, angulo, distancia, alto, escala, tono) {
+    const giro = -angulo
+    const x = costa.x + Math.cos(angulo) * distancia
+    const z = costa.y + Math.sin(angulo) * distancia
+    const vertices = geometria.attributes.position
+    const inicio = posiciones.length / 3
+    color.set(tono)
+    for (let i = 0; i < vertices.count; i++) {
+      punto.fromBufferAttribute(vertices, i)
+      const localX = punto.x * escala[0]
+      const localZ = punto.z * escala[2]
+      posiciones.push(x + localX * Math.cos(giro) + localZ * Math.sin(giro) - 440,
+        300 - (z - localX * Math.sin(giro) + localZ * Math.cos(giro)), alto + punto.y * escala[1])
+      colores.push(color.r, color.g, color.b)
+    }
+    const caras = geometria.index
+    const total = caras?.count ?? vertices.count
+    for (let i = 0; i < total; i++) indices.push(inicio + (caras ? caras.getX(i) : i))
+  }
+
+  const vela = new THREE.BufferGeometry()
+  vela.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 21, 0, 9, 0, 0], 3))
+  for (let i = 0; i < 10; i++) {
+    const angulo = (i + .5) * 2 * Math.PI / 10
+    pieza(faceta, angulo, costa.radio + 340 + (i % 3) * 42, -8,
+      [83 + (i % 3) * 13, 30 + (i % 4) * 9, 67], i % 2 ? '#589187' : '#3f7a8b')
+    const distanciaNube = costa.radio + 310 + (i % 3) * 39
+    const alturaNube = 93 + (i % 3) * 13
+    pieza(faceta, angulo - .038, distanciaNube, alturaNube, [42, 11, 21], '#eef6ff')
+    pieza(faceta, angulo + .026, distanciaNube, alturaNube + 6, [42, 16, 21], '#fffdf4')
+    if (i % 2 === 0) {
+      pieza(barco, angulo + .041, costa.radio + 234 + i * 6, 0, [18, 3, 7], '#d99b69')
+      pieza(vela, angulo + .041, costa.radio + 234 + i * 6, 1.6, [1, 1, 1], '#fff0bd')
+    }
+  }
+  faceta.dispose()
+  barco.dispose()
+  vela.dispose()
+  terreno.dispose()
+  const geometria = new THREE.BufferGeometry()
+  geometria.setAttribute('position', new THREE.Float32BufferAttribute(posiciones, 3))
+  geometria.setAttribute('color', new THREE.Float32BufferAttribute(colores, 3))
+  geometria.setIndex(indices)
+  return geometria
+}
+
 function crearTerreno(escena, circuito, posicion, arteTv) {
   const curva = circuito.tramos.slice(0, 3).reduce((a, b) => Math.abs(a.curva) >= Math.abs(b.curva) ? a : b)
   const centro = posicion(circuito, curva.inicio + curva.largo / 2, 0)
   const ladoMar = curva.curva >= 0 ? 1 : -1
-  const geometria = new THREE.PlaneGeometry(1800, 1400, 72, 56)
+  const geometria = new THREE.PlaneGeometry(1800, 1400, arteTv ? 72 : 60, arteTv ? 56 : 46)
   const posiciones = geometria.attributes.position
   const colores = []
   const color = new THREE.Color()
   const arena = new THREE.Color('#f3d9a1'), mar = new THREE.Color('#146080'), roca = new THREE.Color('#927f73')
   const mezcla = new THREE.Color(), espuma = new THREE.Color('#80dce0')
-  const costa = arteTv ? envolventeCosta(circuito) : null
+  const costa = envolventeCosta(circuito)
   for (let i = 0; i < posiciones.count; i++) {
     const x = posiciones.getX(i) + 440
     const y = 300 - posiciones.getY(i)
@@ -110,25 +165,25 @@ function crearTerreno(escena, circuito, posicion, arteTv) {
       altura += risco * (24 + ondas * 26)
       color.set(tono).lerp(roca, risco)
     } else color.set(tono)
-    if (costa) {
-      // Solo se abre el mar fuera del perímetro y lejos de cualquier carril.
-      const fondo = Math.hypot(x - costa.x, y - costa.y) - costa.radio
-      const aguaLejana = Math.min(1, Math.max(0, (fondo - 35) / 140), Math.max(0, (distancia - 95) / 95))
-      if (aguaLejana > 0) {
-        altura = altura * (1 - aguaLejana) + (-5 + ondas * .5) * aguaLejana
-        mezcla.copy(mar).lerp(espuma, .14 + ondas * .26)
-        color.lerp(mezcla, aguaLejana)
-      }
+    // La TV y el móvil comparten la paleta de mar fuera del perímetro jugable.
+    const fondo = Math.hypot(x - costa.x, y - costa.y) - costa.radio
+    const aguaLejana = Math.min(1, Math.max(0, (fondo - 35) / 140), Math.max(0, (distancia - 95) / 95))
+    if (aguaLejana > 0) {
+      altura = altura * (1 - aguaLejana) + (-5 + ondas * .5) * aguaLejana
+      mezcla.copy(mar).lerp(espuma, .14 + ondas * .26)
+      color.lerp(mezcla, aguaLejana)
     }
     posiciones.setZ(i, altura)
     colores.push(color.r, color.g, color.b)
   }
-  geometria.setAttribute('color', new THREE.Float32BufferAttribute(colores, 3))
-  geometria.computeVertexNormals()
+  if (arteTv) {
+    geometria.setAttribute('color', new THREE.Float32BufferAttribute(colores, 3))
+    geometria.computeVertexNormals()
+  }
   const opciones = { vertexColors: true, side: THREE.DoubleSide }
   if (!escena.basico) opciones.flatShading = true
   const material = new (escena.basico ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial)(opciones)
-  const terreno = new THREE.Mesh(geometria, material)
+  const terreno = new THREE.Mesh(arteTv ? geometria : fundirCostaBaja(geometria, colores, costa), material)
   terreno.name = 'terreno-festival'
   terreno.rotation.x = -Math.PI / 2
   terreno.position.set(440, 0, 300)

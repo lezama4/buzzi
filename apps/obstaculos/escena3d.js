@@ -6,7 +6,6 @@ import {
 
 const DURACION_SALTO = 1.0
 const CELEBRACION_MS = 1500
-const MUESTRAS_PROPIO = [-.45, 0, .45]
 const ETIQUETAS = { carrera: 'CARRERA', supervivencia: 'SUPERVIVENCIA', equipos: 'EQUIPOS', final: 'FINAL' }
 const COLOR_PLATAFORMA = { firme: '#4f86b8', aviso: '#e8962c', caida: '#8a3a4c' }
 
@@ -326,6 +325,38 @@ function crearCielo() {
   return cielo
 }
 
+// Proyecta el volumen visible, recortando sus aristas en el plano cercano.
+function cajaEnPantalla(caja, camara, frustum) {
+  if (caja.isEmpty() || !frustum.intersectsBox(caja)) return null
+  const puntos = []
+  for (const x of [caja.min.x, caja.max.x]) for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z]) {
+    puntos.push(new THREE.Vector3(x, y, z).applyMatrix4(camara.matrixWorldInverse))
+  }
+  const limite = -camara.near - .00001
+  const visibles = puntos.filter(punto => punto.z <= limite)
+  for (const [a, b] of [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3],
+    [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]]) {
+    const primero = puntos[a], segundo = puntos[b]
+    if ((primero.z <= limite) === (segundo.z <= limite)) continue
+    const fraccion = (limite - primero.z) / (segundo.z - primero.z)
+    visibles.push(primero.clone().lerp(segundo, fraccion))
+  }
+  if (!visibles.length) return null
+  const proyeccion = visibles.map(punto => punto.clone().applyMatrix4(camara.projectionMatrix))
+  const caja2d = {
+    izquierda: Math.max(-1, Math.min(...proyeccion.map(punto => punto.x))),
+    derecha: Math.min(1, Math.max(...proyeccion.map(punto => punto.x))),
+    abajo: Math.max(-1, Math.min(...proyeccion.map(punto => punto.y))),
+    arriba: Math.min(1, Math.max(...proyeccion.map(punto => punto.y))),
+  }
+  return caja2d.izquierda < caja2d.derecha && caja2d.abajo < caja2d.arriba ? caja2d : null
+}
+
+function seSolapan(a, b) {
+  return a && b && a.izquierda < b.derecha && b.izquierda < a.derecha &&
+    a.abajo < b.arriba && b.abajo < a.arriba
+}
+
 export default function montar3d(contenedor, _api, calidad, alPerder) {
   const distribucion = document.createElement('div')
   distribucion.className = 'obstaculos-3d-layout'
@@ -359,9 +390,8 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
   const tamanoLogico = new THREE.Vector2()
   const renderizar = escena.renderer.render.bind(escena.renderer)
   let horaActual = 0
-  const rayoPropio = new THREE.Raycaster()
-  const origenPropio = new THREE.Vector3()
-  const direccionPropia = new THREE.Vector3()
+  const frustum = new THREE.Frustum()
+  const matrizVista = new THREE.Matrix4()
   escena.renderer.autoClear = false
   escena.renderer.render = mundo => {
     if (!estado || document.hidden) return
@@ -373,6 +403,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
     escena.renderer.clear()
     escena.renderer.setScissorTest(true)
     escena.scene.updateMatrixWorld(true)
+    const cajas = new Map([...munecos].map(([id, figura]) => [id, new THREE.Box3().setFromObject(figura.userData.blando)]))
     let dibujadas = 0
     for (const [id, celda] of celdas) {
       const corredor = estado.corredores.find(c => c.id === id)
@@ -402,21 +433,18 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
             !otro?.fantasma && (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || Math.floor(horaActual / 1000 * 6) % 2 === 0)
         }
       }
-      // La ocultación temporal afecta solo a una cámara y solo a rivales que tapan al propio.
+      // Solo un rezagado cuya proyección se superpone puede tapar la vista propia.
       const ocultados = []
-      const figuraVista = munecos.get(id)
-      if (figuraVista) {
-        for (const [otroId, rival] of munecos) {
-          if (otroId === id || !rival.visible) continue
-          const tapa = MUESTRAS_PROPIO.some(altura => {
-            origenPropio.set(0, altura, 0)
-            figuraVista.userData.blando.localToWorld(origenPropio)
-            direccionPropia.copy(origenPropio).sub(celda.camara.position)
-            rayoPropio.far = Math.max(0, direccionPropia.length() - .02)
-            rayoPropio.set(celda.camara.position, direccionPropia.normalize())
-            return rayoPropio.intersectObjects([rival.userData.cuerpo, rival.userData.casco], false).length > 0
-          })
-          if (tapa) { rival.visible = false; ocultados.push(rival) }
+      matrizVista.multiplyMatrices(celda.camara.projectionMatrix, celda.camara.matrixWorldInverse)
+      frustum.setFromProjectionMatrix(matrizVista)
+      const cajaPropia = cajaEnPantalla(cajas.get(id), celda.camara, frustum)
+      if (cajaPropia) for (const [otroId, rival] of munecos) {
+        const posicionRival = interpolador.leer(otroId, horaActual)
+        if (otroId === id || !rival.visible || !posicionRival || posicionRival.distancia > actual.distancia) continue
+        const cajaRival = cajaEnPantalla(cajas.get(otroId), celda.camara, frustum)
+        if (seSolapan(cajaPropia, cajaRival)) {
+          rival.visible = false
+          ocultados.push(rival)
         }
       }
       escena.renderer.setViewport(x, tamanoLogico.y - y - alto, ancho, alto)

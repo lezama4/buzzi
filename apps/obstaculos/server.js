@@ -309,6 +309,7 @@ export default class Obstaculos extends JuegoBase {
       confirmacion: this.ctx.ahora() < corredor.confirmacionHasta ? corredor.confirmacion : '',
       hecho: this.ctx.ahora() - corredor.ultimaTrampa < ESPERA_FANTASMA_MS } }
     return { fase: FASE.JUGANDO, mando: { modo: corredor.jugador.control === 'sencillo' ? MANDO.PULSADOR : MANDO.CRUCETA,
+      plaza: this.jugadores.indexOf(corredor),
       carril: corredor.carril, distancia: corredor.distancia, control: corredor.jugador.control, alerta: this.alerta(corredor),
       frenadoPor: this.jugadores.find(j => j.jugador.id === this.trampasActivas.find(trampa =>
         trampa.victimaId === id && this.motor.transcurrido < trampa.hasta)?.autorId)?.jugador.nombre ?? null,

@@ -252,3 +252,6 @@
 .app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-equipo { font-size: 3.2vh; }
 .app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-mensaje { font-size: 3.2vh; }
 .app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-directo { font-size: 2.8vh; }
+/* Los dos rótulos pequeños (estadio y calidad) no se leían desde el sofá. */
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] :is(.penal-prototipo, .penal-calidad) { font-size: 2.6vh; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-prototipo { display: none; }
