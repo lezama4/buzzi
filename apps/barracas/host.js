@@ -444,10 +444,11 @@ export function montar(contenedor, api) {
   const hay3d = typeof window !== 'undefined' && typeof localStorage !== 'undefined'
   let calidad = hay3d ? leerCalidad() : '2d'
   let motor = null
-  let modulo3d
   let fallo = false
   let ultimoEstado
   let generacion = 0
+  let ajuste
+  let manual = false
   const botonCalidad = hay3d ? boton('', () => cambiarCalidad(CALIDADES[(CALIDADES.indexOf(calidad) + 1) % CALIDADES.length])) : null
   if (botonCalidad) botonCalidad.className = 'barracas-boton barracas-calidad'
   cabecera.append(titulo, rotulo, ...(botonCalidad ? [botonCalidad] : []))
@@ -477,17 +478,36 @@ export function montar(contenedor, api) {
     fallo = false
     if (calidad !== '2d') {
       try {
-        modulo3d ??= await import('./escena3d.js')
+        const [modulo, comun] = await Promise.all([
+          import('./escena3d.js'), import('/core/cliente/comun/carreras-vista.js'),
+        ])
         if (mia !== generacion) return
-        motor = modulo3d.crearMotor(plato, calidad, () => { fallo = true; motor?.destruir(); motor = null; remontar() })
+        if (!manual && !contenedor.classList.contains('barracas-demo')) {
+          ajuste ??= comun.crearAjusteCalidad(plato, calidad, siguiente => {
+            calidad = siguiente
+            arrancar3d()
+          })
+        }
+        motor = modulo.crearMotor(plato, calidad, () => {
+          if (mia !== generacion) return
+          ajuste?.detener()
+          fallo = true
+          motor?.destruir()
+          motor = null
+          remontar()
+        }, ajuste?.alPintar)
       } catch {
+        if (mia !== generacion) return
         motor = null
       }
       fallo = !motor
+      if (fallo) ajuste?.detener()
     }
     remontar()
   }
   function cambiarCalidad(nueva) {
+    manual = true
+    ajuste?.detener()
     calidad = nueva
     try { localStorage.setItem(CLAVE_CALIDAD, nueva) } catch { /* sin almacenamiento: no se recuerda */ }
     arrancar3d()
@@ -506,6 +526,7 @@ export function montar(contenedor, api) {
     actualizar(estado) {
       if (!estado) return
       ultimoEstado = estado
+      ajuste?.actualizar(estado)
       audio.actualizar(estado)
       rotulo.className = 'barracas-rotulo' + (estado.etapa === 'camellos' ? ' barracas-rotulo-camellos' : '')
       rotulo.textContent = ROTULOS[estado.etapa] ?? estado.nombreAtraccion +
@@ -542,6 +563,7 @@ export function montar(contenedor, api) {
     },
     desmontar() {
       generacion++
+      ajuste?.detener()
       if (hay3d) window.removeEventListener('keydown', teclaCalidad)
       motor?.destruir()
       motor = null

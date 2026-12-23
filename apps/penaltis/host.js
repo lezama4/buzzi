@@ -275,6 +275,9 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   contenedor.replaceChildren(escena)
   // --- vista 3D (opcional): si algo falla se vuelve a la vista 2D sin tocar la partida ---
   let vista3d = null
+  let version = 0
+  let ajuste
+  let manual = false
   let calidad = calidadGuardada()
   let ultimoEstado = null
   let desmontado = false
@@ -306,19 +309,39 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   }
 
   async function activar3d() {
+    const actual = ++version
     quitar3d()
     if (selector) selector.value = calidad
     if (calidad === '2d' || !selector) return
     try {
-      const { crearEscena3d } = await import('/apps/penaltis/escena3d.js')
-      if (desmontado || calidad === '2d') return
-      vista3d = crearEscena3d(campo, calidad, { alFallar: () => { calidad = '2d'; activar3d() } })
+      const [{ crearEscena3d }, comun] = await Promise.all([
+        import('/apps/penaltis/escena3d.js'), import('/core/cliente/comun/carreras-vista.js'),
+      ])
+      if (desmontado || actual !== version) return
+      if (!manual) {
+        ajuste ??= comun.crearAjusteCalidad(campo, calidad, siguiente => {
+          calidad = siguiente
+          activar3d()
+        })
+        ajuste.actualizar(ultimoEstado)
+      }
+      vista3d = crearEscena3d(campo, calidad, {
+        alPintar: ajuste?.alPintar,
+        alFallar() {
+          if (desmontado || actual !== version) return
+          ajuste?.detener()
+          calidad = '2d'
+          activar3d()
+        },
+      })
       rotulo = nodo('div', 'penal-rotulo')
       chips = nodo('div', 'penal-chips')
       campo.append(rotulo, chips)
       escena.dataset.vista = '3d'
       if (ultimoEstado) refrescar3d(ultimoEstado)
     } catch (error) {
+      if (desmontado || actual !== version) return
+      ajuste?.detener()
       console.warn('Penaltis: sin 3D, se usa la vista 2D.', error)
       quitar3d()
       calidad = '2d'
@@ -351,6 +374,8 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   }
 
   selector?.addEventListener('change', () => {
+    manual = true
+    ajuste?.detener()
     calidad = selector.value
     try { globalThis.localStorage?.setItem(CLAVE_CALIDAD, calidad) } catch { /* sin almacenamiento: no pasa nada */ }
     activar3d()
@@ -365,6 +390,7 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
     actualizar(estado) {
       if (!estado) return
       ultimoEstado = estado
+      ajuste?.actualizar(estado)
       audio?.actualizar(estado)
       if (estado.clasificacion?.length) {
         if (!liguilla) {
@@ -439,6 +465,7 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
     },
     desmontar() {
       desmontado = true
+      ajuste?.detener()
       quitar3d()
       if (sondeo !== null) clearInterval(sondeo)
       audio?.desmontar()

@@ -410,10 +410,13 @@ function soltarInstancias(grupo) {
 function crearVistaPuerto(escena, calidad, movil = false) {
   const taller = tallerPuerto(escena, movil)
   let cielo, proporcion
+  const cielosTv = new Map()
   escena.scene.fog = new THREE.Fog('#b9e8ef', movil ? 19 : 30, movil ? 42 : 76)
   const tramos = new Map()
   const visibles = []
   const objetos = new Map()
+  const usados = new Map()
+  let primerTramoVisible = null
   const sombra = taller.construir(p => {
     p('redondo', '#20263e', 0, .057, 0, 1.63, .024, 1.04)
     for (const lado of [-1,1]) {
@@ -461,9 +464,22 @@ function crearVistaPuerto(escena, calidad, movil = false) {
     preparar(estado, id, actual, figuras, tiempo, quieto, aspecto) {
       // La imagen de cielo es común a regiones del mismo formato, el sol permanece circular.
       if (!cielo || Math.abs(proporcion - aspecto) > .05) {
-        cielo?.dispose()
+        if (movil) {
+          cielo?.dispose()
+          cielo = cieloDelPuerto(aspecto)
+        } else {
+          // Las cámaras estrechas y anchas alternan en un mismo cuadro: conservar ambas texturas.
+          cielo = cielosTv.get(aspecto)
+          if (cielo) cielosTv.delete(aspecto)
+          else cielo = cieloDelPuerto(aspecto)
+          cielosTv.set(aspecto, cielo)
+          if (cielosTv.size > 6) {
+            const antigua = cielosTv.keys().next().value
+            cielosTv.get(antigua).dispose()
+            cielosTv.delete(antigua)
+          }
+        }
         proporcion = aspecto
-        cielo = cieloDelPuerto(aspecto)
         escena.scene.background = cielo
       }
       // La cámara personal nunca queda detrás de un rival coincidente o de un tren pasado.
@@ -474,25 +490,28 @@ function crearVistaPuerto(escena, calidad, movil = false) {
       meta.visible = estado.modo === 'meta' && estado.pista.meta - d < 72
       // Cada cámara coloca solo su vecindario: una persona puede ir varias zonas por detrás.
       const numero = Math.floor((d-8) / 24)
-      for (const tramo of visibles) tramo.visible = false
-      visibles.length = 0
-      for (let i = 0; i < (movil ? 3 : 4); i++) {
-        const indice = numero + i
-        const sector = (indice + 25) % 25
-        if (!tramos.has(sector)) {
-          const tramo = tramoPuerto(taller, sector, calidad !== 'baja')
-          tramo.name = 'muelle'
-          tramos.set(sector, tramo)
-          escena.scene.add(tramo)
+      if (movil || primerTramoVisible !== numero) {
+        primerTramoVisible = numero
+        for (const tramo of visibles) tramo.visible = false
+        visibles.length = 0
+        for (let i = 0; i < (movil ? 3 : 4); i++) {
+          const indice = numero + i
+          const sector = (indice + 25) % 25
+          if (!tramos.has(sector)) {
+            const tramo = tramoPuerto(taller, sector, calidad !== 'baja')
+            tramo.name = 'muelle'
+            tramos.set(sector, tramo)
+            escena.scene.add(tramo)
+          }
+          const tramo = tramos.get(sector)
+          tramo.position.z = -24 * indice
+          tramo.visible = true
+          visibles.push(tramo)
         }
-        const tramo = tramos.get(sector)
-        tramo.position.z = -24 * indice
-        tramo.visible = true
-        visibles.push(tramo)
       }
       for (const lista of objetos.values()) for (const m of lista) m.visible = false
       peligro.visible = false
-      const usados = new Map()
+      usados.clear()
       for (const lote of [estado.pista.obstaculos, estado.pista.monedas]) {
         for (const o of lote) {
           const delta = o.distancia - d
@@ -515,7 +534,9 @@ function crearVistaPuerto(escena, calidad, movil = false) {
       }
     },
     liberar() {
-      cielo?.dispose()
+      if (movil) cielo?.dispose()
+      else for (const textura of cielosTv.values()) textura.dispose()
+      cielosTv.clear()
       taller.liberar()
       soltarInstancias(escena.scene)
     },
@@ -540,7 +561,7 @@ function calcularRegion(lienzo, ancho, alto, rect) {
 }
 
 // La escena es única; cada región sigue al corredor que le corresponde.
-function crearMundo(contenedor, calidad, alPerder, movil = false) {
+function crearMundo(contenedor, calidad, alPerder, movil = false, alPintar) {
   const escena = crearEscena(contenedor, calidad, { fov: 62, fondo: '#243a5c', alPerder })
   escena.scene.fog = new THREE.Fog('#243a5c', 60, 150)
   const renderer = escena.renderer
@@ -646,6 +667,7 @@ function crearMundo(contenedor, calidad, alPerder, movil = false) {
       desdeFps = ahoraActual
       contador = 0
     }
+    if (!movil && dibujados.length > 0) alPintar?.(ahoraActual, escena.canvas)
   }
 
   escena.alCuadro((dt, ahora) => {
@@ -750,7 +772,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
   cuadricula.className = 'carriles-multicuadricula'
   raiz.append(cabecera, cuadricula)
   contenedor.append(raiz)
-  const mundo = crearMundo(raiz, calidad, alPerder)
+  const mundo = crearMundo(raiz, calidad, alPerder, false, _api?.alPintar)
   let clave = ''
   let celdas = []
   let lista

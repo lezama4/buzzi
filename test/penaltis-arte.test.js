@@ -78,3 +78,55 @@ test('la grada reacciona por sectores y conserva la pose quieta', () => {
   animar(0, 3700, true)
   assert.deepEqual(altura(), base)
 })
+
+test('la grada conserva cada instancia visible y se recupera al ensanchar el campo', async () => {
+  const T = await import('../core/cliente/vendor/three/three.module.js')
+  const gradas = vista.crearGradas(vista.CALIDADES.media)
+  const originales = []
+  gradas.grupo.traverse(o => {
+    if (!o.isInstancedMesh) return
+    const matriz = new T.Matrix4()
+    const tono = new T.Color()
+    const piezas = []
+    o.geometry.computeBoundingSphere()
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, matriz)
+      o.getColorAt(i, tono)
+      piezas.push({ limite: o.geometry.boundingSphere.clone().applyMatrix4(matriz), matriz: matriz.clone(), tono: tono.clone() })
+    }
+    originales.push({ o, piezas })
+  })
+  const camara = new T.PerspectiveCamera(27.5, 1, .5, 220)
+  camara.position.set(1.65, 1.44, 20.85)
+  camara.lookAt(-1.05, 1.93, 0)
+  camara.updateMatrixWorld()
+  const cantidades = []
+  for (const aspecto of [3.4, 1.6, 3.4]) {
+    camara.aspect = aspecto
+    camara.updateProjectionMatrix()
+    gradas.encuadrar(camara)
+    const frustum = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse))
+    const matriz = new T.Matrix4()
+    const color = new T.Color()
+    let total = 0
+    for (const { o, piezas } of originales) {
+      total += o.count
+      let i = 0
+      for (const pieza of piezas) {
+        if (i < o.count) {
+          o.getMatrixAt(i, matriz)
+          if (matriz.equals(pieza.matriz)) {
+            o.getColorAt(i++, color)
+            assert.ok(color.equals(pieza.tono))
+            continue
+          }
+        }
+        assert.equal(frustum.intersectsSphere(pieza.limite), false)
+      }
+      assert.equal(i, o.count)
+    }
+    cantidades.push(total)
+  }
+  assert.ok(cantidades[0] > cantidades[1])
+  assert.equal(cantidades[0], cantidades[2])
+})

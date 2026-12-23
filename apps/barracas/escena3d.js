@@ -25,16 +25,21 @@ function caja(w, h, d, material, x = 0, y = 0, z = 0) {
   return pieza
 }
 
-// Libera geometrías, materiales y texturas de una escena.
+// Una misma escena comparte recursos entre jugadores; cada uno se libera una sola vez.
 function liberar(escena) {
+  const geometrias = new Set(), materiales = new Set(), texturas = new Set()
   escena.traverse(objeto => {
-    objeto.geometry?.dispose()
-    for (const material of [].concat(objeto.material ?? [])) {
-      material.map?.dispose()
-      material.dispose()
+    if (objeto.geometry) geometrias.add(objeto.geometry)
+    const lista = Array.isArray(objeto.material) ? objeto.material : objeto.material ? [objeto.material] : []
+    for (const material of lista) {
+      materiales.add(material)
+      if (material.map) texturas.add(material.map)
     }
     objeto.dispose?.()
   })
+  for (const textura of texturas) textura.dispose()
+  for (const material of materiales) material.dispose()
+  for (const geometria of geometrias) geometria.dispose()
 }
 
 // Hilera de bombillas de colores que parpadean suave (una sola malla instanciada).
@@ -114,8 +119,9 @@ const repartir = n => (Math.sin(n * 12.9898) * 43758.5453) % 1 * .5 + .5
 function suavizar(dt, velocidad = 3) { return 1 - Math.exp(-dt * velocidad) }
 
 // Una geometría por lote estático. El movimiento de la carrera sigue fuera del lote.
-function loteFeria(padre, geometria, piezas, luz = false) {
-  const conjunto = new THREE.InstancedMesh(geometria, luz ? basico('#ffffff') : lambert('#ffffff'), piezas.length)
+function loteFeria(padre, geometria, piezas, luz = false, materialCompartido = null) {
+  const material = materialCompartido ?? (luz ? basico('#ffffff') : lambert('#ffffff'))
+  const conjunto = new THREE.InstancedMesh(geometria, material, piezas.length)
   const forma = new THREE.Object3D()
   const color = new THREE.Color()
   piezas.forEach(([tono,x,y,z,w,h,d,giro = 0], i) => {
@@ -473,7 +479,26 @@ function crearDardos(motor, huecos, estado) {
   const tonos = new Map()
 
   const globos = new Map()
+  const lotesCuerdas = []
+  const actualizarCuerdas = lote => {
+    let cantidad = 0
+    for (const globo of lote.globos) {
+      if (!globo.hiloVisible) continue
+      const y = -globo.y - globo.radio * 1.15
+      lote.posiciones.setXYZ(cantidad++, globo.x, y, .08)
+      lote.posiciones.setXYZ(cantidad++, globo.x, y - .24, .08)
+    }
+    lote.geometria.setDrawRange(0, cantidad)
+    lote.posiciones.needsUpdate = true
+    lote.sucio = false
+  }
   const construirGlobos = (grupo, jugadorId) => {
+    const geometria = new THREE.BufferGeometry()
+    const posiciones = new THREE.BufferAttribute(new Float32Array(disp.globos.length * 6), 3)
+    posiciones.setUsage(THREE.DynamicDrawUsage)
+    geometria.setAttribute('position', posiciones)
+    const lote = { geometria, posiciones, globos: [], sucio: true }
+    lotesCuerdas.push(lote)
     for (const g of disp.globos) {
       if (!tonos.has(g.puntos)) tonos.set(g.puntos, new THREE.MeshPhongMaterial({
         color: ['#ff577d','#59cdff','#ffbf22'][g.puntos/10-1], shininess: 42, specular: '#a29bb4',
@@ -487,11 +512,15 @@ function crearDardos(motor, huecos, estado) {
       const factor = frente * cuerpo.scale.z / (distanciaCamara - cuerpo.position.z)
       cifra.position.set(-g.x * factor / cuerpo.scale.x, g.y * factor / cuerpo.scale.y, frente)
       cuerpo.add(cifra)
-      const cuerda = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(g.x, -g.y - g.radio * 1.15, .08), new THREE.Vector3(g.x, -g.y - g.radio * 1.15 - .24, .08)]), hilo)
-      grupo.add(cuerpo, cuerda)
-      globos.set(jugadorId + g.id, { cuerpo, cuerda, radio: g.radio, estallaA: 0, roto: false })
+      grupo.add(cuerpo)
+      const globo = { cuerpo, x: g.x, y: g.y, radio: g.radio, hiloVisible: true, lote, estallaA: 0, roto: false }
+      lote.globos.push(globo)
+      globos.set(jugadorId + g.id, globo)
     }
+    actualizarCuerdas(lote)
+    const cuerdas = new THREE.LineSegments(geometria, hilo)
+    cuerdas.name = 'cuerdas-globos'
+    grupo.add(cuerdas)
   }
 
   estado.jugadores.forEach((jugador, i) => {
@@ -552,7 +581,10 @@ function crearDardos(motor, huecos, estado) {
           if (primera) {
             dardo.position.copy(destino)
             dardo.lookAt(destino.x, destino.y, -1)
-          } else t.vuelos.push({ dardo, destino, desde: ahora })
+          } else {
+            const origen = new THREE.Vector3(destino.x * .6, -1.9, 2.5)
+            t.vuelos.push({ dardo, destino, origen, desde: ahora })
+          }
           escena.add(dardo)
           t.dardos.push(dardo)
         }
@@ -570,25 +602,29 @@ function crearDardos(motor, huecos, estado) {
       ahora = t
       if (!motor.quieto) for (const hilera of luces) hilera.tick(t)
       for (const tab of tableros.values()) {
+        let pendientes = 0
         for (const v of tab.vuelos) {
           const u = Math.min(1, (t - v.desde) / DURACION)
           const e = 1 - (1 - u) * (1 - u)
-          const origen = new THREE.Vector3(v.destino.x * .6, -1.9, 2.5)
-          v.dardo.position.lerpVectors(origen, v.destino, e)
+          v.dardo.position.lerpVectors(v.origen, v.destino, e)
           v.dardo.position.y += Math.sin(Math.PI * e) * .3
           v.dardo.lookAt(v.destino)
           v.listo = u >= 1
           if (v.listo) v.dardo.position.copy(v.destino)
+          else tab.vuelos[pendientes++] = v
         }
-        tab.vuelos = tab.vuelos.filter(v => !v.listo)
+        tab.vuelos.length = pendientes
       }
       for (const g of globos.values()) {
         if (!g.roto) continue
         const fase = g.estallaA < 0 ? 2 : (t - g.estallaA) / .12
         if (fase < 0) continue
-        g.cuerpo.visible = g.cuerda.visible = fase < 1 && fase >= 0
+        const visible = fase < 1 && fase >= 0
+        g.cuerpo.visible = visible
+        if (g.hiloVisible !== visible) { g.hiloVisible = visible; g.lote.sucio = true }
         if (fase < 1) g.cuerpo.scale.set(1 + fase * .45, 1.15 + fase * .45, .7).multiplyScalar(g.radio)
       }
+      for (const lote of lotesCuerdas) if (lote.sucio) actualizarCuerdas(lote)
     },
   }
 }
@@ -617,7 +653,7 @@ function dromedarioCarrera(color, moldes) {
       [oscuro,.582,1.149,z*.152,.035,.046,.023],
       [oscuro,.796,1.065,z*.074,.029,.017,.024])
   }
-  loteFeria(grupo, moldes.esfera, volumenes)
+  loteFeria(grupo, moldes.esfera, volumenes, false, moldes.material)
   loteFeria(grupo, moldes.cubo, [
     [oscuro,-.49,.549,0,.05,.32,.045,-.38],
     [color,-.12,.618,0,.56,.331,.503],
@@ -626,11 +662,11 @@ function dromedarioCarrera(color, moldes) {
     [color,.36,.867,0,.249,.075,.27,-.37],
     [oscuro,.728,1,.112,.13,.018,.024,.125],
     [DORADO,-.05,.06,0,.87,.067,.16],
-  ])
+  ], false, moldes.material)
   const piernas = [[.19,.10],[.19,-.10],[-.31,.10],[-.31,-.10]].map(([x,z]) => {
     const pivote = new THREE.Group()
     pivote.position.set(x,.48,z)
-    loteFeria(pivote, moldes.cubo, [[piel,0,-.18,0,.093,.37,.09],[oscuro,.025,-.36,0,.16,.085,.131]])
+    loteFeria(pivote, moldes.cubo, [[piel,0,-.18,0,.093,.37,.09],[oscuro,.025,-.36,0,.16,.085,.131]], false, moldes.material)
     grupo.add(pivote)
     return pivote
   })
@@ -671,7 +707,7 @@ function crearCamellos(motor, calles, estado, zona) {
     caja(1, .012, .012, vetaOscura, 0, .085, .216),
   ]
   mostrador.add(baseMostrador, frenteMostrador, ...vetas)
-  const moldes = { esfera: new THREE.SphereGeometry(1, 9, 6), cubo: new THREE.BoxGeometry() }
+  const moldes = { esfera: new THREE.SphereGeometry(1, 9, 6), cubo: new THREE.BoxGeometry(), material: lambert('#ffffff') }
   const colores = estado.jugadores.map((j, i) => calles.get(j.id)?.color || COLORES_JUGADOR[i%5])
   const bolas = estado.jugadores.map((_, i) => {
     const bola = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 6), lambert(colores[i]))
@@ -809,7 +845,7 @@ function crearCamellos(motor, calles, estado, zona) {
 }
 
 // ───────────── Motor: lienzo único, calidad y bucle ─────────────
-export function crearMotor(plato, calidad, alFallar) {
+export function crearMotor(plato, calidad, alFallar, alPintar) {
   const ajustes = AJUSTES[calidad]
   let renderer
   try {
@@ -829,11 +865,12 @@ export function crearMotor(plato, calidad, alFallar) {
   const observador = new ResizeObserver(ajustar)
   observador.observe(plato)
   let destruido = false
-  lienzo.addEventListener('webglcontextlost', evento => {
+  const contextoPerdido = evento => {
     evento.preventDefault()
     // Al destruir el motor nosotros forzamos la pérdida: eso no es un fallo.
     if (!destruido) alFallar?.()
-  })
+  }
+  lienzo.addEventListener('webglcontextlost', contextoPerdido)
 
   let vistas = []
   let escenas = []
@@ -841,6 +878,7 @@ export function crearMotor(plato, calidad, alFallar) {
   let ultimo = performance.now()
   let marco
   let cuadros = 0
+  const tamanoLogico = new THREE.Vector2()
   const reducir = window.matchMedia?.('(prefers-reduced-motion: reduce)')
   const motor = {
     plato, ajustes, zonaCamellos: null,
@@ -868,9 +906,11 @@ export function crearMotor(plato, calidad, alFallar) {
       return vista
     },
     destruir() {
+      if (destruido) return
       destruido = true
       cancelAnimationFrame(marco)
       observador.disconnect()
+      lienzo.removeEventListener('webglcontextlost', contextoPerdido)
       motor.limpiar()
       renderer.dispose()
       renderer.forceContextLoss()
@@ -879,7 +919,7 @@ export function crearMotor(plato, calidad, alFallar) {
   }
 
   function bucle(ahora) {
-    marco = requestAnimationFrame(bucle)
+    if (destruido) return
     const dt = Math.min(.1, (ahora - ultimo) / 1000)
     ultimo = ahora
     reloj += dt
@@ -889,7 +929,7 @@ export function crearMotor(plato, calidad, alFallar) {
     renderer.setScissorTest(false)
     renderer.clear()
     renderer.setScissorTest(true)
-    let tickDardos = false
+    let dibujadas = 0
     for (const v of vistas) {
       const r = v.el?.getBoundingClientRect()
       if (!r || r.width < 2 || r.height < 2) continue
@@ -899,7 +939,7 @@ export function crearMotor(plato, calidad, alFallar) {
       let h = Math.min(r.height, cr.height - y)
       if (w < 2 || h < 2) continue
       if (v.esCamellos) {
-        const tamano = renderer.getSize(new THREE.Vector2())
+        const tamano = renderer.getSize(tamanoLogico)
         const izq = (r.left - cr.left) * tamano.x / cr.width
         const arriba = (r.top - cr.top) * tamano.y / cr.height
         const ancho = r.width * tamano.x / cr.width
@@ -925,8 +965,11 @@ export function crearMotor(plato, calidad, alFallar) {
         v.tick(dt, reloj, r)
       }
       renderer.render(v.escena, v.camara)
+      dibujadas++
     }
     cuadros++
+    if (dibujadas > 0) alPintar?.(ahora, lienzo)
+    if (!destruido) marco = requestAnimationFrame(bucle)
   }
   marco = requestAnimationFrame(bucle)
   return motor
