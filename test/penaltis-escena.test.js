@@ -8,7 +8,7 @@ async function cargarVista() {
   const three = new URL('../core/cliente/vendor/three/three.module.js', import.meta.url).href
   const fuente = (await readFile(new URL('../apps/penaltis/escena3d.js', import.meta.url), 'utf8'))
     .replace("'/core/cliente/vendor/three/three.module.js'", `'${three}'`) +
-    '\nexport { crearMunieco, animarFiguras, CAMARA };'
+    '\nexport { crearMunieco, animarFiguras, CAMARA, realizar, encuadre };'
   return import('data:text/javascript;base64,' + Buffer.from(fuente).toString('base64'))
 }
 
@@ -121,4 +121,47 @@ test('la espera no usa la mira privada y el gesto de fallo se limpia al cambiar 
   }
   pose(1500, 0, { resultado: 'tiempo' })
   assert.equal(Math.abs(tirador.codoIzq.rotation.z), 0)
+})
+
+test('la realización cabe en los 2500 ms públicos y no repite un tiro inexistente o con movimiento reducido', async () => {
+  const { realizar } = await cargarVista()
+  const tiro = { resultado: 'gol', x: .22, y: .89 }
+  const plano = {}
+  assert.equal(realizar(0, null, false, 0, plano).nombre, 'duelo')
+  assert.equal(realizar(0, null, false, 780, plano).nombre, 'tirador')
+  for (const [t, nombre] of [[0, 'carrera'], [469, 'carrera'], [470, 'disparo'],
+    [1399, 'disparo'], [1400, 'porteria'], [1959, 'porteria'], [1960, 'reaccion'], [2499, 'reaccion']]) {
+    realizar(t, tiro, false, 5000, plano)
+    assert.equal(plano.nombre, nombre)
+    assert.equal(plano.repeticion, nombre === 'porteria')
+    const quieto = realizar(t, tiro, true, 5000, {})
+    assert.deepEqual(quieto, { nombre: 'quieto', ms: 3700, repeticion: false })
+  }
+  realizar(1500, tiro, false, 5000, plano)
+  assert.deepEqual(realizar(1500, { resultado: 'tiempo' }, false, 5000, plano),
+    { nombre: 'tirador', ms: 0, repeticion: false })
+})
+
+test('el travelling conserva el marco completo al chutar y al llegar, con parada central a pie firme', async () => {
+  const { realizar, encuadre, crearMunieco, animarFiguras } = await cargarVista()
+  const tirador = crearMunieco('#ed2945', false)
+  const portero = crearMunieco('#47dd99', true)
+  const tiro = { resultado: 'parada', x: .5, y: .5 }
+  for (const aspecto of [1440 / 525, 1414 / 458]) {
+    const camara = new THREE.PerspectiveCamera(29, aspecto, .1, 220)
+    for (const [t, ms] of [[470, 120], [1110, 900]]) {
+      const plano = realizar(t, tiro, false, 5000, {})
+      assert.equal(plano.ms, ms)
+      animarFiguras(tirador, portero, ms, 0, tiro)
+      encuadre(camara, plano, tiro, 5000, t, portero)
+      camara.updateMatrixWorld()
+      for (const x of [-3.66, 3.66]) {
+        for (const y of [0, 2.44]) {
+          const punto = new THREE.Vector3(x, y, 0).project(camara)
+          assert.ok(Math.abs(punto.x) < 1 && Math.abs(punto.y) < 1 && Math.abs(punto.z) < 1)
+        }
+      }
+      assert.equal(portero.raiz.position.y, 0)
+    }
+  }
 })

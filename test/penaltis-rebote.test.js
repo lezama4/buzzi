@@ -69,7 +69,7 @@ function partida() {
   }
 }
 
-test('publica rebote solo tras resolver; deja intactos el fallo, el plazo y el evento de sonido', () => {
+test('publica rebote solo tras resolver; deja intactos el fallo y el plazo, y suena al llegar el balón', () => {
   const p = partida()
   p.enviar('a', { tipo: INPUT.APUNTAR, x: .625, y: .375 })
   p.enviar('b', { tipo: INPUT.APUNTAR, x: .6, y: .4 })
@@ -84,9 +84,13 @@ test('publica rebote solo tras resolver; deja intactos el fallo, el plazo y el e
   assert.deepEqual(p.estado().goles, [0, 0])
   assert.deepEqual(p.estado().historial, [[false], []])
   assert.ok(!JSON.stringify(p.juego.getPlayerState('a')).includes('rebote'))
+  // Ni el sonido ni el presentador cuentan el resultado antes de que se vea.
+  p.avanzar(1109)
+  assert.deepEqual(p.registro.eventosHost, [])
+  p.avanzar(1)
   assert.deepEqual(p.registro.eventosHost, [{ tipo: 'sonido', datos: { nombre: 'fallo' } }])
 
-  p.avanzar(2499)
+  p.avanzar(1389)
   assert.equal(p.estado().fase, 'resultado')
   p.avanzar(1)
   assert.equal(p.estado().fase, 'preparar')

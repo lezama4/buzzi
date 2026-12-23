@@ -30,8 +30,8 @@ const comun = modulo(`
   }
 `)
 const codigo = readFileSync(new URL('../apps/karts/escena3d.js', import.meta.url), 'utf8')
-const { default: montar, montarMando3d, distanciaAlTrazado } = await import(modulo(
-  codigo.replace("'/core/cliente/comun/carreras3d.js'", `'${comun}'`) + '\nexport { distanciaAlTrazado }',
+const { default: montar, montarMando3d, distanciaAlTrazado, efectosCosta, mostrarBarrios, animarConductor } = await import(modulo(
+  codigo.replace("'/core/cliente/comun/carreras3d.js'", `'${comun}'`) + '\nexport { distanciaAlTrazado, efectosCosta, mostrarBarrios, animarConductor }',
 ))
 
 const elemento = () => ({
@@ -81,6 +81,7 @@ function comprobarCosta(escena, circuito) {
 }
 
 test('Karts conserva el color de cada piloto y libera las instancias al sustituir arena, retirar kart y cerrar', t => {
+  t.mock.method(performance, 'now', () => 400)
   const documento = globalThis.document
   globalThis.document = { createElement: elemento }
   const escena = {
@@ -105,7 +106,8 @@ test('Karts conserva el color de cada piloto y libera las instancias al sustitui
   const juego = new Karts(ctx)
   juego.init()
   const estado = juego.getHostState().juego.estado
-  const vista = montar(elemento(), {}, 'media', () => {}, posicionEnPista)
+  const contenedor = elemento()
+  const vista = montar(contenedor, {}, 'media', () => {}, posicionEnPista)
   vista.actualizar(estado)
   comprobarCosta(escena, estado.circuito)
 
@@ -113,10 +115,38 @@ test('Karts conserva el color de cada piloto y libera las instancias al sustitui
   for (const [indice, kart] of karts.entries()) {
     assert.equal('#' + kart.getObjectByName('carroceria').material.color.getHexString(), jugadores[indice].color)
     assert.ok(kart.getObjectByName('anillo-marfil-casco'))
+    assert.ok(kart.getObjectByName(indice ? 'cresta-casco' : 'oreja-casco'))
+    assert.ok(kart.getObjectByName('dorsal-kart').material.isMeshBasicMaterial)
+    assert.ok(kart.getObjectByName('insignia-kart-propio').material.vertexColors)
+    assert.equal(kart.userData.cuerpoTv.ruedas.length, 4)
     assert.deepEqual(instancias(kart).map(({ name }) => name).sort(), ['escudo-kart', 'llamas-turbo'])
   }
   const instanciasKart = karts.map(instancias)
-  const inicial = instancias(escena.scene).filter(objeto => !instanciasKart.flat().includes(objeto))
+  const efectos = escena.scene.getObjectByName('fx-karts-tv')
+  assert.ok(efectos.isInstancedMesh)
+  const cajaEnergia = escena.scene.getObjectByName('caja-festival')
+  assert.ok(cajaEnergia.geometry.isBufferGeometry && cajaEnergia.material.map.isDataTexture)
+  assert.equal(cajaEnergia.geometry.type, 'BoxGeometry')
+  const senal = contenedor.children[0].children[1].children.find(nodo => nodo.className === 'karts-senal-tv')
+  const [recinto, cuenta] = senal.children
+  for (const salida of [3, 2, 1]) {
+    vista.actualizar({ ...estado, etapa: 'salida', salida })
+    assert.equal(senal.dataset.etapa, 'salida')
+    assert.equal(cuenta.textContent, String(salida))
+    assert.equal(recinto.children.filter(lente => lente.dataset.activa === 'true').length, 4 - salida)
+  }
+  vista.actualizar({ ...estado, etapa: 'carrera', cronometro: 50 })
+  assert.equal(senal.dataset.etapa, 'marcha')
+  assert.equal(cuenta.textContent, '¡YA!')
+  assert.ok(recinto.children.every(lente => lente.dataset.activa === 'true'))
+  vista.actualizar({ ...estado, etapa: 'carrera', cronometro: 810 })
+  assert.ok(senal.hidden)
+  const inicial = instancias(escena.scene).filter(objeto => objeto !== efectos && !instanciasKart.flat().includes(objeto))
+  const barrios = escena.scene.getObjectByName('horizonte-mediterraneo').userData.barrios
+  assert.ok(barrios.length > 4)
+  mostrarBarrios(barrios, 0, estado.circuito.longitud, 'media')
+  assert.ok(barrios.some(({ barrio }) => barrio.visible))
+  assert.ok(barrios.filter(({ barrio }) => barrio.visible).length <= 3, 'En Media se acota el detalle a los barrios próximos')
   assert.ok(inicial.some(objeto => objeto.name === 'nubes-costa'))
   for (const nombre of ['gradas-calas', 'publico-calas', 'palmas-paseo', 'carteles-meta', 'azulejos-meta']) {
     assert.ok(inicial.some(objeto => objeto.name === nombre && objeto.count > 0), nombre)
@@ -140,6 +170,7 @@ test('Karts conserva el color de cada piloto y libera las instancias al sustitui
   comprobarCosta(escena, siguiente.circuito)
   comprobar(inicial, 1)
   comprobar(instanciasKart.flat(), 0)
+  comprobar([efectos], 0)
   const nuevas = instancias(escena.scene).filter(objeto => !bajas.has(objeto))
   assert.ok(nuevas.length)
   observar(nuevas)
@@ -155,6 +186,7 @@ test('Karts conserva el color de cada piloto y libera las instancias al sustitui
 })
 
 test('Karts Baja funde el horizonte costero en el terreno sin añadir dibujos ni superar su presupuesto', t => {
+  t.mock.method(performance, 'now', () => 400)
   const documento = globalThis.document
   globalThis.document = { createElement: elemento }
   const escena = {
@@ -178,10 +210,66 @@ test('Karts Baja funde el horizonte costero en el terreno sin añadir dibujos ni
   assert.ok(terreno.index.count / 3 < 72 * 56 * 2, 'Menos triángulos que el plano anterior')
   assert.ok(terreno.attributes.position.count > 61 * 47, 'El mismo dibujo contiene el horizonte')
   assert.ok(!escena.scene.getObjectByName('horizonte-mediterraneo'), 'Los lotes adicionales siguen siendo solo TV')
+  assert.ok(!escena.scene.getObjectByName('fx-karts-tv') && !escena.scene.getObjectByName('cielo-costa-karts'))
   const colores = terreno.attributes.color
   const blanco = new THREE.Color('#fffdf4')
   assert.ok(Array.from({ length: colores.count }, (_, i) => i).some(i =>
     Math.abs(colores.getX(i) - blanco.r) < 1e-6 && Math.abs(colores.getY(i) - blanco.g) < 1e-6 &&
     Math.abs(colores.getZ(i) - blanco.b) < 1e-6), 'La paleta de las nubes viaja en los vértices')
   vista.desmontar()
+})
+
+test('Karts anima rueda, giro y piloto y acota la celebración sin activar efectos con movimiento reducido', t => {
+  let ahora = 0
+  t.mock.method(performance, 'now', () => ahora)
+  const vista = { scene: new THREE.Scene() }
+  const canvas = { dataset: {} }
+  const efectos = efectosCosta(vista, 'media')
+  const lote = vista.scene.getObjectByName('fx-karts-tv')
+  const humo = vista.scene.getObjectByName('humo-difuso-karts-tv').geometry
+  const piloto = new THREE.Group()
+  const volante = new THREE.Group()
+  const giro = new THREE.Group()
+  const eje = new THREE.Group()
+  const cuerpoTv = { piloto, volante, ruedas: [{ giro, eje, delantera: true }], giro: 0 }
+  const malla = { userData: { cuerpoTv } }
+  const kart = { plaza: 0, turbo: true }
+  const punto = { x: 4, y: 8, angulo: .12 }
+  animarConductor(malla, kart, { distancia: 10, lateral: 0 }, 0, .04, false)
+  animarConductor(malla, kart, { distancia: 18, lateral: .1 }, .12, .04, false)
+  assert.ok(eje.rotation.z < 0 && giro.rotation.y !== 0 && volante.rotation.x !== 0)
+  assert.ok(piloto.rotation.x !== 0 && piloto.rotation.z < 0)
+  efectos.iniciar('carrera', performance.now(), false)
+  efectos.kart(punto, kart, cuerpoTv, 'carrera', performance.now())
+  efectos.terminar(performance.now(), canvas)
+  assert.ok(lote.count > 0)
+  assert.equal(canvas.dataset.derrape, '1')
+  assert.ok(humo.drawRange.count > 0)
+  efectos.iniciar('salida', performance.now(), false)
+  efectos.kart(punto, kart, cuerpoTv, 'salida', performance.now())
+  efectos.terminar(performance.now(), canvas)
+  assert.equal(humo.drawRange.count, 0)
+  assert.equal(lote.count, 0)
+  efectos.iniciar('carrera', performance.now(), false)
+  efectos.kart(punto, kart, { ...cuerpoTv, avance: 0 }, 'carrera', performance.now())
+  efectos.terminar(performance.now(), canvas)
+  assert.equal(humo.drawRange.count, 0)
+  assert.equal(lote.count, 0)
+  ahora = 500
+  efectos.iniciar('meta', performance.now(), false)
+  efectos.kart(punto, kart, cuerpoTv, 'meta', performance.now())
+  efectos.terminar(performance.now(), canvas)
+  assert.equal(lote.count, 20)
+  ahora = 3100
+  efectos.iniciar('meta', performance.now(), false)
+  efectos.kart(punto, kart, cuerpoTv, 'meta', performance.now())
+  efectos.terminar(performance.now(), canvas)
+  assert.equal(lote.count, 0)
+  animarConductor(malla, kart, { distancia: 21, lateral: .36 }, .4, .04, true)
+  assert.equal(eje.rotation.z, 0)
+  assert.equal(volante.rotation.x, 0)
+  efectos.iniciar('carrera', performance.now(), true)
+  efectos.terminar(performance.now(), canvas)
+  assert.equal(lote.count, 0)
+  assert.equal(canvas.dataset.derrape, '')
 })

@@ -130,6 +130,53 @@
 /* Cinco cámaras comparten el mismo lienzo; la sexta celda solo presenta clasificación. */
 .app-karts .karts-multivista { min-width: 0; height: 50vh; }
 .app-karts .karts-multicuadricula { position: absolute; inset: 0; display: grid; gap: .3rem; z-index: 1; pointer-events: none; }
+.app-karts .karts-senal-tv:not([hidden]) {
+  position: absolute;
+  z-index: 2;
+  top: 13%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: .22em;
+  min-width: 1.45em;
+  padding: .08em .26em;
+  border: .07em solid #fff3d3;
+  border-radius: .2em;
+  background: #192b47;
+  color: #fff3cf;
+  font-size: clamp(2.1rem, 5.8vh, 4.3rem);
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  box-shadow: 0 .11em #091525ba;
+}
+.app-karts .karts-senal-tv[data-etapa="salida"] {
+  background: #182b44;
+}
+.app-karts .karts-senal-tv[data-etapa="marcha"] { color: #bcffdc; border-color: #9af9c4; }
+.app-karts .karts-senal-tv[data-etapa="meta"] { color: #ffde82; background: #1c3e60; }
+.app-karts .karts-lentes-tv:not([hidden]) { display: flex; gap: .11em; }
+.app-karts .karts-lente-tv {
+  display: block;
+  width: .56em;
+  aspect-ratio: 1;
+  border: .045em solid #7e7182;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 29%, #583b4d, #271d2d 72%);
+}
+.app-karts .karts-lente-tv[data-activa="true"] {
+  border-color: #ffaf8f;
+  background: radial-gradient(circle at 40% 29%, #ffe1af 2%, #ff785b 29%, #d52d38 73%);
+  box-shadow: 0 0 .18em #ff7461;
+}
+.app-karts [data-etapa="marcha"] .karts-lente-tv[data-activa="true"] {
+  border-color: #d3ffcb;
+  background: radial-gradient(circle at 42% 29%, #f7ffcc 2%, #71e991 32%, #198c60 72%);
+  box-shadow: 0 0 .18em #5ceca9;
+}
+.app-karts .karts-senal-cuenta { min-width: .8em; }
 .app-karts .karts-multicuadricula[data-cantidad="1"] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 .app-karts .karts-multicuadricula[data-cantidad="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; }
 .app-karts .karts-multicuadricula[data-cantidad="3"],
