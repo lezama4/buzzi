@@ -73,14 +73,17 @@ export function crearEscena(caja, calidad, { fov = 50, fondo = '#101a33', alPerd
     }
   }
   cuadro = requestAnimationFrame(bucle)
-  canvas.addEventListener('webglcontextlost', (evento) => {
+  function contextoPerdido(evento) {
     evento.preventDefault()
-    alPerder?.()
-  })
+    if (!escena.muerta) alPerder?.()
+  }
+  canvas.addEventListener('webglcontextlost', contextoPerdido)
   escena.alCuadro = tarea => tareas.push(tarea)
   // Libera geometrías, materiales y el contexto WebGL: se llama siempre al salir del juego.
   escena.liberar = () => {
     escena.muerta = true
+    // El cambio de calidad retira el contexto anterior de forma intencionada.
+    canvas.removeEventListener('webglcontextlost', contextoPerdido)
     cancelAnimationFrame(cuadro)
     observador.disconnect()
     liberarArbol(scene)

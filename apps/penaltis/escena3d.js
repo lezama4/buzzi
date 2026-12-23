@@ -172,12 +172,20 @@ function crearCesped() {
   superficie.material.map = tapiz
   superficie.material.addEventListener('dispose', () => tapiz.dispose())
   grupo.add(superficie)
-  const linea = (ancho, fondo, x, z) => plano(ancho, fondo, 0xf2fff6, x, 0.02, z, true)
+  const pintura = new THREE.MeshBasicMaterial({ color: 0xf2fff6 })
+  const liston = new THREE.PlaneGeometry()
+  function linea(ancho, fondo, x, z) {
+    const marca = new THREE.Mesh(liston, pintura)
+    marca.scale.set(ancho, fondo, 1)
+    marca.position.set(x, .02, z)
+    marca.rotation.x = -Math.PI / 2
+    return marca
+  }
   const g = 0.14
   grupo.add(linea(70, g, 0, 0))
   grupo.add(linea(40.3, g, 0, 16.5), linea(g, 16.5, -20.15, 8.25), linea(g, 16.5, 20.15, 8.25))
   grupo.add(linea(18.3, g, 0, 5.5), linea(g, 5.5, -9.15, 2.75), linea(g, 5.5, 9.15, 2.75))
-  const punto = new THREE.Mesh(new THREE.CircleGeometry(0.16, 12), new THREE.MeshBasicMaterial({ color: 0xf2fff6 }))
+  const punto = new THREE.Mesh(new THREE.CircleGeometry(0.16, 12), pintura)
   punto.rotation.x = -Math.PI / 2
   punto.position.set(0, 0.025, PENALTI_Z)
   grupo.add(punto)
@@ -199,6 +207,7 @@ function lote(padre, nombre, lista, geo, mat) {
     piezas.setColorAt(i, tono.setHex(color))
   })
   padre.add(piezas)
+  return piezas
 }
 
 // Fondo elíptico en perspectiva forzada: dos anillos de grada y una cubierta en vuelo.
@@ -339,18 +348,46 @@ function crearGradas(calidad) {
   const cubierta = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))
   cubierta.name = 'cubierta-grada'
   grupo.add(cubierta)
-  lote(grupo, 'estructura-y-cerchas', vigas, new THREE.BoxGeometry(), new THREE.MeshLambertMaterial())
-  lote(grupo, 'luces-de-cornisa', luces, new THREE.BoxGeometry(), new THREE.MeshBasicMaterial())
+  const lotes = []
+  function grada(padre, nombre, lista, geo, mat) {
+    const malla = lote(padre, nombre, lista, geo, mat)
+    lotes.push({ malla, lista })
+  }
   const esfera = new THREE.SphereGeometry(1, 5, 3)
   const tela = new THREE.BoxGeometry()
   const mate = new THREE.MeshLambertMaterial()
   const vivo = new THREE.MeshBasicMaterial()
+  grada(grupo, 'estructura-y-cerchas', vigas, tela, mate)
+  grada(grupo, 'luces-de-cornisa', luces, tela, vivo)
   for (const sector of sectores) {
     grupo.add(sector.aficion)
     sector.aficion.add(sector.bufandas)
-    lote(sector.aficion, 'aficion', sector.cuerpos, esfera, mate)
-    lote(sector.aficion, 'cabezas', sector.caras, esfera, mate)
-    lote(sector.bufandas, 'bufandas', sector.telas, tela, vivo)
+    grada(sector.aficion, 'aficion', sector.cuerpos, esfera, mate)
+    grada(sector.aficion, 'cabezas', sector.caras, esfera, mate)
+    grada(sector.bufandas, 'bufandas', sector.telas, tela, vivo)
+  }
+
+  // La cámara es fija. Compactar al cambiar de tamaño evita enviar la parte de la
+  // grada que nunca entra en pantalla. El margen incluye el salto y la bufanda.
+  function encuadrar(camara) {
+    const matriz = new THREE.Matrix4().multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse)
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(matriz)
+    const limite = new THREE.Sphere()
+    const tono = new THREE.Color()
+    for (const { malla, lista } of lotes) {
+      let visibles = 0
+      for (const [transformacion, color] of lista) {
+        limite.center.setFromMatrixPosition(transformacion)
+        limite.radius = transformacion.getMaxScaleOnAxis() + .5
+        if (!frustum.intersectsSphere(limite)) continue
+        malla.setMatrixAt(visibles, transformacion)
+        malla.setColorAt(visibles++, tono.setHex(color))
+      }
+      malla.count = visibles
+      malla.instanceMatrix.needsUpdate = true
+      malla.instanceColor.needsUpdate = true
+      malla.boundingSphere = null
+    }
   }
   function animar(ahora, ms, celebra) {
     sectores.forEach(({ aficion, bufandas }, i) => {
@@ -361,7 +398,7 @@ function crearGradas(calidad) {
       bufandas.position.y = .065 * Math.sin(fase * 1.3) + .12 * salto
     })
   }
-  return { grupo, animar }
+  return { grupo, animar, encuadrar }
 }
 
 function cieloAbierto() {
@@ -444,11 +481,13 @@ function crearMunieco(colorCamiseta, esPortero) {
   const piel = material(tono)
   const media = material(esPortero ? 0x263344 : 0xf8f8f2)
   const bota = material(esPortero ? 0xffc42c : 0x242034)
-  const guante = material(0xffeb73)
+  const guante = esPortero ? material(0xffeb73) : piel
   const ribete = material(esPortero ? 0x14283b : 0xfff5dc)
   const bola = new THREE.SphereGeometry(1, 12, 8)
+  const moldes = new Map()
   const cilindro = (nombre, radio1, radio2, largo, mat, y, padre) => {
-    const pieza = new THREE.Mesh(new THREE.CylinderGeometry(radio1, radio2, largo, 10), mat)
+    if (!moldes.has(nombre)) moldes.set(nombre, new THREE.CylinderGeometry(radio1, radio2, largo, 10))
+    const pieza = new THREE.Mesh(moldes.get(nombre), mat)
     pieza.name = nombre
     pieza.position.y = y
     padre.add(pieza)
@@ -584,6 +623,7 @@ function crearMunieco(colorCamiseta, esPortero) {
   return { raiz, cuerpo, piernaIzq: izquierda.cadera, piernaDer: derecha.cadera,
     rodillaIzq: izquierda.rodilla, rodillaDer: derecha.rodilla, pieDer: derecha.pie,
     brazoIzq: brazoI.hombro, brazoDer: brazoD.hombro, codoIzq: brazoI.codo, codoDer: brazoD.codo,
+    brazos: [brazoI, brazoD], contacto: new THREE.Vector3(),
     manoIzq: brazoI.mano, manoDer: brazoD.mano, camiseta, mangaColor, pecho, torso, rayas, sombra, numero, cabeza, sonrisa }
 }
 
@@ -704,9 +744,10 @@ function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
   if (tiroActual?.resultado === 'parada') {
     // La parada acerca ambos guantes al punto de contacto ya calculado por el servidor.
     portero.raiz.updateMatrixWorld(true)
-    const destino = portero.cuerpo.worldToLocal(new THREE.Vector3(objetivoX, objetivoY, .55))
+    const destino = portero.cuerpo.worldToLocal(portero.contacto.set(objetivoX, objetivoY, .55))
     const alcance = suavizar((ms - 300) / 400)
-    for (const [brazo, codo, lado] of [[portero.brazoIzq, portero.codoIzq, -1], [portero.brazoDer, portero.codoDer, 1]]) {
+    for (const { hombro: brazo, codo } of portero.brazos) {
+      const lado = Math.sign(brazo.position.x)
       const angulo = Math.atan2(destino.x + lado * .08 - brazo.position.x, brazo.position.y - destino.y)
       brazo.rotation.z += (angulo - brazo.rotation.z) * alcance
       codo.rotation.x *= 1 - alcance
@@ -741,12 +782,14 @@ function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
   portero.brazoDer.rotation.z -= gol * 2.4
   portero.sonrisa.scale.set(.068, .012 + .035 * parada, .017)
   portero.cabeza.rotation.x = gol * .34 + aire * .09
-  for (const figura of [lanzador, portero]) {
-    figura.sombra.position.set(figura.raiz.position.x, .03, figura.raiz.position.z)
-    const extension = 1 + figura.raiz.position.y * .3
-    figura.sombra.scale.setScalar(extension)
-  }
+  colocarSombra(lanzador)
+  colocarSombra(portero)
+}
 
+function colocarSombra(figura) {
+  const { x, y, z } = figura.raiz.position
+  figura.sombra.position.set(x, .03, z)
+  figura.sombra.scale.setScalar(1 + y * .3)
 }
 
 function colocarCamara(camara, enRepeticion) {
@@ -759,7 +802,7 @@ function colocarCamara(camara, enRepeticion) {
   }
 }
 
-export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } = {}) {
+export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar, alPintar } = {}) {
   const calidad = CALIDADES[nombreCalidad] ?? CALIDADES.media
   const lienzo = document.createElement('canvas')
   lienzo.className = 'penal-lienzo'
@@ -798,13 +841,17 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
   sombraBalon.rotation.x = -Math.PI / 2
   // El balón se dibuja algo más grande que el real para que se vea desde el sofá.
   balon.scale.setScalar(1.6)
-  const manchas = new THREE.MeshBasicMaterial({ color: 0x202733 })
+  const manchas = new THREE.InstancedMesh(new THREE.CircleGeometry(.045, 5),
+    new THREE.MeshBasicMaterial({ color: 0x202733 }), 6)
+  const mancha = new THREE.Object3D()
+  let indice = 0
   for (const [x, y, z] of [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, -1]]) {
-    const mancha = new THREE.Mesh(new THREE.CircleGeometry(0.045, 5), manchas)
-    mancha.position.set(x * RADIO_BALON * 1.004, y * RADIO_BALON * 1.004, z * RADIO_BALON * 1.004)
+    mancha.position.set(x, y, z).multiplyScalar(RADIO_BALON * 1.004)
     mancha.lookAt(x * 2, y * 2, z * 2)
-    balon.add(mancha)
+    mancha.updateMatrix()
+    manchas.setMatrixAt(indice++, mancha.matrix)
   }
+  balon.add(manchas)
   escena.add(balon, sombraBalon)
   const estelaGeometria = new THREE.BufferGeometry()
   estelaGeometria.setAttribute('position', new THREE.BufferAttribute(new Float32Array(18), 3))
@@ -819,7 +866,7 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
   rotuloRepeticion.textContent = '⏪ REPETICIÓN'
   rotuloRepeticion.hidden = true
   contenedor.append(lienzo, rotuloRepeticion)
-  let plazasPublicas = []
+  lienzo.dataset.vistas = '1'
 
   // --- estado de la animación ---
   let rondaReposo = null
@@ -905,6 +952,7 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
     repeticionHecha = false
     rotuloRepeticion.hidden = true
     balon.position.copy(spot)
+    lienzo.dataset.balonPublico = JSON.stringify(spot.toArray())
   }
 
   function iniciarTiro(tiro) {
@@ -944,7 +992,7 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
       }
       posiciones.needsUpdate = true
     }
-    const impacto = !resting && ['poste', 'larguero', 'parada'].includes(tiroActual.resultado)
+    const impacto = !resting && (tiroActual.resultado === 'poste' || tiroActual.resultado === 'larguero' || tiroActual.resultado === 'parada')
       && ms >= LLEGADA_MS && ms < LLEGADA_MS + 220 && !reducido
     contacto.visible = impacto
     if (impacto) {
@@ -967,8 +1015,12 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
     alto = h
     renderer.setSize(w, h, false)
     camara.aspect = w / h
-    camara.fov = CAMARA.fov
+    colocarCamara(camara, false)
     camara.updateProjectionMatrix()
+    camara.updateMatrixWorld(true)
+    gradas.encuadrar(camara)
+    lienzo.dataset.camaras = JSON.stringify([{ rol: 'compartida', ojo: camara.position.toArray(),
+      orientacion: camara.quaternion.toArray(), aspecto: camara.aspect, fov: camara.fov }])
   }
 
   function fotograma() {
@@ -991,22 +1043,16 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
       ms = reproduccion
     }
     rotuloRepeticion.hidden = !enRepeticion
-    // La TV mantiene el mismo punto de vista durante todo el tiro y la repetición.
-    colocarCamara(camara, false)
     pose(ms, ahora)
     if (ancho && alto) {
       renderer.setScissorTest(false)
       renderer.setViewport(0, 0, ancho, alto)
       renderer.clear()
       renderer.render(escena, camara)
-      lienzo.dataset.vistas = '1'
-      lienzo.dataset.camaras = JSON.stringify([{ rol: 'compartida', ojo: camara.position.toArray(),
-        orientacion: camara.quaternion.toArray(), aspecto: camara.aspect, fov: camara.fov }])
-      lienzo.dataset.balonPublico = JSON.stringify(balon.position.toArray())
-      lienzo.dataset.faseVisual = tiroActual ? 'resultado' : 'preparar'
-      lienzo.dataset.resultadoVisual = tiroActual?.resultado ?? ''
-      lienzo.dataset.plazas = String(plazasPublicas.length)
-      lienzo.dataset.jugadores = JSON.stringify(plazasPublicas)
+      if (tiroActual || !lienzo.dataset.balonPublico) {
+        lienzo.dataset.balonPublico = '[' + balon.position.x + ',' + balon.position.y + ',' + balon.position.z + ']'
+      }
+      alPintar?.(ahora, lienzo)
     }
     fpsCuenta++
     if (ahora - fpsDesde >= 1000) {
@@ -1027,11 +1073,14 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
   return {
     actualizar(estado) {
       if (!estado || desmontado) return
-      plazasPublicas = (estado.plazas ?? []).map(plaza => plaza.id)
+      lienzo.dataset.plazas = String(estado.plazas?.length ?? 0)
+      lienzo.dataset.jugadores = JSON.stringify((estado.plazas ?? []).map(plaza => plaza.id))
       const jugadores = estado.jugadores ?? []
       colorear(lanzador, jugadores.find(j => j.id === estado.tiradorId))
       colorear(portero, jugadores.find(j => j.id === estado.porteroId))
       const tiro = estado.fase === 'resultado' ? estado.ultimo : null
+      lienzo.dataset.faseVisual = tiro ? 'resultado' : 'preparar'
+      lienzo.dataset.resultadoVisual = tiro?.resultado ?? ''
       if (tiro) {
         if (rondaAnimada !== estado.ronda) {
           rondaAnimada = estado.ronda

@@ -313,3 +313,161 @@ test('en cinco, el rezagado cercano que tapa se oculta solo en la cámara propia
   assert.ok(escena.scene.children.filter(o => o.name === 'piloto-obstaculos').every(o => o.visible))
   vista.desmontar()
 })
+
+test('la proyección reutiliza las cajas por corredor entre fotogramas', t => {
+  t.mock.method(performance, 'now', () => 1000)
+  instalar(t)
+  const vista = montar(new Elemento(), {}, 'media', () => {})
+  vista.actualizar(estadoReal(5))
+  const escena = globalThis.__escenaArte
+  escena.cuadro(.016, 1050)
+  const original = THREE.Box3.prototype.setFromObject
+  const cajas = []
+  t.mock.method(THREE.Box3.prototype, 'setFromObject', function (...argumentos) {
+    cajas.push(this)
+    return original.apply(this, argumentos)
+  })
+  escena.renderer.render(escena.scene, escena.camera)
+  escena.renderer.render(escena.scene, escena.camera)
+  assert.equal(cajas.length, 10)
+  assert.equal(new Set(cajas).size, 5)
+  assert.deepEqual(cajas.slice(0, 5), cajas.slice(5, 10))
+  vista.desmontar()
+})
+
+test('alPintar se llama una vez tras las cinco vistas y permite desmontar', t => {
+  t.mock.method(performance, 'now', () => 1000)
+  instalar(t)
+  let vista
+  const llamadas = []
+  vista = montar(new Elemento(), { alPintar(hora, lienzo) {
+    llamadas.push({ hora, lienzo, vistas: globalThis.__renders.length })
+    vista.desmontar()
+  } }, 'media', () => {})
+  const escena = globalThis.__escenaArte
+  escena.renderer.render(escena.scene, escena.camera)
+  assert.equal(llamadas.length, 0, 'Sin estado no se dibuja')
+  vista.actualizar(estadoReal(5))
+  escena.cuadro(.016, 1050)
+  globalThis.document.hidden = true
+  escena.renderer.render(escena.scene, escena.camera)
+  assert.equal(llamadas.length, 0, 'En segundo plano no se dibuja')
+  globalThis.document.hidden = false
+  globalThis.__renders = []
+  escena.renderer.render(escena.scene, escena.camera)
+  assert.deepEqual(llamadas, [{ hora: 1050, lienzo: escena.canvas, vistas: 5 }])
+  assert.equal(escena.liberada, true)
+})
+
+test('el recorte optimizado coincide con el cálculo geométrico de referencia', async t => {
+  t.mock.method(performance, 'now', () => 1000)
+  const fuente = (await readFile(new URL('../apps/obstaculos/escena3d.js', import.meta.url), 'utf8'))
+    .replace("'/core/cliente/comun/carreras3d.js'", `'${comun}'`) + '\nexport { cajaEnPantalla };'
+  const { cajaEnPantalla } = await import(data(fuente))
+  const camara = new THREE.PerspectiveCamera(54, 1.4, .1, 100)
+  camara.position.set(0, 0, 0)
+  camara.lookAt(0, 0, -1)
+  camara.updateMatrixWorld(true)
+  const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse))
+  const puntos = Array.from({ length: 8 }, () => new THREE.Vector3())
+  const visibles = Array.from({ length: 20 }, () => new THREE.Vector3())
+  function referencia(caja) {
+    if (caja.isEmpty() || !frustum.intersectsBox(caja)) return null
+    const vertices = []
+    for (const x of [caja.min.x, caja.max.x]) for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z]) {
+      vertices.push(new THREE.Vector3(x, y, z).applyMatrix4(camara.matrixWorldInverse))
+    }
+    const limite = -camara.near - .00001
+    const lista = vertices.filter(punto => punto.z <= limite)
+    for (const [a, b] of [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]]) {
+      const primero = vertices[a], segundo = vertices[b]
+      if ((primero.z <= limite) === (segundo.z <= limite)) continue
+      lista.push(primero.clone().lerp(segundo, (limite - primero.z) / (segundo.z - primero.z)))
+    }
+    if (!lista.length) return null
+    const proyeccion = lista.map(punto => punto.clone().applyMatrix4(camara.projectionMatrix))
+    const salida = { izquierda: Math.max(-1, Math.min(...proyeccion.map(p => p.x))), derecha: Math.min(1, Math.max(...proyeccion.map(p => p.x))),
+      abajo: Math.max(-1, Math.min(...proyeccion.map(p => p.y))), arriba: Math.min(1, Math.max(...proyeccion.map(p => p.y))) }
+    return salida.izquierda < salida.derecha && salida.abajo < salida.arriba ? salida : null
+  }
+  for (const [min, max] of [
+    [[-1, -.5, -8], [1, 1, -6]], [[10, 0, -4], [11, 1, -3]],
+    [[-.3, -.3, -.2], [.3, .3, .2]], [[-1, -1, 1], [1, 1, 2]],
+    [[-2, -2, -1], [2, 2, -.05]], [[-.01, -.01, -.11], [.01, .01, -.1]],
+  ]) {
+    const caja = new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max))
+    assert.deepEqual(cajaEnPantalla(caja, camara, frustum, puntos, visibles, {}), referencia(caja))
+  }
+})
+
+test('la meta agrupa 24 cuadrados en dos lotes sin cambiar matrices ni materiales', async t => {
+  t.mock.method(performance, 'now', () => 1000)
+  const fuente = (await readFile(new URL('../apps/obstaculos/escena3d.js', import.meta.url), 'utf8'))
+    .replace("'/core/cliente/comun/carreras3d.js'", `'${comun}'`) + '\nexport { agruparCuadrosMeta };'
+  const { agruparCuadrosMeta } = await import(data(fuente))
+  const pista = new THREE.Group(), cuadrados = new THREE.Group()
+  const materiales = [new THREE.MeshBasicMaterial({ color: '#101820' }), new THREE.MeshBasicMaterial({ color: '#ffffff' })]
+  const originales = []
+  let liberadas = 0
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) {
+    const geometria = new THREE.BoxGeometry(.65, .06, .5)
+    geometria.addEventListener('dispose', () => liberadas++)
+    const pieza = new THREE.Mesh(geometria, materiales[(i + j) % 2])
+    pieza.position.set(-3.9 + .325 + i * .65, .06, -180 + j * .5 - .25)
+    pieza.updateMatrix()
+    originales.push({ material: pieza.material, matriz: pieza.matrix.toArray(), dimensiones: pieza.geometry.parameters })
+    cuadrados.add(pieza)
+  }
+  pista.add(cuadrados)
+  assert.equal(agruparCuadrosMeta(pista, 180), true)
+  assert.equal(cuadrados.children.length, 2)
+  assert.equal(liberadas, 22, 'Solo se liberan las geometrías que dejan de usarse')
+  const reconstruidas = []
+  for (const lote of cuadrados.children) {
+    assert.equal(lote.isInstancedMesh, true)
+    const matriz = new THREE.Matrix4()
+    for (let i = 0; i < lote.count; i++) {
+      lote.getMatrixAt(i, matriz)
+      reconstruidas.push({ material: lote.material, matriz: matriz.toArray(), dimensiones: lote.geometry.parameters })
+    }
+  }
+  assert.equal(reconstruidas.length, 24)
+  for (const original of originales) {
+    assert.ok(reconstruidas.some(pieza => pieza.material === original.material &&
+      pieza.matriz.every((valor, indice) => Math.abs(valor - original.matriz[indice]) < 1e-5) &&
+      pieza.dimensiones.width === original.dimensiones.width &&
+      pieza.dimensiones.height === original.dimensiones.height && pieza.dimensiones.depth === original.dimensiones.depth))
+  }
+  const incompleta = new THREE.Group(), grupo = cuadrados.clone()
+  grupo.remove(grupo.children[0])
+  incompleta.add(grupo)
+  assert.equal(agruparCuadrosMeta(incompleta, 180), false)
+  assert.equal(grupo.children.length, 1, 'No se toca un contrato distinto')
+  for (const lote of cuadrados.children) { lote.dispose(); lote.geometry.dispose() }
+  for (const material of materiales) material.dispose()
+  assert.equal(liberadas, 24)
+})
+
+test('la meta real del motor común satisface el contrato del lote', async t => {
+  t.mock.method(performance, 'now', () => 1000)
+  const fuenteJuego = (await readFile(new URL('../apps/obstaculos/escena3d.js', import.meta.url), 'utf8'))
+    .replace("'/core/cliente/comun/carreras3d.js'", `'${comun}'`) + '\nexport { agruparCuadrosMeta };'
+  const { agruparCuadrosMeta } = await import(data(fuenteJuego))
+  const urlFichas = new URL('../core/cliente/comun/carreras-vista.js', import.meta.url).href
+  const fuenteComun = (await readFile(new URL('../core/cliente/comun/carreras3d.js', import.meta.url), 'utf8'))
+    .replace("'/core/cliente/vendor/three/three.module.js'", `'${three}'`)
+    .replace("'./carreras-vista.js'", `'${urlFichas}'`)
+  const { crearPistaCarriles } = await import(data(fuenteComun))
+  const materiales = new Map()
+  const escena = { material(color) {
+    if (!materiales.has(color)) materiales.set(color, new THREE.MeshBasicMaterial({ color }))
+    return materiales.get(color)
+  } }
+  const pista = crearPistaCarriles(escena, { meta: 180 })
+  const cuadrados = pista.children.find(grupo => grupo.isGroup && grupo.children.length === 24)
+  assert.ok(cuadrados)
+  assert.equal(agruparCuadrosMeta(pista, 180), true)
+  assert.deepEqual(cuadrados.children.map(lote => lote.count).sort((a, b) => a - b), [12, 12])
+  pista.traverse(objeto => { if (objeto.isInstancedMesh) objeto.dispose(); objeto.geometry?.dispose() })
+  for (const material of materiales.values()) material.dispose()
+})

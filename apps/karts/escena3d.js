@@ -43,7 +43,9 @@ function cinta(escena, circuito, posicion, medio, y, colorDe) {
   geometria.setIndex(indices)
   geometria.computeVertexNormals()
   const material = new (escena.basico ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial)({ vertexColors: true, side: THREE.DoubleSide })
-  return new THREE.Mesh(geometria, material)
+  const malla = new THREE.Mesh(geometria, material)
+  malla.userData.materialCinta = true
+  return malla
 }
 
 function azarSemilla(texto) {
@@ -183,10 +185,40 @@ function crearTerreno(escena, circuito, posicion, arteTv) {
   const opciones = { vertexColors: true, side: THREE.DoubleSide }
   if (!escena.basico) opciones.flatShading = true
   const material = new (escena.basico ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial)(opciones)
-  const terreno = new THREE.Mesh(arteTv ? geometria : fundirCostaBaja(geometria, colores, costa), material)
-  terreno.name = 'terreno-festival'
+  const terreno = arteTv
+    ? dividirTerrenoTv(geometria, material)
+    : new THREE.Mesh(fundirCostaBaja(geometria, colores, costa), material)
+  if (!arteTv) terreno.name = 'terreno-festival'
   terreno.rotation.x = -Math.PI / 2
   terreno.position.set(440, 0, 300)
+  return terreno
+}
+
+// Se comparten los vértices originales: cada cámara descarta sectores sin cambiar la superficie.
+function dividirTerrenoTv(geometria, material) {
+  const terreno = new THREE.Group()
+  const { widthSegments: columnas, heightSegments: filas } = geometria.parameters
+  const ancho = columnas / 4
+  const alto = filas / 2
+  const indices = geometria.index.array
+  const punto = new THREE.Vector3()
+  for (let y = 0; y < filas; y += alto) for (let x = 0; x < columnas; x += ancho) {
+    const sector = new THREE.BufferGeometry()
+    for (const [nombre, atributo] of Object.entries(geometria.attributes)) sector.setAttribute(nombre, atributo)
+    const caras = []
+    const limites = new THREE.Box3()
+    for (let fila = y; fila < y + alto; fila++) {
+      const inicio = (fila * columnas + x) * 6
+      const banda = indices.subarray(inicio, inicio + ancho * 6)
+      caras.push(...banda)
+      for (const indice of banda) limites.expandByPoint(punto.fromBufferAttribute(geometria.attributes.position, indice))
+    }
+    sector.setIndex(caras)
+    sector.boundingSphere = limites.getBoundingSphere(new THREE.Sphere())
+    const malla = new THREE.Mesh(sector, material)
+    malla.name = 'terreno-festival'
+    terreno.add(malla)
+  }
   return terreno
 }
 
@@ -289,12 +321,15 @@ function crearMirador(escena, circuito, posicion) {
 }
 
 // Barrera continua y baja: no comparte forma ni colores de los objetos jugables.
-function crearBarreraValle(escena, circuito, posicion) {
+function crearBarreraValle(escena, circuito, posicion, arteTv) {
   const grupo = new THREE.Group()
   grupo.name = 'barrera-valle'
   if (!circuito.tramos.length) return grupo
   const curva = circuito.tramos.slice(0, 3).reduce((a, b) => Math.abs(a.curva) >= Math.abs(b.curva) ? a : b)
   const lado = curva.curva >= 0 ? 1 : -1
+  let prisma
+  const transformacion = arteTv ? new THREE.Matrix4() : null
+  const tono = arteTv ? new THREE.Color() : null
   let terrazas = 0
   for (let distancia = Math.max(0, curva.inicio - 48), indice = 0; distancia <= curva.inicio + curva.largo + 180; distancia += 12, indice++) {
     const punto = posicion(circuito, distancia, lado * 3.1)
@@ -304,8 +339,22 @@ function crearBarreraValle(escena, circuito, posicion) {
     tramo.name = 'tramo-barrera-valle'
     tramo.position.set(punto.x, 0, punto.y)
     tramo.rotation.y = angulo
-    for (const x of [-5, 5]) colocar(caja3d(escena, 1.5, 8, 1.5, '#495b68'), x, 1, 0, tramo)
-    colocar(caja3d(escena, 12, 2, 2, '#d7d0bc'), 0, 4.5, 0, tramo)
+    if (arteTv) {
+      // Tres piezas idénticas a las anteriores, en un lote por tramo para conservar el descarte cercano.
+      prisma ??= new THREE.BoxGeometry(1, 1, 1)
+      const baranda = new THREE.InstancedMesh(prisma, escena.material('#ffffff'), 3)
+      baranda.name = 'baranda-tv'
+      for (let i = 0; i < 2; i++) {
+        baranda.setMatrixAt(i, transformacion.makeScale(1.5, 8, 1.5).setPosition(i ? 5 : -5, 1, 0))
+        baranda.setColorAt(i, tono.set('#495b68'))
+      }
+      baranda.setMatrixAt(2, transformacion.makeScale(12, 2, 2).setPosition(0, 4.5, 0))
+      baranda.setColorAt(2, tono.set('#d7d0bc'))
+      tramo.add(baranda)
+    } else {
+      for (const x of [-5, 5]) colocar(caja3d(escena, 1.5, 8, 1.5, '#495b68'), x, 1, 0, tramo)
+      colocar(caja3d(escena, 12, 2, 2, '#d7d0bc'), 0, 4.5, 0, tramo)
+    }
     // La señal de piedra pertenece al mismo paseo, sin ocupar la pista.
     if (indice % 5 === 2) {
       const senal = new THREE.Group()
@@ -490,8 +539,25 @@ function construirCircuito(escena, circuito, posicion, arteTv) {
   // Parrilla de salida a cuadros.
   const salida = posicion(circuito, 0, 0)
   const parrilla = new THREE.Group()
+  const anchoCasilla = MEDIO_ASFALTO * 2 / 8
+  const loteParrilla = arteTv ? new THREE.InstancedMesh(
+    new THREE.BoxGeometry(6, .3, anchoCasilla), escena.material('#ffffff'), 16,
+  ) : null
+  const matrizParrilla = loteParrilla ? new THREE.Matrix4() : null
+  const tonoParrilla = loteParrilla ? new THREE.Color() : null
   for (let fila = 0; fila < 2; fila++) for (let col = 0; col < 8; col++) {
-    colocar(caja3d(escena, 6, .3, MEDIO_ASFALTO * 2 / 8, (fila + col) % 2 ? '#101820' : '#ffffff'), fila * 6 - 3, .7, (col - 3.5) * MEDIO_ASFALTO * 2 / 8, parrilla)
+    const color = (fila + col) % 2 ? '#101820' : '#ffffff'
+    const x = fila * 6 - 3
+    const z = (col - 3.5) * anchoCasilla
+    if (loteParrilla) {
+      const indice = fila * 8 + col
+      loteParrilla.setMatrixAt(indice, matrizParrilla.makeTranslation(x, .7, z))
+      loteParrilla.setColorAt(indice, tonoParrilla.set(color))
+    } else colocar(caja3d(escena, 6, .3, anchoCasilla, color), x, .7, z, parrilla)
+  }
+  if (loteParrilla) {
+    loteParrilla.name = 'parrilla-tv'
+    parrilla.add(loteParrilla)
   }
   parrilla.position.set(salida.x, 0, salida.y)
   parrilla.rotation.y = -salida.angulo
@@ -549,7 +615,7 @@ function construirCircuito(escena, circuito, posicion, arteTv) {
   }
 
   g.userData.decorados = crearFestival(escena, circuito, posicion, g)
-  g.add(crearMirador(escena, circuito, posicion), crearBarreraValle(escena, circuito, posicion))
+  g.add(crearMirador(escena, circuito, posicion), crearBarreraValle(escena, circuito, posicion, arteTv))
 
   const animados = []
   for (const e of circuito.elementos) {
@@ -603,23 +669,24 @@ function construirCircuito(escena, circuito, posicion, arteTv) {
 }
 
 // Se atenúa solo si una recta cámara-coche atraviesa físicamente el travesaño.
-function ajustarPortico(camara, grupo, karts) {
-  const travesanos = grupo?.userData.travesanos ?? []
-  if (!travesanos.length) return false
-  grupo.updateWorldMatrix(true, true)
-  const rayo = new THREE.Raycaster()
-  const destino = new THREE.Vector3()
-  const direccion = new THREE.Vector3()
+function ajustarPortico(camara, grupo, kart, sonda) {
+  const travesanos = grupo?.userData.travesanos
+  if (!travesanos?.length) return
+  const { rayo, destino, direccion, impactos } = sonda
   let oculta = false
-  busqueda: for (const kart of karts) {
+  if (kart) {
+    // No se recalculan matrices de toda la pista para consultar dos travesaños.
+    for (const pieza of travesanos) pieza.updateWorldMatrix(true, false)
     kart.updateWorldMatrix(true, false)
-    for (const x of [-11, 0, 11]) for (const y of [5, 11, 17]) for (const z of [-7, 0, 7]) {
+    busqueda: for (let x = -11; x <= 11; x += 11) for (let y = 5; y <= 17; y += 6) for (let z = -7; z <= 7; z += 7) {
       destino.set(x, y, z).applyMatrix4(kart.matrixWorld)
       direccion.subVectors(destino, camara.position)
       const distancia = direccion.length()
       rayo.set(camara.position, direccion.normalize())
       rayo.far = Math.max(0, distancia - .01)
-      if (rayo.intersectObjects(travesanos, false).length) { oculta = true; break busqueda }
+      impactos.length = 0
+      rayo.intersectObjects(travesanos, false, impactos)
+      if (impactos.length) { oculta = true; break busqueda }
     }
   }
   for (const pieza of travesanos) {
@@ -936,7 +1003,7 @@ function liberarInstancias(raiz) {
 }
 
 // Una escena y un contexto; cada vista recibe su propia cámara y región del lienzo.
-function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
+function crearMundo(contenedor, calidad, alPerder, posicion, movil = false, alPintar) {
   const cielo = '#83c7f1'
   const escena = crearEscena(contenedor, calidad, { fov: 48, fondo: cielo, alPerder })
   escena.scene.fog = new THREE.Fog(cielo, 380, 1450)
@@ -947,6 +1014,9 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
   renderer.info.autoReset = false
   renderer.autoClear = false
   const renderizar = renderer.render.bind(renderer)
+  const sondaPortico = {
+    rayo: new THREE.Raycaster(), destino: new THREE.Vector3(), direccion: new THREE.Vector3(), impactos: [],
+  }
   const tamanoLogico = new THREE.Vector2()
   const interpolador = new Interpolador()
   const karts = new Map()
@@ -1029,8 +1099,8 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
       if (x1 <= x0 || y1 <= y0) continue
       const camara = camaraDe(vista.id, rect.width, rect.height)
       if (!camara) continue
-      ajustarPortico(camara, grupoCircuito, [karts.get(vista.id)].filter(Boolean))
       const propio = karts.get(vista.id)
+      ajustarPortico(camara, grupoCircuito, propio, sondaPortico)
       const rivales = [...karts.values()].filter(k => k !== propio)
       const despejar = movil ? despejarVistaMovil : despejarVista
       const ocultos = despejar(propio, rivales, grupoCircuito.userData.animados, camara,
@@ -1065,6 +1135,7 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
       desdeFps = ahoraActual
       contador = 0
     }
+    if (!movil && dibujadas > 0) alPintar?.(ahoraActual, escena.canvas)
   }
 
   escena.alCuadro((dt, ahora) => {
@@ -1110,6 +1181,7 @@ function crearMundo(contenedor, calidad, alPerder, posicion, movil = false) {
         for (const pieza of grupoCircuito.userData.travesanos ?? []) pieza.material.dispose()
         grupoCircuito.getObjectByName('terreno-festival')?.material.dispose()
         grupoCircuito.getObjectByName('nubes-costa')?.material.dispose()
+        grupoCircuito.traverse(objeto => { if (objeto.userData.materialCinta) objeto.material.dispose() })
         retirar(grupoCircuito)
       }
       grupoCircuito = construirCircuito(escena, nuevo.circuito, posicion, !movil)
@@ -1199,7 +1271,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder, posicion) 
   caja.append(cuadricula)
   plato.append(cabecera, caja)
   contenedor.append(plato)
-  const mundo = crearMundo(caja, calidad, alPerder, posicion)
+  const mundo = crearMundo(caja, calidad, alPerder, posicion, false, _api?.alPintar)
   let clave = ''
   let celdas = []
   let lista

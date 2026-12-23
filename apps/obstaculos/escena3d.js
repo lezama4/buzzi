@@ -222,6 +222,36 @@ function instanciarCajas(escena, grupo, nombre, dimensiones, color, posiciones) 
   grupo.add(piezas)
 }
 
+// La meta del motor común llega como 24 cajas inmóviles; se agrupa solo si conserva ese contrato.
+function agruparCuadrosMeta(pista, meta) {
+  const cuadros = pista.children.find(grupo => grupo.isGroup && grupo.children.length === 24 &&
+    grupo.children.every(pieza => pieza.isMesh && pieza.geometry?.type === 'BoxGeometry' &&
+      pieza.geometry.parameters.height === .06 && pieza.geometry.parameters.depth === .5 &&
+      pieza.position.y === .06 && Math.abs(pieza.position.z + meta) <= .5))
+  if (!cuadros) return false
+  const originales = [...cuadros.children]
+  const porMaterial = new Map()
+  for (const pieza of originales) {
+    if (!porMaterial.has(pieza.material)) porMaterial.set(pieza.material, [])
+    porMaterial.get(pieza.material).push(pieza)
+  }
+  if (porMaterial.size !== 2) return false
+  for (const [material, piezas] of porMaterial) {
+    const geometria = piezas[0].geometry
+    const lote = new THREE.InstancedMesh(geometria, material, piezas.length)
+    lote.name = 'cuadros-meta-instanciados'
+    piezas.forEach((pieza, indice) => {
+      pieza.updateMatrix()
+      lote.setMatrixAt(indice, pieza.matrix)
+      cuadros.remove(pieza)
+      if (pieza.geometry !== geometria) pieza.geometry.dispose()
+    })
+    lote.instanceMatrix.needsUpdate = true
+    cuadros.add(lote)
+  }
+  return true
+}
+
 // Recinto de concurso sobre el agua: gradas, banderines y paisaje fuera de las calles.
 function decorarEntorno(escena, grupo, meta) {
   const largo = meta + 70
@@ -325,31 +355,39 @@ function crearCielo() {
   return cielo
 }
 
-// Proyecta el volumen visible, recortando sus aristas en el plano cercano.
-function cajaEnPantalla(caja, camara, frustum) {
+const ARISTAS_CAJA = [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3],
+  [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]]
+
+// El recorte reutiliza vectores: se ejecuta para cada rival y cámara de la tele.
+function cajaEnPantalla(caja, camara, frustum, puntos, visibles, salida) {
   if (caja.isEmpty() || !frustum.intersectsBox(caja)) return null
-  const puntos = []
-  for (const x of [caja.min.x, caja.max.x]) for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z]) {
-    puntos.push(new THREE.Vector3(x, y, z).applyMatrix4(camara.matrixWorldInverse))
+  for (let i = 0; i < 8; i++) {
+    puntos[i].set(i & 4 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y,
+      i & 1 ? caja.max.z : caja.min.z).applyMatrix4(camara.matrixWorldInverse)
   }
   const limite = -camara.near - .00001
-  const visibles = puntos.filter(punto => punto.z <= limite)
-  for (const [a, b] of [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3],
-    [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]]) {
+  let cantidad = 0
+  for (const punto of puntos) if (punto.z <= limite) visibles[cantidad++].copy(punto)
+  for (const [a, b] of ARISTAS_CAJA) {
     const primero = puntos[a], segundo = puntos[b]
     if ((primero.z <= limite) === (segundo.z <= limite)) continue
     const fraccion = (limite - primero.z) / (segundo.z - primero.z)
-    visibles.push(primero.clone().lerp(segundo, fraccion))
+    visibles[cantidad++].copy(primero).lerp(segundo, fraccion)
   }
-  if (!visibles.length) return null
-  const proyeccion = visibles.map(punto => punto.clone().applyMatrix4(camara.projectionMatrix))
-  const caja2d = {
-    izquierda: Math.max(-1, Math.min(...proyeccion.map(punto => punto.x))),
-    derecha: Math.min(1, Math.max(...proyeccion.map(punto => punto.x))),
-    abajo: Math.max(-1, Math.min(...proyeccion.map(punto => punto.y))),
-    arriba: Math.min(1, Math.max(...proyeccion.map(punto => punto.y))),
+  if (!cantidad) return null
+  let izquierda = Infinity, derecha = -Infinity, abajo = Infinity, arriba = -Infinity
+  for (let i = 0; i < cantidad; i++) {
+    const punto = visibles[i].applyMatrix4(camara.projectionMatrix)
+    izquierda = Math.min(izquierda, punto.x)
+    derecha = Math.max(derecha, punto.x)
+    abajo = Math.min(abajo, punto.y)
+    arriba = Math.max(arriba, punto.y)
   }
-  return caja2d.izquierda < caja2d.derecha && caja2d.abajo < caja2d.arriba ? caja2d : null
+  salida.izquierda = Math.max(-1, izquierda)
+  salida.derecha = Math.min(1, derecha)
+  salida.abajo = Math.max(-1, abajo)
+  salida.arriba = Math.min(1, arriba)
+  return salida.izquierda < salida.derecha && salida.abajo < salida.arriba ? salida : null
 }
 
 function seSolapan(a, b) {
@@ -392,6 +430,12 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
   let horaActual = 0
   const frustum = new THREE.Frustum()
   const matrizVista = new THREE.Matrix4()
+  const cajas = new Map()
+  const puntosCaja = Array.from({ length: 8 }, () => new THREE.Vector3())
+  const visiblesCaja = Array.from({ length: 20 }, () => new THREE.Vector3())
+  const proyeccionPropia = {}, proyeccionRival = {}
+  const ocultados = []
+  let celdasSucias = true
   escena.renderer.autoClear = false
   escena.renderer.render = mundo => {
     if (!estado || document.hidden) return
@@ -403,7 +447,11 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
     escena.renderer.clear()
     escena.renderer.setScissorTest(true)
     escena.scene.updateMatrixWorld(true)
-    const cajas = new Map([...munecos].map(([id, figura]) => [id, new THREE.Box3().setFromObject(figura.userData.blando)]))
+    for (const [id, figura] of munecos) {
+      let caja = cajas.get(id)
+      if (!caja) { caja = new THREE.Box3(); cajas.set(id, caja) }
+      caja.setFromObject(figura.userData.blando)
+    }
     let dibujadas = 0
     for (const [id, celda] of celdas) {
       const corredor = estado.corredores.find(c => c.id === id)
@@ -434,14 +482,14 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
         }
       }
       // Solo un rezagado cuya proyección se superpone puede tapar la vista propia.
-      const ocultados = []
+      ocultados.length = 0
       matrizVista.multiplyMatrices(celda.camara.projectionMatrix, celda.camara.matrixWorldInverse)
       frustum.setFromProjectionMatrix(matrizVista)
-      const cajaPropia = cajaEnPantalla(cajas.get(id), celda.camara, frustum)
+      const cajaPropia = cajaEnPantalla(cajas.get(id), celda.camara, frustum, puntosCaja, visiblesCaja, proyeccionPropia)
       if (cajaPropia) for (const [otroId, rival] of munecos) {
         const posicionRival = interpolador.leer(otroId, horaActual)
         if (otroId === id || !rival.visible || !posicionRival || posicionRival.distancia > actual.distancia) continue
-        const cajaRival = cajaEnPantalla(cajas.get(otroId), celda.camara, frustum)
+        const cajaRival = cajaEnPantalla(cajas.get(otroId), celda.camara, frustum, puntosCaja, visiblesCaja, proyeccionRival)
         if (seSolapan(cajaPropia, cajaRival)) {
           rival.visible = false
           ocultados.push(rival)
@@ -450,12 +498,20 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
       escena.renderer.setViewport(x, tamanoLogico.y - y - alto, ancho, alto)
       escena.renderer.setScissor(x0, tamanoLogico.y - y1, x1 - x0, y1 - y0)
       escena.renderer.clear(true, true, true)
-      try { renderizar(mundo, celda.camara) } finally { ocultados.forEach(rival => { rival.visible = true }) }
+      try {
+        renderizar(mundo, celda.camara)
+      } finally {
+        for (const rival of ocultados) rival.visible = true
+      }
       dibujadas++
     }
     escena.renderer.setScissorTest(false)
     escena.canvas.dataset.vistas = String(dibujadas)
-    escena.canvas.dataset.jugadores = JSON.stringify([...celdas.keys()])
+    if (celdasSucias) {
+      escena.canvas.dataset.jugadores = JSON.stringify([...celdas.keys()])
+      celdasSucias = false
+    }
+    if (dibujadas > 0) _api?.alPintar?.(horaActual, escena.canvas)
   }
 
   let estado
@@ -480,6 +536,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
     grupoPista = crearPistaCarriles(escena, {
       meta: pista.meta, suelo: '#6e5d8c', alterno: '#7b6a9b', agua: supervivencia ? '#1f3f66' : undefined,
     })
+    agruparCuadrosMeta(grupoPista, pista.meta)
     if (pista.tipo === 'carrera') decorarPrimeraPista(escena, grupoPista, pista.meta)
     else decorarEntorno(escena, grupoPista, pista.meta)
     escena.scene.add(grupoPista)
@@ -588,6 +645,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
         malla.userData.celebracion.dispose()
         quitarGrupo(escena, malla)
         munecos.delete(id)
+        cajas.delete(id)
         golpesHasta.delete(id)
         aterrizajesHasta.delete(id)
         celebracionesHasta.delete(id)
@@ -640,7 +698,11 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
       // La CPU conserva su figura y puntuación, pero no ocupa una pantalla de mando.
       const humanos = nuevo.corredores.filter(c => !c.cpu)
       const participantes = new Set(humanos.map(c => c.id))
-      for (const [id, celda] of celdas) if (!participantes.has(id)) { celda.el.remove(); celdas.delete(id) }
+      for (const [id, celda] of celdas) if (!participantes.has(id)) {
+        celda.el.remove()
+        celdas.delete(id)
+        celdasSucias = true
+      }
       for (const [indice, c] of humanos.entries()) {
         let celda = celdas.get(c.id)
         if (!celda) {
@@ -652,6 +714,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
           cuadricula.append(el)
           celda = { el, nombre, aviso, camara: new THREE.PerspectiveCamera(62, 1, .1, 1800) }
           celdas.set(c.id, celda)
+          celdasSucias = true
         }
         celda.el.dataset.plaza = String(indice)
         celda.el.dataset.jugadorId = c.id
@@ -689,6 +752,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
     desmontar() {
       escena.alCuadro = () => {}
       escena.renderer.render = renderizar
+      cajas.clear()
       escena.scene.traverse(pieza => { if (pieza.isInstancedMesh) pieza.dispose() })
       liberarArbol(escena.scene)
       escena.liberar()

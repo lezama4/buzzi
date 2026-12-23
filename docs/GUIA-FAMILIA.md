@@ -443,6 +443,8 @@ los juegos de inclinar el móvil (lo dice cada juego).
 - **La cámara no funciona**: prueba con «Cámara frontal». Si tampoco, pulsa
   «Saltar la foto»; luego podrás votar.
 - **La tele va a tirones en un juego en 3D**:
+  - Si va lento unos segundos, el juego baja la calidad él solo y la partida
+    sigue. Si elegís la calidad a mano, se respeta la vuestra.
   - En *Huida*, *Karts*, *Obstáculos* y *Barracas* hay un botón
     **«Gráficos»** en la tele. Cada vez que lo pulsas cambia: Alta, Media,
     Baja y 2D. En *Barracas* también vale la **tecla G**.

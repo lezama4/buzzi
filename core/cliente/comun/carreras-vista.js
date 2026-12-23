@@ -15,6 +15,104 @@ function guardarCalidad(calidad) {
   try { globalThis.localStorage?.setItem(CLAVE_CALIDAD, calidad) } catch { /* sin almacenamiento: se queda en memoria */ }
 }
 
+// Cada muestra corresponde a un cuadro ya dibujado para toda la TV, no a una cámara.
+// El primer segundo lento aislado no basta y la elección manual dura toda la partida.
+const FPS_MINIMOS = 20
+const CALENTAMIENTO_MS = 2000
+const VENTANAS_LENTAS = 3
+
+// Guardar el último cuadro solo durante el cambio de contexto. El HUD sigue en el DOM.
+function cubrirCambio(contenedor, lienzo) {
+  if (!lienzo?.width || !lienzo.height) return
+  const copia = document.createElement('canvas')
+  copia.width = lienzo.width
+  copia.height = lienzo.height
+  const ctx = copia.getContext('2d')
+  if (!ctx) return
+  ctx.drawImage(lienzo, 0, 0)
+  const marco = contenedor.getBoundingClientRect()
+  const r = lienzo.getBoundingClientRect()
+  const k = marco.width ? contenedor.offsetWidth / marco.width : 1
+  Object.assign(copia.style, {
+    position: 'absolute', pointerEvents: 'none', zIndex: '1',
+    left: (r.left - marco.left) * k + 'px', top: (r.top - marco.top) * k + 'px',
+    width: r.width * k + 'px', height: r.height * k + 'px',
+  })
+  copia.setAttribute('aria-hidden', 'true')
+  contenedor.append(copia)
+  return copia
+}
+
+export function crearAjusteCalidad(contenedor, inicial, cambiar) {
+  let nivel = CALIDADES.findIndex(([clave]) => clave === inicial)
+  let bloqueado = false
+  let activo = false
+  let aplazar = false
+  let copia
+  let anterior
+  let inicio
+  let cuadros = 0
+  let lentas = 0
+
+  function reiniciar() {
+    anterior = undefined
+    cuadros = 0
+    lentas = 0
+  }
+
+  function retirar() {
+    copia?.remove()
+    copia = undefined
+  }
+
+  function actualizar(estado) {
+    // No reiniciar el vuelo ni la repetición de un penalti. Aplicar al volver a preparar.
+    aplazar = estado?.fase === 'resultado'
+    activo = Boolean(estado && !estado.pausa && !estado.pausado &&
+      !['pausa', 'resumen', 'seleccion', 'esperando-rival'].includes(estado.fase) &&
+      !['salida', 'meta', 'tickets', 'celebracion', 'pausa'].includes(estado.etapa))
+    if (!activo) reiniciar()
+  }
+
+  function alPintar(ahora, lienzo) {
+    if (copia) retirar()
+    if (bloqueado || !activo || nivel < 0 || nivel >= CALIDADES.length - 1) return
+    if (globalThis.document?.hidden) return reiniciar()
+    // Un hueco de suspensión no es una muestra de rendimiento.
+    if (anterior === undefined || ahora - anterior > 800 || ahora < anterior) {
+      reiniciar()
+      anterior = ahora
+      inicio = ahora + CALENTAMIENTO_MS
+      return
+    }
+    if (ahora === anterior) return
+    anterior = ahora
+    if (ahora < inicio) return
+    if (lentas < VENTANAS_LENTAS) {
+      cuadros++
+      const duracion = ahora - inicio
+      if (duracion < 1000) return
+      lentas = cuadros * 1000 < FPS_MINIMOS * duracion ? lentas + 1 : 0
+      inicio = ahora
+      cuadros = 0
+    }
+    if (lentas < VENTANAS_LENTAS || aplazar) return
+    reiniciar()
+    const siguiente = CALIDADES[++nivel][0]
+    if (siguiente !== '2d') copia = cubrirCambio(contenedor, lienzo)
+    cambiar(siguiente)
+  }
+
+  function detener() {
+    bloqueado = true
+    globalThis.document?.removeEventListener?.('visibilitychange', reiniciar)
+    retirar()
+  }
+
+  globalThis.document?.addEventListener?.('visibilitychange', reiniciar)
+  return { actualizar, alPintar, detener }
+}
+
 // ───────── Selector de calidad y caída a 2D ─────────
 
 let estiloPuesto = false
@@ -47,6 +145,11 @@ export function montarCarrera(contenedor, api, { montar2d, cargar3d, nombre }) {
   let estado
   let version = 0
   let caida = false
+  const ajuste = crearAjusteCalidad(contenedor, calidad, siguiente => {
+    calidad = siguiente
+    iniciar()
+  })
+  const apiVista = { ...api, alPintar: ajuste.alPintar }
 
   function rotulo() {
     const nombreCalidad = CALIDADES.find(([clave]) => clave === calidad)[1]
@@ -61,6 +164,7 @@ export function montarCarrera(contenedor, api, { montar2d, cargar3d, nombre }) {
   }
 
   function en2d() {
+    ajuste.detener()
     quitarVista()
     vista = montar2d(caja, api)
     if (estado) vista.actualizar(estado)
@@ -82,7 +186,7 @@ export function montarCarrera(contenedor, api, { montar2d, cargar3d, nombre }) {
       const crear = await cargar3d()
       if (miVersion !== version) return undefined
       quitarVista()
-      vista = crear(caja, api, calidad, () => { if (miVersion === version) caerA2d('contexto WebGL perdido') })
+      vista = crear(caja, apiVista, calidad, () => { if (miVersion === version) caerA2d('contexto WebGL perdido') })
       if (estado) vista.actualizar(estado)
     } catch (error) {
       if (miVersion === version) caerA2d(error?.message || 'WebGL no disponible')
@@ -91,6 +195,7 @@ export function montarCarrera(contenedor, api, { montar2d, cargar3d, nombre }) {
   }
 
   selector.addEventListener('click', () => {
+    ajuste.detener()
     const siguiente = CALIDADES[(CALIDADES.findIndex(([clave]) => clave === calidad) + 1) % CALIDADES.length][0]
     calidad = siguiente
     guardarCalidad(calidad)
@@ -101,11 +206,13 @@ export function montarCarrera(contenedor, api, { montar2d, cargar3d, nombre }) {
   return {
     actualizar(nuevo) {
       estado = nuevo
+      ajuste.actualizar(nuevo)
       vista?.actualizar(nuevo)
     },
     evento(tipo, datos) { vista?.evento?.(tipo, datos) },
     desmontar() {
       version++
+      ajuste.detener()
       quitarVista()
       contenedor.classList.remove('v3d-contenedor')
       contenedor.replaceChildren()
