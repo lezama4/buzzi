@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { montar as montarMando } from '../apps/penaltis/player.js'
-import { montar as montarTele } from '../apps/penaltis/host.js'
+import { demo, montar as montarTele } from '../apps/penaltis/host.js'
 import Penaltis from '../apps/penaltis/server.js'
 import { adaptarMando } from '../core/entrada/mandos.js'
 import { FASE_CARGA, INPUT, MANDO } from '../core/compartido/eventos.js'
@@ -406,5 +406,65 @@ test('el selector accesible confirma una vez y conserva la opción sin obligar a
   assert.equal(confirmar.disabled, true)
   confirmar.eventos.click()
   assert.equal(entradas.length, 2)
+  vista.desmontar()
+})
+
+test('la demo de Penaltis ilustra el campo y los dos papeles sin pedir lienzo, audio ni reloj de dibujo', t => {
+  const reloj = instalar(t)
+  const tipos = []
+  document.createElement = tipo => {
+    tipos.push(tipo)
+    return new ElementoFalso(tipo)
+  }
+  const contenedor = new ElementoFalso('div')
+  contenedor.classList.remove = () => {}
+  const vista = demo(contenedor)
+  const escena = contenedor.children[0]
+  const [area, porteria] = escena.children[2].children
+  assert.match(area.innerHTML, /penal-aficion/)
+  assert.match(area.children[0].innerHTML, /penal-brazo-plano/)
+  assert.match(porteria.children[1].innerHTML, /penal-brazo-plano/)
+  assert.equal(area.children[1].hidden, false)
+  assert.equal(escena.children[3].textContent, 'Coral lanza · Nube defiende')
+  assert.ok(!tipos.includes('canvas'))
+  assert.equal(reloj.cuadros.size, 0)
+  vista.desmontar()
+  assert.equal(contenedor.children.length, 0)
+})
+
+test('Penaltis en 2D conserva el color y el dorsal de cada papel sin revelar la mira', t => {
+  instalar(t)
+  const numero = new ElementoFalso('text')
+  document.createElement = tipo => {
+    const nodo = new ElementoFalso(tipo)
+    nodo.querySelector = () => numero
+    nodo.style.setProperty = (clave, valor) => { nodo.style[clave] = valor }
+    return nodo
+  }
+  const contenedor = new ElementoFalso('div')
+  const vista = montarTele(contenedor, { sin3d: true })
+  const jugadores = [{ id: 'a', color: '#1244ef', nombre: 'Sol', futbolista: { dorsal: 13, nombre: 'Prueba' } },
+    { id: 'b', color: '#f32764', nombre: 'Luna' }]
+  const estado = { fase: 'preparar', ronda: 1, jugadores, tiradorId: 'a', porteroId: 'b',
+    ultimo: { resultado: 'gol', x: .1, y: .9, parada: { x: .92, y: .2 } } }
+  vista.actualizar(estado)
+  const campo = contenedor.children[0].children[2]
+  const [tirador, punto] = campo.children[0].children
+  const [, portero, balon] = campo.children[1].children
+  assert.equal(numero.textContent, '13')
+  assert.equal(tirador.dataset.equipacion, 'rayas')
+  assert.equal(tirador.style.color, jugadores[0].color)
+  assert.equal(portero.style['--equipacion'], jugadores[1].color)
+  assert.equal(portero.style.left, '50%')
+  assert.equal(campo.dataset.desenlace, '')
+  assert.ok(balon.hidden && !punto.hidden)
+  vista.actualizar({ ...estado, fase: 'resultado' })
+  assert.ok(punto.hidden && !balon.hidden)
+  assert.equal(campo.dataset.desenlace, 'gol')
+  vista.actualizar({ ...estado, ronda: 2, tiradorId: 'b', porteroId: 'a' })
+  assert.equal(numero.textContent, '9')
+  assert.equal(tirador.dataset.equipacion, 'perfil')
+  assert.equal(portero.style['--equipacion'], jugadores[0].color)
+  assert.ok(balon.hidden && !punto.hidden)
   vista.desmontar()
 })

@@ -5,7 +5,7 @@ function nodo(tipo, clase, texto) {
   return elemento
 }
 
-const ICONOS = { rodillo: '🛢️', martillo: '🔨', puerta: '🚪', rampa: '⛰️' }
+const ICONOS = { rodillo: '▰', martillo: '━', puerta: '✕', rampa: '▲' }
 const PIEZAS = { cinta: '◀ CINTA', giratoria: '⟳ GIRO', tobogan: '➜ TOBOGÁN' }
 const ETIQUETAS = { carrera: 'CARRERA', supervivencia: 'SUPERVIVENCIA', equipos: 'EQUIPOS', final: 'FINAL' }
 
@@ -40,12 +40,13 @@ function agruparCorredores(corredores, meta, ancho) {
   return grupos
 }
 
-function montar2d(contenedor) {
+function montar2d(contenedor, _api, esDemo = false) {
   contenedor.classList.add('app-obstaculos')
   const escena = nodo('section', 'obstaculos-escena')
   const cabecera = nodo('header', 'obstaculos-cabecera')
   const titulo = nodo('strong', 'obstaculos-titulo')
-  const prototipo = nodo('span', 'obstaculos-prototipo', 'PROTOTIPO 2D')
+  const prototipo = nodo('span', 'obstaculos-prototipo')
+  prototipo.hidden = true
   cabecera.append(titulo, prototipo)
   const pista = nodo('div', 'obstaculos-pista')
   pista.setAttribute('aria-label', 'Circuito de obstáculos de tres carriles')
@@ -58,6 +59,8 @@ function montar2d(contenedor) {
   const mensaje = nodo('p', 'obstaculos-mensaje')
   mensaje.setAttribute('role', 'status')
   const jugadores = nodo('div', 'obstaculos-jugadores')
+  mensaje.hidden = esDemo
+  jugadores.hidden = esDemo
   escena.append(cabecera, pista, mensaje, jugadores)
   contenedor.replaceChildren(escena)
   let clavePista
@@ -69,7 +72,7 @@ function montar2d(contenedor) {
   return {
     actualizar(estado) {
       if (!estado?.pista) return
-      titulo.textContent = `🏁 RONDA ${estado.ronda} / ${estado.totalRondas} · ${ETIQUETAS[estado.pista.tipo] || 'CARRERA'}`
+      titulo.textContent = esDemo ? '¡SALTA!' : `🏁 RONDA ${estado.ronda} / ${estado.totalRondas} · ${ETIQUETAS[estado.pista.tipo] || 'CARRERA'}`
       const nombre = estado.corredores.find(corredor => corredor.id === estado.eliminadoId)?.nombre
       const trampas = estado.trampas || []
       const nombreDe = id => estado.corredores.find(corredor => corredor.id === id)?.nombre || 'Jugador'
@@ -88,6 +91,7 @@ function montar2d(contenedor) {
           const objetos = estado.pista.obstaculos.filter(obstaculo => obstaculo.carril === carril).map(obstaculo => {
             const marca = nodo('span', PIEZAS[obstaculo.tipo] ? 'obstaculos-objeto obstaculos-pieza' : 'obstaculos-objeto',
               PIEZAS[obstaculo.tipo] || ICONOS[obstaculo.tipo] || '■')
+            marca.dataset.tipo = obstaculo.tipo
             marca.style.left = `${obstaculo.distancia / estado.pista.meta * 100}%`
             marca.setAttribute('aria-label', PIEZAS[obstaculo.tipo] || obstaculo.tipo)
             return marca
@@ -133,6 +137,7 @@ function montar2d(contenedor) {
         ficha.classList.toggle('obstaculos-alerta', Boolean(corredor.alerta))
         ficha.classList.toggle('obstaculos-saltando', Boolean(corredor.saltando))
         ficha.classList.toggle('obstaculos-frenado', trampas.some(trampa => trampa.victimaId === corredor.id))
+        ficha.dataset.plaza = String(indice)
         ficha.textContent = agrupado ? String(indice + 1) : corredor.avatar || '🏃'
         ficha.style.left = `${horizontal}%`
         ficha.style.top = `${(posicion + 0.5) * 100 / cantidad}%`
@@ -187,9 +192,11 @@ export function montar(contenedor, api) {
 
 export function demo(contenedor) {
   contenedor.classList.add('obstaculos-demo')
-  const vista = montar2d(contenedor)
+  const vista = montar2d(contenedor, null, true)
   vista.actualizar({ fase: 'corriendo', ronda: 1, totalRondas: 4, eliminadoId: null,
-    pista: { tipo: 'carrera', meta: 180, obstaculos: [{ distancia: 65, carril: 0, tipo: 'martillo' }, { distancia: 110, carril: 1, tipo: 'puerta' }] },
-    corredores: [{ id: 'a', nombre: 'Jugador', avatar: '⭐', color: '#ffc965', carril: 1, distancia: 40, fantasma: false }] })
+    pista: { tipo: 'carrera', meta: 180, obstaculos: [{ distancia: 80, carril: 0, tipo: 'martillo' },
+      { distancia: 120, carril: 1, tipo: 'puerta' }, { distancia: 145, carril: 2, tipo: 'rodillo' }] },
+    corredores: [{ id: 'a', nombre: 'Sol', avatar: '⭐', color: '#ff5964', carril: 1, distancia: 20, fantasma: false },
+      { id: 'b', nombre: 'Mar', avatar: '🌙', color: '#48aaff', carril: 0, distancia: 40, fantasma: false }] })
   return { desmontar() { contenedor.classList.remove('obstaculos-demo'); vista.desmontar() } }
 }

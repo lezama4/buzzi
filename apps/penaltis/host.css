@@ -255,3 +255,66 @@
 /* Los dos rótulos pequeños (estadio y calidad) no se leían desde el sofá. */
 .app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] :is(.penal-prototipo, .penal-calidad) { font-size: 2.6vh; }
 .app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-prototipo { display: none; }
+
+/* Alternativa 2D: campo único y láminas locales. No se monta un motor de dibujo. */
+.app-penaltis .penal-escena:not([data-vista="3d"]) {
+  display: flex;
+  flex-direction: column;
+  height: 61vh;
+  max-width: none;
+  padding: .6vh .5vw;
+  gap: .4vh;
+  background: #0e1e32;
+}
+.app-penaltis .penal-escena:not([data-vista="3d"]) :is(.penal-cabecera, .penal-equipo, .penal-calidad, .penal-intentos) {
+  align-items: center;
+  font-size: 2.8vh;
+  line-height: 1.05;
+}
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-equipo { flex-wrap: wrap; }
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-prototipo { display: none; }
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-mensaje { font-size: 3.2vh; line-height: 1.1; }
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-liguilla {
+  grid-area: auto;
+  align-self: stretch;
+  font-size: 2.8vh;
+  padding: 0;
+  border: none;
+}
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-clasificacion { display: none; }
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-liguilla-compacta { display: block; }
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-liguilla-compacta-lista {
+  grid-template-columns: repeat(auto-fit, minmax(16%, 1fr));
+  grid-template-rows: auto;
+  gap: .3rem;
+}
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-liguilla-compacta-fila {
+  display: flex; flex-wrap: wrap; gap: .3em; justify-content: center;
+}
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-campo { container-type: size; border: 0; border-radius: .55rem; }
+.app-penaltis .penal-area { inset: 0; border: 0; }
+.app-penaltis .penal-campo svg { display: block; width: 100%; height: 100%; }
+.app-penaltis .penal-porteria {
+  inset: 23% auto auto 50%; width: min(47%, 128cqh); height: 44%;
+  transform: translateX(-50%); box-sizing: border-box;
+  border: 1.65cqh solid #fffef3; border-bottom-width: .5cqh;
+  background-color: #12214388;
+  background-size: 100% 100%;
+  box-shadow: 0 1.2cqh 0 #15263c66;
+}
+.app-penaltis .penal-portero { height: 86%; aspect-ratio: 1; transform: translate(-50%, -68%); color: var(--equipacion); }
+.app-penaltis .penal-tirador-plano { position: absolute; left: 16%; bottom: 1%; height: 59%; aspect-ratio: 1; transform: translateX(-50%); }
+.app-penaltis .penal-punto-plano, .app-penaltis .penal-balon { position: absolute; width: 12cqh; height: 12cqh; }
+.app-penaltis .penal-punto-plano { left: 50%; bottom: 8%; transform: translateX(-50%); }
+.app-penaltis .penal-balon { width: 10cqh; height: 10cqh; }
+.app-penaltis .penal-tirador-plano[data-equipacion="perfil"] .penal-rayas-planas, .app-penaltis .penal-portero .penal-rayas-planas { display: none; }
+.app-penaltis .penal-tirador-plano[data-equipacion="rayas"] svg > path[fill="currentColor"] { fill: #d72a44; }
+.app-penaltis .penal-portero .penal-brazo-plano { transform: rotate(-64deg); }
+.app-penaltis .penal-tirador-plano .penal-brazo-plano { transform: rotate(-18deg); }
+.app-penaltis .penal-campo[data-desenlace="gol"] .penal-tirador-plano .penal-brazo-plano,
+.app-penaltis .penal-campo[data-desenlace="parada"] .penal-portero .penal-brazo-plano { transform: rotate(-132deg); }
+.app-penaltis .penal-campo:not([data-desenlace=""], [data-desenlace="tiempo"]) .penal-portero { transform: translate(-50%,-50%) rotate(42deg); }
+.app-penaltis .penal-campo[data-lado="izq"]:not([data-desenlace=""], [data-desenlace="tiempo"]) .penal-portero { transform: translate(-50%,-50%) rotate(-42deg); }
+.app-penaltis.penal-demo .penal-escena:not([data-vista="3d"]) { height: 33vh; padding: 0; border: 0; }
+.app-penaltis.penal-demo .penal-escena :is(.penal-cabecera, .penal-marcador) { display: none; }
+.app-penaltis.penal-demo .penal-escena:not([data-vista="3d"]) .penal-mensaje { font-size: 3.5vh; }

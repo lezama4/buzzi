@@ -492,3 +492,81 @@
 .app-barracas:not(.barracas-demo) .barracas-3d .barracas-agujeros { display: flex; flex-direction: column; align-items: center; }
 .app-barracas:not(.barracas-demo) .barracas-3d .barracas-agujeros > .barracas-tablero { flex: 1; min-height: 0; width: 100%; height: auto; }
 .app-barracas:not(.barracas-demo) .barracas-3d .barracas-carrera .barracas-jugador { font-size: 3vh; white-space: nowrap; }
+
+/* Respaldo 2D: la misma feria ocupa el panel sin modificar el motor 3D. */
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) {
+  min-height: 55vh;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-feria {
+  height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; align-items: center;
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) :is(.barracas-poster, article.barracas-puesto) {
+  padding: 0 .2vw .6rem;
+  border: .3vh solid #e8b66d;
+  box-shadow: inset 0 .45vh #fff0c860, 0 .4vh #4c291c;
+  background: #273854;
+}
+/* El toldo ocupa su propia fila, nunca el fondo de los nombres. */
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) :is(.barracas-poster, article.barracas-puesto)::before {
+  content: '';
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + .4vw);
+  height: 2.8vh;
+  border-bottom: .35vh solid #ffe1a3;
+  border-radius: .4rem .4rem 0 0;
+  background: repeating-linear-gradient(105deg, #ea5968 0 1.6vw, #ffe1a3 1.6vw 3.2vw);
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-poster[data-elegida="true"] {
+  border-color: #fff1b3;
+  background: #554261;
+  box-shadow: inset 0 0 1.35rem #ffdea14d, 0 .4vh #4c291c;
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puesto .barracas-tablero {
+  width: 100%;
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) :is(.barracas-cuenta, .barracas-boton, .barracas-visitantes, .barracas-cartel) {
+  font-size: 2.8vh;
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-tombola .barracas-cartel { font-size: 2.8vh; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puesto .barracas-tablero text { font-size: 11px; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-carrera {
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 22%); align-items: stretch;
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-carrera > .barracas-tablero { grid-column: 2; grid-row: 1; align-self: center; width: 100%; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-caseta-camellos { grid-column: 1; grid-row: 1; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-calles[data-plazas] { grid-template-columns: minmax(0, 1fr); }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-calle { grid-template-columns: minmax(8rem, 18%) minmax(0, 1fr) minmax(7rem, auto); padding: .3vh .4vw; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-avance { margin-inline: 2.4rem; border-right: .4rem solid #fff4d0; background: repeating-linear-gradient(90deg, #5c3a49 0 6%, #e0b477 6% 6.5%); }
+.app-barracas .barracas-camello { width: 4.1rem; height: 3.2rem; font-size: initial; }
+.app-barracas .barracas-camello i { position: absolute; display: block; box-sizing: border-box; }
+.app-barracas .barracas-camello-cuerpo { left: 10%; top: 38%; width: 58%; height: 36%; border: .13rem solid #422c3b; border-radius: 45%; background: var(--acento-calle, #f2b16e); }
+.app-barracas .barracas-camello-joroba { left: 27%; top: 21%; width: 23%; height: 34%; border: .13rem solid #422c3b; border-radius: 50% 50% 25% 25%; background: var(--acento-calle, #f2b16e); }
+.app-barracas .barracas-camello-cuello { left: 62%; top: 15%; width: 13%; height: 50%; border: .13rem solid #422c3b; border-radius: 40%; background: #f2b16e; transform: rotate(20deg); }
+.app-barracas .barracas-camello-cabeza { left: 65%; top: 9%; width: 28%; height: 20%; border: .13rem solid #422c3b; border-radius: 45%; background: #f2b16e; }
+.app-barracas .barracas-camello-cabeza::after { content: ''; position: absolute; right: 22%; top: 20%; width: .22rem; height: .22rem; border-radius: 50%; background: #17213a; }
+.app-barracas .barracas-camello-pata-delantera, .app-barracas .barracas-camello-pata-trasera { top: 67%; width: 10%; height: 28%; border-radius: .2rem; background: #422c3b; }
+.app-barracas .barracas-camello-pata-delantera { left: 57%; }
+.app-barracas .barracas-camello-pata-trasera { left: 18%; }
+
+/* Una única acción de feria, sin importar la escena ni arrancar WebGL. */
+.app-barracas.barracas-demo .barracas-demo-accion {
+  box-sizing: border-box; min-height: 21vh; display: flex; align-items: center; justify-content: space-evenly;
+  gap: 1vw; padding: .7vh 1vw; border: .35vh solid #d59a5b; border-radius: .8rem;
+  background: linear-gradient(#e75a67 0 9%, #ffe1a3 9% 13%, #233451 13% 100%);
+}
+.app-barracas.barracas-demo .barracas-demo-titulo {
+  color: #fff3c9; font-size: clamp(2.5rem, 4vh, 3rem); line-height: 1.05; text-align: center;
+  text-shadow: 0 .1em .15em #101a33;
+}
+.app-barracas.barracas-demo .barracas-demo-accion .barracas-tablero { width: min(18vh, 44%); flex: 0 0 auto; }
+
+/* Las cinco calles usan la altura ya disponible sin reducir el marcador. */
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d):has(.barracas-carrera) { height: 55vh; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-zona:has(.barracas-carrera) { display: grid; min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-carrera { height: 100%; min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-caseta-camellos { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-calles[data-plazas] { grid-auto-rows: minmax(0, 1fr); min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-calle { min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-camello { width: clamp(2.5rem, 6vh, 4.1rem); height: clamp(2rem, 4.8vh, 3.2rem); }
