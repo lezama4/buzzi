@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { montar as montarMando } from '../apps/penaltis/player.js'
 import { demo, montar as montarTele } from '../apps/penaltis/host.js'
 import Penaltis from '../apps/penaltis/server.js'
@@ -242,13 +243,18 @@ test('la tele anima la trayectoria calculada y distingue poste, larguero y tiemp
   const vista = montarTele(contenedor)
   const base = { fase: 'resultado', ronda: 1, encuentro: 1, totalEncuentros: 1, jugadores: [], goles: [], historial: [],
     ultimo: { resultado: 'poste', x: 0, y: 0.5, parada: { x: 0.5 }, trayectoria: [{ x: 0.5, y: 1 }, { x: 0, y: 0.5 }] } }
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  vista.actualizar({ ...base, fase: 'preparar', ultimo: null })
   vista.actualizar(base)
+  t.mock.timers.tick(850)
   const escena = contenedor.children[0]
   const porteria = escena.children[2].children[1]
   const balon = porteria.children[2]
   assert.equal(escena.children[3].textContent, '¡AL POSTE!')
   assert.equal(balon.animada.pasos.length, 2)
+  vista.actualizar({ ...base, fase: 'preparar', ronda: 2, ultimo: null })
   vista.actualizar({ ...base, ronda: 2, ultimo: { ...base.ultimo, resultado: 'larguero' } })
+  t.mock.timers.tick(850)
   assert.equal(escena.children[3].textContent, '¡AL LARGUERO!')
   vista.actualizar({ ...base, ronda: 3, ultimo: { ...base.ultimo, resultado: 'tiempo', trayectoria: [] } })
   assert.equal(escena.children[3].textContent, 'TIEMPO AGOTADO')
@@ -379,8 +385,11 @@ test('la tele identifica el tiro picado solo en el resultado', t => {
   const estado = { fase: 'preparar', ronda: 1, jugadores: [], goles: [], historial: [], ultimo: null }
   vista.actualizar(estado)
   assert.doesNotMatch(contenedor.children[0].children[3].textContent, /picado/i)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   vista.actualizar({ ...estado, fase: 'resultado', ultimo: { resultado: 'parada', tipoTiro: 'picado', x: .5, y: .5,
     parada: { x: .5 }, trayectoria: [{ x: .5, y: 1 }, { x: .5, y: .5 }] } })
+  assert.doesNotMatch(contenedor.children[0].children[3].textContent, /PARADA|picado/i)
+  t.mock.timers.tick(850)
   assert.match(contenedor.children[0].children[3].textContent, /PARADA.*Tiro picado/)
   vista.desmontar()
 })
@@ -466,5 +475,108 @@ test('Penaltis en 2D conserva el color y el dorsal de cada papel sin revelar la 
   assert.equal(tirador.dataset.equipacion, 'perfil')
   assert.equal(portero.style['--equipacion'], jugadores[0].color)
   assert.ok(balon.hidden && !punto.hidden)
+  vista.desmontar()
+})
+
+test('el marcador conserva la tanda anterior hasta el contacto 2D, incluso con instantáneas repetidas', t => {
+  instalar(t)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const contenedor = new ElementoFalso('div')
+  const vista = montarTele(contenedor)
+  const estado = { ronda: 5, fase: 'preparar', tiradorId: 'a', porteroId: 'b',
+    jugadores: [{ id: 'a', nombre: 'Sol' }, { id: 'b', nombre: 'Luna' }],
+    goles: [1, 2], historial: [[true, false], [true, true]] }
+  const resultado = { ...estado, fase: 'resultado', goles: [2, 2], historial: [[true, false, true], [true, true]],
+    ultimo: { resultado: 'gol', x: .15, y: .8, parada: { x: .8 }, trayectoria: [{ x: .5, y: 1 }, { x: .15, y: .8 }] } }
+  const [, marcador, campo, mensaje] = contenedor.children[0].children
+  const tanteo = () => marcador.children.map(j => j.children.slice(1).map(n => n.textContent))
+  vista.actualizar(estado)
+  const previo = tanteo()
+  vista.actualizar(resultado)
+  t.mock.timers.tick(500)
+  vista.actualizar(structuredClone(resultado))
+  t.mock.timers.tick(349)
+  assert.equal(mensaje.textContent, 'Sol lanza…')
+  assert.deepEqual(tanteo(), previo)
+  assert.notEqual(campo.dataset.desenlace, 'gol')
+  t.mock.timers.tick(1)
+  assert.equal(mensaje.textContent, '¡GOOOL!')
+  assert.equal(campo.dataset.desenlace, 'gol')
+  assert.deepEqual(tanteo(), [['2', '● ○ ●'], ['2', '● ●']])
+  vista.desmontar()
+
+  const recarga = montarTele(contenedor)
+  recarga.actualizar(resultado)
+  const [, nuevo, area, texto] = contenedor.children[0].children
+  assert.equal(texto.textContent, '¡GOOOL!')
+  assert.equal(nuevo.children[0].children[1].textContent, '2')
+  assert.equal(area.children[1].children[2].animada, undefined)
+  recarga.desmontar()
+})
+
+test('la tele quieta da el resultado al instante y un turno nuevo cancela el aviso anterior', t => {
+  instalar(t)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const contenedor = new ElementoFalso('div')
+  const vista = montarTele(contenedor)
+  const espera = { ronda: 1, fase: 'preparar', tiradorId: 'a', jugadores: [{ id: 'a', nombre: 'Sol' }] }
+  const fin = { ...espera, fase: 'resultado', ultimo: { resultado: 'fuera', x: 1.1, y: .5,
+    parada: { x: .5 }, trayectoria: [{ x: .5, y: 1 }, { x: 1.1, y: .5 }] } }
+  const [, , campo, mensaje] = contenedor.children[0].children
+  vista.actualizar(espera)
+  vista.actualizar(fin)
+  assert.equal(mensaje.textContent, 'Sol lanza…')
+  vista.actualizar({ ...espera, ronda: 2 })
+  t.mock.timers.tick(900)
+  assert.equal(campo.dataset.desenlace, '')
+  window.matchMedia = () => ({ matches: true })
+  vista.actualizar({ ...fin, ronda: 2 })
+  assert.equal(mensaje.textContent, '¡FUERA!')
+  assert.equal(campo.dataset.desenlace, 'fuera')
+  vista.desmontar()
+})
+
+test('en 3D el tanteo y el rótulo se publican juntos en el cuadro de contacto, no por el temporizador', async t => {
+  const reloj = instalar(t)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const contenedor = new ElementoFalso('div')
+  document.createElement = tipo => {
+    const nodo = new ElementoFalso(tipo)
+    if (tipo === 'canvas') nodo.getContext = () => null
+    nodo.remove = () => {}
+    return nodo
+  }
+  // Solo se sustituye el renderizador: el montaje, los cambios de ronda y el DOM son los del host.
+  const fuente = await readFile(new URL('../apps/penaltis/host.js', import.meta.url), 'utf8')
+  const conLienzo = fuente
+    .replace("import('/apps/penaltis/escena3d.js')", `({
+      crearEscena3d(campo, calidad, { alPintar }) {
+        campo.pintar = () => alPintar(performance.now())
+        return { contactoMs: 1110, actualizar(e, llegada) { campo.llegada = llegada }, desmontar() {} }
+      }
+    })`)
+    .replace("import('/core/cliente/comun/carreras-vista.js')",
+      '({ crearAjusteCalidad: () => ({ actualizar() {}, detener() {}, alPintar() {} }) })')
+  const { montar } = await import('data:text/javascript;base64,' + Buffer.from(conLienzo).toString('base64'))
+  const vista = montar(contenedor)
+  const estado = { ronda: 3, fase: 'preparar', tiradorId: 'a', jugadores: [{ id: 'a', nombre: 'Sol' }],
+    goles: [1], historial: [[true]] }
+  vista.actualizar(estado)
+  await new Promise(resolve => setImmediate(resolve))
+  const [, marcador, campo, mensaje] = contenedor.children[0].children
+  const rotulo = campo.children.find(n => n.className === 'penal-rotulo')
+  const leer = () => [mensaje.textContent, rotulo.textContent, ...marcador.children[0].children.slice(1).map(n => n.textContent)]
+  const fin = { ...estado, fase: 'resultado', goles: [2], historial: [[true, true]], ultimo: { resultado: 'gol' } }
+  reloj.avanzar(250)
+  vista.actualizar(fin)
+  assert.equal(campo.llegada, 1360)
+  reloj.avanzar(1109)
+  campo.pintar()
+  vista.actualizar(structuredClone(fin))
+  t.mock.timers.tick(1110)
+  assert.deepEqual(leer(), ['Sol lanza…', '', '1', '●'])
+  reloj.avanzar(1)
+  campo.pintar()
+  assert.deepEqual(leer(), ['¡GOOOL!', '¡GOOOL!', '2', '● ●'])
   vista.desmontar()
 })

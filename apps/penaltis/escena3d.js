@@ -6,19 +6,13 @@ import * as THREE from '/core/cliente/vendor/three/three.module.js'
 const SALIDA_MS = 120
 const VUELO_MS = 780
 const REBOTE_MS = 360
-const ESCALA_TIEMPO = 1.35
 const LLEGADA_MS = SALIDA_MS + VUELO_MS
-const REPETICION_DESDE_MS = 1280
-const REPETICION_VELOCIDAD = 1.65
-const REPETICION_FIN_MS = 1300
 
 const ANCHO_PORTERIA = 7.32
 const ALTO_PORTERIA = 2.44
 const PENALTI_Z = 11
 const RADIO_BALON = 0.11
-const CAMARA = { ojo: [1.65, 1.44, 20.85], objetivo: [-1.05, 1.93, 0], fov: 27.5 }
-const CAMARA_REPETICION = { ojo: [8, 2.4, 24.5], objetivo: [-1, 1, 5], fov: 28 }
-const CAMARA_PORTERO = { ojo: [-7, 1.8, 1], objetivo: [0, 1, 6], fov: 75 }
+const CAMARA = { ojo: [-.35, 1, 18.9], objetivo: [-.88, 1.77, 0], fov: 24.7 }
 
 // Lo que cambia entre niveles: resolución, bordes suaves, público y detalle de las redes.
 export const CALIDADES = {
@@ -94,9 +88,9 @@ function redDeFondo(w, alto, fondo, n, materialRed) {
   const red = new THREE.LineSegments(geo, materialRed)
   let enTension = false
   red.actualizar = (ms, impacto) => {
-    const t = ms - LLEGADA_MS - REBOTE_MS * .45
+    const t = ms - LLEGADA_MS - REBOTE_MS * .39
     const activa = impacto != null && t > 0 && t < 560
-    if (!activa && !enTension) return
+    if (!activa && !enTension) return 0
     const pulso = activa ? Math.sin(t / 72) * (1 - t / 560) ** 2 : 0
     materialRed.opacity = .34 + Math.abs(pulso) * .34
     for (let i = columnas; i < pos.count - columnas; i++) {
@@ -106,10 +100,11 @@ function redDeFondo(w, alto, fondo, n, materialRed) {
       const dx = x - (impacto?.x ?? 0)
       const dy = y - (impacto?.y ?? 0)
       const tension = pulso * Math.exp(-1.6 * (dx * dx + dy * dy))
-      pos.setXYZ(i, x - dx * tension * .65, y - dy * tension * .65, fondo - 1.55 * tension)
+      pos.setXYZ(i, x - dx * tension * .65, y - dy * tension * .65, fondo - 1.87 * tension)
     }
     enTension = activa
     pos.needsUpdate = true
+    return pulso
   }
   return red
 }
@@ -129,7 +124,7 @@ function crearPorteria(calidad) {
   grupo.add(larguero)
   const red = new THREE.LineBasicMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.34 })
   const w = ANCHO_PORTERIA / 2
-  const fondo = -2
+  const fondo = -1.62
   const alto = 1.9
   const n = calidad.red
   const malla = redDeFondo(w, alto, fondo, n, red.clone())
@@ -141,6 +136,124 @@ function crearPorteria(calidad) {
   return grupo
 }
 
+// Gráfica propia: la banda luminosa y los haces se dibujan en dos lotes, sin posprocesado.
+function iluminacionPartido(calidad) {
+  const focos = new THREE.Group()
+  const cintas = []
+  const forma = new THREE.Object3D()
+  const planos = []
+  const tonos = []
+  const haz = (x, y, z, fin, ancho, intensidad) => {
+    for (const [u, v] of [[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]) {
+      planos.push(x+(fin-x)*v+u*(v ? ancho : .34), y*(1-v), z+v*6)
+      tonos.push(.64,.86,1,v ? 0 : intensidad)
+    }
+  }
+  for (let i=-15; i<=15; i++) {
+    const x=i*1.53
+    forma.position.set(x,.34,-5.43)
+    forma.scale.set(1.48,.47,.06)
+    forma.rotation.set(0,0,0)
+    forma.updateMatrix()
+    cintas.push([forma.matrix.clone(),i%4 < 0 ? 0x10385e : 0x153668])
+    for (let j=-2;j<=2;j++) {
+      forma.position.set(x+.25*j,.34,-5.36)
+      forma.scale.set(.108,.29,.035)
+      forma.rotation.z=-.52
+      forma.updateMatrix()
+      cintas.push([forma.matrix.clone(),i%4===0 ? 0xffc64e : i%2 ? 0x35bbcc : 0x5886dc])
+    }
+  }
+  for (const lado of [-1,1]) for (const a of [ .18,.51,.84 ]) {
+    const x=lado*Math.sin(a)*26.8
+    const y=5.84+Math.sin(a)**2*1.12
+    const z=21-26.4*Math.cos(a)
+    for (let j=-3;j<=3;j++) {
+      forma.rotation.set(0,0,0)
+      forma.position.set(x+j*.24,y,z+.04)
+      forma.scale.set(.19,.25,.23)
+      forma.updateMatrix()
+      cintas.push([forma.matrix.clone(),0xfffee4])
+    }
+    haz(x,y,z,x*.66,1.63,.18)
+    haz(x,y,z,x*1.26,1.9,.12)
+  }
+  lote(focos,'paneles-luz',cintas,new THREE.BoxGeometry(),new THREE.MeshBasicMaterial())
+  const geo=new THREE.BufferGeometry()
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(planos,3))
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(tonos,4))
+  focos.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,
+    depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending})))
+  // Luz suave de los focos: un solo plano instanciado con caída radial propia.
+  const pixeles = new Uint8Array(64 * 64 * 4)
+  for (let i=0; i<4096; i++) {
+    const radio = Math.hypot((i%64-31.5)/32, (Math.floor(i/64)-31.5)/32)
+    const brillo = Math.max(0, 1-radio)
+    pixeles.set([170,221,255,Math.round(235*brillo**3)], i*4)
+  }
+  const halo = new THREE.DataTexture(pixeles,64,64)
+  halo.magFilter = THREE.LinearFilter
+  halo.needsUpdate = true
+  const reflejo = new THREE.MeshBasicMaterial({map:halo,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})
+  reflejo.addEventListener('dispose',()=>halo.dispose())
+  const destellos = []
+  const banderas = []
+  const palos = []
+  for (const lado of [-1,1]) {
+    for (const a of [.18,.51,.84]) {
+      forma.position.set(lado*Math.sin(a)*26.8,5.84+Math.sin(a)**2*1.12,21-26.4*Math.cos(a)+.21)
+      forma.scale.set(6.7,3.8,1)
+      forma.rotation.set(0,0,0)
+      forma.updateMatrix()
+      destellos.push([forma.matrix.clone(),0xc6f4ff])
+    }
+    for (let i=0;i<8;i++) {
+      const x = lado * (5.5 + (i*3.1)%11)
+      const y = i%2 ? 3.38 : 5.32
+      const z = i%2 ? -6.31 : -11.2
+      forma.position.set(x,y-.62,z)
+      forma.scale.set(.045,1.9,.05)
+      forma.rotation.z = lado*.11
+      forma.updateMatrix()
+      palos.push([forma.matrix.clone(),0xd6e8ed])
+      for(let j=0;j<5;j++) {
+        forma.position.set(x+lado*(.09+j*.34),y+.07*Math.sin(j*1.4+i),z+.12*Math.sin(j*1.32))
+        forma.scale.set(.37,1,.045)
+        forma.rotation.z=lado*.11
+        forma.updateMatrix()
+        banderas.push([forma.matrix.clone(),j%2?0xffead8:0xe63446])
+      }
+    }
+  }
+  lote(focos,'aureolas',destellos,new THREE.PlaneGeometry(),reflejo)
+  lote(focos,'mastiles',palos,new THREE.BoxGeometry(),new THREE.MeshLambertMaterial())
+  const telas = lote(focos,'banderas',banderas,new THREE.BoxGeometry(),new THREE.MeshBasicMaterial())
+  const flashes = []
+  const puntos = []
+  for (let j=0; j<3; j++) {
+    puntos.length = 0
+    for (let i=0; i<6; i++) {
+      forma.position.set(((i*19+j*7)%27)-13,1.5+((i*3+j)%5),-5.8)
+      forma.scale.set(.97,.97,1)
+      forma.updateMatrix()
+      puntos.push([forma.matrix.clone(),0xfcffff])
+    }
+    const destello = reflejo.clone()
+    destello.map = halo
+    flashes.push(lote(focos,'flash',puntos,new THREE.PlaneGeometry(),destello))
+  }
+  focos.actualizar = (ms, resultado, quieto) => {
+    const aplausos = resultado==='gol' || resultado==='parada'
+    for (let j=0; j<flashes.length; j++) {
+      const t = ms - LLEGADA_MS - 50 - j*135
+      flashes[j].visible = !quieto && calidad !== CALIDADES.baja && aplausos && t >= 0 && t < 115
+      if (flashes[j].visible) flashes[j].material.opacity = 1-t/115
+    }
+    telas.rotation.x = quieto ? 0 : .012 * Math.sin(ms*.012)
+  }
+  return focos
+}
+
 function crearCesped() {
   const grupo = new THREE.Group()
   grupo.name = 'cesped-estadio'
@@ -150,15 +263,15 @@ function crearCesped() {
   const texeles = new Uint8Array(ancho * alto * 4)
   const azar = crearAzar(1942)
   for (let fila = 0; fila < alto; fila++) {
-    const corte = Math.floor(fila / 61) % 2 ? 1 : .86
+    const corte = Math.floor((fila + 7) / 33) % 2 ? 1 : .69
     for (let columna = 0; columna < ancho; columna++) {
       const i = (fila * ancho + columna) * 4
-      const trama = .9 + .2 * azar() + .03 * Math.sin(columna * .41)
+      const trama = .84 + .32 * azar() + .05 * Math.sin(columna * 1.7 + fila*.6)
       const borde = (columna - ancho / 2) / (ancho / 2)
       const luz = corte * trama * (1 - .38 * borde * borde)
-      texeles[i] = 45 * luz
-      texeles[i+1] = 143 * luz
-      texeles[i+2] = 77 * luz
+      texeles[i] = 33 * luz
+      texeles[i+1] = 156 * luz
+      texeles[i+2] = 91 * luz
       texeles[i+3] = 255
     }
   }
@@ -170,6 +283,7 @@ function crearCesped() {
   tapiz.needsUpdate = true
   const superficie = plano(78, 40, 0xffffff, 0, 0, 9)
   superficie.material.map = tapiz
+  superficie.material.roughness = .89
   superficie.material.addEventListener('dispose', () => tapiz.dispose())
   grupo.add(superficie)
   const pintura = new THREE.MeshBasicMaterial({ color: 0xf2fff6 })
@@ -393,7 +507,7 @@ function crearGradas(calidad) {
     sectores.forEach(({ aficion, bufandas }, i) => {
       const fase = ahora / 480 + i * 2.1
       const progreso = limitar((ms - LLEGADA_MS - i * 48) / 360, 0, 1)
-      const salto = celebra && progreso < 1 ? Math.sin(Math.PI * progreso) : 0
+      const salto = celebra && progreso < 1 ? Number(celebra) * Math.sin(Math.PI * progreso) : 0
       aficion.position.y = .035 * Math.sin(fase) + .21 * salto
       bufandas.position.y = .065 * Math.sin(fase * 1.3) + .12 * salto
     })
@@ -404,8 +518,8 @@ function crearGradas(calidad) {
 function cieloAbierto() {
   const geo = new THREE.SphereGeometry(125, 32, 48)
   const colores = []
-  const horizonte = new THREE.Color(0xffbd99)
-  const noche = new THREE.Color(0x295397)
+  const horizonte = new THREE.Color(0x4a88bd)
+  const noche = new THREE.Color(0x081a4d)
   for (let i = 0; i < geo.attributes.position.count; i++) {
     const t = limitar((geo.attributes.position.getY(i) / 125 - .11) * 5.3, 0, 1)
     const tono = horizonte.clone().lerp(noche, Math.sqrt(t))
@@ -458,6 +572,15 @@ function crearCabeza(portero, piel) {
     }
     pieza(0x843d2b, .048, .202, .14, .197, .071, .078, .36)
   }
+  if (!portero) {
+    // Mechones esculpidos, visibles también en el contraplano.
+    for (let i = -3; i <= 3; i++) {
+      const t = i*.43
+      pieza(i%2 ? 0x542633 : 0x6a3130, .165*Math.sin(t), .151 + .032*Math.cos(3*t), -.134*Math.cos(t),
+        .108, .117, .123, -.32)
+    }
+  }
+  cabeza.scale.setScalar(.91)
   lote(cabeza, 'rasgos', partes, new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial())
   const sonrisa = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), material(0x45182b))
   const dientes = new THREE.Mesh(new THREE.SphereGeometry(.83, 8, 5), material(0xfffbee))
@@ -476,7 +599,8 @@ function crearMunieco(colorCamiseta, esPortero) {
   cuerpo.scale.setScalar(1.04)
   raiz.add(cuerpo)
   const camiseta = material(new THREE.Color(colorCamiseta))
-  const pantalon = material(esPortero ? 0x12223c : 0x202442)
+  camiseta.roughness = .54
+  const pantalon = material(esPortero ? 0x142444 : 0x232947)
   const tono = esPortero ? 0xcf7853 : PIEL
   const piel = material(tono)
   const media = material(esPortero ? 0x263344 : 0xf8f8f2)
@@ -505,6 +629,7 @@ function crearMunieco(colorCamiseta, esPortero) {
     rodilla.position.y = -.42
     cadera.add(rodilla)
     cilindro('pantorrilla', .08, .055, .39, media, -.19, rodilla)
+    cilindro('filete', .08, .08, .018, camiseta, -.101, rodilla)
     cilindro('vuelta', .084, .081, .056, camiseta, -.052, rodilla)
     cilindro('tobillo', .065, .061, .044, camiseta, -.37, rodilla)
     const pie = new THREE.Mesh(bola, bota)
@@ -512,10 +637,15 @@ function crearMunieco(colorCamiseta, esPortero) {
     pie.name = 'pie'
     pie.position.set(0, -.435, esPortero ? .07 : -.075)
     rodilla.add(pie)
+    const suela = new THREE.Mesh(bola, esPortero ? pantalon : ribete)
+    suela.scale.set(.093, .024, .193)
+    suela.position.copy(pie.position)
+    suela.position.y -= .044
+    rodilla.add(suela)
     return { cadera, rodilla, pie }
   }
-  const izquierda = pierna(-.13)
-  const derecha = pierna(.13)
+  const izquierda = pierna(-.131)
+  const derecha = pierna(.131)
   // Los perfiles de costura evitan el corte recto del cilindro en cuello y cintura.
   const perfil = [[.244,.87],[.267,.9],[.263,.97],[.247,1],[.292,1.31],
     [.321,1.45],[.312,1.515],[.258,1.558],[.118,1.6]]
@@ -574,6 +704,17 @@ function crearMunieco(colorCamiseta, esPortero) {
     cuerpo.add(banda)
   }
   cilindro('cintura', .232, .21, .14, pantalon, .854, cuerpo).scale.z = .63
+  const cintura = new THREE.Mesh(new THREE.CylinderGeometry(.276, .262, .024, 24), ribete)
+  cintura.position.y = .89
+  cintura.scale.z = .66
+  cuerpo.add(cintura)
+  // Paneles de costura y cuello en contraste, sin escudos.
+  for(const lado of [-1,1]) {
+    const costura = new THREE.Mesh(new THREE.LatheGeometry(perfil.map(([r,y]) =>
+      new THREE.Vector2(r+.007,y)), 3, lado*.84-.068,.136),ribete)
+    costura.scale.z=.64
+    cuerpo.add(costura)
+  }
   const mangaColor = camiseta.clone()
   const brazo = x => {
     const hombro = new THREE.Group()
@@ -596,6 +737,13 @@ function crearMunieco(colorCamiseta, esPortero) {
     mano.name = 'mano'
     mano.position.y = -.29
     codo.add(mano)
+    cilindro('vivo-hombro',.114,.112,.02,ribete,-.084,hombro)
+    if (esPortero) {
+      const pulgar = new THREE.Mesh(bola,guante)
+      pulgar.scale.set(.058,.09,.062)
+      pulgar.position.set(-Math.sign(x)*.1,-.28,.047)
+      codo.add(pulgar)
+    }
     return { hombro, codo, mano }
   }
   const brazoI = brazo(-.286)
@@ -684,27 +832,33 @@ export function posicionEnCamino(camino, ms, destino) {
 function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
   const resting = !tiroActual
   const resultado = tiroActual?.resultado
-  const festejo = suavizar((ms - LLEGADA_MS - 60) / 300)
+  const festejo = suavizar((ms - LLEGADA_MS - 155) / 345)
   const gol = resultado === 'gol' ? festejo : 0
   const parada = resultado === 'parada' ? festejo : 0
   const fallo = resultado === 'fuera' || resultado === 'poste' || resultado === 'larguero' ? festejo : parada
   // Lanzador: sale de la zona de espera y golpea el balón.
-  const carrera = suavizar(ms / 160)
-  lanzador.raiz.position.set(resting ? -2.3 : -2.3 + carrera * 2.3, 0, resting ? 12.6 : 12.6 - carrera * 1.4)
-  const golpe = resting ? 0 : limitar((ms - 20) / 170, 0, 1)
-  lanzador.piernaDer.rotation.x = resting ? 0 : -0.7 + golpe * 1.9 - limitar((ms - 260) / 400, 0, 1) * 1.1
-  lanzador.piernaIzq.rotation.x = resting ? 0 : 0.2 - carrera * 0.3
-  lanzador.rodillaDer.rotation.x = resting ? .06 : -Math.sin(golpe * Math.PI) * .75
-  lanzador.rodillaIzq.rotation.x = resting ? .06 : .18 * carrera
-  lanzador.codoIzq.rotation.x = resting ? 0 : -.3 * carrera
-  lanzador.codoDer.rotation.x = resting ? 0 : -.45 * carrera
-  lanzador.cuerpo.rotation.y = resting ? -.30 : -.30 * (1 - carrera)
-  lanzador.cuerpo.rotation.x = resting ? -.045 : -.04 * (1 - golpe)
-  lanzador.piernaIzq.rotation.z = resting ? -.09 : 0
-  lanzador.piernaDer.rotation.z = resting ? .09 : 0
-  lanzador.brazoIzq.rotation.z = -0.25
-  lanzador.brazoDer.rotation.z = 0.25
-  lanzador.cuerpo.position.y = resting ? Math.sin(ahora / 500) * 0.01 : 0
+  const carrera = limitar((ms + GOLPEO - SALIDA_MS) / GOLPEO,0,1)
+  const zancada = !resting && ms < SALIDA_MS ? Math.sin(carrera * Math.PI * 3) : 0
+  lanzador.raiz.position.set(resting ? -2.3 : -2.3 + carrera * 2.15, 0, resting ? 12.6 : 12.6 - carrera * 1.38)
+  const golpe = resting ? 0 : limitar((ms - 32) / 177, 0, 1)
+  lanzador.piernaDer.rotation.x = resting ? 0 : -.7*carrera + golpe*1.94 - limitar((ms - 230)/355,0,1)*1.13 + zancada*.64
+  lanzador.piernaIzq.rotation.x = resting ? 0 : -.1*carrera - zancada*.65
+  lanzador.rodillaDer.rotation.x = resting ? .06 : -Math.max(0,-zancada)*.83 - Math.sin(Math.PI * limitar((ms+65)/184,0,1))*.87
+  lanzador.rodillaIzq.rotation.x = resting ? .06 : -.19 * carrera - Math.max(0,zancada)*.83
+  lanzador.codoIzq.rotation.x = resting ? .35 : -.3 * carrera
+  lanzador.codoDer.rotation.x = resting ? .4 : -.45 * carrera
+  lanzador.cuerpo.rotation.y = resting ? -.47 : -.65 * (1 - carrera) + zancada*.18
+  lanzador.cuerpo.rotation.x = resting ? -.095 : -.04 * (1 - golpe)
+  lanzador.piernaIzq.rotation.z = resting ? -.16 : 0
+  lanzador.piernaDer.rotation.z = resting ? .16 : 0
+  lanzador.brazoIzq.rotation.z = resting ? -.35 : -.25
+  lanzador.brazoDer.rotation.z = resting ? .34 : .25
+  lanzador.cuerpo.position.y = resting ? Math.sin(ahora / 500)*.01 : Math.abs(zancada)*.07
+  lanzador.brazoIzq.rotation.x = -.87*zancada
+  lanzador.brazoDer.rotation.x = .87*zancada
+  const remate = Math.sin(Math.PI*limitar((ms+95)/465,0,1))
+  lanzador.brazoIzq.rotation.z -= resting ? 0 : remate*1.13
+  lanzador.brazoDer.rotation.z += resting ? 0 : remate*.75
 
   // Portero: se tira hacia donde eligió (o hacia el balón si lo para).
   let objetivoX = 0
@@ -714,33 +868,43 @@ function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
     objetivoX = metrosX(destino?.x ?? 0.5)
     objetivoY = metrosY(destino?.y ?? 0.5)
   }
-  const salto = resting ? 0 : suavizar((ms - SALIDA_MS + 60) / 520)
+  const impulso = limitar((ms-245)/610,0,1)
+  const salto = resting ? 0 : impulso*impulso*(3-2*impulso)
   // El giro nace en los pies: descontamos la proyección del torso y reservamos
   // el alcance del brazo. Así ni el guante exterior ni el aterrizaje cruzan el palo.
-  const vuelo = salto * (1 - gol - parada)
-  const angulo = -limitar(objetivoX / 3.2, -1, 1) * 1.15 * vuelo
+  const aterrizaje = limitar((ms - LLEGADA_MS) / 190, 0, 1)
+  const recuperar = suavizar((ms - 1130) / 250)
+  const vuelo = salto * (1 - recuperar)
+  const angulo = -limitar(objetivoX / 3.2, -1, 1) * (1.12 + aterrizaje*.22) * vuelo
   const hombro = portero.brazoDer.position
   const escala = portero.cuerpo.scale.x
   const largoBrazo = -portero.codoDer.position.y - portero.manoDer.position.y + portero.manoDer.scale.y
   const margen = escala * (hombro.x * Math.cos(angulo) + largoBrazo) + .09
   const limite = ANCHO_PORTERIA / 2 - margen
   const dx = limitar(objetivoX * salto, -limite, limite) + escala * hombro.y * Math.sin(angulo)
-  const altura = Math.max(0, objetivoY - 1) * vuelo * .9
+  const apoyoPortero = Math.abs(Math.sin(angulo))
+  // Un balón al pecho se recoge con los pies en el suelo; al estirarse baja el hombro.
+  const alturaPecho = 1.36 - .45 * apoyoPortero
+  const altura = (Math.max(0, objetivoY - alturaPecho) * .78 + .23 * apoyoPortero) * vuelo * (1 - aterrizaje)
+    + .3 * Math.sin(Math.PI*salto) * apoyoPortero
   portero.raiz.position.set(resting ? Math.sin(ahora / 420) * .25 : dx, altura, .55)
   portero.raiz.rotation.z = angulo
   // Solo el reloj local: la mirada nunca sigue el objetivo privado de ningún mando.
   const aire = resting ? Math.sin(ahora / 470) : 0
   portero.cuerpo.scale.y = escala * (1 + aire * .028)
+  if (resting) {
+    portero.cuerpo.scale.y *= .95
+  }
   portero.cabeza.rotation.y = resting ? Math.sin(ahora / 560) * .46 : 0
   const manos = resting ? .92 + aire * .13 : .5 + salto * 2.3
-  portero.brazoIzq.rotation.z = -manos
-  portero.brazoDer.rotation.z = manos
-  portero.piernaIzq.rotation.z = resting ? -.22 : -.15 * salto
-  portero.piernaDer.rotation.z = resting ? .22 : .15 * salto
+  portero.brazoIzq.rotation.set(0,0,-manos)
+  portero.brazoDer.rotation.set(0,0,manos)
+  portero.piernaIzq.rotation.z = resting ? -.37 : -.16 * salto - .07 * vuelo
+  portero.piernaDer.rotation.z = resting ? .37 : .16 * salto + .07 * vuelo
   portero.rodillaIzq.rotation.x = .18 * salto
   portero.rodillaDer.rotation.x = -.35 * salto
-  portero.codoIzq.rotation.x = -.28 * salto
-  portero.codoDer.rotation.x = -.28 * salto
+  portero.codoIzq.rotation.set(-.28 * salto, 0, 0)
+  portero.codoDer.rotation.set(-.28 * salto, 0, 0)
   if (tiroActual?.resultado === 'parada') {
     // La parada acerca ambos guantes al punto de contacto ya calculado por el servidor.
     portero.raiz.updateMatrixWorld(true)
@@ -748,19 +912,25 @@ function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
     const alcance = suavizar((ms - 300) / 400)
     for (const { hombro: brazo, codo } of portero.brazos) {
       const lado = Math.sign(brazo.position.x)
-      const angulo = Math.atan2(destino.x + lado * .08 - brazo.position.x, brazo.position.y - destino.y)
-      brazo.rotation.z += (angulo - brazo.rotation.z) * alcance
-      codo.rotation.x *= 1 - alcance
+      const x = destino.x + lado * .21 - brazo.position.x
+      const y = brazo.position.y - destino.y
+      const anguloMano = Math.atan2(x, y)
+      // Los codos se abren al recoger un disparo al pecho; los guantes quedan
+      // delante de la camiseta, no escondidos en ella.
+      const flexion = Math.acos(limitar(Math.hypot(x,y) / .59, 0, 1)) * (1 - parada)
+      brazo.rotation.z += (anguloMano + lado*flexion - brazo.rotation.z) * alcance
+      codo.rotation.z = -lado * 2 * flexion * alcance
+      codo.rotation.x = -.64 * alcance * (1-parada)
     }
   }
   // El pie termina el golpe y da un paso lateral antes del contacto con la red.
   // El mismo paso en ambos lados evita dar una pista de la dirección del tiro.
   const paso = resting || resultado === 'tiempo' ? 0 : limitar((ms - 155) / 620, 0, 1)
-  lanzador.raiz.position.x -= 1.98 * paso * paso * (3 - 2 * paso)
+  lanzador.raiz.position.x -= 2.43 * paso * paso * (3 - 2 * paso)
   const apoyo = Math.sin(Math.PI * paso)
   lanzador.piernaIzq.rotation.z -= .34 * apoyo
   lanzador.piernaDer.rotation.z += .27 * apoyo
-  const saltoFinal = ms >= LLEGADA_MS + 415 ? 0 : Math.sin(Math.PI * Math.max(0, ms - LLEGADA_MS - 70) / 345)
+  const saltoFinal = ms >= 1650 ? 0 : Math.sin(Math.PI * Math.max(0, ms - 1200) / 450)
   lanzador.raiz.position.y = saltoFinal * gol * .25
   lanzador.cuerpo.rotation.y -= gol * 2.76
   lanzador.piernaIzq.rotation.z -= gol * .32
@@ -769,6 +939,7 @@ function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
   lanzador.brazoIzq.rotation.z -= gol * 1.74
   lanzador.brazoDer.rotation.z += gol * 2.4
   // Tras el fallo, manos a la cabeza. No se anima una falta de respuesta.
+  lanzador.cabeza.rotation.y = resting ? Math.PI + .22 : Math.PI
   lanzador.cabeza.rotation.x = -.32 * fallo - .08 * gol
   lanzador.brazoIzq.rotation.z -= fallo * 2.38
   lanzador.brazoDer.rotation.z += fallo * 2.38
@@ -792,14 +963,162 @@ function colocarSombra(figura) {
   figura.sombra.scale.setScalar(1 + y * .3)
 }
 
-function colocarCamara(camara, enRepeticion) {
-  const plano = enRepeticion ? CAMARA_REPETICION : CAMARA
-  camara.position.set(...plano.ojo)
-  camara.lookAt(...plano.objetivo)
-  if (camara.fov !== plano.fov) {
-    camara.fov = plano.fov
+// Planos de emisión dentro de los 2,5 s de resultado. El tiempo de pose recorre
+// las mismas muestras públicas del servidor en directo y en el contraplano.
+const GOLPEO = 470
+const CONTACTO = 1110
+const REPETIR = 1400
+const REACCION = 1960
+function realizar(t, tiro, quieto, espera, plano) {
+  plano.repeticion = false
+  if (!tiro || tiro.resultado === 'tiempo') {
+    plano.nombre = !quieto && espera < 780 ? 'duelo' : 'tirador'
+    plano.ms = 0
+  } else if (quieto) {
+    plano.nombre = 'quieto'
+    plano.ms = 3700
+  } else if (t < GOLPEO) {
+    plano.nombre = 'carrera'
+    plano.ms = SALIDA_MS + t - GOLPEO
+  } else if (t < REPETIR) {
+    plano.nombre = 'disparo'
+    plano.ms = t < CONTACTO
+      ? SALIDA_MS + (t - GOLPEO) * VUELO_MS / (CONTACTO - GOLPEO)
+      : LLEGADA_MS + (t - CONTACTO)
+  } else if (t < REACCION) {
+    plano.nombre = 'porteria'
+    plano.repeticion = true
+    plano.ms = 395 + (t - REPETIR) * 1.4
+  } else {
+    plano.nombre = 'reaccion'
+    plano.ms = 1190 + (t - REACCION)
+  }
+  return plano
+}
+
+function encuadre(camara, plano, tiro, espera, transcurrido, portero) {
+  const ms = plano.ms
+  let fov
+  if (plano.nombre === 'duelo') {
+    const s = suavizar(espera / 780)
+    camara.position.set(1.05 - s * 1.4, 2.45 - s * 1.45, 22.3 - s * 3.4)
+    camara.lookAt(-.88, 2.4 - s*.63, 0)
+    fov = 29 - 4.3*s
+  } else if (plano.nombre === 'disparo') {
+    // Travelling a ras del punto de penalti. No sigue ninguna mira.
+    const avance = limitar((ms - 120) / 780, 0, 1)
+    const s = avance * avance * (3 - 2*avance)
+    camara.position.set(.56*(1-s), .58 + .53*s, 14.45 - s*4.85)
+    camara.lookAt(0, 1.34, 0)
+    fov = 27.5 + 2.4 * s
+  } else if (plano.repeticion) {
+    // Cámara dentro del marco, en el lado contrario a la trayectoria ya revelada.
+    const lado = tiro.x < .5 ? 1 : -1
+    camara.position.set(lado*3.04, 2.12, -1.49)
+    camara.lookAt(-lado*.48, 1.05, 2.13)
+    fov = 66
+  } else if (plano.nombre === 'reaccion' && tiro.resultado === 'parada') {
+    const x = portero.raiz.position.x
+    camara.position.set(x*.75, 1.03, 6.05)
+    camara.lookAt(x, 1.37, .55)
+    fov = 28
+  } else if (plano.nombre === 'reaccion') {
+    const s = suavizar((transcurrido - REACCION) / 510)
+    camara.position.set(-1.54, 1.48, 15.84 - .32*s)
+    camara.lookAt(-1.87, 1.57, 11)
+    fov = 29
+  } else {
+    camara.position.set(...CAMARA.ojo)
+    camara.lookAt(...CAMARA.objetivo)
+    fov = CAMARA.fov
+  }
+  // Evita cortar la portería en cambios de tamaño o una ventana angosta.
+  fov = Math.max(fov, 2 * Math.atan(4.2 / (Math.max(5,camara.position.z)*camara.aspect)) * 180/Math.PI)
+  if (camara.fov !== fov) {
+    camara.fov = fov
     camara.updateProjectionMatrix()
   }
+}
+
+// Segunda tribuna, solo visible desde la portería. Deja libre toda la cancha.
+function fondoDeRepeticion() {
+  const fondo = new THREE.Group()
+  const piezas = []
+  const forma = new THREE.Object3D()
+  function panel(x,y,z,w,h,d,color,angulo=0) {
+    forma.position.set(x,y,z)
+    forma.scale.set(w,h,d)
+    forma.rotation.y=angulo
+    forma.updateMatrix()
+    piezas.push([forma.matrix.clone(),color])
+  }
+  // Los tramos rebasan ambas esquinas para cerrar el contraplano en TV ancha.
+  panel(0,-.17,17,85,.2,78,0x1b7048)
+  for (let i=-6; i<=25; i++) {
+    const a = i * Math.PI / 19
+    const x = 33 * Math.cos(a)
+    const z = 34 * Math.sin(a)
+    for (let j=0; j<12; j++) {
+      panel(x,j*.72+.25,z,1,.75,6.3,j%4 ? 0x7f2134 : 0x261d39,-a)
+      for (let k=-3; k<=3; k++) panel(x-.65*Math.cos(a)-k*.81*Math.sin(a),j*.72+.57,z-.65*Math.sin(a)+k*.81*Math.cos(a),.44,.52,.52,
+        PALETA_PUBLICO[(i+j*3+k+8)%8],-a)
+    }
+    panel(x*.93,8.52,z*.93,6,.45,6.2,0xdfebff,-a)
+    panel(x*.968,3.8,z*.968,.45,.5,6.28,0x18263e,-a)
+    panel(x*.96,.4,z*.96,.68,.77,6.28,0x194979,-a)
+    panel(x*.82,8.22,z*.82,.36,.33,3.8,0xffe6c1,-a)
+  }
+  lote(fondo,'tribuna-inversa',piezas,new THREE.BoxGeometry(),new THREE.MeshBasicMaterial())
+  return fondo
+}
+
+// Cada vértice del icosaedro forma un pentágono oscuro con sus cinco caras.
+// Los paneles y la luz se resuelven en una sola malla.
+function pelotaDePartido() {
+  const geo = new THREE.IcosahedronGeometry(RADIO_BALON, 2)
+  const vertices = geo.attributes.position
+  const base = new THREE.IcosahedronGeometry(1, 0)
+  const direcciones = []
+  const v = new THREE.Vector3()
+  for (let i = 0; i < base.attributes.position.count; i++) {
+    v.fromBufferAttribute(base.attributes.position, i)
+    if (!direcciones.some(d => v.distanceToSquared(d) < .001)) direcciones.push(v.clone())
+  }
+  base.dispose()
+  const colores = []
+  const marino = new THREE.Color(0x101833)
+  const blanco = new THREE.Color(0xfffaf0)
+  for (let i = 0; i < vertices.count; i += 3) {
+    let oscuro = false
+    for (let j = 0; j < 3; j++) {
+      v.fromBufferAttribute(vertices, i + j).normalize()
+      if (direcciones.some(d => v.dot(d) > .9999)) oscuro = true
+    }
+    const tono = oscuro ? marino : blanco
+    for (let j = 0; j < 3; j++) colores.push(tono.r, tono.g, tono.b)
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colores, 3))
+  const balon = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .48 }))
+  balon.name = 'balon-repeticion'
+  return balon
+}
+
+function crearEstela() {
+  const geo = new THREE.BufferGeometry()
+  const indices = []
+  const colores = []
+  for (let i = 0; i < 8; i++) {
+    const j = 2 * i
+    if (i) indices.push(j-2,j-1,j,j-1,j+1,j)
+    for (let k=0; k<2; k++) colores.push(.52,.9,1, .52 * (i/7)**2)
+  }
+  geo.setIndex(indices)
+  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(48),3))
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colores,4))
+  const cinta = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors:true,
+    transparent:true, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending }))
+  cinta.frustumCulled = false
+  return cinta
 }
 
 export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar, alPintar } = {}) {
@@ -814,48 +1133,34 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar, a
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, calidad.pixeles))
   const escena = new THREE.Scene()
   escena.background = new THREE.Color(0x325687)
-  escena.fog = new THREE.Fog(0x414765, 30, 124)
-  escena.add(new THREE.HemisphereLight(0xfff8f2, 0x71839e, 1.34))
-  const luz = new THREE.DirectionalLight(0xfff3dd, 1.80)
-  luz.position.set(8, 30, 20)
+  escena.fog = new THREE.Fog(0x122549, 15, 54)
+  escena.add(new THREE.HemisphereLight(0xddeaff, 0x93a3c6, 1.18))
+  const luz = new THREE.DirectionalLight(0xffedce, 2.13)
+  luz.position.set(-7, 14, 11)
   escena.add(luz)
-  const relleno = new THREE.DirectionalLight(0xbde5ff, 1.15)
-  relleno.position.set(-12, 10, -10)
+  const relleno = new THREE.DirectionalLight(0x88c8ff, 2.22)
+  relleno.position.set(6, 5, -12)
   escena.add(relleno)
   const camara = new THREE.PerspectiveCamera(34, 2, 0.5, 220)
 
   const porteria = crearPorteria(calidad)
   escena.add(crearCesped(), porteria, cieloAbierto())
   const gradas = crearGradas(calidad)
-  escena.add(gradas.grupo)
+  const reverso = fondoDeRepeticion()
+  const luces = iluminacionPartido(calidad)
+  escena.add(gradas.grupo, luces, reverso)
 
   const lanzador = crearMunieco(0xcccccc, false)
   const portero = crearMunieco(0xcccccc, true)
   lanzador.raiz.name = 'tirador-repeticion'
   portero.raiz.name = 'portero-repeticion'
   escena.add(lanzador.raiz, portero.raiz, lanzador.sombra, portero.sombra)
-  const balon = new THREE.Mesh(new THREE.SphereGeometry(RADIO_BALON, calidad.segmentos, calidad.segmentos / 2 | 0),
-    new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x333333 }))
-  balon.name = 'balon-repeticion'
+  const balon = pelotaDePartido()
   const sombraBalon = new THREE.Mesh(new THREE.CircleGeometry(0.16, 10), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 }))
   sombraBalon.rotation.x = -Math.PI / 2
   // El balón se dibuja algo más grande que el real para que se vea desde el sofá.
-  balon.scale.setScalar(1.6)
-  const manchas = new THREE.InstancedMesh(new THREE.CircleGeometry(.045, 5),
-    new THREE.MeshBasicMaterial({ color: 0x202733 }), 6)
-  const mancha = new THREE.Object3D()
-  let indice = 0
-  for (const [x, y, z] of [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, -1]]) {
-    mancha.position.set(x, y, z).multiplyScalar(RADIO_BALON * 1.004)
-    mancha.lookAt(x * 2, y * 2, z * 2)
-    mancha.updateMatrix()
-    manchas.setMatrixAt(indice++, mancha.matrix)
-  }
-  balon.add(manchas)
   escena.add(balon, sombraBalon)
-  const estelaGeometria = new THREE.BufferGeometry()
-  estelaGeometria.setAttribute('position', new THREE.BufferAttribute(new Float32Array(18), 3))
-  const estela = new THREE.Line(estelaGeometria, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthTest: false }))
+  const estela = crearEstela()
   const contacto = new THREE.Mesh(new THREE.RingGeometry(0.25, 0.32, 24),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthTest: false }))
   estela.renderOrder = contacto.renderOrder = 2
@@ -874,11 +1179,11 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar, a
   let camino = []
   let tiroActual = null
   let inicio = 0
-  let inicioRepeticion = null
-  let repeticionHecha = false
+  let inicioEspera = performance.now()
+  const plano = {}
+  let planoAnterior = null
   const preferencia = globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)')
   let reducido = Boolean(preferencia?.matches)
-  let reproduccion = null
   const posBalon = new THREE.Vector3()
   const puntoEstela = new THREE.Vector3()
   const spot = new THREE.Vector3(0, RADIO_BALON, PENALTI_Z)
@@ -947,48 +1252,48 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar, a
   function reposar() {
     tiroActual = null
     camino = []
-    inicioRepeticion = null
-    reproduccion = null
-    repeticionHecha = false
+    inicioEspera = performance.now()
+    reducido = Boolean(preferencia?.matches)
     rotuloRepeticion.hidden = true
     balon.position.copy(spot)
     lienzo.dataset.balonPublico = JSON.stringify(spot.toArray())
   }
 
-  function iniciarTiro(tiro) {
+  function iniciarTiro(tiro, llegada) {
     tiroActual = tiro
     camino = tiro.resultado === 'tiempo' ? [] : construirCamino(tiro)
-    inicio = performance.now()
-    inicioRepeticion = null
-    reproduccion = null
+    inicio = llegada === null ? performance.now() : llegada - CONTACTO
     rotuloRepeticion.hidden = true
-    reducido = Boolean(preferencia?.matches)
-    repeticionHecha = reducido || !camino.length
-    // Con movimiento reducido se salta directamente a la pose final.
-    if (reducido) inicio -= 5000
+    reducido = llegada === null || Boolean(preferencia?.matches)
   }
 
   // Pone a los muñecos y el balón en la pose del instante `ms` del tiro.
   function pose(ms, ahora) {
-    const resting = !tiroActual
-    animarFiguras(lanzador, portero, ms, reducido ? 0 : ahora, tiroActual)
+    const resting = !tiroActual || !camino.length
+    animarFiguras(lanzador, portero, ms, reducido ? 0 : ahora, resting ? null : tiroActual)
     const gol = tiroActual?.resultado === 'gol'
-    porteria.actualizarRed(ms, gol && !reducido ? camino.at(-2)?.p : null)
-    gradas.animar(reducido ? 0 : ahora, ms, gol || tiroActual?.resultado === 'parada')
+    const pulso = porteria.actualizarRed(ms, gol && !reducido ? camino.at(-2)?.p : null)
+    const parada = tiroActual?.resultado === 'parada'
+    gradas.animar(reducido ? 0 : ahora, ms, gol ? 1 : parada ? .62 : 0)
+    luces.actualizar(ms, tiroActual?.resultado, reducido)
 
     // Balón.
     if (!resting && camino.length) posicionEnCamino(camino, ms, posBalon)
     else posBalon.copy(spot)
+    // Tras cruzar la línea el esférico acompaña el bolsillo de la red.
     balon.position.copy(posBalon)
+    if (gol && pulso > 0) balon.position.z -= pulso * 1.45
     // La escala compensa la distancia para que el contacto se pueda seguir en la tele.
     const distancia = limitar((PENALTI_Z - posBalon.z) / PENALTI_Z, 0, 1)
-    balon.scale.setScalar(1.6 + distancia * 1.4)
+    balon.scale.setScalar(plano.repeticion ? 1.24 : 1.36 + distancia * .63)
     estela.visible = !reducido && !resting && camino.length > 1 && ms >= SALIDA_MS && ms <= LLEGADA_MS + REBOTE_MS
     if (estela.visible) {
-      const posiciones = estelaGeometria.attributes.position
-      for (let i = 0; i < posiciones.count; i++) {
-        posicionEnCamino(camino, Math.max(SALIDA_MS, ms - (posiciones.count - 1 - i) * 32), puntoEstela)
-        posiciones.setXYZ(i, puntoEstela.x, puntoEstela.y, puntoEstela.z)
+      const posiciones = estela.geometry.attributes.position
+      for (let i = 0; i < 8; i++) {
+        posicionEnCamino(camino, Math.max(SALIDA_MS, ms - (7-i)*23), puntoEstela)
+        const r = i * .013
+        posiciones.setXYZ(i*2, puntoEstela.x-r, puntoEstela.y-r, puntoEstela.z)
+        posiciones.setXYZ(i*2+1, puntoEstela.x+r, puntoEstela.y+r, puntoEstela.z)
       }
       posiciones.needsUpdate = true
     }
@@ -1001,9 +1306,10 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar, a
       contacto.quaternion.copy(camara.quaternion)
       contacto.material.opacity = 1 - (ms - LLEGADA_MS) / 220
     }
-    balon.rotation.x = reducido ? 0 : -ms * 0.012
-    balon.rotation.z = reducido ? 0 : ms * 0.006
-    sombraBalon.position.set(posBalon.x, 0.03, posBalon.z)
+    const giro = reducido || resting ? 0 : limitar(ms - SALIDA_MS,0,1100)
+    balon.rotation.x = -giro * (.009 + (tiroActual?.potencia || 0) * .014)
+    balon.rotation.z = giro * (.002 + (tiroActual?.efecto || 0) * .012)
+    sombraBalon.position.set(posBalon.x, 0.03, balon.position.z)
     sombraBalon.scale.setScalar(limitar(1.2 - posBalon.y * 0.25, 0.4, 1.2))
   }
 
@@ -1015,12 +1321,8 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar, a
     alto = h
     renderer.setSize(w, h, false)
     camara.aspect = w / h
-    colocarCamara(camara, false)
     camara.updateProjectionMatrix()
-    camara.updateMatrixWorld(true)
-    gradas.encuadrar(camara)
-    lienzo.dataset.camaras = JSON.stringify([{ rol: 'compartida', ojo: camara.position.toArray(),
-      orientacion: camara.quaternion.toArray(), aspecto: camara.aspect, fov: camara.fov }])
+    planoAnterior = null
   }
 
   function fotograma() {
@@ -1028,27 +1330,31 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar, a
     cuadro = requestAnimationFrame(fotograma)
     const ahora = performance.now()
     redimensionar()
-    let ms = tiroActual ? (ahora - inicio) / ESCALA_TIEMPO : 0
-    let enRepeticion = false
-    if (tiroActual && !repeticionHecha && ms > REPETICION_DESDE_MS) {
-      inicioRepeticion ??= ahora
-      reproduccion = (ahora - inicioRepeticion) * REPETICION_VELOCIDAD
-      if (reproduccion > REPETICION_FIN_MS) {
-        repeticionHecha = true
-        reproduccion = null
-      }
+    const espera = ahora - inicioEspera
+    const t = ahora - inicio
+    realizar(t, tiroActual, reducido, espera, plano)
+    rotuloRepeticion.hidden = !plano.repeticion
+    reverso.visible = plano.repeticion
+    luces.visible = gradas.grupo.visible = !plano.repeticion
+    pose(plano.ms, ahora)
+    encuadre(camara, plano, tiroActual, espera, t, portero)
+    contacto.quaternion.copy(camara.quaternion)
+    if (planoAnterior !== plano.nombre) {
+      planoAnterior = plano.nombre
+      lienzo.dataset.plano = plano.nombre
+      camara.updateMatrixWorld(true)
+      if (!plano.repeticion) gradas.encuadrar(camara)
+      lienzo.dataset.camaras = JSON.stringify([{ rol: 'compartida', ojo: camara.position.toArray(),
+        orientacion: camara.quaternion.toArray(), aspecto: camara.aspect, fov: camara.fov }])
     }
-    if (reproduccion !== null && !repeticionHecha) {
-      enRepeticion = true
-      ms = reproduccion
-    }
-    rotuloRepeticion.hidden = !enRepeticion
-    pose(ms, ahora)
     if (ancho && alto) {
       renderer.setScissorTest(false)
       renderer.setViewport(0, 0, ancho, alto)
       renderer.clear()
       renderer.render(escena, camara)
+      if (tiroActual && !lienzo.dataset.resultadoVisual && (reducido || t >= CONTACTO)) {
+        lienzo.dataset.resultadoVisual = tiroActual.resultado
+      }
       if (tiroActual || !lienzo.dataset.balonPublico) {
         lienzo.dataset.balonPublico = '[' + balon.position.x + ',' + balon.position.y + ',' + balon.position.z + ']'
       }
@@ -1071,7 +1377,8 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar, a
   cuadro = requestAnimationFrame(fotograma)
 
   return {
-    actualizar(estado) {
+    contactoMs: CONTACTO,
+    actualizar(estado, llegada = null) {
       if (!estado || desmontado) return
       lienzo.dataset.plazas = String(estado.plazas?.length ?? 0)
       lienzo.dataset.jugadores = JSON.stringify((estado.plazas ?? []).map(plaza => plaza.id))
@@ -1080,12 +1387,12 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar, a
       colorear(portero, jugadores.find(j => j.id === estado.porteroId))
       const tiro = estado.fase === 'resultado' ? estado.ultimo : null
       lienzo.dataset.faseVisual = tiro ? 'resultado' : 'preparar'
-      lienzo.dataset.resultadoVisual = tiro?.resultado ?? ''
+      if (!tiro) lienzo.dataset.resultadoVisual = ''
       if (tiro) {
         if (rondaAnimada !== estado.ronda) {
           rondaAnimada = estado.ronda
           rondaReposo = estado.ronda
-          iniciarTiro(tiro)
+          iniciarTiro(tiro, llegada)
         }
       } else if (rondaReposo !== estado.ronda) {
         rondaReposo = estado.ronda

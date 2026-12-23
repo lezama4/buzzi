@@ -318,3 +318,33 @@
 .app-penaltis.penal-demo .penal-escena:not([data-vista="3d"]) { height: 33vh; padding: 0; border: 0; }
 .app-penaltis.penal-demo .penal-escena :is(.penal-cabecera, .penal-marcador) { display: none; }
 .app-penaltis.penal-demo .penal-escena:not([data-vista="3d"]) .penal-mensaje { font-size: 3.5vh; }
+
+/* Realización de estadio: el marcador se mantiene fuera del plano. */
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] {
+  height: 65vh;
+  background: #0a162b;
+  border: .18vh solid #315477;
+  border-radius: 1.6vh;
+}
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-campo::after {
+  content: ""; pointer-events: none; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 48%, transparent 58%, #07133347 100%);
+}
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-goles {
+  padding: .05em .44em; color: #0a162b; background: #ffda65; border-radius: .26em;
+  font-variant-numeric: tabular-nums; font-size: 3.6vh;
+}
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-equipo {
+  border-inline-start: .55vh solid var(--perfil); border-radius: .6vh;
+  padding: .18em .35em; background: #172e4a; font-size: 3vh; line-height: 1;
+}
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-marcador { gap: .55vw; padding: 0 .45vw; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-directo { color: #ffe599; line-height: 1; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] :is(.penal-liguilla,.penal-calidad) { font-size: 2.8vh; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-mensaje { margin: .2em 0; line-height: 1; }
+.app-penaltis .penal-escena[data-vista="3d"] .penal-equipo[data-papel="tirador"]::before { content: '⚽'; }
+.app-penaltis .penal-escena[data-vista="3d"] .penal-equipo[data-papel="portero"]::before { content: '🧤'; }
+.app-penaltis .penal-escena[data-vista="3d"] .penal-repeticion {
+  background: #d43439; border-left: .35em solid #ffdb66; font-size: 2.9vh;
+  border-radius: .2em; padding: .18em .5em; font-weight: 850;
+}

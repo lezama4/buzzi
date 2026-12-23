@@ -15,6 +15,8 @@ const SELECCION_MS = 20000
 const LIMITE_MS = 20000
 const AUSENTE_MS = 6000
 const RESULTADO_MS = 2500
+// Lo que tarda el balón en llegar en la tele: antes de eso, ni el sonido ni el presentador dicen qué pasa.
+const LLEGADA_MS = 1110
 const MAX_CARGA_MS = 1600
 const TIEMPO_COMPOSTURA_MS = 700
 const ANCHO_MARCO = 0.025
@@ -241,9 +243,17 @@ export default class Penaltis extends JuegoBase {
       objetivo: { ...this.tiro.objetivo }, parada: { ...this.parada.objetivo } }
     this.fase = 'resultado'
     this.hasta = ahora + RESULTADO_MS
-    this.ctx.eventoHost('sonido', { nombre: gol ? 'acierto' : 'fallo' })
-    this.ctx.presentador?.(gol ? 'acierto-espectacular' : 'fallo-tonto', { jugadorId: this.jugadores[this.tirador].id })
+    this.reaccion = { cuando: agotado ? ahora : ahora + LLEGADA_MS, gol, jugadorId: this.jugadores[this.tirador].id }
+    this.reaccionar(ahora)
     this.ctx.actualizar()
+  }
+
+  reaccionar(ahora) {
+    if (!this.reaccion || ahora < this.reaccion.cuando) return
+    const { gol, jugadorId } = this.reaccion
+    this.reaccion = null
+    this.ctx.eventoHost('sonido', { nombre: gol ? 'acierto' : 'fallo' })
+    this.ctx.presentador?.(gol ? 'acierto-espectacular' : 'fallo-tonto', { jugadorId })
   }
 
   encuentroTerminado() {
@@ -284,6 +294,7 @@ export default class Penaltis extends JuegoBase {
 
   tick(ahora) {
     if (this.finalizada || this.fase === 'esperando-rival') return
+    this.reaccionar(ahora)
     if (this.fase === 'seleccion') {
       if (ahora >= this.hasta) this.siguienteTiro(0)
       return

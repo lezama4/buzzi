@@ -161,3 +161,39 @@ test('montar la tele sondea la salida; navegar desmonta sus fuentes y su interva
   sondeo()
   assert.equal(fuentes.length, 1)
 })
+
+test('la emisión 3D respira en preparación, calla al cargar el plano y estalla solo al llegar el balón', t => {
+  t.mock.method(performance, 'now', () => 0)
+  const { salida, contexto, fuentes } = salidaFalsa()
+  const audio = crearAudioEstadio(() => salida, () => true)
+  audio.actualizar(preparar(1))
+  const ajustes = fuentes[0].destino.destino.gain.ajustes
+  assert.ok(ajustes.some(([v, t]) => v === .055 && t === .52))
+  assert.ok(ajustes.some(([v, t]) => v === .002 && t === 2.15))
+  const cantidad = ajustes.length
+  contexto.currentTime = .35
+  audio.sincronizar()
+  assert.equal(ajustes.length, cantidad)
+  contexto.currentTime = 3
+  audio.actualizar(resultado(1, 'gol'))
+  const golpe = fuentes[1]
+  assert.ok(Math.abs(golpe.inicio - 3.47) < 1e-8)
+  assert.ok(fuentes.slice(3).every(f => f.inicio >= 4.11 - 1e-8))
+  const total = fuentes.length
+  audio.actualizar(resultado(1, 'gol'))
+  assert.equal(fuentes.length, total)
+  audio.desmontar()
+  assert.ok(fuentes.every(f => f.desconectado))
+})
+
+test('la grada suena al contacto de 2D o inmediatamente sin movimiento', () => {
+  for (const demora of [850, 0]) {
+    const { salida, contexto, fuentes } = salidaFalsa()
+    const audio = crearAudioEstadio(() => salida)
+    audio.actualizar(preparar(1))
+    contexto.currentTime = 3
+    audio.actualizar(resultado(1, 'gol'), demora)
+    assert.equal(fuentes[3].inicio, 3 + demora / 1000)
+    audio.desmontar()
+  }
+})
