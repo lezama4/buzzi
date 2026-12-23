@@ -23,13 +23,15 @@ function crearRuido(contexto) {
   return buffer
 }
 
-export function crearAudioEstadio(salidaAudio) {
+export function crearAudioEstadio(salidaAudio, enDirecto = () => false) {
   const fuentes = new Map()
   let salida
   let ambiente
   let buffer
   let contextoRuido
   let enCancha = false
+  let enEspera = false
+  let proximoAire = 0
   let rondaVista = null
   let resultadoVisto = false
   let desmontado = false
@@ -101,7 +103,27 @@ export function crearAudioEstadio(salidaAudio) {
       detener()
       salida = actual
     }
-    if (salida && !ambiente) ambiente = ruido(salida.context.currentTime, 520, .075, null, .35)
+    if (!salida) return
+    const t = salida.context.currentTime
+    if (!ambiente) {
+      ambiente = ruido(t, 520, enDirecto() ? .022 : .075, null, .35)
+      proximoAire = t
+    }
+    if (enEspera && enDirecto() && t >= proximoAire) {
+      // La grada baja y vuelve a tomar aire. Sin micrófono, grabaciones ni pista del rival.
+      const [filtro, volumen] = fuentes.get(ambiente)
+      const g = volumen.gain
+      g.cancelScheduledValues?.(t)
+      g.setValueAtTime(.006, t)
+      g.exponentialRampToValueAtTime(.055, t + .52)
+      g.exponentialRampToValueAtTime(.003, t + .99)
+      g.exponentialRampToValueAtTime(.046, t + 1.3)
+      g.exponentialRampToValueAtTime(.002, t + 2.15)
+      filtro.frequency.setValueAtTime?.(420, t)
+      filtro.frequency.exponentialRampToValueAtTime?.(910, t + .52)
+      filtro.frequency.exponentialRampToValueAtTime?.(350, t + 1.94)
+      proximoAire = t + 2.85
+    }
   }
 
   function silbato() {
@@ -110,14 +132,26 @@ export function crearAudioEstadio(salidaAudio) {
     tono(inicio + .024, 1770, 2020, .022, .152)
   }
 
-  function reaccion(resultado) {
+  function reaccion(resultado, demora) {
     if (!RESULTADOS_CON_TIRO.has(resultado)) return
     // El golpe y la grada acompañan la animación pública, no las miras privadas.
-    const inicio = salida.context.currentTime + .12
+    const estadio = enDirecto()
+    const ahora = salida.context.currentTime
+    if (estadio && ambiente) {
+      const [, volumen] = fuentes.get(ambiente)
+      volumen.gain.cancelScheduledValues?.(ahora)
+      volumen.gain.setValueAtTime(.002, ahora)
+      proximoAire = 0
+    }
+    const inicio = ahora + (demora === 0 ? 0 : estadio ? .47 : .12)
     ruido(inicio, 510, .15, .12, .012)
     tono(inicio, 121, 57, .085, .105)
-    const llegada = inicio + .78
+    const llegada = ahora + demora / 1000
     if (resultado === 'gol') {
+      if (estadio) {
+        ruido(llegada + .14, 1470, .13, 1.08, .04)
+        ruido(llegada + .21, 390, .19, 1.14, .09)
+      }
       ruido(llegada, 960, .23, .95, .19)
       ruido(llegada + .14, 510, .14, .75, .15)
     } else if (resultado === 'poste' || resultado === 'larguero') {
@@ -126,6 +160,7 @@ export function crearAudioEstadio(salidaAudio) {
       ruido(llegada + .13, 420, .13, .57, .14)
     } else if (resultado === 'parada') {
       tono(llegada, 155, 74, .11, .13)
+      if (estadio) ruido(llegada + .04, 1030, .19, .88, .14)
       ruido(llegada, 680, .15, .19, .018)
       ruido(llegada + .12, 700, .10, .45, .11)
     } else ruido(llegada, 420, .115, .49, .15)
@@ -133,11 +168,12 @@ export function crearAudioEstadio(salidaAudio) {
 
   return {
     sincronizar,
-    actualizar(estado) {
+    actualizar(estado, demora = enDirecto() ? 1110 : VUELO_MS) {
       if (desmontado) return
       const { ronda, fase, ultimo } = estado ?? {}
       if (Number.isSafeInteger(ronda) && rondaVista !== null && ronda < rondaVista) return
-      enCancha = fase === 'preparar' || fase === 'resultado'
+      enEspera = fase === 'preparar'
+      enCancha = enEspera || fase === 'resultado'
       sincronizar()
       if (!enCancha || !Number.isSafeInteger(ronda)) return
       const primera = rondaVista === null
@@ -149,7 +185,7 @@ export function crearAudioEstadio(salidaAudio) {
       if (fase === 'resultado' && ultimo && !resultadoVisto) {
         resultadoVisto = true
         // Rehidratar un resultado no reproduce el tiro, ni se aplazan los sonidos silenciados.
-        if (!primera && salida) reaccion(ultimo.resultado)
+        if (!primera && salida) reaccion(ultimo.resultado, demora)
       }
     },
     desmontar() {
@@ -359,6 +395,8 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   let manual = false
   let calidad = calidadGuardada()
   let ultimoEstado = null
+  let llegada = null
+  let aviso2d = null
   let desmontado = false
   let rotulo = null
   let chips = null
@@ -405,7 +443,11 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
         ajuste.actualizar(ultimoEstado)
       }
       vista3d = crearEscena3d(campo, calidad, {
-        alPintar: ajuste?.alPintar,
+        alPintar(ahora, lienzo) {
+          // El mismo fotograma entrega el balón y el marcador, también si se saltan cuadros.
+          if (llegada !== null && ahora >= llegada) revelar()
+          ajuste?.alPintar(ahora, lienzo)
+        },
         alFallar() {
           if (desmontado || actual !== version) return
           ajuste?.detener()
@@ -430,7 +472,7 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
 
   function refrescar3d(estado) {
     if (!vista3d) return
-    vista3d.actualizar(estado)
+    vista3d.actualizar(estado, llegada)
     // La liguilla permanece fuera del campo único.
     if (liguilla && liguilla.panel.parentNode !== escena) escena.append(liguilla.panel)
     chips.hidden = Boolean(estado.plazas?.length)
@@ -442,6 +484,11 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
       chip.style.background = jugador?.color || '#445'
       return chip
     }))
+    if (llegada === null) pintarRotulo(estado)
+  }
+
+  function pintarRotulo(estado) {
+    if (!rotulo) return
     const tiro = estado.fase === 'resultado' ? estado.ultimo : null
     const textos = { gol: '¡GOOOL!', parada: '¡PARADA!', fuera: '¡FUERA!', poste: '¡AL POSTE!', larguero: '¡AL LARGUERO!', tiempo: '¡TIEMPO!' }
     const texto = tiro ? textos[tiro.resultado] || '' : ''
@@ -461,16 +508,74 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
   })
   activar3d()
 
-  const audio = salidaAudio && crearAudioEstadio(salidaAudio)
+  function pintarTanteo(estado) {
+    const jugadores = estado.jugadores || []
+    marcador.replaceChildren(...jugadores.map((jugador, i) => {
+      const bloque = nodo('div', 'penal-equipo')
+      if (bloque.dataset) bloque.dataset.papel = estado.tiradorId === jugador.id ? 'tirador' : 'portero'
+      bloque.style?.setProperty?.('--perfil', jugador.color || '#c3d6e2')
+      const futbolista = jugador.futbolista
+      const elegido = futbolista ? `${futbolista.dorsal == null ? '' : futbolista.dorsal + ' · '}${futbolista.nombre}` : ''
+      const nombre = nodo('strong', '', `${jugador.nombre || 'Jugador'}${elegido ? ' · ' + elegido : ''}`)
+      const goles = nodo('span', 'penal-goles', String(estado.goles?.[i] ?? 0))
+      const intentos = nodo('span', 'penal-intentos', (estado.historial?.[i] || []).map(gol => gol ? '●' : '○').join(' '))
+      bloque.append(nombre, goles, intentos)
+      return bloque
+    }))
+    const tirador = jugadores.find(j => j.id === estado.tiradorId)
+    const porteroActual = jugadores.find(j => j.id === estado.porteroId)
+    const tiro = estado.fase === 'resultado' ? estado.ultimo : null
+    if (estado.fase === 'seleccion') mensaje.textContent = 'Elige futbolista en tu mando o juega con tu perfil.'
+    else if (estado.fase === 'esperando-rival') mensaje.textContent = 'Esperando a un rival.'
+    else if (tiro) {
+      const textos = { gol: '¡GOOOL!', parada: '¡PARADA!', fuera: '¡FUERA!',
+        poste: '¡AL POSTE!', larguero: '¡AL LARGUERO!', tiempo: 'TIEMPO AGOTADO' }
+      mensaje.textContent = textos[tiro.resultado] || 'Tiro terminado'
+      if (tiro.tipoTiro === 'picado') mensaje.textContent += ' · Tiro picado'
+    } else if (estado.encuentro > 1 && !(estado.tiros?.[0] || estado.tiros?.[1])) {
+      // Primer tiro de cada relevo: se dice quién sigue y quién entra.
+      mensaje.textContent = `${jugadores[0]?.nombre || 'Jugador'} sigue en pie · Entra ${jugadores[1]?.nombre || 'Jugador'}`
+    } else mensaje.textContent = `${tirador?.nombre || 'Jugador'} lanza · ${porteroActual?.nombre || 'Jugador'} defiende`
+    const numero = estado.totalEncuentros > 1 ? ` ${Math.min(estado.encuentro, estado.totalEncuentros)} / ${estado.totalEncuentros}` : ''
+    directo.textContent = estado.muerteSubita ? `⚽ DUELO${numero} · ¡DESEMPATE!` : `⚽ DUELO${numero} · 5 TIROS CADA UNO`
+  }
+
+  function revelar() {
+    llegada = null
+    clearTimeout(aviso2d)
+    pintarTanteo(ultimoEstado)
+    pintarRotulo(ultimoEstado)
+    if (!vista3d && campo.dataset) campo.dataset.desenlace = ultimoEstado.ultimo.resultado
+  }
+
+  const audio = salidaAudio && crearAudioEstadio(salidaAudio, () => Boolean(vista3d))
   const sondeo = audio ? setInterval(audio.sincronizar, PAUSA_AUDIO_MS) : null
-  let ultimaAnimada
   let animacionBalon
   return {
     actualizar(estado) {
-      if (!estado) return
+      if (!estado || desmontado) return
+      const anterior = ultimoEstado
       ultimoEstado = estado
+      const jugadores = estado.jugadores || []
+      const tirador = jugadores.find(j => j.id === estado.tiradorId)
+      const porteroActual = jugadores.find(j => j.id === estado.porteroId)
+      const tiro = estado.fase === 'resultado' ? estado.ultimo : null
+      const reducido = globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      // Solo animamos si esta tele presenció la preparación del mismo intento.
+      const vioPreparacion = tiro && anterior?.fase === 'preparar' && anterior.ronda === estado.ronda
+      const animar = vioPreparacion && !reducido && RESULTADOS_CON_TIRO.has(tiro.resultado)
+        && (vista3d || tiro.trayectoria?.length > 1)
+      const demora = animar ? vista3d?.contactoMs ?? VUELO_MS : 0
+      if (!tiro || anterior?.ronda !== estado.ronda || vioPreparacion) {
+        clearTimeout(aviso2d)
+        llegada = demora ? performance.now() + demora : null
+        // Si se pierde WebGL en vuelo, el respaldo 2D conserva el plazo original.
+        if (demora) aviso2d = setTimeout(() => {
+          if (!vista3d && llegada !== null) revelar()
+        }, demora)
+      }
       ajuste?.actualizar(estado)
-      audio?.actualizar(estado)
+      audio?.actualizar(estado, demora)
       if (estado.clasificacion?.length) {
         if (!liguilla) {
           liguilla = tablaLiguilla()
@@ -483,33 +588,8 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
         delete escena.dataset.liguilla
         liguilla = null
       }
-      const jugadores = estado.jugadores || []
-      marcador.replaceChildren(...jugadores.map((jugador, i) => {
-        const bloque = nodo('div', 'penal-equipo')
-        const futbolista = jugador.futbolista
-        const elegido = futbolista ? `${futbolista.dorsal == null ? '' : futbolista.dorsal + ' · '}${futbolista.nombre}` : ''
-        const nombre = nodo('strong', '', `${jugador.nombre || 'Jugador'}${elegido ? ' · ' + elegido : ''}`)
-        const goles = nodo('span', 'penal-goles', String(estado.goles?.[i] ?? 0))
-        const intentos = nodo('span', 'penal-intentos', (estado.historial?.[i] || []).map(gol => gol ? '●' : '○').join(' '))
-        bloque.append(nombre, goles, intentos)
-        return bloque
-      }))
-      const tirador = jugadores.find(j => j.id === estado.tiradorId)
-      const porteroActual = jugadores.find(j => j.id === estado.porteroId)
-      const tiro = estado.fase === 'resultado' ? estado.ultimo : null
-      if (estado.fase === 'seleccion') mensaje.textContent = 'Elige futbolista en tu mando o juega con tu perfil.'
-      else if (estado.fase === 'esperando-rival') mensaje.textContent = 'Esperando a un rival.'
-      else if (tiro) {
-        const textos = { gol: '¡GOOOL!', parada: '¡PARADA!', fuera: '¡FUERA!',
-          poste: '¡AL POSTE!', larguero: '¡AL LARGUERO!', tiempo: 'TIEMPO AGOTADO' }
-        mensaje.textContent = textos[tiro.resultado] || 'Tiro terminado'
-        if (tiro.tipoTiro === 'picado') mensaje.textContent += ' · Tiro picado'
-      } else if (estado.encuentro > 1 && !(estado.tiros?.[0] || estado.tiros?.[1])) {
-        // Primer tiro de cada relevo: se dice quién sigue y quién entra.
-        mensaje.textContent = `${jugadores[0]?.nombre || 'Jugador'} sigue en pie · Entra ${jugadores[1]?.nombre || 'Jugador'}`
-      } else mensaje.textContent = `${tirador?.nombre || 'Jugador'} lanza · ${porteroActual?.nombre || 'Jugador'} defiende`
-      const numero = estado.totalEncuentros > 1 ? ` ${Math.min(estado.encuentro, estado.totalEncuentros)} / ${estado.totalEncuentros}` : ''
-      directo.textContent = estado.muerteSubita ? `⚽ DUELO${numero} · ¡DESEMPATE!` : `⚽ DUELO${numero} · 5 TIROS CADA UNO`
+      if (llegada === null) pintarTanteo(estado)
+      else mensaje.textContent = (tirador?.nombre || 'Jugador') + ' lanza…'
       refrescar3d(estado)
       balon.hidden = !tiro || tiro.resultado === 'tiempo'
       if (!vista3d) {
@@ -517,7 +597,7 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
         if (tiradorPlano.dataset) tiradorPlano.dataset.equipacion = tirador?.futbolista ? 'rayas' : 'perfil'
         if (dorsal) dorsal.textContent = tirador?.futbolista ? String(tirador.futbolista.dorsal ?? '') : '9'
         if (campo.dataset) {
-          campo.dataset.desenlace = tiro?.resultado || ''
+          campo.dataset.desenlace = llegada !== null ? 'vuelo' : tiro?.resultado || ''
           campo.dataset.lado = (tiro?.resultado === 'parada' ? tiro.x : tiro?.parada?.x) < .5 ? 'izq' : 'der'
         }
         portero.style.setProperty?.('--equipacion', porteroActual?.color || '#33c4bf')
@@ -531,7 +611,6 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
         const rebote = RESULTADOS_CON_REBOTE.has(tiro.resultado) && Array.isArray(tiro.rebote) && tiro.rebote.length > 1
           ? tiro.rebote : null
         const contacto = rebote?.[0] ?? tiro
-        const reducido = globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches
         const reposo = !reducido && rebote ? rebote.at(-1) : contacto
         balon.style.left = `${reposo.x * 100}%`
         balon.style.top = `${reposo.y * 100}%`
@@ -541,10 +620,9 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
           animacionBalon?.cancel()
           animacionBalon = null
         }
-        if (ultimaAnimada !== estado.ronda && tiro.trayectoria?.length > 1) {
-          ultimaAnimada = estado.ronda
+        if (animar) {
           animacionBalon?.cancel()
-          animacionBalon = reducido ? null : animarBalon(balon, porteria, tiro, rebote, reposo)
+          animacionBalon = animarBalon(balon, porteria, tiro, rebote, reposo)
         }
       } else {
         animacionBalon?.cancel()
@@ -555,6 +633,7 @@ export function montar(contenedor, { salidaAudio, sin3d = false } = {}) {
     },
     desmontar() {
       desmontado = true
+      clearTimeout(aviso2d)
       ajuste?.detener()
       quitar3d()
       if (sondeo !== null) clearInterval(sondeo)
