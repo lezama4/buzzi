@@ -570,3 +570,38 @@
 .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-calles[data-plazas] { grid-auto-rows: minmax(0, 1fr); min-height: 0; }
 .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-calle { min-height: 0; }
 .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-camello { width: clamp(2.5rem, 6vh, 4.1rem); height: clamp(2rem, 4.8vh, 3.2rem); }
+/* Cifras solo de Dardos 2D en partida: 12,2 unidades son 30,5 px en un tablero de 250 px. */
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos .barracas-tablero[data-cifras-tele="true"] text {
+  font-size: 12.2px;
+}
+
+/* A 1366 la tele reparte menos ancho por tablero; no se modifica ningún círculo ni zona de tiro. */
+@media (max-width: 1500px) {
+  .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos .barracas-tablero[data-cifras-tele="true"] text {
+    font-size: 13px;
+  }
+  .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos:has(> .barracas-puesto:nth-child(4)) .barracas-tablero[data-cifras-tele="true"] text {
+    font-size: 15px;
+  }
+  /* La tinta puede salir del globo mínimo: el borde aclara la cifra sin ampliar el círculo. */
+  .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos:has(> .barracas-puesto:nth-child(5)) .barracas-tablero[data-cifras-tele="true"] text {
+    font-size: 17.8px;
+    stroke: #fffdf0;
+    stroke-width: .35px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+    transform: translateY(-.45px);
+  }
+}
+
+/* Con dos o tres puestos el SVG no debe hacer crecer toda la escena. */
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos:has(> .barracas-puesto:nth-child(2)):not(:has(> .barracas-puesto:nth-child(4))) .barracas-tablero[data-cifras-tele="true"] {
+  max-width: min(100%, 37vh);
+}
+
+@media (max-width: 1500px) {
+  /* El halo más fuerte es solo para los globos, no para los sectores de la diana. */
+  .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos:has(> .barracas-puesto:nth-child(5)) .barracas-tablero[data-cifras-tele="true"] > g:first-child > g > text {
+    stroke-width: 1.6px;
+  }
+}
