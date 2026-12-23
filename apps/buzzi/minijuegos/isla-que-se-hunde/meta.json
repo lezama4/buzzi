@@ -1,0 +1,24 @@
+{
+  "id": "isla-que-se-hunde",
+  "nombre": "Isla que se hunde",
+  "tipo": "eliminacion",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 64,
+  "admite_cpu": true,
+  "usa_contenido": false,
+  "admite_equipos": false,
+  "admite_eliminacion": true,
+  "icono": "🏝️",
+  "frase_mando": "Elige una plataforma de color. ¡Que no se hunda la tuya!",
+  "explicacion": [
+    "Elige una plataforma de color. Una de las ocupadas se hundirá: gana el último en pie.",
+    "Si hay varios en la misma, solo cae quien subió el último. Con dos jugadores, tienes dos vidas.",
+    "Si caes, sigues jugando como fantasma: pulsa el botón para hundir la plataforma iluminada."
+  ],
+  "explicacion_corta": "¡La isla se hunde otra vez! Elige bien.",
+  "consejo_nino": "Como fantasma, mira la luz antes de pulsar.",
+  "demo": {
+    "segundos": 8
+  }
+}

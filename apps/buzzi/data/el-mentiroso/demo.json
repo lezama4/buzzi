@@ -1,0 +1,22 @@
+[
+  {
+    "id": "demo-el-mentiroso",
+    "pregunta": "¿Qué forma tienen las cacas del wombat?",
+    "respuesta": "De cubo",
+    "sugerencias_nino": [
+      "De bola",
+      "De estrella",
+      "De espiral"
+    ],
+    "falsas_cpu": [
+      "De bola",
+      "De estrella",
+      "De espiral",
+      "De triángulo",
+      "De corazón",
+      "De rosquilla"
+    ],
+    "fuente": "Yang y otros, Soft Matter, 2021: el intestino del wombat moldea cacas en forma de cubo",
+    "verificado": true
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "id": "cosquillas",
+  "nombre": "Cosquillas",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 90,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "usa_contenido": false,
+  "icono": "📳",
+  "frase_mando": "Tu móvil te hará cosquillas: cuéntalas con la mano y di cuántas han sido.",
+  "explicacion": [
+    "Sujeta el móvil con la mano. Te hará cosquillas: vibra unas cuantas veces, cortito.",
+    "Cuéntalas sin mirar y elige cuántas han sido. A cada uno le tocan distintas: ¡no vale copiar!",
+    "Si aciertas, 20 puntos; si te quedas a una, 8. Si tu móvil no vibra, las verás en la pantalla."
+  ],
+  "explicacion_corta": "Cuenta las cosquillas de tu móvil y di cuántas han sido.",
+  "consejo_nino": "Cierra los ojos y cuenta con los dedos de la otra mano.",
+  "demo": { "segundos": 8 }
+}

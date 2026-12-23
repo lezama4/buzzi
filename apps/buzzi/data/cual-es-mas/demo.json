@@ -1,0 +1,43 @@
+[
+  {
+    "id": "demo-cual-es-mas",
+    "pregunta": "¿Dónde hay más estrellas de papel?",
+    "icono": "🌟",
+    "objetos": [
+      {
+        "id": "demo-1",
+        "etiqueta": "🌟🌟🌟",
+        "grupos": 1,
+        "porGrupo": 3,
+        "valor": 3,
+        "unidad": "estrellas de papel"
+      },
+      {
+        "id": "demo-2",
+        "etiqueta": "🌟🌟 🌟🌟🌟",
+        "grupos": 1,
+        "porGrupo": 5,
+        "valor": 5,
+        "unidad": "estrellas de papel"
+      },
+      {
+        "id": "demo-3",
+        "etiqueta": "🌟🌟🌟🌟 🌟🌟🌟",
+        "grupos": 1,
+        "porGrupo": 7,
+        "valor": 7,
+        "unidad": "estrellas de papel"
+      },
+      {
+        "id": "demo-4",
+        "etiqueta": "🌟🌟 🌟🌟🌟 🌟🌟 🌟🌟",
+        "grupos": 1,
+        "porGrupo": 9,
+        "valor": 9,
+        "unidad": "estrellas de papel"
+      }
+    ],
+    "fuente": "Recuento de los dibujos de cada tarjeta",
+    "verificado": true
+  }
+]

@@ -1,0 +1,22 @@
+[
+  { "texto": "¡Cuadro del torneo en pantalla! Buscad vuestro nombre y preparad las preguntas.", "tono": "animo" },
+  { "texto": "¡Sorteo hecho! Duelos cortos, uno contra uno. Quien gana, sigue adelante.", "tono": "animo" },
+  { "texto": "Mirad el cuadro: ya sabéis contra quién os toca. ¡Lupas preparadas!", "tono": "animo" },
+  { "texto": "¡Empieza la ronda! Pocas preguntas y muy bien pensadas, detectives.", "tono": "animo" },
+  { "texto": "El cuadro está servido. Los que miran pueden apostar: ¡a ver quién tiene mejor ojo!", "tono": "chiste" },
+  { "texto": "Duelos a la vez en la tele. ¡No vale copiar las preguntas del vecino! Bueno, un poquito sí.", "tono": "chiste" },
+  { "texto": "¡Nueva ronda del torneo! Cada duelo es cortito, así que no os durmáis.", "tono": "animo" },
+  { "texto": "Detectives, a vuestros puestos. El cuadro manda y las caras esperan.", "tono": "animo" },
+  { "texto": "¡Ya hay cuadro! Mirad bien contra quién os toca adivinar.", "tono": "animo" },
+  { "texto": "El sorteo ha hablado. ¡Detectives, a por vuestro duelo!", "tono": "animo" },
+  { "texto": "¡Torneo en marcha! Preguntad con cabeza, que las preguntas vuelan.", "tono": "animo" },
+  { "texto": "Nueva ronda de duelos. ¡Que nadie enseñe su personaje secreto!", "tono": "animo" },
+  { "texto": "El cuadro ya está colgado. No he hecho trampas en el sorteo, lo prometo.", "tono": "chiste" },
+  { "texto": "¡A vuestros duelos! Una buena pregunta vale más que diez con prisa.", "tono": "animo" },
+  { "texto": "Duelos listos. ¡Quien parpadee se queda sin pista!", "tono": "chiste" },
+  { "texto": "¡Ronda nueva! Lupas arriba y cara de no saber nada.", "tono": "chiste" },
+  { "texto": "El torneo sigue. Quienes miran, que elijan bien su apuesta.", "tono": "animo" },
+  { "texto": "¡Cuadro listo! Aquí gana quien mejor pregunta, no quien más corre.", "tono": "animo" },
+  { "texto": "Duelos repartidos. Yo me pido mirar, que es lo que mejor se me da.", "tono": "chiste" },
+  { "texto": "¡Otra tanda de duelos! Cada pregunta, una pista; cada pista, un paso.", "tono": "animo" }
+]

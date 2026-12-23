@@ -1,0 +1,607 @@
+.app-barracas .barracas-plato {
+  display: grid;
+  gap: clamp(.55rem, 1.3vh, .95rem);
+  min-height: 37vh;
+  /* Margen derecho: el globo del presentador queda fuera de las tarjetas. */
+  padding: clamp(.8rem, 1.8vh, 1.4rem) clamp(.9rem, 2.2vw, 2rem);
+  padding-right: max(11vw, 2rem);
+  box-sizing: border-box;
+  border: 1px solid #e8ad776e;
+  border-radius: 1.15rem;
+  color: #fff2df;
+  background:
+    radial-gradient(ellipse at 9% 12%, #91395b70, transparent 56%),
+    radial-gradient(ellipse at 90% 44%, #2d838040, transparent 56%),
+    repeating-linear-gradient(90deg, transparent 0 46px, #fff5cb09 46px 48px),
+    #1b203e;
+  box-shadow: inset 0 0 3rem #071727, 0 1rem 2rem #05102388;
+}
+
+.app-barracas .barracas-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  padding: 0 0 .45rem;
+  border-bottom: 1px solid #e7ba7c70;
+  background: radial-gradient(circle, #ffdb86 0 16%, transparent 20%) left bottom / 1.1rem .42rem repeat-x;
+}
+.app-barracas .barracas-marca {
+  font-size: clamp(1.7rem, 5vh, 3.8rem);
+  line-height: 1;
+  color: #ffda84;
+}
+.app-barracas .barracas-rotulo {
+  font-size: clamp(.88rem, 2.25vh, 1.7rem);
+  text-align: right;
+  color: #f3d9b8;
+}
+
+.app-barracas :is(.barracas-posters, .barracas-puestos) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: clamp(.45rem, 1.15vw, 1rem);
+}
+.app-barracas :is(.barracas-poster, .barracas-puesto) {
+  display: grid;
+  justify-items: center;
+  gap: .32rem;
+  min-width: 0;
+  padding: .5em .35em;
+  border: 1px solid #ffdc9b70;
+  border-radius: .82rem;
+  background: linear-gradient(160deg, #553854, #1d3853);
+  text-align: center;
+}
+.app-barracas .barracas-poster[data-elegida="true"] {
+  border-color: #ffdc9b;
+  background: linear-gradient(160deg, #b45c5e, #422f53);
+  box-shadow: inset 0 0 1.35rem #ffdea14d;
+}
+.app-barracas .barracas-gran-icono {
+  display: block;
+  font-size: clamp(2.8rem, 8vh, 5.85rem);
+  line-height: 1.15;
+}
+
+.app-barracas .barracas-cartel { font-size: clamp(1rem, 2.7vh, 1.9rem); }
+.app-barracas .barracas-controles-feria {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .45rem;
+  margin-top: .65rem;
+}
+.app-barracas .barracas-boton {
+  min-height: 2.65rem;
+  padding: .24em .65em;
+  font: inherit;
+  font-size: clamp(.88rem, 2.2vh, 1.6rem);
+  color: #291a2b;
+  background: #ffe091;
+  border: 2px solid #ffe4a8;
+  border-radius: .52rem;
+}
+
+.app-barracas .barracas-tablero {
+  display: block;
+  width: min(100%, 31vh);
+  border: 1px solid #e7c79270;
+  border-radius: .65rem;
+}
+.app-barracas .barracas-jugador {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(.96rem, 2.25vh, 1.55rem);
+}
+.app-barracas .barracas-cuenta {
+  margin: 0;
+  color: #ffe5a7;
+  font-size: clamp(.79rem, 1.9vh, 1.35rem);
+  white-space: nowrap;
+}
+
+.app-barracas .barracas-carrera {
+  display: grid;
+  grid-template-columns: minmax(7rem, 23%) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.5rem, 1.4vw, 1.3rem);
+}
+.app-barracas .barracas-caseta-camellos {
+  position: relative;
+  min-width: 0;
+  padding: 0 1rem .5rem;
+  border: .3rem solid #a76b3d;
+  border-radius: .8rem;
+  background: linear-gradient(#38243a, #583826);
+  box-shadow: inset 0 0 1.5rem #120c1c, 0 .4rem 0 #4c291c;
+}
+.app-barracas .barracas-caseta-camellos::before,
+.app-barracas .barracas-caseta-camellos::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: .55rem;
+  background: repeating-linear-gradient(3deg, #6b3b22 0 5px, #a96d3c 6px 9px, #75401f 10px 15px);
+  box-shadow: inset 1px 0 #e0b276, inset -1px 0 #482512;
+  pointer-events: none;
+}
+.app-barracas .barracas-caseta-camellos::before { left: 0; }
+.app-barracas .barracas-caseta-camellos::after { right: 0; }
+.app-barracas .barracas-caseta-titulo {
+  position: relative;
+  margin: 0 -.3rem .5rem;
+  padding: .3rem 1rem .55rem;
+  border: 2px solid #e8b66d;
+  border-radius: .35rem;
+  color: #fff0c1;
+  background: linear-gradient(#ffffff12, transparent 38%, #30150755),
+    repeating-linear-gradient(3deg, #784323 0 6px, #9b6035 7px 10px, #653719 11px 16px);
+  box-shadow: inset 0 2px #e6bb7c, inset 0 -3px #4c291c, 0 .25rem 0 #4c291c, 0 .35rem .45rem #1c0c12aa;
+  font-size: clamp(2rem, 3vh, 2.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+/* Rebordo corto sobre la marquesina: no ocupa altura de las calles. */
+.app-barracas .barracas-caseta-titulo::before {
+  content: '';
+  position: absolute;
+  left: -.15rem;
+  right: -.15rem;
+  top: -.25rem;
+  height: .25rem;
+  border-radius: .2rem .2rem 0 0;
+  background: linear-gradient(#f3cd8c, #9a5c2f 60%, #5d301a);
+  pointer-events: none;
+}
+.app-barracas .barracas-caseta-titulo::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: .1rem;
+  height: .3rem;
+  background: radial-gradient(circle, #fff4bf 0 28%, #ffc564 32% 42%, transparent 48%) 0 0 / 1.5rem .3rem repeat-x;
+  filter: drop-shadow(0 0 .15rem #ffbd51);
+}
+.app-barracas .barracas-calles { display: grid; gap: .42rem; }
+.app-barracas .barracas-calle {
+  display: grid;
+  grid-template-columns: minmax(6rem, 23%) minmax(0, 1fr) minmax(4rem, auto);
+  align-items: center;
+  gap: .6rem;
+  padding: .42rem .58rem;
+  border-radius: .52rem;
+  border: 1px solid #f4d19753;
+  background: #242f53;
+}
+.app-barracas .barracas-avance {
+  position: relative;
+  height: clamp(1.35rem, 4.3vh, 3.1rem);
+  margin-inline: .75rem;
+  border-right: 4px solid #fde2a7;
+  background: repeating-linear-gradient(90deg, #4b5369 0 5.9%, #739b9670 5.9% 6.7%);
+}
+.app-barracas .barracas-camello {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(1.45rem, 4.4vh, 3.15rem);
+  line-height: 1;
+  filter: drop-shadow(0 .08em .06em #0d183d);
+  transition: left 280ms ease-out;
+}
+.app-barracas:not(.barracas-demo) .barracas-rotulo-camellos,
+.app-barracas:not(.barracas-demo) .barracas-carrera .barracas-cuenta {
+  font-size: clamp(2rem, 2.96vh, 2.2rem);
+}
+.app-barracas:not(.barracas-demo) .barracas-carrera .barracas-avance { margin-right: 24px; }
+.app-barracas .barracas-calle[data-rodando="true"] .barracas-avance { box-shadow: inset 0 -3px var(--acento-calle, #ffe091); }
+.app-barracas .barracas-calle[data-ganador="true"] { border-color: #ffdd8f; }
+
+.app-barracas .barracas-tickets {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 .65rem;
+  display: grid;
+  gap: .38rem;
+}
+.app-barracas .barracas-ticket {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .45rem .7rem;
+  background: #304161;
+  border-radius: .45rem;
+}
+.app-barracas .barracas-ticket .barracas-jugador { flex: 1; }
+.app-barracas .barracas-puesto { color: #ffe091; font-size: .85em; }
+
+.app-barracas .barracas-visita { text-align: center; margin-top: .4rem; white-space: normal; }
+.app-barracas .barracas-visitantes {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem .9rem;
+  margin: .7rem 0 0;
+  padding: 0;
+  color: #ffe5a7;
+  font-size: clamp(.9rem, 2.1vh, 1.5rem);
+}
+.app-barracas .barracas-entrega { flex-wrap: wrap; }
+.app-barracas .barracas-entrega[data-ganador="true"] { background: #7a4b4e; border: 1px solid #ffdd8f; }
+
+.app-barracas .barracas-bola-rodando { animation: barracas-rueda 640ms ease-out both; }
+@keyframes barracas-rueda {
+  from { transform: translateY(0); }
+  to { transform: translateY(-52px); }
+}
+
+.app-barracas.barracas-demo .barracas-plato { min-height: 0; gap: .23rem; padding: .35rem .5rem; }
+.app-barracas.barracas-demo .barracas-tablero { width: min(100%, 12vh); }
+.app-barracas.barracas-demo .barracas-gran-icono { font-size: 4vh; }
+.app-barracas.barracas-demo :is(.barracas-marca, .barracas-rotulo, .barracas-jugador, .barracas-cuenta, .barracas-boton, .barracas-cartel) {
+  font-size: clamp(.73rem, 1.55vh, 1.08rem);
+}
+.app-barracas.barracas-demo .barracas-controles-feria { margin-top: .3rem; gap: .3rem; }
+.app-barracas.barracas-demo .barracas-puesto { padding: .3rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-barracas .barracas-bola-rodando { animation: none; }
+  .app-barracas .barracas-camello { transition: none; }
+}
+
+/* Los nombres de premio son largos: tarjetas más compactas para que no aparezca scroll. */
+.app-barracas .barracas-tombola .barracas-cartel { font-size: clamp(.8rem, 2vh, 1.35rem); }
+.app-barracas .barracas-tombola .barracas-gran-icono { font-size: clamp(2rem, 6vh, 4rem); }
+
+/* ── Vista 3D: un lienzo WebGL detrás de los rótulos HTML (escena3d.js) ── */
+.app-barracas .barracas-plato { position: relative; }
+.app-barracas .barracas-lienzo3d {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.app-barracas .barracas-plato > :is(.barracas-cabecera, .barracas-zona) { position: relative; z-index: 1; }
+.app-barracas .barracas-calidad { min-height: 0; margin-left: .8rem; font-size: clamp(.7rem, 1.6vh, 1.1rem); opacity: .85; }
+.app-barracas .barracas-tablero3d { width: min(100%, 31vh); aspect-ratio: 1; border-radius: .65rem; }
+.app-barracas.barracas-demo .barracas-tablero3d { width: min(100%, 12vh); }
+
+.app-barracas .barracas-3d .barracas-feria { min-height: 40vh; display: grid; align-content: end; }
+.app-barracas .barracas-3d .barracas-feria .barracas-posters { transform: scale(.82); transform-origin: bottom center; }
+.app-barracas .barracas-3d .barracas-poster { background: #1d1f3acc; }
+.app-barracas .barracas-3d .barracas-puesto { background: transparent; border-color: #ffdc9b40; }
+.app-barracas .barracas-3d .barracas-poster[data-elegida="true"] { background: #b45c5ed0; }
+.app-barracas .barracas-estante3d { height: 30vh; }
+.app-barracas .barracas-3d .barracas-calles { position: relative; }
+.app-barracas .barracas-3d .barracas-carrera { grid-template-columns: minmax(0, 1fr) minmax(6rem, 15%); }
+.app-barracas .barracas-3d .barracas-caseta-camellos { grid-column: 1; grid-row: 1; background: transparent; }
+.app-barracas .barracas-3d .barracas-carrera > .barracas-tablero { grid-column: 2; grid-row: 1; width: min(100%, 22vh); }
+.app-barracas .barracas-3d .barracas-calle { background: transparent; border-color: transparent; }
+.app-barracas .barracas-3d .barracas-avance { background: none; border-right-color: transparent; }
+.app-barracas .barracas-3d .barracas-camello { display: none; }
+.app-barracas .barracas-3d .barracas-calle .barracas-jugador,
+.app-barracas .barracas-3d .barracas-calle .barracas-cuenta { text-shadow: 0 0 .4em #000, 0 0 .2em #000; }
+.app-barracas .barracas-3d .barracas-ticket { background: #304161e6; }
+
+.app-barracas .barracas-3d .barracas-avance { height: clamp(2.6rem, 7.4vh, 5rem); }
+.app-barracas .barracas-3d .barracas-ticket { background: #304161b0; }
+
+/* ── H16: aprovechar la tele y caber con 5 jugadores, sin scroll ── */
+/* El plató ya trae su rótulo «Barracas»: el título grande de la partida repetía y quitaba alto. */
+.partida:has(.app-barracas:not(.barracas-demo)) #titulo-partida { display: none; }
+/* El presentador tiene su propia columna: el margen derecho de reserva ya no hace falta. */
+.app-barracas .barracas-plato { padding-right: clamp(.9rem, 2.2vw, 2rem); }
+/* El puesto («1º») compartía clase con las tarjetas de atracción y heredaba su caja: filas el doble de altas. */
+.app-barracas .barracas-ticket .barracas-puesto {
+  display: inline;
+  min-width: 2.2ch;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: clamp(1rem, 2.6vh, 1.8rem);
+}
+/* Texto legible desde el sofá (antes 20-24 px a 1080). */
+.app-barracas:not(.barracas-demo) .barracas-rotulo { font-size: clamp(1rem, 2.8vh, 2rem); }
+.app-barracas:not(.barracas-demo) .barracas-jugador { font-size: clamp(1.05rem, 2.8vh, 1.95rem); }
+.app-barracas:not(.barracas-demo) .barracas-cuenta { font-size: clamp(.95rem, 2.4vh, 1.7rem); }
+.app-barracas:not(.barracas-demo) .barracas-cartel { font-size: clamp(1.05rem, 2.9vh, 2rem); }
+.app-barracas:not(.barracas-demo) .barracas-boton { font-size: clamp(.95rem, 2.4vh, 1.7rem); }
+.app-barracas:not(.barracas-demo) .barracas-visitantes { font-size: clamp(.95rem, 2.4vh, 1.7rem); }
+.app-barracas:not(.barracas-demo) .barracas-calidad { font-size: clamp(.9rem, 1.8vh, 1.25rem); }
+.app-barracas:not(.barracas-demo) .barracas-tombola .barracas-cartel { font-size: clamp(.95rem, 2.3vh, 1.6rem); }
+.app-barracas:not(.barracas-demo) .barracas-tombola .barracas-cuenta { color: #ffe091; }
+/* Los dardos ocupan el ancho libre: cinco tableros grandes en vez de cinco sellos. */
+.app-barracas:not(.barracas-demo) .barracas-puestos { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.app-barracas:not(.barracas-demo) :is(.barracas-tablero, .barracas-tablero3d) { width: min(100%, 38vh); }
+/* Tickets y premios: filas opacas (detrás se veía la feria 3D) y compactas para 5 jugadores. */
+.app-barracas .barracas-3d .barracas-ticket { background: #263654f2; }
+.app-barracas .barracas-tickets { gap: clamp(.25rem, .7vh, .5rem); }
+.app-barracas .barracas-ticket { padding: clamp(.3rem, .9vh, .6rem) .9rem; }
+.app-barracas .barracas-resumen { display: grid; justify-items: center; }
+.app-barracas .barracas-resumen .barracas-tickets { width: 100%; }
+/* La estantería cede alto a los premios y a la lista de jugadores. */
+.app-barracas .barracas-estante3d { height: 23vh; }
+
+/* Las vistas conservan el orden de asiento dentro de la misma caseta. */
+.app-barracas .barracas-calles[data-plazas="2"],
+.app-barracas .barracas-calles[data-plazas="3"],
+.app-barracas .barracas-calles[data-plazas="4"],
+.app-barracas .barracas-calles[data-plazas="5"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* La carrera comparte una sola caseta. No repetir la marca que ya encabeza la TV. */
+.app-barracas:not(.barracas-demo) .barracas-plato.barracas-3d:has(.barracas-carrera) {
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 63vh;
+  gap: .7vh;
+  padding: 1vh .85vw;
+}
+.app-barracas .barracas-3d:has(.barracas-carrera) .barracas-marca { display: none; }
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-rotulo-camellos {
+  font-size: clamp(1.55rem, 3.8vh, 3rem);
+  line-height: 1.08;
+  text-align: left;
+}
+.app-barracas .barracas-3d .barracas-carrera {
+  height: 100%;
+  gap: 1vw;
+}
+.app-barracas .barracas-3d .barracas-caseta-camellos {
+  display: grid;
+  align-self: stretch;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0 .9vw;
+}
+.app-barracas .barracas-3d .barracas-caseta-titulo {
+  font-size: 3.4vh;
+  margin-bottom: .45vh;
+}
+.app-barracas .barracas-3d .barracas-calles[data-plazas] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: .22vh;
+  padding: .6vh 0 4vh;
+}
+.app-barracas .barracas-3d .barracas-carrera .barracas-calle {
+  grid-template-columns: 19% minmax(0, 1fr) 21%;
+  gap: .28vw;
+  padding: .1vh .1vw;
+}
+.app-barracas .barracas-3d .barracas-carrera .barracas-avance {
+  height: min(81%, 12vh);
+  margin-inline: .5vw;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-carrera :is(.barracas-jugador, .barracas-cuenta) {
+  font-size: 3.75vh;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.app-barracas .barracas-3d .barracas-calle[data-ganador="true"] .barracas-jugador {
+  color: #ffea81;
+  text-decoration: underline;
+}
+
+/* Fiesta de noche: iluminación, toldos y colores comunes a las tres casetas de juego. */
+.app-barracas:not(.barracas-demo) .barracas-3d {
+  --noche: #171633;
+  --laton: #ffce68;
+  --toldo: repeating-linear-gradient(105deg, #ed495a 0 1.8vw, #fff0c8 1.8vw 3.6vw);
+  padding: .85vh .95vw;
+  gap: .75vh;
+  background: radial-gradient(ellipse at 50% 0, #523167, var(--noche) 77%);
+  border: .22vh solid #b16a53;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-cabecera {
+  padding: .3vh .35vw 1.2vh;
+  background: radial-gradient(circle, #fff8ae 15%, #fa984b 23%, #f86b3930 39%, transparent 58%) 0 100% / 1.48vw 1.2vh repeat-x;
+  text-shadow: 0 .1em .2em #120823;
+}
+.app-barracas .barracas-3d .barracas-marca { font-size: 4.3vh; }
+.app-barracas:not(.barracas-demo) .barracas-3d :is(.barracas-cartel,.barracas-cuenta,.barracas-boton,.barracas-visitantes,.barracas-visita) {
+  font-size: 2.92vh;
+  line-height: 1.06;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-rotulo {
+  color: #fff3cc; font-size: 3.45vh; font-weight: 850;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-calidad {
+  color: #fff1bd; background: #211737; opacity: 1; border-color: #b9796b;
+}
+.app-barracas .barracas-3d .barracas-feria .barracas-posters { transform: none; }
+.app-barracas .barracas-3d .barracas-feria { min-height: 50vh; }
+.app-barracas .barracas-3d .barracas-paseo { height: 24vh; margin-bottom: .6vh; pointer-events: none; }
+.app-barracas.barracas-demo .barracas-paseo { height: 14vh; }
+.app-barracas .barracas-3d .barracas-poster {
+  padding: .4vh .24vw .94vh;
+  background: linear-gradient(160deg,#572852ed,#1c1943f7);
+  border: .2vh solid #e99962;
+  border-top: 1.1vh solid #f25360;
+  box-shadow: inset 0 0 0 .23vh #331634, 0 .45vh #0d0e25;
+}
+.app-barracas .barracas-3d .barracas-tombola .barracas-posters {
+  grid-template-columns: repeat(6,minmax(0,1fr)); gap: .45vw;
+}
+.app-barracas .barracas-3d .barracas-tombola .barracas-poster {
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.app-barracas .barracas-3d .barracas-estante3d { height: 21.5vh; margin-top: .6vh; }
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-tombola .barracas-cuenta { color: #ffdb79; }
+.app-barracas .barracas-3d .barracas-visitantes { margin: .8vh 0 .2vh; }
+.app-barracas .barracas-3d .barracas-puestos { gap: .62vw; }
+.app-barracas .barracas-3d .barracas-puestos .barracas-puesto {
+  border: .32vh solid var(--tono);
+  border-radius: 1.35vh;
+  padding: 0 .12vw 1.1vh;
+  gap: .65vh;
+  color: white;
+  /* El tablero WebGL está en el lienzo común detrás de este panel. */
+  background: transparent;
+  box-shadow: inset 0 0 0 .23vh #ffd9927a;
+}
+.app-barracas .barracas-3d .barracas-puesto::before {
+  content: ''; width: 100%; height: 3.8vh; background: var(--toldo);
+  border-radius: 1vh 1vh .3vh .3vh; border-bottom: .35vh solid var(--laton);
+}
+.app-barracas .barracas-3d .barracas-puesto .barracas-jugador {
+  font-size: 3.35vh; color: white; text-shadow: 0 .1em .2em #0b0813; line-height: 1.1;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-tablero3d {
+  width: min(100%, 41vh); border-radius: 1.1vh; background: transparent;
+}
+.app-barracas .barracas-3d .barracas-puestos .barracas-cuenta {
+  color: #ffecad; font-variant-numeric: tabular-nums; white-space: normal;
+}
+
+/* Caseta mecánica y mapa de agujeros separados, ambos de tamaño TV. */
+.app-barracas .barracas-3d .barracas-carrera { grid-template-columns: minmax(0,1fr) 30%; gap: .7vw; }
+.app-barracas .barracas-3d .barracas-agujeros {
+  padding: .8vh .5vw; color: #fff0b8; background: #352345;
+  border: .23vh solid var(--laton); border-radius: 1.2vh;
+  font-size: 3.6vh; text-align: center;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-agujeros .barracas-tablero {
+  width: 100%; margin-top: .6vh;
+}
+.app-barracas .barracas-3d .barracas-caseta-titulo {
+  background: linear-gradient(#771435aa,#5d1134f5),var(--toldo);
+  border-color: var(--laton); text-shadow: 0 .12em .12em #200f18;
+}
+.app-barracas .barracas-3d .barracas-calles[data-plazas] { padding-block: .4vh 3.25vh; gap: .18vh; }
+.app-barracas .barracas-3d .barracas-carrera .barracas-calle { grid-template-columns: 19% minmax(0,1fr) 22%; }
+.app-barracas .barracas-3d .barracas-carrera .barracas-avance { height: 89%; margin-inline: .5vw; }
+.app-barracas .barracas-3d .barracas-calle .barracas-jugador {
+  border-bottom: .48vh solid var(--acento-calle);
+  padding-bottom: .2vh;
+}
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-carrera .barracas-cuenta { font-size: 3.5vh; }
+
+/* El tablero de agujeros es cuadrado y crecía con el ancho: empujaba la caseta fuera del plató con 5 jugadores. */
+.app-barracas .barracas-3d .barracas-carrera { grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.app-barracas .barracas-3d .barracas-carrera > * { min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-agujeros { display: flex; flex-direction: column; align-items: center; }
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-agujeros > .barracas-tablero { flex: 1; min-height: 0; width: 100%; height: auto; }
+.app-barracas:not(.barracas-demo) .barracas-3d .barracas-carrera .barracas-jugador { font-size: 3vh; white-space: nowrap; }
+
+/* Respaldo 2D: la misma feria ocupa el panel sin modificar el motor 3D. */
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) {
+  min-height: 55vh;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-feria {
+  height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; align-items: center;
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) :is(.barracas-poster, article.barracas-puesto) {
+  padding: 0 .2vw .6rem;
+  border: .3vh solid #e8b66d;
+  box-shadow: inset 0 .45vh #fff0c860, 0 .4vh #4c291c;
+  background: #273854;
+}
+/* El toldo ocupa su propia fila, nunca el fondo de los nombres. */
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) :is(.barracas-poster, article.barracas-puesto)::before {
+  content: '';
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + .4vw);
+  height: 2.8vh;
+  border-bottom: .35vh solid #ffe1a3;
+  border-radius: .4rem .4rem 0 0;
+  background: repeating-linear-gradient(105deg, #ea5968 0 1.6vw, #ffe1a3 1.6vw 3.2vw);
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-poster[data-elegida="true"] {
+  border-color: #fff1b3;
+  background: #554261;
+  box-shadow: inset 0 0 1.35rem #ffdea14d, 0 .4vh #4c291c;
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puesto .barracas-tablero {
+  width: 100%;
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) :is(.barracas-cuenta, .barracas-boton, .barracas-visitantes, .barracas-cartel) {
+  font-size: 2.8vh;
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-tombola .barracas-cartel { font-size: 2.8vh; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puesto .barracas-tablero text { font-size: 11px; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-carrera {
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 22%); align-items: stretch;
+}
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-carrera > .barracas-tablero { grid-column: 2; grid-row: 1; align-self: center; width: 100%; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-caseta-camellos { grid-column: 1; grid-row: 1; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-calles[data-plazas] { grid-template-columns: minmax(0, 1fr); }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-calle { grid-template-columns: minmax(8rem, 18%) minmax(0, 1fr) minmax(7rem, auto); padding: .3vh .4vw; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-avance { margin-inline: 2.4rem; border-right: .4rem solid #fff4d0; background: repeating-linear-gradient(90deg, #5c3a49 0 6%, #e0b477 6% 6.5%); }
+.app-barracas .barracas-camello { width: 4.1rem; height: 3.2rem; font-size: initial; }
+.app-barracas .barracas-camello i { position: absolute; display: block; box-sizing: border-box; }
+.app-barracas .barracas-camello-cuerpo { left: 10%; top: 38%; width: 58%; height: 36%; border: .13rem solid #422c3b; border-radius: 45%; background: var(--acento-calle, #f2b16e); }
+.app-barracas .barracas-camello-joroba { left: 27%; top: 21%; width: 23%; height: 34%; border: .13rem solid #422c3b; border-radius: 50% 50% 25% 25%; background: var(--acento-calle, #f2b16e); }
+.app-barracas .barracas-camello-cuello { left: 62%; top: 15%; width: 13%; height: 50%; border: .13rem solid #422c3b; border-radius: 40%; background: #f2b16e; transform: rotate(20deg); }
+.app-barracas .barracas-camello-cabeza { left: 65%; top: 9%; width: 28%; height: 20%; border: .13rem solid #422c3b; border-radius: 45%; background: #f2b16e; }
+.app-barracas .barracas-camello-cabeza::after { content: ''; position: absolute; right: 22%; top: 20%; width: .22rem; height: .22rem; border-radius: 50%; background: #17213a; }
+.app-barracas .barracas-camello-pata-delantera, .app-barracas .barracas-camello-pata-trasera { top: 67%; width: 10%; height: 28%; border-radius: .2rem; background: #422c3b; }
+.app-barracas .barracas-camello-pata-delantera { left: 57%; }
+.app-barracas .barracas-camello-pata-trasera { left: 18%; }
+
+/* Una única acción de feria, sin importar la escena ni arrancar WebGL. */
+.app-barracas.barracas-demo .barracas-demo-accion {
+  box-sizing: border-box; min-height: 21vh; display: flex; align-items: center; justify-content: space-evenly;
+  gap: 1vw; padding: .7vh 1vw; border: .35vh solid #d59a5b; border-radius: .8rem;
+  background: linear-gradient(#e75a67 0 9%, #ffe1a3 9% 13%, #233451 13% 100%);
+}
+.app-barracas.barracas-demo .barracas-demo-titulo {
+  color: #fff3c9; font-size: clamp(2.5rem, 4vh, 3rem); line-height: 1.05; text-align: center;
+  text-shadow: 0 .1em .15em #101a33;
+}
+.app-barracas.barracas-demo .barracas-demo-accion .barracas-tablero { width: min(18vh, 44%); flex: 0 0 auto; }
+
+/* Las cinco calles usan la altura ya disponible sin reducir el marcador. */
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d):has(.barracas-carrera) { height: 55vh; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-zona:has(.barracas-carrera) { display: grid; min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-carrera { height: 100%; min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-caseta-camellos { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-calles[data-plazas] { grid-auto-rows: minmax(0, 1fr); min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-calle { min-height: 0; }
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-camello { width: clamp(2.5rem, 6vh, 4.1rem); height: clamp(2rem, 4.8vh, 3.2rem); }
+/* Cifras solo de Dardos 2D en partida: 12,2 unidades son 30,5 px en un tablero de 250 px. */
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos .barracas-tablero[data-cifras-tele="true"] text {
+  font-size: 12.2px;
+}
+
+/* A 1366 la tele reparte menos ancho por tablero; no se modifica ningún círculo ni zona de tiro. */
+@media (max-width: 1500px) {
+  .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos .barracas-tablero[data-cifras-tele="true"] text {
+    font-size: 13px;
+  }
+  .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos:has(> .barracas-puesto:nth-child(4)) .barracas-tablero[data-cifras-tele="true"] text {
+    font-size: 15px;
+  }
+  /* La tinta puede salir del globo mínimo: el borde aclara la cifra sin ampliar el círculo. */
+  .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos:has(> .barracas-puesto:nth-child(5)) .barracas-tablero[data-cifras-tele="true"] text {
+    font-size: 17.8px;
+    stroke: #fffdf0;
+    stroke-width: .35px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+    transform: translateY(-.45px);
+  }
+}
+
+/* Con dos o tres puestos el SVG no debe hacer crecer toda la escena. */
+.app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos:has(> .barracas-puesto:nth-child(2)):not(:has(> .barracas-puesto:nth-child(4))) .barracas-tablero[data-cifras-tele="true"] {
+  max-width: min(100%, 37vh);
+}
+
+@media (max-width: 1500px) {
+  /* El halo más fuerte es solo para los globos, no para los sectores de la diana. */
+  .app-barracas:not(.barracas-demo) .barracas-plato:not(.barracas-3d) .barracas-puestos:has(> .barracas-puesto:nth-child(5)) .barracas-tablero[data-cifras-tele="true"] > g:first-child > g > text {
+    stroke-width: 1.6px;
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "barracas",
+  "nombre": "Barracas",
+  "icono": "🎪",
+  "descripcion_corta": "Dardos, camellos y tómbola de premios.",
+  "estado": "disponible",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "admite_cpu": true,
+  "modos_por_numero_de_jugadores": {
+    "1": "con CPU",
+    "2-5": "normal"
+  },
+  "duracion_aprox": 300,
+  "admite_equipos": false,
+  "usa_contenido": false,
+  "acciones": {
+    "apuntar": {
+      "normal": "apuntar",
+      "sencillo": "boton",
+      "movimiento": "apuntar"
+    }
+  },
+  "explicacion": [
+    "Elige un puesto: Dardos de globos, Diana o Carrera de camellos.",
+    "En Dardos tienes tres tiros. En Camellos puedes lanzar bolas hasta que alguien llegue a meta.",
+    "Cada puesto te da tickets. Al final, cámbialos en la tómbola por premios de broma."
+  ],
+  "explicacion_corta": "Elige un puesto de feria y gana tickets.",
+  "frase_mando": "Prepara tu mando y pulsa «Entendido».",
+  "demo": { "segundos": 8 }
+}

@@ -1,0 +1,166 @@
+.app-quien-es-quien .quien-mando {
+  display: grid;
+  gap: .65rem;
+  color: #f2fbff;
+}
+
+.app-quien-es-quien :is(.quien-secreto, .quien-acciones, .quien-confirmacion) {
+  padding: .6rem;
+  border: 1px solid #80dbc47a;
+  border-radius: .75rem;
+  background: #102539;
+}
+
+.app-quien-es-quien .quien-secreto {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr);
+  gap: .6rem;
+  align-items: center;
+}
+
+.app-quien-es-quien .quien-secreto svg {
+  display: block;
+  width: 100%;
+}
+
+.app-quien-es-quien .quien-rasgos {
+  display: block;
+  color: #c9ede8;
+  font-size: .83em;
+  line-height: 1.2;
+}
+
+.app-quien-es-quien .quien-etiqueta { color: #b6ffe5; }
+/* El tablero de caras es largo por diseño: el panel con el botón principal (preguntar, responder,
+   «¡Ya lo sé!») se queda pegado arriba al desplazarse, siempre a la vista. */
+.app-quien-es-quien .quien-acciones {
+  position: sticky;
+  top: .25rem;
+  z-index: 2;
+  box-shadow: 0 .5rem .8rem #0b0e18;
+}
+.app-quien-es-quien .quien-tiempo {
+  float: right;
+  color: #ffe091;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-quien-es-quien :is(.quien-mensaje, .quien-ultima, .quien-leyenda) {
+  margin: .28rem 0;
+  font-size: .93em;
+}
+
+.app-quien-es-quien .quien-ultima { color: #ffe091; }
+.app-quien-es-quien .quien-ultima:empty { display: none; }
+.app-quien-es-quien .quien-acciones-voto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-bottom: .35rem;
+}
+
+/* «Sí» y «No» se reparten el ancho: con 7 s para responder, dos botones de 35 px eran fáciles de fallar. */
+.app-quien-es-quien .quien-acciones-voto .quien-boton { flex: 1 1 5rem; }
+
+.app-quien-es-quien :is(.quien-boton, .quien-preguntas) {
+  min-height: 44px;
+  color: #fff;
+  background: #213f60;
+  border: 1px solid #84bcde;
+  border-radius: .55rem;
+  padding: .32rem .48rem;
+  font: inherit;
+}
+
+.app-quien-es-quien .quien-preguntas {
+  flex: 1 1 max-content;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.app-quien-es-quien .quien-ayuda { margin: .4rem 0; }
+.app-quien-es-quien .quien-ayuda .quien-boton[aria-pressed="true"] {
+  color: #e0fff8;
+  background: #245c55;
+}
+.app-quien-es-quien .quien-sugerencia {
+  margin: .45rem 0 0;
+  padding: .45rem .6rem;
+  border-inline-start: .2rem solid #80dbc4;
+  color: #ddfff6;
+  background: #15354a;
+  overflow-wrap: anywhere;
+}
+.app-quien-es-quien [data-control="sencillo"] .quien-ayuda .quien-boton {
+  min-height: 3.25rem;
+  width: 100%;
+}
+
+.app-quien-es-quien .quien-tablero {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .33rem;
+}
+.app-quien-es-quien [data-control="sencillo"] .quien-tablero {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+}
+.app-quien-es-quien .quien-ficha {
+  display: grid;
+  align-content: start;
+  gap: .15rem;
+  min-width: 0;
+  padding: .22rem;
+  border-color: #70979b;
+  background: #183143;
+}
+
+.app-quien-es-quien .quien-ficha svg { width: 100%; }
+.app-quien-es-quien .quien-nombre {
+  font-size: .72em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.app-quien-es-quien .quien-operacion {
+  font-size: clamp(.8rem, 3.4vw, 1rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: #b6ffe5;
+}
+.app-quien-es-quien [data-adivinar="true"] .quien-operacion { color: #ffda7c; }
+.app-quien-es-quien [data-descartado="true"] { border-color: #d3a585; }
+.app-quien-es-quien [data-descartado="true"] svg {
+  filter: grayscale(1) brightness(.53);
+  transform: scaleY(.53) translateY(28%);
+}
+.app-quien-es-quien [data-descartado="true"] .quien-nombre { text-decoration: line-through; }
+.app-quien-es-quien [data-adivinar="true"] .quien-ficha { border-color: #ffda7c; }
+
+.app-quien-es-quien .quien-confirmacion {
+  width: min(90vw, 23rem);
+  color: #fff;
+}
+.app-quien-es-quien .quien-confirmacion::backdrop { background: #071121d4; }
+.app-quien-es-quien .quien-confirmacion .quien-boton { margin: .18rem; }
+
+/* Colección «Familia»: la foto ocupa el sitio del dibujo, con las mismas proporciones. */
+.app-quien-es-quien .quien-foto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 116 / 122;
+  object-fit: cover;
+  border-radius: .5rem;
+  background: #24465a;
+}
+.app-quien-es-quien [data-descartado="true"] .quien-foto {
+  filter: grayscale(1) brightness(.53);
+  transform: scaleY(.53) translateY(28%);
+}
+
+/* El tablero es largo: la fila de reacciones pegada abajo tapaba caras. Aquí va al final del todo,
+   tras el tablero, y se llega a ella desplazándose. */
+.partida:has(.app-quien-es-quien) .reacciones:not([hidden]) {
+  position: static;
+  margin-top: .75rem;
+}

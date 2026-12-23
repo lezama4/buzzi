@@ -1,0 +1,320 @@
+.app-penaltis .penal-escena { box-sizing: border-box; height: 45vh; display: flex; flex-direction: column; padding: 1vh 1vw; overflow: hidden; color: #fff; border: 1px solid #8cc8e755; border-radius: 1rem; background: linear-gradient(#151d34 0 42%, #124135 42%); }
+.app-penaltis .penal-cabecera { display: flex; justify-content: space-between; gap: .5rem; font-size: clamp(.8rem, 1.8vh, 1.3rem); color: #d7edff; }
+.app-penaltis .penal-prototipo { color: #ffdd89; font-size: .75em; }
+.app-penaltis .penal-marcador { display: flex; justify-content: center; gap: 2vw; min-height: 5vh; }
+.app-penaltis .penal-equipo { min-width: 13vw; display: flex; align-items: center; justify-content: center; gap: .7vw; font-size: 2vh; }
+.app-penaltis .penal-goles { font-size: 3.2vh; color: #ffe083; }
+.app-penaltis .penal-intentos { color: #b7d4ee; font-size: 1.5vh; }
+.app-penaltis .penal-campo { flex: 1; position: relative; min-height: 0; overflow: hidden; background: repeating-linear-gradient(90deg, #287750 0 12%, #206645 12% 24%); border: 2px solid #b9f4d0; }
+.app-penaltis .penal-area { position: absolute; inset: 45% 20% -25%; border: .25vh solid #e8fff0aa; }
+.app-penaltis .penal-porteria { position: absolute; left: 25%; right: 25%; top: 7%; height: 48%; border: .6vh solid #f4ffff; border-bottom-width: .35vh; background: repeating-linear-gradient(90deg, transparent 0 1.4vw, #ffffff35 1.5vw 1.6vw), repeating-linear-gradient(0deg, #a5d8d022 0 1.2vh, #ffffff35 1.3vh 1.4vh); }
+.app-penaltis .penal-portero, .app-penaltis .penal-balon { position: absolute; transform: translate(-50%, -50%); font-size: 4.5vh; }
+.app-penaltis .penal-portero { top: 75%; }
+.app-penaltis .penal-balon { z-index: 1; }
+.app-penaltis .penal-mensaje { margin: .5vh 0 0; min-height: 3vh; text-align: center; font-size: 2.2vh; font-weight: 800; }
+.app-penaltis.penal-demo .penal-escena { height: 23vh; padding: .5rem; }
+.app-penaltis.penal-demo .penal-equipo { font-size: 1.3vh; }
+.app-penaltis.penal-demo .penal-goles { font-size: 2vh; }
+.app-penaltis.penal-demo .penal-mensaje { font-size: 1.3vh; }
+
+.app-penaltis .penal-escena[data-liguilla="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 34%, 31rem);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: .45vh 1vw;
+  /* Deja libre la esquina derecha, donde el globo del presentador taparía la tabla. */
+  max-width: 68vw;
+}
+.app-penaltis .penal-escena[data-liguilla="true"] .penal-cabecera { grid-column: 1 / -1; }
+.app-penaltis .penal-escena[data-liguilla="true"] :is(.penal-marcador, .penal-campo, .penal-mensaje) { grid-column: 1; }
+.app-penaltis .penal-escena[data-liguilla="true"] .penal-equipo { min-width: 0; flex-wrap: wrap; }
+.app-penaltis .penal-liguilla {
+  grid-column: 2;
+  grid-row: 2 / 5;
+  min-width: 0;
+  align-self: start;
+  padding: .45em;
+  border: 1px solid #8cc8e76e;
+  border-radius: .65rem;
+  background: #182b47;
+  font-size: clamp(1rem, 2.25vh, 1.6rem);
+}
+.app-penaltis .penal-clasificacion {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.app-penaltis .penal-clasificacion-titulo {
+  padding: .2em .25em .45em;
+  color: #ffe083;
+  text-align: left;
+  font-weight: 750;
+}
+.app-penaltis .penal-clasificacion :is(th, td) {
+  padding: .3em .16em;
+  text-align: center;
+  border-bottom: 1px solid #8cc8e745;
+}
+.app-penaltis .penal-clasificacion thead th { width: 2.2em; color: #d7edff; }
+.app-penaltis .penal-clasificacion :is(thead th:nth-child(2), .penal-clasificacion-nombre) {
+  width: auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.app-penaltis .penal-clasificacion-puntos { color: #ffe083; font-weight: 800; }
+.app-penaltis .penal-clasificacion tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.app-penaltis .penal-clasificacion tbody tr:nth-child(odd) { background: #8cc8e712; }
+
+@media (max-width: 720px) {
+  .app-penaltis .penal-escena[data-liguilla="true"] {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(12rem, 35vh) auto auto;
+  }
+  .app-penaltis .penal-liguilla { grid-column: 1; grid-row: 5; }
+}
+
+/* --- vista 3D: el lienzo sustituye al campo dibujado con DOM --- */
+.app-penaltis .penal-calidad { font: inherit; font-size: .8em; color: #d7edff; background: #182b47; border: 1px solid #8cc8e76e; border-radius: .4em; }
+.app-penaltis .penal-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.app-penaltis .penal-escena[data-vista="3d"] .penal-campo { background: #0b1230; border-color: #8cc8e755; }
+.app-penaltis .penal-escena[data-vista="3d"] :is(.penal-area, .penal-porteria) { display: none; }
+.app-penaltis .penal-rotulo { position: absolute; left: 0; right: 0; bottom: 1%; text-align: center; font-size: 6.5vh; line-height: 1; font-weight: 900; color: #fff; text-shadow: 0 .4vh 1.2vh #000, 0 0 2vh #0008; pointer-events: none; animation: penal-pop .5s ease-out; }
+.app-penaltis .penal-rotulo[data-resultado="gol"] { color: #ffe083; }
+.app-penaltis .penal-chips { position: absolute; left: 1vw; right: 1vw; bottom: 1vh; display: flex; justify-content: space-between; pointer-events: none; }
+.app-penaltis .penal-chip { padding: .3vh 1vw; border-radius: 99px; font-size: 2.6vh; font-weight: 800; color: #fff; text-shadow: 0 .2vh .4vh #000; border: .3vh solid #fff8; }
+.app-penaltis .penal-repeticion { position: absolute; left: 1vw; top: 1vh; padding: .4vh 1vw; background: #d32f2fe6; border-radius: .6vh; font-size: 3vh; font-weight: 900; color: #fff; }
+@keyframes penal-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app-penaltis .penal-rotulo { animation: none; } }
+/* H16: la cabecera y los intentos estaban a 15-16 px. */
+.app-penaltis:not(.penal-demo) .penal-cabecera { font-size: clamp(1rem, 2.3vh, 1.6rem); }
+.app-penaltis:not(.penal-demo) .penal-intentos { font-size: 2vh; }
+
+/* Solo piloto: más campo sin ocultar el marcador ni cambiar la demo. */
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] { height: 64vh; }
+
+.app-penaltis .penal-multivista { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .25rem; pointer-events: none; }
+.app-penaltis .penal-multivista[data-cantidad="1"] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.app-penaltis .penal-multivista[data-cantidad="2"] { grid-template-rows: 1fr; }
+.app-penaltis .penal-multivista[data-cantidad="3"] .penal-multicelda:last-child { grid-column: 1 / -1; }
+.app-penaltis .penal-multivista[data-cantidad="5"] { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.app-penaltis .penal-multicelda { position: relative; min-width: 0; min-height: 0; border: 2px solid #d5e5f4; border-radius: .4rem; overflow: hidden; }
+.app-penaltis .penal-multicelda strong, .app-penaltis .penal-multicelda span { position: absolute; left: .3rem; padding: .12rem .35rem; background: #101a33e8; color: white; font: 800 clamp(.8rem, 1.8vh, 1.25rem)/1.1 system-ui; }
+.app-penaltis .penal-multicelda strong { top: .3rem; }
+.app-penaltis .penal-multicelda span { bottom: .3rem; }
+.app-penaltis .penal-repeticion { z-index: 2; }
+
+.app-penaltis .penal-multicelda[data-rol="espera"] { display: grid; place-items: center; background: linear-gradient(145deg, #162e2c, #10243d); }
+.app-penaltis .penal-espera-marcador { margin: 0; padding: .5rem; color: #fff3c8; font: 800 clamp(1rem, 2.2vh, 1.5rem)/1.2 system-ui; text-align: center; }
+.app-penaltis .penal-espera-marcador[hidden] { display: none; }
+
+.app-penaltis .penal-chips[hidden] { display: none; }
+
+/* Cinco plazas: la tabla ocupa la sexta celda y libera espacio para las cámaras. */
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"][data-liguilla="true"]:has(.penal-multivista[data-cantidad="5"]) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+}
+.app-penaltis .penal-multivista[data-cantidad="5"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, .45fr) minmax(0, .55fr);
+}
+.app-penaltis .penal-multivista[data-cantidad="5"] > .penal-liguilla {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: stretch;
+  min-height: 0;
+  padding: .2rem .3rem;
+  font-size: clamp(1.5rem, 3.9vh, 2.5rem);
+  line-height: .97;
+}
+.app-penaltis .penal-multivista[data-cantidad="5"] .penal-clasificacion :is(th, td) { padding: 0 .1em; }
+.app-penaltis .penal-multivista[data-cantidad="5"] .penal-clasificacion-titulo { padding: 0 .1em; font-size: 1em; }
+.app-penaltis .penal-multivista[data-cantidad="5"] .penal-clasificacion thead { font-size: 1em; }
+.app-penaltis .penal-multivista[data-cantidad="5"] .penal-clasificacion thead th { width: 1.55em; }
+.app-penaltis .penal-multivista[data-cantidad="5"] .penal-clasificacion thead th:nth-child(2) { width: auto; }
+/* En cinco, el resultado ya se escribe bajo el campo: no cubre plazas ni tabla. */
+.app-penaltis .penal-escena[data-vista="3d"]:has(.penal-multivista[data-cantidad="5"]) .penal-rotulo { display: none; }
+.app-penaltis .penal-escena[data-vista="3d"]:has(.penal-multivista[data-cantidad="5"]) .penal-mensaje {
+  font-size: clamp(1.4rem, 3vh, 2rem);
+  line-height: 1;
+}
+
+/* En cinco, la tabla detallada se sustituye visualmente por cinco filas sin perder datos. */
+.app-penaltis .penal-liguilla-compacta { display: none; }
+.app-penaltis .penal-multivista[data-cantidad="5"] > .penal-liguilla .penal-clasificacion { display: none; }
+.app-penaltis .penal-multivista[data-cantidad="5"] > .penal-liguilla .penal-liguilla-compacta {
+  display: flex; flex-direction: column; height: 100%; min-width: 0; gap: 0;
+}
+.app-penaltis .penal-liguilla-compacta-titulo { margin: 0; font: inherit; font-weight: 800; line-height: 1; white-space: nowrap; }
+.app-penaltis .penal-liguilla-compacta-lista {
+  display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); flex: 1; min-height: 0;
+  margin: 0; padding: 0; list-style: none;
+}
+.app-penaltis .penal-liguilla-compacta-fila {
+  display: grid; grid-template-columns: minmax(0, 1fr) max-content max-content;
+  align-items: center; min-width: 0; gap: .04em; font-weight: 700; line-height: 1;
+}
+.app-penaltis .penal-liguilla-compacta-nombre { min-width: 0; overflow-wrap: anywhere; }
+.app-penaltis .penal-liguilla-compacta-puntos { color: #ffe083; }
+
+/* Rótulos de retransmisión: el texto de cada papel se lee sobre un fondo opaco. */
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-multicelda:is([data-rol="tirador"], [data-rol="portero"]) > span {
+  background: #101a33;
+  color: #f7fbff;
+  font-size: clamp(1rem, 2.8vh, 1.9rem);
+  padding: .18em .55em;
+  border-inline-start: .22em solid #ffda79;
+  border-radius: .26em;
+}
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-multicelda[data-rol="portero"] > span {
+  border-inline-start-color: #8df1c5;
+}
+
+/* TV 3D: un campo compartido; la liguilla queda debajo, sin tapar la acción. */
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"][data-liguilla="true"] {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+}
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-rotulo { display: none; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-liguilla {
+  order: 4;
+  align-self: stretch;
+  min-width: 0;
+  padding: .2rem .4rem;
+  font-size: clamp(.85rem, 1.8vh, 1.25rem);
+}
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-liguilla .penal-clasificacion { display: none; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-liguilla-compacta { display: block; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-liguilla-compacta-titulo { font-size: .85em; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-liguilla-compacta-lista {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: auto;
+  gap: .3rem;
+}
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-liguilla-compacta-fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .25em;
+  line-height: 1.1;
+}
+
+/* Un único faldón superior para la tanda, el resultado y la calidad.
+   El espacio recuperado queda para la cámara, sin invadir la tabla o los atriles. */
+@media (min-width: 900px) {
+  .app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"][data-liguilla="true"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    gap: 0;
+    padding: .55vh .45vw;
+    background: #0e1e32;
+  }
+  .app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-cabecera {
+    display: contents;
+  }
+  .app-penaltis .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-directo {
+    grid-area: 1 / 1; align-self: end; padding-inline-start: .55vw;
+  }
+  .app-penaltis .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-prototipo {
+    grid-area: 2 / 1; padding-inline-start: .55vw;
+  }
+  .app-penaltis .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-calidad {
+    grid-area: 1 / 3 / 3; place-self: center end; margin-inline-end: .5vw;
+  }
+  .app-penaltis .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-marcador {
+    grid-area: 1 / 2 / 3; min-height: 5.8vh; align-items: center;
+  }
+  .app-penaltis .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-equipo {
+    overflow-wrap: anywhere;
+  }
+  .app-penaltis .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-campo {
+    grid-area: 3 / 1 / 4 / -1; border: 0; border-radius: .55rem;
+  }
+  .app-penaltis .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-mensaje {
+    grid-area: 4 / 1 / 5 / -1;
+  }
+  .app-penaltis .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-liguilla {
+    grid-area: 5 / 1 / 6 / -1;
+  }
+}
+
+/* Hasta cinco en el faldón: quién juega, quién espera y quién ya ha terminado, legible desde el sofá. */
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] { height: 58vh; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-liguilla { font-size: 2.6vh; border: 0; background: none; }
+.app-penaltis .penal-liguilla-compacta-fila { padding: .2em .3em; border-radius: .5rem; background: #1c3350; }
+.app-penaltis .penal-liguilla-compacta-fila[data-situacion="juega"] { background: #2d6b4c; }
+.app-penaltis .penal-liguilla-compacta-fila[data-situacion="fuera"] { opacity: .65; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-equipo { font-size: 3.2vh; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-mensaje { font-size: 3.2vh; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] .penal-directo { font-size: 2.8vh; }
+/* Los dos rótulos pequeños (estadio y calidad) no se leían desde el sofá. */
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"] :is(.penal-prototipo, .penal-calidad) { font-size: 2.6vh; }
+.app-penaltis:not(.penal-demo) .penal-escena[data-vista="3d"][data-liguilla="true"] .penal-prototipo { display: none; }
+
+/* Alternativa 2D: campo único y láminas locales. No se monta un motor de dibujo. */
+.app-penaltis .penal-escena:not([data-vista="3d"]) {
+  display: flex;
+  flex-direction: column;
+  height: 61vh;
+  max-width: none;
+  padding: .6vh .5vw;
+  gap: .4vh;
+  background: #0e1e32;
+}
+.app-penaltis .penal-escena:not([data-vista="3d"]) :is(.penal-cabecera, .penal-equipo, .penal-calidad, .penal-intentos) {
+  align-items: center;
+  font-size: 2.8vh;
+  line-height: 1.05;
+}
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-equipo { flex-wrap: wrap; }
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-prototipo { display: none; }
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-mensaje { font-size: 3.2vh; line-height: 1.1; }
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-liguilla {
+  grid-area: auto;
+  align-self: stretch;
+  font-size: 2.8vh;
+  padding: 0;
+  border: none;
+}
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-clasificacion { display: none; }
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-liguilla-compacta { display: block; }
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-liguilla-compacta-lista {
+  grid-template-columns: repeat(auto-fit, minmax(16%, 1fr));
+  grid-template-rows: auto;
+  gap: .3rem;
+}
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-liguilla-compacta-fila {
+  display: flex; flex-wrap: wrap; gap: .3em; justify-content: center;
+}
+.app-penaltis .penal-escena:not([data-vista="3d"]) .penal-campo { container-type: size; border: 0; border-radius: .55rem; }
+.app-penaltis .penal-area { inset: 0; border: 0; }
+.app-penaltis .penal-campo svg { display: block; width: 100%; height: 100%; }
+.app-penaltis .penal-porteria {
+  inset: 23% auto auto 50%; width: min(47%, 128cqh); height: 44%;
+  transform: translateX(-50%); box-sizing: border-box;
+  border: 1.65cqh solid #fffef3; border-bottom-width: .5cqh;
+  background-color: #12214388;
+  background-size: 100% 100%;
+  box-shadow: 0 1.2cqh 0 #15263c66;
+}
+.app-penaltis .penal-portero { height: 86%; aspect-ratio: 1; transform: translate(-50%, -68%); color: var(--equipacion); }
+.app-penaltis .penal-tirador-plano { position: absolute; left: 16%; bottom: 1%; height: 59%; aspect-ratio: 1; transform: translateX(-50%); }
+.app-penaltis .penal-punto-plano, .app-penaltis .penal-balon { position: absolute; width: 12cqh; height: 12cqh; }
+.app-penaltis .penal-punto-plano { left: 50%; bottom: 8%; transform: translateX(-50%); }
+.app-penaltis .penal-balon { width: 10cqh; height: 10cqh; }
+.app-penaltis .penal-tirador-plano[data-equipacion="perfil"] .penal-rayas-planas, .app-penaltis .penal-portero .penal-rayas-planas { display: none; }
+.app-penaltis .penal-tirador-plano[data-equipacion="rayas"] svg > path[fill="currentColor"] { fill: #d72a44; }
+.app-penaltis .penal-portero .penal-brazo-plano { transform: rotate(-64deg); }
+.app-penaltis .penal-tirador-plano .penal-brazo-plano { transform: rotate(-18deg); }
+.app-penaltis .penal-campo[data-desenlace="gol"] .penal-tirador-plano .penal-brazo-plano,
+.app-penaltis .penal-campo[data-desenlace="parada"] .penal-portero .penal-brazo-plano { transform: rotate(-132deg); }
+.app-penaltis .penal-campo:not([data-desenlace=""], [data-desenlace="tiempo"]) .penal-portero { transform: translate(-50%,-50%) rotate(42deg); }
+.app-penaltis .penal-campo[data-lado="izq"]:not([data-desenlace=""], [data-desenlace="tiempo"]) .penal-portero { transform: translate(-50%,-50%) rotate(-42deg); }
+.app-penaltis.penal-demo .penal-escena:not([data-vista="3d"]) { height: 33vh; padding: 0; border: 0; }
+.app-penaltis.penal-demo .penal-escena :is(.penal-cabecera, .penal-marcador) { display: none; }
+.app-penaltis.penal-demo .penal-escena:not([data-vista="3d"]) .penal-mensaje { font-size: 3.5vh; }

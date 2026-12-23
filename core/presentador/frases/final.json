@@ -1,0 +1,22 @@
+[
+  { "texto": "¡Se acabó la partida! Acordaos de la jugada que más os ha gustado.", "tono": "animo" },
+  { "texto": "Ya podéis descansar los pulgares. Si quieren vacaciones, que pidan turno.", "tono": "chiste" },
+  { "texto": "Un aplauso para todos. Esto no habría sido lo mismo con mandos vacíos.", "tono": "animo" },
+  { "texto": "La partida ha cerrado por hoy, pero la ventanilla de los aplausos sigue abierta.", "tono": "chiste" },
+  { "texto": "Quedaos con lo que habéis aprendido. El marcador no tiene columna para eso.", "tono": "animo" },
+  { "texto": "Se acaba el juego y aún me queda media bolsa de frases. Qué mala puntería la mía.", "tono": "chiste" },
+  { "texto": "¡Bien jugado! Da gusto cuando hasta la última jugada tiene algo que contar.", "tono": "animo" },
+  { "texto": "Las cifras ya no se mueven. Si alguna lo hace, que me lo diga primero.", "tono": "chiste" },
+  { "texto": "¡Buen cierre! Gracias por jugar hasta el final.", "tono": "animo" },
+  { "texto": "Voy a guardar el micrófono. Esperad: ¿cómo se guarda uno a sí mismo?", "tono": "chiste" },
+  { "texto": "Antes de mirar el resultado, dadle las gracias a quien os lo ha puesto difícil.", "tono": "animo" },
+  { "texto": "Fin de la partida. La pajarita pregunta si también acaba su jornada.", "tono": "chiste" },
+  { "texto": "Ya está todo jugado. A ver qué historia cuentan ahora los puntos.", "tono": "animo" },
+  { "texto": "Última jugada archivada. Va en la carpeta de las cosas que dan ganas de repetir.", "tono": "chiste" },
+  { "texto": "Lo mejor de acabar es que ya tenéis alguna idea para la próxima.", "tono": "animo" },
+  { "texto": "Podéis levantar las manos del mando. No os van a descontar nada por eso.", "tono": "chiste" },
+  { "texto": "Se cierra el marcador. Si tenéis que celebrar, este es vuestro momento.", "tono": "animo" },
+  { "texto": "¡Buen trabajo! Cada cual ha tenido su momento y todos habéis hecho la partida.", "tono": "animo" },
+  { "texto": "Se nos ha pasado tan rápido que la partida casi no se acuerda de despedirse.", "tono": "chiste" },
+  { "texto": "{nombre}, gracias por ponerle tu toque a esta partida. ¡Y gracias a todo el equipo!", "tono": "animo" }
+]

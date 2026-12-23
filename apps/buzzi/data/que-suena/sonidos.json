@@ -1,0 +1,750 @@
+[
+  {
+    "id": "pato",
+    "respuesta": "Pato",
+    "pista": "Nada en el estanque y anda raro.",
+    "opciones": [
+      "Pato",
+      "Mosquito",
+      "Helicóptero",
+      "Palomitas"
+    ]
+  },
+  {
+    "id": "helicoptero",
+    "respuesta": "Helicóptero",
+    "pista": "Vuela con las aspas dando vueltas.",
+    "opciones": [
+      "Helicóptero",
+      "Ambulancia",
+      "Pájaro",
+      "Grillo"
+    ]
+  },
+  {
+    "id": "moto",
+    "respuesta": "Moto",
+    "pista": "Tiene dos ruedas y acelera con el puño.",
+    "opciones": [
+      "Moto",
+      "Ambulancia",
+      "Trueno",
+      "Submarino"
+    ]
+  },
+  {
+    "id": "mosquito",
+    "respuesta": "Mosquito",
+    "pista": "Te ronda la oreja cuando apagas la luz.",
+    "opciones": [
+      "Mosquito",
+      "Perro",
+      "Submarino",
+      "Bocina de coche"
+    ]
+  },
+  {
+    "id": "campana",
+    "respuesta": "Campana",
+    "pista": "Suena en lo alto de la torre.",
+    "opciones": [
+      "Campana",
+      "Puerta que chirría",
+      "Lobo",
+      "Trompeta"
+    ]
+  },
+  {
+    "id": "fantasma",
+    "respuesta": "Fantasma",
+    "pista": "Lleva una sábana y dice «uuuh».",
+    "opciones": [
+      "Fantasma",
+      "Explosión",
+      "Campana",
+      "Pelota que bota"
+    ]
+  },
+  {
+    "id": "tambor",
+    "respuesta": "Redoble de tambor",
+    "pista": "«Y el ganador es...»",
+    "opciones": [
+      "Redoble de tambor",
+      "Trompeta",
+      "Flauta",
+      "Mosquito"
+    ]
+  },
+  {
+    "id": "vaca",
+    "respuesta": "Vaca",
+    "pista": "Vive en el prado y da leche.",
+    "opciones": [
+      "Vaca",
+      "Cuco",
+      "Pelota que bota",
+      "Muelle"
+    ]
+  },
+  {
+    "id": "timbre",
+    "respuesta": "Timbre",
+    "pista": "¡Alguien está en la puerta!",
+    "opciones": [
+      "Timbre",
+      "Gotas",
+      "Rayo láser",
+      "Olas del mar"
+    ]
+  },
+  {
+    "id": "ovni",
+    "respuesta": "Platillo volante",
+    "pista": "Viene de otro planeta.",
+    "opciones": [
+      "Platillo volante",
+      "Explosión",
+      "Guitarra",
+      "Trompeta"
+    ]
+  },
+  {
+    "id": "serrucho",
+    "respuesta": "Serrucho",
+    "pista": "Corta la madera con sus dientes.",
+    "opciones": [
+      "Serrucho",
+      "Burbujas",
+      "Móvil vibrando",
+      "Corazón"
+    ]
+  },
+  {
+    "id": "viento",
+    "respuesta": "Viento",
+    "pista": "Mueve las hojas y despeina.",
+    "opciones": [
+      "Viento",
+      "Pasos",
+      "Rana",
+      "Llaman a la puerta"
+    ]
+  },
+  {
+    "id": "cuco",
+    "respuesta": "Cuco",
+    "pista": "Dice su nombre desde el árbol... o desde un reloj.",
+    "opciones": [
+      "Cuco",
+      "Vaca",
+      "Cremallera",
+      "Castañuelas"
+    ]
+  },
+  {
+    "id": "violin",
+    "respuesta": "Violín",
+    "pista": "Se apoya en el hombro y se toca con un arco.",
+    "opciones": [
+      "Violín",
+      "Xilófono",
+      "Mensaje de pitidos",
+      "Explosión"
+    ]
+  },
+  {
+    "id": "perro",
+    "respuesta": "Perro",
+    "pista": "Mueve la cola cuando llegas a casa.",
+    "opciones": [
+      "Perro",
+      "Grillo",
+      "Móvil vibrando",
+      "Fuegos artificiales"
+    ]
+  },
+  {
+    "id": "pasos",
+    "respuesta": "Pasos",
+    "pista": "Alguien viene andando por el pasillo.",
+    "opciones": [
+      "Pasos",
+      "Olas del mar",
+      "Vaca",
+      "Serrucho"
+    ]
+  },
+  {
+    "id": "explosion",
+    "respuesta": "Explosión",
+    "pista": "«¡Bum!»",
+    "opciones": [
+      "Explosión",
+      "Platillo volante",
+      "Puerta que chirría",
+      "Mosquito"
+    ]
+  },
+  {
+    "id": "escalera",
+    "respuesta": "Notas que suben",
+    "pista": "Como subir peldaños uno a uno.",
+    "opciones": [
+      "Notas que suben",
+      "Notas que bajan",
+      "Una sola nota",
+      "Dos golpes"
+    ]
+  },
+  {
+    "id": "bajada",
+    "respuesta": "Notas que bajan",
+    "pista": "Como bajar peldaños uno a uno.",
+    "opciones": [
+      "Notas que suben",
+      "Notas que bajan",
+      "Una sola nota",
+      "Dos golpes"
+    ]
+  },
+  {
+    "id": "olas",
+    "respuesta": "Olas del mar",
+    "pista": "Llegan a la orilla y se van.",
+    "opciones": [
+      "Olas del mar",
+      "Silbido",
+      "Moto",
+      "Gato"
+    ]
+  },
+  {
+    "id": "burro",
+    "respuesta": "Burro",
+    "pista": "Tiene las orejas largas y es muy cabezota.",
+    "opciones": [
+      "Burro",
+      "Cuco",
+      "Ambulancia",
+      "Robot"
+    ]
+  },
+  {
+    "id": "gotas",
+    "respuesta": "Gotas",
+    "pista": "El grifo no está bien cerrado.",
+    "opciones": [
+      "Gotas",
+      "Serrucho",
+      "Ronquido",
+      "Fantasma"
+    ]
+  },
+  {
+    "id": "llamar",
+    "respuesta": "Llaman a la puerta",
+    "pista": "«¿Se puede?»",
+    "opciones": [
+      "Llaman a la puerta",
+      "Campana",
+      "Platillo volante",
+      "Guitarra"
+    ]
+  },
+  {
+    "id": "salto",
+    "respuesta": "Videojuego: salto",
+    "pista": "El personaje pulsa el botón y sube.",
+    "opciones": [
+      "Videojuego: salto",
+      "Pelota que bota",
+      "Móvil vibrando",
+      "Barco"
+    ]
+  },
+  {
+    "id": "muelle",
+    "respuesta": "Muelle",
+    "pista": "«¡Boing!»",
+    "opciones": [
+      "Muelle",
+      "Explosión",
+      "Oveja",
+      "Reloj"
+    ]
+  },
+  {
+    "id": "oveja",
+    "respuesta": "Oveja",
+    "pista": "Lleva un jersey de lana puesto.",
+    "opciones": [
+      "Oveja",
+      "Caballo",
+      "Timbre",
+      "Gotas"
+    ]
+  },
+  {
+    "id": "guitarra",
+    "respuesta": "Guitarra",
+    "pista": "Tiene seis cuerdas y un agujero redondo.",
+    "opciones": [
+      "Guitarra",
+      "Batería",
+      "Lobo",
+      "Muelle"
+    ]
+  },
+  {
+    "id": "tren",
+    "respuesta": "Tren",
+    "pista": "¡Próxima parada, la estación!",
+    "opciones": [
+      "Tren",
+      "Coche de carreras",
+      "Piano",
+      "Castañuelas"
+    ]
+  },
+  {
+    "id": "gato",
+    "respuesta": "Gato",
+    "pista": "Le encanta la leche y dormir al sol.",
+    "opciones": [
+      "Gato",
+      "Búho",
+      "Xilófono",
+      "Teléfono"
+    ]
+  },
+  {
+    "id": "fuegos",
+    "respuesta": "Fuegos artificiales",
+    "pista": "Luces de colores en el cielo de las fiestas.",
+    "opciones": [
+      "Fuegos artificiales",
+      "Videojuego: moneda",
+      "Gallo",
+      "Bocina de coche"
+    ]
+  },
+  {
+    "id": "rebote",
+    "respuesta": "Pelota que bota",
+    "pista": "Cada bote es más bajito.",
+    "opciones": [
+      "Pelota que bota",
+      "Videojuego: salto",
+      "Cremallera",
+      "Burbujas"
+    ]
+  },
+  {
+    "id": "xilofono",
+    "respuesta": "Xilófono",
+    "pista": "Se golpean sus láminas con dos baquetas.",
+    "opciones": [
+      "Xilófono",
+      "Violín",
+      "Olas del mar",
+      "Rayo láser"
+    ]
+  },
+  {
+    "id": "reloj",
+    "respuesta": "Reloj",
+    "pista": "Cuenta segundos sin descansar.",
+    "opciones": [
+      "Reloj",
+      "Campana",
+      "Piano",
+      "Videojuego: salto"
+    ]
+  },
+  {
+    "id": "caida",
+    "respuesta": "Algo que cae",
+    "pista": "Viene de muy arriba... ¡y llega al suelo!",
+    "opciones": [
+      "Algo que cae",
+      "Mensaje de pitidos",
+      "Coche de carreras",
+      "Robot"
+    ]
+  },
+  {
+    "id": "trueno",
+    "respuesta": "Trueno",
+    "pista": "Llega después del relámpago.",
+    "opciones": [
+      "Trueno",
+      "Pasos",
+      "Platillo volante",
+      "Burro"
+    ]
+  },
+  {
+    "id": "piano",
+    "respuesta": "Piano",
+    "pista": "Tiene teclas blancas y negras.",
+    "opciones": [
+      "Piano",
+      "Batería",
+      "Silbido",
+      "Cremallera"
+    ]
+  },
+  {
+    "id": "ronquido",
+    "respuesta": "Ronquido",
+    "pista": "Alguien duerme muy a gusto.",
+    "opciones": [
+      "Ronquido",
+      "Silbido",
+      "Muelle",
+      "Submarino"
+    ]
+  },
+  {
+    "id": "latido",
+    "respuesta": "Corazón",
+    "pista": "Lo llevas dentro del pecho.",
+    "opciones": [
+      "Corazón",
+      "Viento",
+      "Rayo láser",
+      "Teléfono"
+    ]
+  },
+  {
+    "id": "silbato",
+    "respuesta": "Silbato de árbitro",
+    "pista": "«¡Falta!»",
+    "opciones": [
+      "Silbato de árbitro",
+      "Piano",
+      "Pasos",
+      "Oveja"
+    ]
+  },
+  {
+    "id": "claxon",
+    "respuesta": "Bocina de coche",
+    "pista": "Avisa en la carretera.",
+    "opciones": [
+      "Bocina de coche",
+      "Moto",
+      "Redoble de tambor",
+      "Ronquido"
+    ]
+  },
+  {
+    "id": "castanuelas",
+    "respuesta": "Castañuelas",
+    "pista": "Dos conchas de madera que chocan en la mano.",
+    "opciones": [
+      "Castañuelas",
+      "Violín",
+      "Videojuego: moneda",
+      "Fantasma"
+    ]
+  },
+  {
+    "id": "carreras",
+    "respuesta": "Coche de carreras",
+    "pista": "Pasa por la recta a toda velocidad.",
+    "opciones": [
+      "Coche de carreras",
+      "Tren",
+      "Silbato de árbitro",
+      "Gato"
+    ]
+  },
+  {
+    "id": "sos",
+    "respuesta": "Mensaje de pitidos",
+    "pista": "Puntos y rayas para pedir ayuda.",
+    "opciones": [
+      "Mensaje de pitidos",
+      "Fuegos artificiales",
+      "Redoble de tambor",
+      "Tren"
+    ]
+  },
+  {
+    "id": "rana",
+    "respuesta": "Rana",
+    "pista": "Salta de hoja en hoja en la charca.",
+    "opciones": [
+      "Rana",
+      "Caballo",
+      "Lluvia",
+      "Serrucho"
+    ]
+  },
+  {
+    "id": "buho",
+    "respuesta": "Búho",
+    "pista": "De noche tiene los ojos muy abiertos.",
+    "opciones": [
+      "Búho",
+      "Burro",
+      "Mensaje de pitidos",
+      "Burbujas"
+    ]
+  },
+  {
+    "id": "gallo",
+    "respuesta": "Gallo",
+    "pista": "Despierta a toda la granja.",
+    "opciones": [
+      "Gallo",
+      "Pájaro",
+      "Barco",
+      "Explosión"
+    ]
+  },
+  {
+    "id": "burbuja",
+    "respuesta": "Burbujas",
+    "pista": "Suben cuando soplas con una pajita.",
+    "opciones": [
+      "Burbujas",
+      "Timbre",
+      "Viento",
+      "Corazón"
+    ]
+  },
+  {
+    "id": "caballo",
+    "respuesta": "Caballo",
+    "pista": "Va al galope por el camino.",
+    "opciones": [
+      "Caballo",
+      "Rana",
+      "Tren",
+      "Trueno"
+    ]
+  },
+  {
+    "id": "barco",
+    "respuesta": "Barco",
+    "pista": "Avisa al salir del puerto.",
+    "opciones": [
+      "Barco",
+      "Timbre de bici",
+      "Búho",
+      "Pelota que bota"
+    ]
+  },
+  {
+    "id": "flauta",
+    "respuesta": "Flauta",
+    "pista": "Se sopla y se tapan agujeros con los dedos.",
+    "opciones": [
+      "Flauta",
+      "Xilófono",
+      "Pato",
+      "Lluvia"
+    ]
+  },
+  {
+    "id": "pajaro",
+    "respuesta": "Pájaro",
+    "pista": "Canta en la rama por la mañana.",
+    "opciones": [
+      "Pájaro",
+      "Gallo",
+      "Pato",
+      "Timbre de bici"
+    ]
+  },
+  {
+    "id": "bateria",
+    "respuesta": "Batería",
+    "pista": "Bombo, caja y platillos a la vez.",
+    "opciones": [
+      "Batería",
+      "Flauta",
+      "Gallo",
+      "Barco"
+    ]
+  },
+  {
+    "id": "palomitas",
+    "respuesta": "Palomitas",
+    "pista": "Saltan en la sartén antes de la peli.",
+    "opciones": [
+      "Palomitas",
+      "Puerta que chirría",
+      "Coche de carreras",
+      "Silbido"
+    ]
+  },
+  {
+    "id": "laser",
+    "respuesta": "Rayo láser",
+    "pista": "«¡Piu, piu!» en una peli del espacio.",
+    "opciones": [
+      "Rayo láser",
+      "Pelota que bota",
+      "Palomitas",
+      "Helicóptero"
+    ]
+  },
+  {
+    "id": "puerta",
+    "respuesta": "Puerta que chirría",
+    "pista": "Le hace falta aceite en las bisagras.",
+    "opciones": [
+      "Puerta que chirría",
+      "Teléfono",
+      "Algo que cae",
+      "Silbato de árbitro"
+    ]
+  },
+  {
+    "id": "sonar",
+    "respuesta": "Submarino",
+    "pista": "Busca cosas bajo el agua con un «ping».",
+    "opciones": [
+      "Submarino",
+      "Algo que cae",
+      "Búho",
+      "Ronquido"
+    ]
+  },
+  {
+    "id": "lluvia",
+    "respuesta": "Lluvia",
+    "pista": "Saca el paraguas.",
+    "opciones": [
+      "Lluvia",
+      "Corazón",
+      "Robot",
+      "Algo que cae"
+    ]
+  },
+  {
+    "id": "sirena",
+    "respuesta": "Ambulancia",
+    "pista": "Los coches le dejan pasar.",
+    "opciones": [
+      "Ambulancia",
+      "Timbre de bici",
+      "Vaca",
+      "Guitarra"
+    ]
+  },
+  {
+    "id": "movil",
+    "respuesta": "Móvil vibrando",
+    "pista": "Está en silencio, pero se mueve por la mesa.",
+    "opciones": [
+      "Móvil vibrando",
+      "Reloj",
+      "Redoble de tambor",
+      "Bocina de coche"
+    ]
+  },
+  {
+    "id": "robot",
+    "respuesta": "Robot",
+    "pista": "Habla con pitidos y tiene tornillos.",
+    "opciones": [
+      "Robot",
+      "Fuegos artificiales",
+      "Pato",
+      "Trueno"
+    ]
+  },
+  {
+    "id": "trompeta",
+    "respuesta": "Trompeta",
+    "pista": "Es dorada, se sopla y tiene tres botones.",
+    "opciones": [
+      "Trompeta",
+      "Castañuelas",
+      "Fuegos artificiales",
+      "Videojuego: salto"
+    ]
+  },
+  {
+    "id": "silbido",
+    "respuesta": "Silbido",
+    "pista": "Se hace juntando los labios y soplando.",
+    "opciones": [
+      "Silbido",
+      "Lluvia",
+      "Burro",
+      "Rana"
+    ]
+  },
+  {
+    "id": "grillo",
+    "respuesta": "Grillo",
+    "pista": "Canta escondido en las noches de verano.",
+    "opciones": [
+      "Grillo",
+      "Oveja",
+      "Gato",
+      "Reloj"
+    ]
+  },
+  {
+    "id": "lobo",
+    "respuesta": "Lobo",
+    "pista": "Le canta a la luna llena.",
+    "opciones": [
+      "Lobo",
+      "Caballo",
+      "Videojuego: moneda",
+      "Moto"
+    ]
+  },
+  {
+    "id": "bici",
+    "respuesta": "Timbre de bici",
+    "pista": "«¡Paso, que voy pedaleando!»",
+    "opciones": [
+      "Timbre de bici",
+      "Helicóptero",
+      "Perro",
+      "Palomitas"
+    ]
+  },
+  {
+    "id": "moneda",
+    "respuesta": "Videojuego: moneda",
+    "pista": "¡Una más para la cuenta!",
+    "opciones": [
+      "Videojuego: moneda",
+      "Fantasma",
+      "Lobo",
+      "Perro"
+    ]
+  },
+  {
+    "id": "cremallera",
+    "respuesta": "Cremallera",
+    "pista": "Sube y baja en tu chaqueta.",
+    "opciones": [
+      "Cremallera",
+      "Llaman a la puerta",
+      "Batería",
+      "Violín"
+    ]
+  },
+  {
+    "id": "telefono",
+    "respuesta": "Teléfono",
+    "pista": "Suena hasta que alguien dice «¿diga?».",
+    "opciones": [
+      "Teléfono",
+      "Llaman a la puerta",
+      "Flauta",
+      "Pasos"
+    ]
+  }
+]

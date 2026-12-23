@@ -1,0 +1,31 @@
+{
+  "id": "cual-es-mas",
+  "nombre": "¿Cuál es más?",
+  "tipo": "ver-oir",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "duracion_aprox": 90,
+  "admite_cpu": true,
+  "admite_equipos": true,
+  "admite_eliminacion": false,
+  "usa_contenido": true,
+  "icono": "⚖️",
+  "frase_mando": "Elige la tarjeta con más dibujos.",
+  "explicacion": [
+    "Mira los dibujos de las cuatro tarjetas de la tele.",
+    "Elige el color de la tarjeta que tiene más. No hay que hacer cuentas.",
+    "Truco: mira con calma. Se ve a ojo dónde hay más."
+  ],
+  "explicacion_corta": "Elige la tarjeta con más dibujos.",
+  "consejo_nino": "Mira con calma: se ve a ojo dónde hay más.",
+  "demo": {
+    "segundos": 8
+  },
+  "acciones": {
+    "color": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  }
+}

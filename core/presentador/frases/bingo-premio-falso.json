@@ -1,0 +1,10 @@
+[
+  {"texto": "Premio Voz de Ensayo para {nombre}: ¡cantar, canta!", "tono": "burla"},
+  {"texto": "El premio al canto más creativo es para {nombre}.", "tono": "chiste"},
+  {"texto": "Medalla Falsa Alarma para {nombre}. ¡Qué emoción nos diste!", "tono": "burla"},
+  {"texto": "Premio Gallo Madrugador para {nombre}: cantó antes de hora.", "tono": "burla"},
+  {"texto": "Diploma al Dedo Más Rápido para {nombre}. ¡Demasiado rápido!", "tono": "burla"},
+  {"texto": "Premio Susto del Bombo para {nombre}. ¡Casi nos lo creemos!", "tono": "burla"},
+  {"texto": "Trofeo Bingo de Mentirijilla para {nombre}. Brilla igual.", "tono": "chiste"},
+  {"texto": "Premio Ensayo General para {nombre}: el estreno, otro día.", "tono": "burla"}
+]

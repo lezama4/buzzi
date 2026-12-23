@@ -1,0 +1,108 @@
+.app-buzzi .reparto {
+  display: grid;
+  grid-template-columns: 1fr 34vh 1fr;
+  gap: 1.5vw;
+  align-items: center;
+  margin-top: 3vh;
+  text-align: center;
+}
+
+.app-buzzi .grupo {
+  --equipo: #ffce63;
+  padding: 2.5vh 1vw;
+  background: linear-gradient(145deg, #302441, #181a38);
+  border: .3vh solid var(--equipo);
+  border-radius: 2.2vh;
+  box-shadow: inset 0 0 3vh #0004, 0 1vh 2vh #07091c66;
+}
+
+.app-buzzi .luna {
+  --equipo: #abb6ff;
+  background: linear-gradient(145deg, #252468, #121933);
+}
+
+.app-buzzi .insignia { color: var(--equipo); font-size: 4.6vh; margin: 0; }
+.app-buzzi .integrantes { list-style: none; padding: 0; margin: 1.4vh 0 0; }
+.app-buzzi .integrantes li { padding: .6vh; font-size: 3.5vh; }
+.app-buzzi .rueda {
+  position: relative;
+  grid-area: 1 / 2;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: .9vh solid #ffe4a8;
+  box-shadow: 0 0 3vh #ffc96560, 0 1vh 0 #794e45;
+}
+
+.app-buzzi .disco { position: absolute; inset: 0; border-radius: 50%; }
+.app-buzzi .disco span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 5vh;
+  transform: rotate(var(--angulo)) translateY(-10.5vh) rotate(calc(-1 * var(--angulo)));
+}
+
+.app-buzzi .centro {
+  position: absolute;
+  inset: 36%;
+  display: grid;
+  place-items: center;
+  font-size: 5vh;
+  background: #191842;
+  color: #ffe4a8;
+  border: .4vh solid currentColor;
+  border-radius: 50%;
+}
+
+.app-buzzi .balance { grid-template-columns: 1fr 1fr; }
+.app-buzzi .pareja { grid-column: 1 / -1; width: min(100%, 22em); justify-self: center; }
+.app-buzzi .media { font-size: 5.5vh; color: var(--equipo); }
+.app-buzzi .ganador { text-align: center; margin: 2vh 0 0; color: var(--oro); }
+@media (prefers-reduced-motion: no-preference) {
+  .app-buzzi .disco { animation: buzzi-ruleta 2.35s cubic-bezier(.15,.55,.16,1) both; }
+  .app-buzzi .reparto:not(.balance) .integrantes { animation: buzzi-revelar .45s 1.9s both; }
+}
+@keyframes buzzi-ruleta { from { transform: rotate(-1080deg); } }
+@keyframes buzzi-revelar { from { opacity: 0; transform: translateY(2vh); } }
+
+/* Aviso de los finales con suerte sobre el marcador de KabiBuzzi. */
+.aviso-final {
+  margin: 0 0 14px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #ffc04e;
+  color: #1a1640;
+  font-size: 30px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ── Decorados de los minijuegos ──
+   Un SVG fijo de fondo y todo lo demás medido en cqw (centésimas del ancho del decorado): vale igual para la
+   tele que para el recuadro de la demostración. `--letra` es la unidad del texto: en la demo, que es pequeña,
+   crece para que se siga leyendo. Mínimo en la tele: 2.2 (unos 32 px a 1080p). */
+.decorado {
+  --letra: 1cqw;
+  container-type: inline-size;
+  position: relative;
+  width: min(100%, 140vh);
+  aspect-ratio: 1.95;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  color: var(--tinta);
+  text-align: center;
+}
+.demo-juego .decorado { --letra: 1.5cqw; }
+.decorado > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.decorado-aviso {
+  position: absolute;
+  z-index: 1;
+  inset: 1.4cqw 3cqw auto;
+  margin: 0;
+  font-size: calc(var(--letra) * 3.8);
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 .06em 0 #05081c, 0 0 .5em #05081c;
+}

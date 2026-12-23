@@ -1,0 +1,19 @@
+:is(.juego-cual-es-mas,.juego-ordenalos) .compara-escena { box-sizing: border-box; /* max-width: deja libre la zona derecha donde sale el globo del presentador */
+  height: 46vh; max-width: 68vw; display: flex; flex-direction: column; padding: 1.4vh 1.5vw; color: #fff9ee; border: 1px solid #ffc96a66; border-radius: 1rem; background: radial-gradient(circle at 20% 5%, #523960, #101a33 75%); }
+:is(.juego-cual-es-mas,.juego-ordenalos) .compara-cabecera { display: flex; justify-content: space-between; gap: .5rem; color: #ffda93; font-size: clamp(1rem, 2.6vh, 1.8rem); font-weight: 800; letter-spacing: .08em; }
+:is(.juego-cual-es-mas,.juego-ordenalos) .compara-pregunta { margin: 1.5vh 0; text-align: center; font-size: clamp(1.5rem, 4.4vh, 3rem); line-height: 1.1; }
+:is(.juego-cual-es-mas,.juego-ordenalos) .compara-opciones { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1vh .8vw; }
+:is(.juego-cual-es-mas,.juego-ordenalos) .compara-opcion { min-width: 0; display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: .4vh .8vw; padding: .8vh 1vw; border: 1px solid #ffffff44; border-radius: .8rem; background: #3452a4; font-size: clamp(1.05rem, 3vh, 2.1rem); overflow-wrap: anywhere; }
+:is(.juego-cual-es-mas,.juego-ordenalos) .color-1 { background: #a44c18; }
+:is(.juego-cual-es-mas,.juego-ordenalos) .color-2 { background: #216d3a; }
+:is(.juego-cual-es-mas,.juego-ordenalos) .color-3 { background: #d3a729; color: #1c1824; }
+:is(.juego-cual-es-mas,.juego-ordenalos) .compara-numero { flex: 0 0 auto; display: grid; place-items: center; width: 1.7em; aspect-ratio: 1; border-radius: 50%; background: #0004; font-weight: 800; }
+/* En la tarjeta amarilla el número va en oscuro: el redondel se aclara para que contraste (antes 4,3:1). */
+:is(.juego-cual-es-mas,.juego-ordenalos) .color-3 .compara-numero { background: #fff6; }
+:is(.juego-cual-es-mas,.juego-ordenalos) .compara-nombre { flex: 1; }
+:is(.juego-cual-es-mas,.juego-ordenalos) .compara-valor { flex: 0 0 100%; text-align: center; font-size: .7em; font-weight: 800; }
+:is(.juego-cual-es-mas,.juego-ordenalos).compara-demo .compara-escena { height: 23vh; padding: .5rem; }
+:is(.juego-cual-es-mas,.juego-ordenalos).compara-demo .compara-pregunta, :is(.juego-cual-es-mas,.juego-ordenalos).compara-demo .compara-opcion { font-size: 1rem; margin: .25rem 0; }
+:is(.juego-cual-es-mas,.juego-ordenalos) .compara-opcion.correcta { outline: .3rem solid #fff4bf; box-shadow: 0 0 1.2rem #ffd86a; }
+/* La demostración de la explicación se leía con letra de 16 px: se amplía entera para verla desde el sofá. */
+:is(.juego-cual-es-mas,.juego-ordenalos).compara-demo { zoom: 1.15; }

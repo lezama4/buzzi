@@ -1,0 +1,89 @@
+/* Escenario «feria al anochecer» (base común: .decorado, en apps/buzzi/host.css). */
+/* Cartel de feria colgado de la guirnalda */
+.juego-infla-el-globo .globo-aviso {
+  position: absolute;
+  z-index: 1;
+  inset: 1.6cqw 0 auto;
+  width: fit-content;
+  max-width: 76%;
+  margin: 0 auto;
+  padding: .3em .9em .35em;
+  border: .12em solid #a8562c;
+  border-radius: .5em;
+  background: #fff0d2;
+  color: #3a1740;
+  font-size: 2.9cqw;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.juego-infla-el-globo .globo-fila {
+  position: absolute;
+  inset: 8cqw 1cqw 1cqw;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: .8cqw;
+}
+.juego-infla-el-globo .globo-puesto {
+  --color-jugador: #73b9ff;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+}
+.juego-infla-el-globo .globo-aire { display: grid; place-items: end center; }
+
+/* El globo crece desde la boquilla. El tamaño no dice cuánto le falta para explotar. */
+.juego-infla-el-globo .globo-globo {
+  --aire: 0;
+  height: calc(9cqw + var(--aire) * .19cqw);
+  aspect-ratio: 100 / 130;
+  margin-bottom: -.5cqw;
+  transform-origin: 50% 100%;
+  transition: height 120ms linear;
+}
+.juego-infla-el-globo .globo-globo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.juego-infla-el-globo .globo-color { fill: var(--color-jugador); }
+.juego-infla-el-globo .globo-globo .globo-roto { display: none; }
+
+.juego-infla-el-globo .globo-bombona {
+  width: 5cqw;
+  height: 5.6cqw;
+  border-radius: 2cqw 2cqw 0 0;
+  background: linear-gradient(90deg, #ffffff59 12%, transparent 34%, #05081c59), var(--color-jugador);
+  box-shadow: 0 -.9cqw 0 -.1cqw #3a2a4a;
+}
+.juego-infla-el-globo .globo-cartel {
+  position: relative;
+  width: 100%;
+  min-height: 8.2cqw;
+  padding: .5cqw .3cqw;
+  border-top: .7cqw solid var(--color-jugador);
+  border-radius: .8cqw;
+  background: #1a1240;
+  line-height: 1.15;
+}
+.juego-infla-el-globo .globo-nombre { display: block; overflow: hidden; font-size: 2.2cqw; text-overflow: ellipsis; white-space: nowrap; }
+.juego-infla-el-globo .globo-marca { display: block; color: var(--oro); font-size: 2.15cqw; font-weight: 700; font-variant-numeric: tabular-nums; white-space: pre-line; }
+
+.juego-infla-el-globo [data-estado="tiembla"] .globo-globo { animation: globo-tiembla 160ms linear infinite; }
+.juego-infla-el-globo [data-estado="explotado"] .globo-globo { height: 15cqw; aspect-ratio: 1; margin-bottom: 1cqw; transition: none; animation: globo-pum 320ms cubic-bezier(.2, 1.6, .4, 1) both; }
+.juego-infla-el-globo [data-estado="explotado"] .globo-globo .globo-entero { display: none; }
+.juego-infla-el-globo [data-estado="explotado"] .globo-globo .globo-roto { display: block; }
+.juego-infla-el-globo [data-estado="explotado"] .globo-globo { transform-origin: 50% 50%; }
+
+@keyframes globo-tiembla {
+  0%, 100% { transform: translateX(-.25cqw) rotate(-2deg); }
+  50% { transform: translateX(.25cqw) rotate(2deg); }
+}
+@keyframes globo-pum { from { transform: scale(.3) rotate(-25deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .juego-infla-el-globo .globo-globo { animation: none !important; }
+  .juego-infla-el-globo [data-estado="tiembla"] .globo-globo { outline: .4cqw dashed var(--oro); }
+}
+
+/* En el recuadro de la demo solo hay dos globos: la letra puede ser mayor. */
+.juego-infla-el-globo.globo-demo .globo-aviso { max-width: 94%; font-size: 4.2cqw; }
+.juego-infla-el-globo.globo-demo .globo-nombre { font-size: 4cqw; }
+.juego-infla-el-globo.globo-demo .globo-marca { font-size: 3.6cqw; }

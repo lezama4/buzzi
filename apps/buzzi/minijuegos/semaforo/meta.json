@@ -1,0 +1,23 @@
+{
+  "id": "semaforo",
+  "nombre": "Semáforo",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 90,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🚦",
+  "frase_mando": "Pulsa el botón rojo cuando el semáforo se ponga VERDE.",
+  "explicacion": [
+    "¡Mirad el semáforo!",
+    "Cuando se ponga VERDE, ¡pulsad el botón rojo lo más rápido posible!",
+    "Pero cuidado: si pulsáis en rojo… ¡perdéis puntos!"
+  ],
+  "explicacion_corta": "¡Otra vez el semáforo! Verde = pulsar. Rojo = quietos.",
+  "consejo_nino": "No te precipites: espera a ver el verde de verdad.",
+  "demo": {
+    "segundos": 8
+  }
+}

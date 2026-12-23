@@ -1,0 +1,21 @@
+.app-carriles { width: 100%; color: #f7f8ff; }
+.app-carriles .carriles-mando-titulo { margin: 0; text-align: center; color: #ffe083; font-size: 1.5rem; }
+.app-carriles .carriles-mando-texto { margin: .5rem 0; text-align: center; color: #d3ddf0; }
+.app-carriles .carriles-mitades:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.app-carriles .carriles-mitades button { min-height: clamp(11rem, 38vh, 22rem); font-size: clamp(1.2rem, 5vw, 2rem); font-weight: 900; }
+.app-carriles .carriles-izquierda { background: #3a65b0; }
+.app-carriles .carriles-derecha { background: #a45b2f; }
+.app-carriles .carriles-saltar { width: 100%; min-height: 4rem; margin-top: .6rem; color: #17162d; background: #ffcf6a; font-size: 1.3rem; font-weight: 900; }
+
+/* Conserva las mitades grandes junto a la vista propia en el mando. */
+.app-carriles.carriles-con-3d { display: flex; flex-direction: column; }
+.app-carriles .carriles-mando-3d, .app-carriles .carriles-mando-3d-estado { order: 1; }
+.app-carriles .carriles-mitades { order: 2; }
+.app-carriles .carriles-saltar { order: 3; }
+.app-carriles.carriles-con-3d .carriles-mitades button { min-height: clamp(7rem, 20vh, 12rem); }
+.app-carriles .carriles-mando-superficie { position: relative; width: 100%; height: min(25vh, 14rem); overflow: hidden; border: 2px solid #d5dfeb; border-radius: .6rem; background: #243a5c; }
+.app-carriles .carriles-mando-superficie .v3d-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.app-carriles .carriles-mando-3d-estado { margin: 0; font-size: .85rem; }
+
+/* La marca del borde señala al propio corredor sin dibujarlo sobre el obstáculo. */
+.app-carriles .carriles-indicador-oculto:not([hidden]) { position: absolute; z-index: 3; bottom: 0; width: 20px; height: 4px; transform: translateX(-50%); background: #fff; box-shadow: 0 -1px #111; pointer-events: none; }

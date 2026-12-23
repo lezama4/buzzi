@@ -1,0 +1,31 @@
+{
+  "id": "ordenalos",
+  "nombre": "Ordénalos",
+  "tipo": "ver-oir",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "duracion_aprox": 90,
+  "admite_cpu": true,
+  "admite_equipos": true,
+  "admite_eliminacion": false,
+  "usa_contenido": true,
+  "icono": "📊",
+  "frase_mando": "Elige de menor a mayor.",
+  "explicacion": [
+    "Mira los dibujos de las cuatro tarjetas. No hay que hacer cuentas.",
+    "Ordénalas de menos a más: toca sus colores una a una.",
+    "Truco: empieza por la tarjeta que tiene menos dibujos."
+  ],
+  "explicacion_corta": "Elige de menor a mayor.",
+  "consejo_nino": "Empieza por la tarjeta que tiene menos dibujos.",
+  "demo": {
+    "segundos": 8
+  },
+  "acciones": {
+    "color": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "quien-es-mas-probable",
+  "nombre": "¿Quién es más probable que…?",
+  "tipo": "familia",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 150,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🤔",
+  "frase_mando": "Vota en secreto a quien creas que lo haría.",
+  "explicacion": [
+    "Leed la frase y votad en secreto a quien creáis que lo haría.",
+    "¡Si coincidís con la mayoría, os lleváis puntos!",
+    "Truco: pensad en lo que votarán los demás, no solo en lo vuestro."
+  ],
+  "explicacion_corta": "¡Más votos secretos! Coincidid con la mayoría.",
+  "consejo_nino": "Piensa en lo que votarían los demás, no solo tú.",
+  "demo": {
+    "segundos": 8
+  },
+  "admite_cpu": true,
+  "usa_contenido": true,
+  "acciones": {
+    "voto": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  }
+}

@@ -1,0 +1,226 @@
+[
+  {
+    "id": "frase-01",
+    "texto": "Mi hámster se ha comido mis deberes y ahora sabe sumar."
+  },
+  {
+    "id": "frase-02",
+    "texto": "Hoy me he puesto los calcetines al revés y me ha salido un superpoder."
+  },
+  {
+    "id": "frase-03",
+    "texto": "Quiero un bocadillo de chocolate con patatas fritas."
+  },
+  {
+    "id": "frase-04",
+    "texto": "El gato ha mandado un mensaje diciendo que tiene hambre."
+  },
+  {
+    "id": "frase-05",
+    "texto": "He perdido mi paraguas dentro de la nevera."
+  },
+  {
+    "id": "frase-06",
+    "texto": "Mañana voy a ir al colegio montado en un dinosaurio."
+  },
+  {
+    "id": "frase-07",
+    "texto": "Mi abuela hace croquetas que vuelan por la cocina."
+  },
+  {
+    "id": "frase-08",
+    "texto": "No me despiertes, estoy soñando con una piscina de natillas."
+  },
+  {
+    "id": "frase-09",
+    "texto": "El balón se ha metido en la sopa y ha marcado un gol."
+  },
+  {
+    "id": "frase-10",
+    "texto": "Hoy toca baño, pero el pato de goma no quiere salir."
+  },
+  {
+    "id": "frase-11",
+    "texto": "Un pingüino ha cogido mi bocadillo y se ha ido corriendo."
+  },
+  {
+    "id": "frase-12",
+    "texto": "Por favor, que alguien le diga al sol que baje un poco."
+  },
+  {
+    "id": "frase-13",
+    "texto": "Me ha salido un bigote de espuma y me gusta mucho."
+  },
+  {
+    "id": "frase-14",
+    "texto": "El perro dice que hoy manda él en el sofá."
+  },
+  {
+    "id": "frase-15",
+    "texto": "Esta noche cenamos pizza de plátano con mermelada."
+  },
+  {
+    "id": "frase-16",
+    "texto": "He encontrado un calcetín gigante y dentro vive una familia."
+  },
+  {
+    "id": "frase-17",
+    "texto": "El profesor ha cantado una canción y se le ha caído la corbata."
+  },
+  {
+    "id": "frase-18",
+    "texto": "Mi mochila tiene tantas cosas que ahora tiene vida propia."
+  },
+  {
+    "id": "frase-19",
+    "texto": "Dame un helado de limón con trocitos de galleta."
+  },
+  {
+    "id": "frase-20",
+    "texto": "Hoy he conseguido hablar con las palomas del parque."
+  },
+  {
+    "id": "frase-21",
+    "texto": "La nube de arriba se parece a un conejo con gafas."
+  },
+  {
+    "id": "frase-22",
+    "texto": "Mi bici tiene prisa y se ha ido sin mí."
+  },
+  {
+    "id": "frase-23",
+    "texto": "Que nadie toque mi tarta, que la estoy vigilando."
+  },
+  {
+    "id": "frase-24",
+    "texto": "He visto un tiburón en la bañera, pero era de juguete."
+  },
+  {
+    "id": "frase-25",
+    "texto": "El semáforo se ha puesto morado de la risa."
+  },
+  {
+    "id": "frase-26",
+    "texto": "Voy a construir un castillo de cartón para mi tortuga."
+  },
+  {
+    "id": "frase-27",
+    "texto": "La sopa de hoy tiene letras que forman mi nombre."
+  },
+  {
+    "id": "frase-28",
+    "texto": "Mi pelo se ha levantado solo y ahora parece un erizo."
+  },
+  {
+    "id": "frase-29",
+    "texto": "Hoy el autobús ha pasado volando por encima del coche."
+  },
+  {
+    "id": "frase-30",
+    "texto": "Por cada estornudo me salen tres pompas de jabón."
+  },
+  {
+    "id": "frase-31",
+    "texto": "Mi zapatilla derecha dice que la izquierda ronca mucho."
+  },
+  {
+    "id": "frase-32",
+    "texto": "He encontrado un tesoro de pegatinas debajo del sofá."
+  },
+  {
+    "id": "frase-33",
+    "texto": "El microondas ha empezado a cantar y no se calla."
+  },
+  {
+    "id": "frase-34",
+    "texto": "Esta tarde jugamos al escondite con un oso de peluche gigante."
+  },
+  {
+    "id": "frase-35",
+    "texto": "Mi escoba no arranca y llego tarde a clase de pociones."
+  },
+  {
+    "id": "frase-36",
+    "texto": "He pedido un deseo al dragón y me ha traído calcetines."
+  },
+  {
+    "id": "frase-37",
+    "texto": "El árbitro ha pitado y el balón se ha ido de vacaciones."
+  },
+  {
+    "id": "frase-38",
+    "texto": "La tortilla ha salido volando y ha aterrizado en el sofá."
+  },
+  {
+    "id": "frase-39",
+    "texto": "Mi sombra hoy tiene pereza y no me quiere seguir."
+  },
+  {
+    "id": "frase-40",
+    "texto": "El despertador ha sonado y yo le he dicho que hoy es fiesta."
+  },
+  {
+    "id": "frase-41",
+    "texto": "Hay un calcetín en la nevera y nadie sabe de quién es."
+  },
+  {
+    "id": "frase-42",
+    "texto": "La lechuza me ha traído una carta, pero era publicidad."
+  },
+  {
+    "id": "frase-43",
+    "texto": "Señoras y señores, la croqueta más grande del mundo."
+  },
+  {
+    "id": "frase-44",
+    "texto": "Mi tío dice que de pequeño regateaba a las gallinas."
+  },
+  {
+    "id": "frase-45",
+    "texto": "Se me ha dormido el pie y ahora está soñando."
+  },
+  {
+    "id": "frase-46",
+    "texto": "El portero ha parado el penalti con el bocadillo."
+  },
+  {
+    "id": "frase-47",
+    "texto": "Atención, atención: se ha escapado el flan."
+  },
+  {
+    "id": "frase-48",
+    "texto": "Mi varita mágica solo sabe hacer palomitas."
+  },
+  {
+    "id": "frase-49",
+    "texto": "He entrenado tanto que ya levanto una mosca con un dedo."
+  },
+  {
+    "id": "frase-50",
+    "texto": "El sofá me ha atrapado y no me quiere soltar."
+  },
+  {
+    "id": "frase-51",
+    "texto": "Hoy llueven macarrones, coged los paraguas."
+  },
+  {
+    "id": "frase-52",
+    "texto": "Mi gato cree que el jefe de la casa es él, y tiene razón."
+  },
+  {
+    "id": "frase-53",
+    "texto": "El lunes me ha pedido perdón y le he dicho que no."
+  },
+  {
+    "id": "frase-54",
+    "texto": "Queridos pasajeros, este tren va directo a la merienda."
+  },
+  {
+    "id": "frase-55",
+    "texto": "He guardado un trozo de pizza para el desayuno de mañana."
+  },
+  {
+    "id": "frase-56",
+    "texto": "La luna hoy tiene forma de sonrisa y me ha guiñado un ojo."
+  }
+]

@@ -1,0 +1,81 @@
+/* Escenario «cámara acorazada» (base común: .decorado, en apps/buzzi/host.css). */
+.juego-caja-fuerte .caja-cabecera { font-size: calc(var(--letra) * 4.6); }
+.juego-caja-fuerte .caja-mesa {
+  position: absolute;
+  inset: 8cqw 1cqw 4cqw;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 24cqw);
+  justify-content: center;
+  align-items: center;
+  gap: 1cqw;
+}
+
+/* Cada jugador, su caja: el aro y el fondo son el termómetro, de azul helado a rojo ardiente. */
+.juego-caja-fuerte .caja-fuerte-jugador {
+  --color-jugador: #73b9ff;
+  --calor: #4b6ea8;
+  display: grid;
+  justify-items: center;
+  gap: .5cqw;
+  padding: 1.6cqw .5cqw 1cqw;
+  border: .5cqw solid #10182c;
+  border-top: 1cqw solid var(--color-jugador);
+  border-radius: 1.6cqw;
+  background: #141d38;
+  font-size: calc(var(--letra) * 2.3);
+  line-height: 1.12;
+}
+.juego-caja-fuerte .caja-fuerte-jugador[data-calor="1"] { --calor: #4fc3f7; }
+.juego-caja-fuerte .caja-fuerte-jugador[data-calor="2"] { --calor: #ffd54f; }
+.juego-caja-fuerte .caja-fuerte-jugador[data-calor="3"] { --calor: #ff8a3d; }
+.juego-caja-fuerte .caja-fuerte-jugador[data-calor="4"] { --calor: #ff3d3d; }
+.juego-caja-fuerte .caja-fuerte-jugador[data-abierta="true"] { --calor: #43c463; background: #14432a; }
+.juego-caja-fuerte .caja-fuerte-jugador[data-bloqueado="true"] { --calor: #7a7f99; }
+
+.juego-caja-fuerte .caja-rueda {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 17.4cqw;
+  max-width: 96%;
+  aspect-ratio: 1;
+  border: 1cqw solid var(--calor);
+  border-radius: 50%;
+  background: repeating-conic-gradient(#e8ecff 0 .5deg, #1b2556 .5deg 3.6deg);
+  box-shadow: 0 0 2.4cqw var(--calor), inset 0 0 0 1.4cqw #1b2556;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.juego-caja-fuerte .caja-aguja {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--angulo, 0deg));
+  transition: transform 100ms linear;
+}
+.juego-caja-fuerte .caja-aguja::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  width: 1cqw;
+  height: 24%;
+  margin-left: -.5cqw;
+  border-radius: .5cqw;
+  background: #ffd35c;
+}
+.juego-caja-fuerte .caja-numero {
+  display: grid;
+  place-items: center;
+  width: 54%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0b1030;
+  font-size: 5.2cqw;
+  font-variant-numeric: tabular-nums;
+}
+.juego-caja-fuerte .caja-nombre { max-width: 100%; overflow: hidden; font-size: 1.08em; text-overflow: ellipsis; white-space: nowrap; }
+/* Dos líneas siempre reservadas: al abrirse la caja no cambia de alto. */
+.juego-caja-fuerte .caja-estado { display: grid; place-items: center; min-height: 2.3em; font-size: 1.12em; font-weight: 700; }
+.juego-caja-fuerte .caja-fuerte-jugador[data-abierta="true"] .caja-estado { color: #a9f5b8; }
+
+.juego-caja-fuerte.caja-demo .caja-cabecera { font-size: 5cqw; }

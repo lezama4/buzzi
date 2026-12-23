@@ -1,0 +1,218 @@
+[
+  {
+    "id": "bigote-de-mentira-invisible",
+    "nombre": "Bigote de mentira invisible",
+    "icono": "🥸",
+    "coste": 5
+  },
+  {
+    "id": "diploma-de-mejor-aplaudidor",
+    "nombre": "Diploma de mejor aplaudidor",
+    "icono": "📜",
+    "coste": 6
+  },
+  {
+    "id": "pegatina-de-estrella-imaginaria",
+    "nombre": "Pegatina de estrella imaginaria",
+    "icono": "⭐",
+    "coste": 5
+  },
+  {
+    "id": "medalla-al-pulgar-mas-rapido",
+    "nombre": "Medalla al pulgar más rápido",
+    "icono": "🏅",
+    "coste": 8
+  },
+  {
+    "id": "sombrero-de-pirata-de-aire",
+    "nombre": "Sombrero de pirata de aire",
+    "icono": "🏴‍☠️",
+    "coste": 7
+  },
+  {
+    "id": "anillo-de-goma-de-mascar-de-mentira",
+    "nombre": "Anillo de goma de mascar de mentira",
+    "icono": "💍",
+    "coste": 9
+  },
+  {
+    "id": "peluca-de-nubes",
+    "nombre": "Peluca de nubes",
+    "icono": "☁️",
+    "coste": 12
+  },
+  {
+    "id": "trofeo-de-la-risa-mas-contagiosa",
+    "nombre": "Trofeo de la risa más contagiosa",
+    "icono": "🏆",
+    "coste": 14
+  },
+  {
+    "id": "capa-de-superheroe-sin-tela",
+    "nombre": "Capa de superhéroe sin tela",
+    "icono": "🦸",
+    "coste": 15
+  },
+  {
+    "id": "globo-gigante-que-no-se-ve",
+    "nombre": "Globo gigante que no se ve",
+    "icono": "🎈",
+    "coste": 12
+  },
+  {
+    "id": "corona-de-papel-de-cocina",
+    "nombre": "Corona de papel de cocina",
+    "icono": "👑",
+    "coste": 13
+  },
+  {
+    "id": "botas-de-gigante-de-bolsillo",
+    "nombre": "Botas de gigante de bolsillo",
+    "icono": "🥾",
+    "coste": 16
+  },
+  {
+    "id": "peluche-de-calcetin-perdido",
+    "nombre": "Peluche de calcetín perdido",
+    "icono": "🧦",
+    "coste": 14
+  },
+  {
+    "id": "diploma-de-campeon-de-la-siesta",
+    "nombre": "Diploma de campeón de la siesta",
+    "icono": "😴",
+    "coste": 15
+  },
+  {
+    "id": "varita-magica-de-palo-de-helado",
+    "nombre": "Varita mágica de palo de helado",
+    "icono": "🪄",
+    "coste": 18
+  },
+  {
+    "id": "gafas-de-rayos-x-que-no-funcionan",
+    "nombre": "Gafas de rayos X que no funcionan",
+    "icono": "🕶️",
+    "coste": 17
+  },
+  {
+    "id": "dragon-de-bolsillo-tamano-hormiga",
+    "nombre": "Dragón de bolsillo, tamaño hormiga",
+    "icono": "🐉",
+    "coste": 20
+  },
+  {
+    "id": "paraguas-para-dias-soleados-de-interior",
+    "nombre": "Paraguas para días soleados de interior",
+    "icono": "☂️",
+    "coste": 16
+  },
+  {
+    "id": "cohete-de-carton-con-destino-a-la-cocina",
+    "nombre": "Cohete de cartón con destino a la cocina",
+    "icono": "🚀",
+    "coste": 22
+  },
+  {
+    "id": "medalla-de-la-mejor-cara-de-sorpresa",
+    "nombre": "Medalla de la mejor cara de sorpresa",
+    "icono": "🎖️",
+    "coste": 19
+  },
+  {
+    "id": "un-abrazo-de-oso-de-peluche-invisible",
+    "nombre": "Un abrazo de oso de peluche invisible",
+    "icono": "🧸",
+    "coste": 18
+  },
+  {
+    "id": "tarta-de-cumpleanos-de-mentira-sin-calor",
+    "nombre": "Tarta de cumpleaños de mentira, sin calorías",
+    "icono": "🎂",
+    "coste": 24
+  },
+  {
+    "id": "castillo-de-arena-de-bolsillo",
+    "nombre": "Castillo de arena de bolsillo",
+    "icono": "🏰",
+    "coste": 26
+  },
+  {
+    "id": "entrada-para-el-circo-de-las-pulgas",
+    "nombre": "Entrada para el circo de las pulgas",
+    "icono": "🎪",
+    "coste": 23
+  },
+  {
+    "id": "elefante-de-tamano-llavero",
+    "nombre": "Elefante de tamaño llavero",
+    "icono": "🐘",
+    "coste": 28
+  },
+  {
+    "id": "tesoro-pirata-lleno-de-monedas-de-chocol",
+    "nombre": "Tesoro pirata lleno de monedas de chocolate imaginarias",
+    "icono": "💰",
+    "coste": 30
+  },
+  {
+    "id": "sillon-de-rey-para-ver-la-tele-un-dia",
+    "nombre": "Sillón de rey para ver la tele un día",
+    "icono": "🛋️",
+    "coste": 27
+  },
+  {
+    "id": "bola-magica-que-siempre-dice-quizas",
+    "nombre": "Bola mágica que siempre dice quizás",
+    "icono": "🔮",
+    "coste": 25
+  },
+  {
+    "id": "zapatillas-que-corren-solas-en-tu-imagin",
+    "nombre": "Zapatillas que corren solas (en tu imaginación)",
+    "icono": "👟",
+    "coste": 29
+  },
+  {
+    "id": "unicornio-de-peluche-de-aire",
+    "nombre": "Unicornio de peluche de aire",
+    "icono": "🦄",
+    "coste": 32
+  },
+  {
+    "id": "mochila-con-un-universo-dentro",
+    "nombre": "Mochila con un universo dentro",
+    "icono": "🎒",
+    "coste": 34
+  },
+  {
+    "id": "disfraz-de-astronauta-de-salon",
+    "nombre": "Disfraz de astronauta de salón",
+    "icono": "👨‍🚀",
+    "coste": 33
+  },
+  {
+    "id": "gran-diploma-de-rey-o-reina-de-la-feria",
+    "nombre": "Gran diploma de rey o reina de la feria",
+    "icono": "🎓",
+    "coste": 36
+  },
+  {
+    "id": "barco-de-papel-con-tripulacion-de-migas",
+    "nombre": "Barco de papel con tripulación de migas",
+    "icono": "⛵",
+    "coste": 35
+  },
+  {
+    "id": "trono-dorado-de-carton",
+    "nombre": "Trono dorado de cartón",
+    "icono": "🪑",
+    "coste": 38
+  },
+  {
+    "id": "copa-del-campeon-de-las-cosquillas",
+    "nombre": "Copa del campeón de las cosquillas",
+    "icono": "🥇",
+    "coste": 40
+  }
+]

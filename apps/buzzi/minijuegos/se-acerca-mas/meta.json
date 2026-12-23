@@ -1,0 +1,25 @@
+{
+  "id": "se-acerca-mas",
+  "nombre": "Se acerca más",
+  "tipo": "risas",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 72,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "usa_contenido": true,
+  "icono": "🎯",
+  "frase_mando": "Escribe tu número sin decirlo en voz alta.",
+  "explicacion": [
+    "Mira el objeto y la pista de la tele. No hace falta saber el número exacto.",
+    "Escribe en el mando el número que tú creas o elige uno de los sugeridos.",
+    "Quien se acerque más gana. Si varios se quedan muy cerca, ganan todos ellos."
+  ],
+  "explicacion_corta": "Elige tu número en secreto. Gana quien se acerque más.",
+  "consejo_nino": "Piensa en el tamaño del objeto y elige un número que te parezca normal.",
+  "demo": { "segundos": 8 },
+  "acciones": {
+    "texto": { "normal": "texto", "sencillo": "boton", "movimiento": "texto" }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "juegos-en-casa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KabiGames: plataforma para la tele con los móviles como mandos",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node core/servidor/index.js",
+    "supervisor": "node supervisor/index.js",
+    "test": "node --test \"test/**/*.test.js\" \"apps/**/*.test.js\" \"scripts/**/*.test.js\"",
+    "bots": "node scripts/bots.js",
+    "validar": "node scripts/validar.js",
+    "nuevo-juego": "node scripts/nuevo-juego.js",
+    "publicar": "node scripts/publicar.js",
+    "nueva-app": "node scripts/nueva-app.js",
+    "nuevo-minijuego": "node scripts/nuevo-minijuego.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  },
+  "buzzi": {
+    "protocolo": 1,
+    "formatoDatos": 1
+  }
+}

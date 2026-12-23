@@ -1,0 +1,61 @@
+.juego-voces-locas .voces-plato {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(.5rem, 1.4vh, 1.2rem);
+  min-height: 43vh;
+  padding: clamp(.75rem, 1.6vh, 1.4rem) clamp(.9rem, 2vw, 2.4rem);
+  color: var(--tinta);
+  border: 2px solid #5fe3f066;
+  border-radius: 1.1rem;
+  background: radial-gradient(ellipse at 85% 15%, #1f6a7a80, transparent 45%), linear-gradient(160deg, #1b2a5c, #101236 70%);
+  box-shadow: inset 0 0 3rem #0008, 0 1rem 2rem #0004;
+}
+
+.juego-voces-locas .voces-cabecera {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: clamp(.55rem, 2vw, 2rem);
+  padding-bottom: .35rem;
+  border-bottom: 1px solid #5fe3f055;
+  font-size: clamp(.8rem, 1.8vh, 1.35rem);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.juego-voces-locas .voces-logo { color: var(--cian); font-size: clamp(1.3rem, 3.6vh, 2.7rem); line-height: 1; letter-spacing: 0; text-transform: none; }
+.juego-voces-locas .voces-reloj { min-width: 3.6ch; padding: .18em .5em; text-align: center; font-variant-numeric: tabular-nums; color: #0b1030; background: var(--cian); border-radius: .4rem; }
+
+.juego-voces-locas .voces-cuerpo { display: grid; grid-template-rows: 1fr auto; gap: .8rem; min-height: 0; }
+.juego-voces-locas .voces-centro { display: grid; align-content: center; justify-items: center; gap: .5rem; min-height: 0; text-align: center; }
+.juego-voces-locas .voces-micro { font-size: clamp(3.5rem, 15vh, 8rem); line-height: 1; filter: drop-shadow(0 .3rem .5rem #0008); }
+.juego-voces-locas .voces-titulo { margin: 0; font-size: clamp(1.5rem, 4.6vh, 3.3rem); }
+.juego-voces-locas .voces-frase { margin: 0; max-width: 28em; font-size: clamp(1.3rem, 3.6vh, 2.7rem); font-weight: 600; line-height: 1.2; color: var(--oro); }
+.juego-voces-locas .voces-pista { margin: 0; color: var(--suave); font-size: clamp(1.05rem, 2.6vh, 1.9rem); }
+
+.juego-voces-locas .voces-grande { display: grid; place-items: center; width: clamp(5rem, 20vh, 10rem); aspect-ratio: 1; border-radius: 50%; background: var(--cian); color: #0b1030; font-size: clamp(3.5rem, 14vh, 7.5rem); font-weight: 700; line-height: 1; animation: voces-pulso 1.1s ease-in-out infinite alternate; }
+@keyframes voces-pulso { from { transform: scale(.94); } to { transform: scale(1.05); } }
+
+.juego-voces-locas .voces-letras { display: flex; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.juego-voces-locas .voces-letra { display: grid; place-items: center; width: clamp(2.6rem, 7vh, 4.5rem); aspect-ratio: 1; border-radius: .8rem; background: #ffffff22; font-size: clamp(1.4rem, 4vh, 2.6rem); font-weight: 700; }
+.juego-voces-locas .voces-suena { background: var(--cian); color: #0b1030; }
+
+.juego-voces-locas .voces-gente { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.juego-voces-locas .voces-persona { padding: .25em .8em; font-size: clamp(1rem, 2.4vh, 1.7rem); border-radius: 2rem; background: #ffffff1c; }
+.juego-voces-locas .voces-listo { background: #43c46366; }
+
+.juego-voces-locas .voces-ranking { display: grid; gap: .5rem; width: min(100%, 60rem); margin: 0; padding: 0; list-style: none; }
+.juego-voces-locas .voces-fila { display: grid; grid-template-columns: 2.4ch minmax(0, 1.2fr) minmax(0, 1.6fr) auto 5ch; align-items: center; gap: .8rem; padding: .35em .8em; font-size: clamp(1rem, 2.8vh, 2rem); text-align: left; border-radius: .9rem; background: #ffffff18; }
+.juego-voces-locas .voces-fila-letra { display: grid; place-items: center; aspect-ratio: 1; border-radius: .5rem; background: var(--cian); color: #0b1030; }
+.juego-voces-locas .voces-fila-puntos { color: var(--oro); text-align: right; }
+.juego-voces-locas .voces-ganadora { background: #ffd44738; outline: .2rem solid var(--oro); }
+
+.juego-voces-locas.voces-demo .voces-plato { min-height: 0; height: 100%; }
+/* En la demostración el micro gigante hacía la escena tan alta que encogía toda la explicación. */
+.juego-voces-locas.voces-demo .voces-micro { font-size: 8vh; }
+.juego-voces-locas.voces-demo .voces-grande { width: 12vh; font-size: 8vh; }
+
+/* ── Lo que hay que leer, muy grande (decisión de Koldo) ──
+   El título ya está en la cabecera de la tele: repetirlo aquí quitaba sitio a la pregunta. */
+.juego-voces-locas:not(.voces-demo) .voces-logo { display: none; }
+.juego-voces-locas:not(.voces-demo) .voces-cabecera { grid-template-columns: 1fr auto; font-size: clamp(1rem, 2.4vh, 1.8rem); }
+.juego-voces-locas:not(.voces-demo) .voces-frase { font-size: clamp(1.7rem, 5vh, 3.8rem); }

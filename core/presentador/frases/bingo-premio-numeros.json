@@ -1,0 +1,10 @@
+[
+  {"texto": "Premio Imán de Bolas para {nombre}: ¡casi, casi!", "tono": "animo"},
+  {"texto": "El premio al boli más trabajador es para {nombre}.", "tono": "dato"},
+  {"texto": "Medalla de plata del bombo para {nombre}: ¡qué cerquita!", "tono": "animo"},
+  {"texto": "Premio Boli Gastado para {nombre}, de tanto tachar.", "tono": "chiste"},
+  {"texto": "Trofeo Casi Bingo para {nombre}. ¡Por un pelo de bola!", "tono": "animo"},
+  {"texto": "Premio Boli Veloz para {nombre}: tachó casi todo.", "tono": "animo"},
+  {"texto": "Diploma Cartón Pintado para {nombre}. ¡Qué poco faltó!", "tono": "animo"},
+  {"texto": "Medalla Rozando el Bingo para {nombre}. ¡La próxima cae!", "tono": "animo"}
+]

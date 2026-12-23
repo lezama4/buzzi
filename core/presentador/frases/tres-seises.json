@@ -1,0 +1,16 @@
+[
+  { "texto": "¡Tres seises seguidos! Menuda tirada.", "tono": "animo" },
+  { "texto": "¡El dado ha repetido seis tres veces!", "tono": "animo" },
+  { "texto": "¡Vaya, otro seis! Se acaba el turno.", "tono": "animo" },
+  { "texto": "¡Seis, seis y seis! El dado se ha quedado pegado.", "tono": "chiste" },
+  { "texto": "{nombre}, tres seises: demasiada suerte junta. ¡Turno perdido!", "tono": "burla" },
+  { "texto": "¡Tercer seis! Al dado se le ha ido la mano.", "tono": "chiste" },
+  { "texto": "Tres seises seguidos. {nombre}, guarda alguno para luego.", "tono": "burla" },
+  { "texto": "¡Otro seis más! Tanta suerte no cabía en un solo turno.", "tono": "chiste" },
+  { "texto": "El dado de {nombre} solo sabe contar hasta seis. ¡Se acabó el turno!", "tono": "burla" },
+  { "texto": "¡Tres seises! El dado pide un descanso y pasa el turno.", "tono": "chiste" },
+  { "texto": "¡Triple seis! Qué pena no poder cambiarlos por un cinco.", "tono": "chiste" },
+  { "texto": "{nombre} saca el tercer seis. El tablero dice: ¡ya vale!", "tono": "burla" },
+  { "texto": "Tres seises seguidos. El dado se ha venido arriba.", "tono": "chiste" },
+  { "texto": "¡Con dos seises bastaba, {nombre}! El tercero trae castigo.", "tono": "burla" }
+]

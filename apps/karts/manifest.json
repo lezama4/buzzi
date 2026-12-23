@@ -1,0 +1,34 @@
+{
+  "id": "karts",
+  "nombre": "Karts",
+  "icono": "🏎️",
+  "descripcion_corta": "Carrera para dos: gira y usa objetos.",
+  "estado": "disponible",
+  "jugadores_min": 1,
+  "jugadores_max": 2,
+  "admite_cpu": true,
+  "modos_por_numero_de_jugadores": {
+    "1": "con CPU",
+    "2": "normal"
+  },
+  "duracion_aprox": 90,
+  "admite_equipos": false,
+  "usa_contenido": false,
+  "acciones": {
+    "voto": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  },
+  "explicacion": [
+    "Carrera para dos. Tu kart acelera solo; gira con izquierda y derecha o usa el mando sencillo.",
+    "Pasa por una caja para conseguir un objeto. Pulsa el botón «Usar» para gastarlo cuando te convenga.",
+    "Esquiva los charcos, que frenan, y salta por las rampas. Da tres vueltas para cruzar la meta."
+  ],
+  "explicacion_corta": "Gira, usa objetos y completa tres vueltas.",
+  "frase_mando": "Prepara el volante y pulsa «Entendido».",
+  "demo": {
+    "segundos": 8
+  }
+}

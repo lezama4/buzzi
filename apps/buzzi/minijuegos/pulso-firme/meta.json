@@ -1,0 +1,21 @@
+{
+  "id": "pulso-firme",
+  "nombre": "Pulso firme",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 50,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "⚡",
+  "frase_mando": "Inclina un poco el móvil para subir y bajar tu aro sin tocar el cable.",
+  "explicacion": [
+    "Tu aro avanza solo por un cable eléctrico lleno de curvas.",
+    "Inclina un poquito el móvil (o usa las flechas) para subirlo y bajarlo.",
+    "Si tocas el cable, ¡bzzz!, pierdes un segundo. ¡Gana quien llegue antes al final!"
+  ],
+  "explicacion_corta": "Lleva tu aro hasta el final sin tocar el cable.",
+  "consejo_nino": "Mira un poco por delante de tu aro para ver venir las curvas.",
+  "demo": { "segundos": 8 }
+}

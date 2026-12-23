@@ -1,0 +1,18 @@
+[
+  { "texto": "¡La gran final! Dos detectives, dos secretos y un solo campeón.", "tono": "animo" },
+  { "texto": "¡Llegó la final del torneo! Silencio en el sofá... o mejor no: ¡animad!", "tono": "chiste" },
+  { "texto": "Solo quedan dos. ¡Que empiece la final de Quién es quién!", "tono": "animo" },
+  { "texto": "¡Final a la vista! Los demás, a apostar: ¿quién se lleva el torneo?", "tono": "animo" },
+  { "texto": "El último duelo de la noche de detectives. ¡Pensad bien cada pregunta!", "tono": "animo" },
+  { "texto": "¡Finalistas, al tablero! Aquí se decide quién tiene la mejor lupa de la casa.", "tono": "animo" },
+  { "texto": "Dos lupas frente a frente. ¡Esto es la final!", "tono": "animo" },
+  { "texto": "¡Hora de la final! Quien adivine primero, se lleva el torneo.", "tono": "animo" },
+  { "texto": "¡Final! Dos detectives y un montón de caras que descartar.", "tono": "animo" },
+  { "texto": "Último duelo del torneo. ¡El sofá entero está mirando!", "tono": "animo" },
+  { "texto": "¡La final ya está aquí! Preguntad despacio, que cada pista cuenta.", "tono": "animo" },
+  { "texto": "Quedan dos lupas en pie. ¡A ver cuál ve más lejos!", "tono": "animo" },
+  { "texto": "¡Gran final! Yo no digo quién va a ganar porque no lo sé.", "tono": "chiste" },
+  { "texto": "Finalistas, respirad hondo. ¡El torneo se decide ahora!", "tono": "animo" },
+  { "texto": "¡Duelo final! Quien pierda se lleva el aplauso; quien gane, también.", "tono": "chiste" },
+  { "texto": "Llegó el momento: ¡una final de detectives de las buenas!", "tono": "animo" }
+]

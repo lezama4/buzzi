@@ -1,0 +1,326 @@
+[
+  {
+    "id": "tpl-castor-desfile-colina-pato",
+    "texto": "Un castor desfila con cucharas en una colina con un pato"
+  },
+  {
+    "id": "tpl-castor-desfile-colina-globos",
+    "texto": "Un castor desfila con cucharas en una colina con globos"
+  },
+  {
+    "id": "tpl-castor-desfile-colina-estrellas",
+    "texto": "Un castor desfila con cucharas en una colina de noche"
+  },
+  {
+    "id": "tpl-castor-desfile-puente-pato",
+    "texto": "Un castor desfila con cucharas bajo un puente con un pato"
+  },
+  {
+    "id": "tpl-castor-desfile-puente-globos",
+    "texto": "Un castor desfila con cucharas bajo un puente con globos"
+  },
+  {
+    "id": "tpl-castor-desfile-puente-estrellas",
+    "texto": "Un castor desfila con cucharas bajo un puente de noche"
+  },
+  {
+    "id": "tpl-castor-desfile-castillo-pato",
+    "texto": "Un castor desfila con cucharas en un castillo con un pato"
+  },
+  {
+    "id": "tpl-castor-desfile-castillo-globos",
+    "texto": "Un castor desfila con cucharas en un castillo con globos"
+  },
+  {
+    "id": "tpl-castor-desfile-castillo-estrellas",
+    "texto": "Un castor desfila con cucharas en un castillo de noche"
+  },
+  {
+    "id": "tpl-castor-nave-colina-pato",
+    "texto": "Un castor construye una nave en una colina con un pato"
+  },
+  {
+    "id": "tpl-castor-nave-colina-globos",
+    "texto": "Un castor construye una nave en una colina con globos"
+  },
+  {
+    "id": "tpl-castor-nave-colina-estrellas",
+    "texto": "Un castor construye una nave en una colina de noche"
+  },
+  {
+    "id": "tpl-castor-nave-puente-pato",
+    "texto": "Un castor construye una nave bajo un puente con un pato"
+  },
+  {
+    "id": "tpl-castor-nave-puente-globos",
+    "texto": "Un castor construye una nave bajo un puente con globos"
+  },
+  {
+    "id": "tpl-castor-nave-puente-estrellas",
+    "texto": "Un castor construye una nave bajo un puente de noche"
+  },
+  {
+    "id": "tpl-castor-nave-castillo-pato",
+    "texto": "Un castor construye una nave en un castillo con un pato"
+  },
+  {
+    "id": "tpl-castor-nave-castillo-globos",
+    "texto": "Un castor construye una nave en un castillo con globos"
+  },
+  {
+    "id": "tpl-castor-nave-castillo-estrellas",
+    "texto": "Un castor construye una nave en un castillo de noche"
+  },
+  {
+    "id": "tpl-castor-campeonato-colina-pato",
+    "texto": "Un castor salta a la comba en una colina con un pato"
+  },
+  {
+    "id": "tpl-castor-campeonato-colina-globos",
+    "texto": "Un castor salta a la comba en una colina con globos"
+  },
+  {
+    "id": "tpl-castor-campeonato-colina-estrellas",
+    "texto": "Un castor salta a la comba en una colina de noche"
+  },
+  {
+    "id": "tpl-castor-campeonato-puente-pato",
+    "texto": "Un castor salta a la comba bajo un puente con un pato"
+  },
+  {
+    "id": "tpl-castor-campeonato-puente-globos",
+    "texto": "Un castor salta a la comba bajo un puente con globos"
+  },
+  {
+    "id": "tpl-castor-campeonato-puente-estrellas",
+    "texto": "Un castor salta a la comba bajo un puente de noche"
+  },
+  {
+    "id": "tpl-castor-campeonato-castillo-pato",
+    "texto": "Un castor salta a la comba en un castillo con un pato"
+  },
+  {
+    "id": "tpl-castor-campeonato-castillo-globos",
+    "texto": "Un castor salta a la comba en un castillo con globos"
+  },
+  {
+    "id": "tpl-castor-campeonato-castillo-estrellas",
+    "texto": "Un castor salta a la comba en un castillo de noche"
+  },
+  {
+    "id": "tpl-bruja-desfile-colina-pato",
+    "texto": "Una bruja desfila con cucharas en una colina con un pato"
+  },
+  {
+    "id": "tpl-bruja-desfile-colina-globos",
+    "texto": "Una bruja desfila con cucharas en una colina con globos"
+  },
+  {
+    "id": "tpl-bruja-desfile-colina-estrellas",
+    "texto": "Una bruja desfila con cucharas en una colina de noche"
+  },
+  {
+    "id": "tpl-bruja-desfile-puente-pato",
+    "texto": "Una bruja desfila con cucharas bajo un puente con un pato"
+  },
+  {
+    "id": "tpl-bruja-desfile-puente-globos",
+    "texto": "Una bruja desfila con cucharas bajo un puente con globos"
+  },
+  {
+    "id": "tpl-bruja-desfile-puente-estrellas",
+    "texto": "Una bruja desfila con cucharas bajo un puente de noche"
+  },
+  {
+    "id": "tpl-bruja-desfile-castillo-pato",
+    "texto": "Una bruja desfila con cucharas en un castillo con un pato"
+  },
+  {
+    "id": "tpl-bruja-desfile-castillo-globos",
+    "texto": "Una bruja desfila con cucharas en un castillo con globos"
+  },
+  {
+    "id": "tpl-bruja-desfile-castillo-estrellas",
+    "texto": "Una bruja desfila con cucharas en un castillo de noche"
+  },
+  {
+    "id": "tpl-bruja-nave-colina-pato",
+    "texto": "Una bruja construye una nave en una colina con un pato"
+  },
+  {
+    "id": "tpl-bruja-nave-colina-globos",
+    "texto": "Una bruja construye una nave en una colina con globos"
+  },
+  {
+    "id": "tpl-bruja-nave-colina-estrellas",
+    "texto": "Una bruja construye una nave en una colina de noche"
+  },
+  {
+    "id": "tpl-bruja-nave-puente-pato",
+    "texto": "Una bruja construye una nave bajo un puente con un pato"
+  },
+  {
+    "id": "tpl-bruja-nave-puente-globos",
+    "texto": "Una bruja construye una nave bajo un puente con globos"
+  },
+  {
+    "id": "tpl-bruja-nave-puente-estrellas",
+    "texto": "Una bruja construye una nave bajo un puente de noche"
+  },
+  {
+    "id": "tpl-bruja-nave-castillo-pato",
+    "texto": "Una bruja construye una nave en un castillo con un pato"
+  },
+  {
+    "id": "tpl-bruja-nave-castillo-globos",
+    "texto": "Una bruja construye una nave en un castillo con globos"
+  },
+  {
+    "id": "tpl-bruja-nave-castillo-estrellas",
+    "texto": "Una bruja construye una nave en un castillo de noche"
+  },
+  {
+    "id": "tpl-bruja-campeonato-colina-pato",
+    "texto": "Una bruja salta a la comba en una colina con un pato"
+  },
+  {
+    "id": "tpl-bruja-campeonato-colina-globos",
+    "texto": "Una bruja salta a la comba en una colina con globos"
+  },
+  {
+    "id": "tpl-bruja-campeonato-colina-estrellas",
+    "texto": "Una bruja salta a la comba en una colina de noche"
+  },
+  {
+    "id": "tpl-bruja-campeonato-puente-pato",
+    "texto": "Una bruja salta a la comba bajo un puente con un pato"
+  },
+  {
+    "id": "tpl-bruja-campeonato-puente-globos",
+    "texto": "Una bruja salta a la comba bajo un puente con globos"
+  },
+  {
+    "id": "tpl-bruja-campeonato-puente-estrellas",
+    "texto": "Una bruja salta a la comba bajo un puente de noche"
+  },
+  {
+    "id": "tpl-bruja-campeonato-castillo-pato",
+    "texto": "Una bruja salta a la comba en un castillo con un pato"
+  },
+  {
+    "id": "tpl-bruja-campeonato-castillo-globos",
+    "texto": "Una bruja salta a la comba en un castillo con globos"
+  },
+  {
+    "id": "tpl-bruja-campeonato-castillo-estrellas",
+    "texto": "Una bruja salta a la comba en un castillo de noche"
+  },
+  {
+    "id": "tpl-mono-desfile-colina-pato",
+    "texto": "Un mono desfila con cucharas en una colina con un pato"
+  },
+  {
+    "id": "tpl-mono-desfile-colina-globos",
+    "texto": "Un mono desfila con cucharas en una colina con globos"
+  },
+  {
+    "id": "tpl-mono-desfile-colina-estrellas",
+    "texto": "Un mono desfila con cucharas en una colina de noche"
+  },
+  {
+    "id": "tpl-mono-desfile-puente-pato",
+    "texto": "Un mono desfila con cucharas bajo un puente con un pato"
+  },
+  {
+    "id": "tpl-mono-desfile-puente-globos",
+    "texto": "Un mono desfila con cucharas bajo un puente con globos"
+  },
+  {
+    "id": "tpl-mono-desfile-puente-estrellas",
+    "texto": "Un mono desfila con cucharas bajo un puente de noche"
+  },
+  {
+    "id": "tpl-mono-desfile-castillo-pato",
+    "texto": "Un mono desfila con cucharas en un castillo con un pato"
+  },
+  {
+    "id": "tpl-mono-desfile-castillo-globos",
+    "texto": "Un mono desfila con cucharas en un castillo con globos"
+  },
+  {
+    "id": "tpl-mono-desfile-castillo-estrellas",
+    "texto": "Un mono desfila con cucharas en un castillo de noche"
+  },
+  {
+    "id": "tpl-mono-nave-colina-pato",
+    "texto": "Un mono construye una nave en una colina con un pato"
+  },
+  {
+    "id": "tpl-mono-nave-colina-globos",
+    "texto": "Un mono construye una nave en una colina con globos"
+  },
+  {
+    "id": "tpl-mono-nave-colina-estrellas",
+    "texto": "Un mono construye una nave en una colina de noche"
+  },
+  {
+    "id": "tpl-mono-nave-puente-pato",
+    "texto": "Un mono construye una nave bajo un puente con un pato"
+  },
+  {
+    "id": "tpl-mono-nave-puente-globos",
+    "texto": "Un mono construye una nave bajo un puente con globos"
+  },
+  {
+    "id": "tpl-mono-nave-puente-estrellas",
+    "texto": "Un mono construye una nave bajo un puente de noche"
+  },
+  {
+    "id": "tpl-mono-nave-castillo-pato",
+    "texto": "Un mono construye una nave en un castillo con un pato"
+  },
+  {
+    "id": "tpl-mono-nave-castillo-globos",
+    "texto": "Un mono construye una nave en un castillo con globos"
+  },
+  {
+    "id": "tpl-mono-nave-castillo-estrellas",
+    "texto": "Un mono construye una nave en un castillo de noche"
+  },
+  {
+    "id": "tpl-mono-campeonato-colina-pato",
+    "texto": "Un mono salta a la comba en una colina con un pato"
+  },
+  {
+    "id": "tpl-mono-campeonato-colina-globos",
+    "texto": "Un mono salta a la comba en una colina con globos"
+  },
+  {
+    "id": "tpl-mono-campeonato-colina-estrellas",
+    "texto": "Un mono salta a la comba en una colina de noche"
+  },
+  {
+    "id": "tpl-mono-campeonato-puente-pato",
+    "texto": "Un mono salta a la comba bajo un puente con un pato"
+  },
+  {
+    "id": "tpl-mono-campeonato-puente-globos",
+    "texto": "Un mono salta a la comba bajo un puente con globos"
+  },
+  {
+    "id": "tpl-mono-campeonato-puente-estrellas",
+    "texto": "Un mono salta a la comba bajo un puente de noche"
+  },
+  {
+    "id": "tpl-mono-campeonato-castillo-pato",
+    "texto": "Un mono salta a la comba en un castillo con un pato"
+  },
+  {
+    "id": "tpl-mono-campeonato-castillo-globos",
+    "texto": "Un mono salta a la comba en un castillo con globos"
+  },
+  {
+    "id": "tpl-mono-campeonato-castillo-estrellas",
+    "texto": "Un mono salta a la comba en un castillo de noche"
+  }
+]

@@ -1,0 +1,37 @@
+.juego-pasa-la-bomba .pasa-aviso { color: var(--oro); margin: .25em 0 .65em; font-size: clamp(1.2rem, 3vh, 2.2rem); }
+.juego-pasa-la-bomba .pasa-campo {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35em;
+}
+.juego-pasa-la-bomba .pasa-campo > div {
+  --casilla: #73b9ff;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: clamp(5rem, 15vh, 9rem);
+  padding: .25em .4em;
+  border: .13em solid var(--casilla);
+  border-radius: .65em;
+  background: #192450;
+  font-size: clamp(1.3rem, 3.4vh, 2.4rem);
+  opacity: .55;
+}
+/* Las casillas a las que se puede pasar y donde está la patata se ven de lejos. */
+.juego-pasa-la-bomba .pasa-campo [data-vecina="true"] { opacity: 1; box-shadow: 0 0 1em var(--casilla); }
+.juego-pasa-la-bomba .pasa-campo [data-actual="true"] { opacity: 1; background: #2b3a7c; }
+.juego-pasa-la-bomba .pasa-campo [data-color="1"] { --casilla: #ffaf73; }
+.juego-pasa-la-bomba .pasa-campo [data-color="2"] { --casilla: #adeb93; }
+.juego-pasa-la-bomba .pasa-campo [data-color="3"] { --casilla: #ffe88c; }
+.juego-pasa-la-bomba .pasa-campo [data-estrella="true"] { color: var(--oro); font-weight: 800; }
+.juego-pasa-la-bomba .objeto-pasa {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: translate(-50%, -40%);
+  font-size: clamp(2rem, 3vw, 3.4rem);
+  pointer-events: none;
+}
+.juego-pasa-la-bomba .pasa-ultimo { margin: .5em 0 0; font-size: clamp(1.1rem, 2.6vh, 2rem); }
+.demo-juego .juego-pasa-la-bomba .pasa-campo > div { min-height: 2em; font-size: 1em; }
+.demo-juego .juego-pasa-la-bomba .objeto-pasa { font-size: 1em; }

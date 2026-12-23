@@ -1,0 +1,21 @@
+{
+  "id": "caja-fuerte",
+  "nombre": "Caja fuerte",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 60,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🔐",
+  "frase_mando": "Mueve la rueda con las flechas o girando un poco el móvil y pulsa ¡Abrir! cuando esté caliente.",
+  "explicacion": [
+    "Cada uno tiene una caja fuerte con un número secreto del 0 al 99.",
+    "Mueve la rueda con las flechas (o girando un poquito el móvil): cuanto más caliente, más cerca.",
+    "Pulsa ¡Abrir! en el número bueno. ¡Quien abra antes, más puntos!"
+  ],
+  "explicacion_corta": "Encuentra tu número secreto: frío, tibio, caliente.",
+  "consejo_nino": "Si tu móvil vibra, ¡estás justo encima! Pulsa Abrir.",
+  "demo": { "segundos": 8 }
+}

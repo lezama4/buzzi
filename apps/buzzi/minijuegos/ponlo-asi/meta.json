@@ -1,0 +1,21 @@
+{
+  "id": "ponlo-asi",
+  "nombre": "¡Ponlo así!",
+  "tipo": "reflejos",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 70,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "📱",
+  "frase_mando": "Pon tu móvil igual que el de la tele: boca arriba, boca abajo, de pie o tumbado.",
+  "explicacion": [
+    "La tele enseña un móvil en una postura: boca arriba, boca abajo, de pie o tumbado de lado.",
+    "Pon el tuyo igual y déjalo quieto un momento. Si tu móvil no lo nota, toca el botón de esa postura.",
+    "Quien lo coloca antes gana más puntos. Son 8 posturas."
+  ],
+  "explicacion_corta": "Pon tu móvil como el de la tele, ¡rápido!",
+  "consejo_nino": "Sujeta el móvil con las dos manos para girarlo sin que se caiga.",
+  "demo": { "segundos": 8 }
+}

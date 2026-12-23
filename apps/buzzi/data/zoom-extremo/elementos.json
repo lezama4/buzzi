@@ -1,0 +1,722 @@
+[
+  {
+    "id": "zoom-cruasan",
+    "nivel": "facil",
+    "emoji": "🥐",
+    "respuesta": "Cruasán",
+    "opciones": [
+      "Cruasán",
+      "Barra de pan",
+      "Queso",
+      "Patatas fritas"
+    ]
+  },
+  {
+    "id": "zoom-barra-de-pan",
+    "nivel": "facil",
+    "emoji": "🥖",
+    "respuesta": "Barra de pan",
+    "opciones": [
+      "Pan de molde",
+      "Pizza",
+      "Perrito caliente",
+      "Barra de pan"
+    ]
+  },
+  {
+    "id": "zoom-pan-de-molde",
+    "nivel": "facil",
+    "emoji": "🍞",
+    "respuesta": "Pan de molde",
+    "opciones": [
+      "Hamburguesa",
+      "Palomitas",
+      "Pan de molde",
+      "Queso"
+    ]
+  },
+  {
+    "id": "zoom-queso",
+    "nivel": "facil",
+    "emoji": "🧀",
+    "respuesta": "Queso",
+    "opciones": [
+      "Gofre",
+      "Queso",
+      "Pizza",
+      "Patatas fritas"
+    ]
+  },
+  {
+    "id": "zoom-pizza",
+    "nivel": "facil",
+    "emoji": "🍕",
+    "respuesta": "Pizza",
+    "opciones": [
+      "Pizza",
+      "Hamburguesa",
+      "Perrito caliente",
+      "Cruasán"
+    ]
+  },
+  {
+    "id": "zoom-hamburguesa",
+    "nivel": "facil",
+    "emoji": "🍔",
+    "respuesta": "Hamburguesa",
+    "opciones": [
+      "Patatas fritas",
+      "Palomitas",
+      "Barra de pan",
+      "Hamburguesa"
+    ]
+  },
+  {
+    "id": "zoom-patatas-fritas",
+    "nivel": "facil",
+    "emoji": "🍟",
+    "respuesta": "Patatas fritas",
+    "opciones": [
+      "Gofre",
+      "Pan de molde",
+      "Patatas fritas",
+      "Perrito caliente"
+    ]
+  },
+  {
+    "id": "zoom-perrito-caliente",
+    "nivel": "facil",
+    "emoji": "🌭",
+    "respuesta": "Perrito caliente",
+    "opciones": [
+      "Queso",
+      "Perrito caliente",
+      "Palomitas",
+      "Cruasán"
+    ]
+  },
+  {
+    "id": "zoom-palomitas",
+    "nivel": "facil",
+    "emoji": "🍿",
+    "respuesta": "Palomitas",
+    "opciones": [
+      "Palomitas",
+      "Gofre",
+      "Barra de pan",
+      "Pizza"
+    ]
+  },
+  {
+    "id": "zoom-gofre",
+    "nivel": "facil",
+    "emoji": "🧇",
+    "respuesta": "Gofre",
+    "opciones": [
+      "Cruasán",
+      "Pan de molde",
+      "Hamburguesa",
+      "Gofre"
+    ]
+  },
+  {
+    "id": "zoom-melon",
+    "nivel": "facil",
+    "emoji": "🍈",
+    "respuesta": "Melón",
+    "opciones": [
+      "Melón",
+      "Aguacate",
+      "Arándanos",
+      "Zanahoria"
+    ]
+  },
+  {
+    "id": "zoom-aguacate",
+    "nivel": "facil",
+    "emoji": "🥑",
+    "respuesta": "Aguacate",
+    "opciones": [
+      "Coco",
+      "Mango",
+      "Mazorca de maíz",
+      "Aguacate"
+    ]
+  },
+  {
+    "id": "zoom-coco",
+    "nivel": "facil",
+    "emoji": "🥥",
+    "respuesta": "Coco",
+    "opciones": [
+      "Tomate",
+      "Patata",
+      "Coco",
+      "Arándanos"
+    ]
+  },
+  {
+    "id": "zoom-arandanos",
+    "nivel": "facil",
+    "emoji": "🫐",
+    "respuesta": "Arándanos",
+    "opciones": [
+      "Cebolla",
+      "Arándanos",
+      "Mango",
+      "Zanahoria"
+    ]
+  },
+  {
+    "id": "zoom-mango",
+    "nivel": "facil",
+    "emoji": "🥭",
+    "respuesta": "Mango",
+    "opciones": [
+      "Mango",
+      "Tomate",
+      "Mazorca de maíz",
+      "Melón"
+    ]
+  },
+  {
+    "id": "zoom-tomate",
+    "nivel": "facil",
+    "emoji": "🍅",
+    "respuesta": "Tomate",
+    "opciones": [
+      "Zanahoria",
+      "Patata",
+      "Aguacate",
+      "Tomate"
+    ]
+  },
+  {
+    "id": "zoom-zanahoria",
+    "nivel": "facil",
+    "emoji": "🥕",
+    "respuesta": "Zanahoria",
+    "opciones": [
+      "Cebolla",
+      "Coco",
+      "Zanahoria",
+      "Mazorca de maíz"
+    ]
+  },
+  {
+    "id": "zoom-mazorca-de-maiz",
+    "nivel": "facil",
+    "emoji": "🌽",
+    "respuesta": "Mazorca de maíz",
+    "opciones": [
+      "Arándanos",
+      "Mazorca de maíz",
+      "Patata",
+      "Melón"
+    ]
+  },
+  {
+    "id": "zoom-patata",
+    "nivel": "facil",
+    "emoji": "🥔",
+    "respuesta": "Patata",
+    "opciones": [
+      "Patata",
+      "Cebolla",
+      "Aguacate",
+      "Mango"
+    ]
+  },
+  {
+    "id": "zoom-cebolla",
+    "nivel": "facil",
+    "emoji": "🧅",
+    "respuesta": "Cebolla",
+    "opciones": [
+      "Melón",
+      "Coco",
+      "Tomate",
+      "Cebolla"
+    ]
+  },
+  {
+    "id": "zoom-osito-de-peluche",
+    "nivel": "facil",
+    "emoji": "🧸",
+    "respuesta": "Osito de peluche",
+    "opciones": [
+      "Osito de peluche",
+      "Yoyó",
+      "Piñata",
+      "Pieza de puzle"
+    ]
+  },
+  {
+    "id": "zoom-yoyo",
+    "nivel": "facil",
+    "emoji": "🪀",
+    "respuesta": "Yoyó",
+    "opciones": [
+      "Muñecas encajables",
+      "Varita mágica",
+      "Trineo",
+      "Yoyó"
+    ]
+  },
+  {
+    "id": "zoom-munecas-encajables",
+    "nivel": "facil",
+    "emoji": "🪆",
+    "respuesta": "Muñecas encajables",
+    "opciones": [
+      "Bumerán",
+      "Tiovivo",
+      "Muñecas encajables",
+      "Piñata"
+    ]
+  },
+  {
+    "id": "zoom-pinata",
+    "nivel": "facil",
+    "emoji": "🪅",
+    "respuesta": "Piñata",
+    "opciones": [
+      "Paracaídas",
+      "Piñata",
+      "Varita mágica",
+      "Pieza de puzle"
+    ]
+  },
+  {
+    "id": "zoom-varita-magica",
+    "nivel": "facil",
+    "emoji": "🪄",
+    "respuesta": "Varita mágica",
+    "opciones": [
+      "Varita mágica",
+      "Bumerán",
+      "Trineo",
+      "Osito de peluche"
+    ]
+  },
+  {
+    "id": "zoom-bumeran",
+    "nivel": "facil",
+    "emoji": "🪃",
+    "respuesta": "Bumerán",
+    "opciones": [
+      "Pieza de puzle",
+      "Tiovivo",
+      "Yoyó",
+      "Bumerán"
+    ]
+  },
+  {
+    "id": "zoom-pieza-de-puzle",
+    "nivel": "facil",
+    "emoji": "🧩",
+    "respuesta": "Pieza de puzle",
+    "opciones": [
+      "Paracaídas",
+      "Muñecas encajables",
+      "Pieza de puzle",
+      "Trineo"
+    ]
+  },
+  {
+    "id": "zoom-trineo",
+    "nivel": "facil",
+    "emoji": "🛷",
+    "respuesta": "Trineo",
+    "opciones": [
+      "Piñata",
+      "Trineo",
+      "Tiovivo",
+      "Osito de peluche"
+    ]
+  },
+  {
+    "id": "zoom-tiovivo",
+    "nivel": "facil",
+    "emoji": "🎠",
+    "respuesta": "Tiovivo",
+    "opciones": [
+      "Tiovivo",
+      "Paracaídas",
+      "Yoyó",
+      "Varita mágica"
+    ]
+  },
+  {
+    "id": "zoom-paracaidas",
+    "nivel": "facil",
+    "emoji": "🪂",
+    "respuesta": "Paracaídas",
+    "opciones": [
+      "Osito de peluche",
+      "Muñecas encajables",
+      "Bumerán",
+      "Paracaídas"
+    ]
+  },
+  {
+    "id": "zoom-erizo",
+    "nivel": "normal",
+    "emoji": "🦔",
+    "respuesta": "Erizo",
+    "opciones": [
+      "Erizo",
+      "Tejón",
+      "Castor",
+      "Bisonte"
+    ]
+  },
+  {
+    "id": "zoom-tejon",
+    "nivel": "normal",
+    "emoji": "🦡",
+    "respuesta": "Tejón",
+    "opciones": [
+      "Ardilla",
+      "Mamut",
+      "Lagarto",
+      "Tejón"
+    ]
+  },
+  {
+    "id": "zoom-ardilla",
+    "nivel": "normal",
+    "emoji": "🐿️",
+    "respuesta": "Ardilla",
+    "opciones": [
+      "Jabalí",
+      "Tiranosaurio",
+      "Ardilla",
+      "Castor"
+    ]
+  },
+  {
+    "id": "zoom-castor",
+    "nivel": "normal",
+    "emoji": "🦫",
+    "respuesta": "Castor",
+    "opciones": [
+      "Dinosaurio de cuello largo",
+      "Castor",
+      "Mamut",
+      "Bisonte"
+    ]
+  },
+  {
+    "id": "zoom-mamut",
+    "nivel": "normal",
+    "emoji": "🦣",
+    "respuesta": "Mamut",
+    "opciones": [
+      "Mamut",
+      "Jabalí",
+      "Lagarto",
+      "Erizo"
+    ]
+  },
+  {
+    "id": "zoom-jabali",
+    "nivel": "normal",
+    "emoji": "🐗",
+    "respuesta": "Jabalí",
+    "opciones": [
+      "Bisonte",
+      "Tiranosaurio",
+      "Tejón",
+      "Jabalí"
+    ]
+  },
+  {
+    "id": "zoom-bisonte",
+    "nivel": "normal",
+    "emoji": "🦬",
+    "respuesta": "Bisonte",
+    "opciones": [
+      "Dinosaurio de cuello largo",
+      "Ardilla",
+      "Bisonte",
+      "Lagarto"
+    ]
+  },
+  {
+    "id": "zoom-lagarto",
+    "nivel": "normal",
+    "emoji": "🦎",
+    "respuesta": "Lagarto",
+    "opciones": [
+      "Castor",
+      "Lagarto",
+      "Tiranosaurio",
+      "Erizo"
+    ]
+  },
+  {
+    "id": "zoom-tiranosaurio",
+    "nivel": "normal",
+    "emoji": "🦖",
+    "respuesta": "Tiranosaurio",
+    "opciones": [
+      "Tiranosaurio",
+      "Dinosaurio de cuello largo",
+      "Tejón",
+      "Mamut"
+    ]
+  },
+  {
+    "id": "zoom-dinosaurio-de-cuello-largo",
+    "nivel": "normal",
+    "emoji": "🦕",
+    "respuesta": "Dinosaurio de cuello largo",
+    "opciones": [
+      "Erizo",
+      "Ardilla",
+      "Jabalí",
+      "Dinosaurio de cuello largo"
+    ]
+  },
+  {
+    "id": "zoom-tornado",
+    "nivel": "normal",
+    "emoji": "🌪️",
+    "respuesta": "Tornado",
+    "opciones": [
+      "Tornado",
+      "Carpa de circo",
+      "Playa con sombrilla",
+      "Templo con columnas"
+    ]
+  },
+  {
+    "id": "zoom-carpa-de-circo",
+    "nivel": "normal",
+    "emoji": "🎪",
+    "respuesta": "Carpa de circo",
+    "opciones": [
+      "Campamento",
+      "Ciudad de noche",
+      "Fábrica",
+      "Carpa de circo"
+    ]
+  },
+  {
+    "id": "zoom-campamento",
+    "nivel": "normal",
+    "emoji": "🏕️",
+    "respuesta": "Campamento",
+    "opciones": [
+      "Ciudad al atardecer",
+      "Vía de tren",
+      "Campamento",
+      "Playa con sombrilla"
+    ]
+  },
+  {
+    "id": "zoom-playa-con-sombrilla",
+    "nivel": "normal",
+    "emoji": "🏖️",
+    "respuesta": "Playa con sombrilla",
+    "opciones": [
+      "Autopista",
+      "Playa con sombrilla",
+      "Ciudad de noche",
+      "Templo con columnas"
+    ]
+  },
+  {
+    "id": "zoom-ciudad-de-noche",
+    "nivel": "normal",
+    "emoji": "🌃",
+    "respuesta": "Ciudad de noche",
+    "opciones": [
+      "Ciudad de noche",
+      "Ciudad al atardecer",
+      "Fábrica",
+      "Tornado"
+    ]
+  },
+  {
+    "id": "zoom-ciudad-al-atardecer",
+    "nivel": "normal",
+    "emoji": "🌆",
+    "respuesta": "Ciudad al atardecer",
+    "opciones": [
+      "Templo con columnas",
+      "Vía de tren",
+      "Carpa de circo",
+      "Ciudad al atardecer"
+    ]
+  },
+  {
+    "id": "zoom-templo-con-columnas",
+    "nivel": "normal",
+    "emoji": "🏛️",
+    "respuesta": "Templo con columnas",
+    "opciones": [
+      "Autopista",
+      "Campamento",
+      "Templo con columnas",
+      "Fábrica"
+    ]
+  },
+  {
+    "id": "zoom-fabrica",
+    "nivel": "normal",
+    "emoji": "🏭",
+    "respuesta": "Fábrica",
+    "opciones": [
+      "Playa con sombrilla",
+      "Fábrica",
+      "Vía de tren",
+      "Tornado"
+    ]
+  },
+  {
+    "id": "zoom-via-de-tren",
+    "nivel": "normal",
+    "emoji": "🛤️",
+    "respuesta": "Vía de tren",
+    "opciones": [
+      "Vía de tren",
+      "Autopista",
+      "Carpa de circo",
+      "Ciudad de noche"
+    ]
+  },
+  {
+    "id": "zoom-autopista",
+    "nivel": "normal",
+    "emoji": "🛣️",
+    "respuesta": "Autopista",
+    "opciones": [
+      "Tornado",
+      "Campamento",
+      "Ciudad al atardecer",
+      "Autopista"
+    ]
+  },
+  {
+    "id": "zoom-tubo-de-ensayo",
+    "nivel": "normal",
+    "emoji": "🧪",
+    "respuesta": "Tubo de ensayo",
+    "opciones": [
+      "Tubo de ensayo",
+      "Microscopio",
+      "Balanza",
+      "Sierra"
+    ]
+  },
+  {
+    "id": "zoom-microscopio",
+    "nivel": "normal",
+    "emoji": "🔬",
+    "respuesta": "Microscopio",
+    "opciones": [
+      "Brújula",
+      "Extintor",
+      "Telescopio",
+      "Microscopio"
+    ]
+  },
+  {
+    "id": "zoom-brujula",
+    "nivel": "normal",
+    "emoji": "🧭",
+    "respuesta": "Brújula",
+    "opciones": [
+      "Escalera de mano",
+      "Llave inglesa",
+      "Brújula",
+      "Balanza"
+    ]
+  },
+  {
+    "id": "zoom-balanza",
+    "nivel": "normal",
+    "emoji": "⚖️",
+    "respuesta": "Balanza",
+    "opciones": [
+      "Caja de herramientas",
+      "Balanza",
+      "Extintor",
+      "Sierra"
+    ]
+  },
+  {
+    "id": "zoom-extintor",
+    "nivel": "normal",
+    "emoji": "🧯",
+    "respuesta": "Extintor",
+    "opciones": [
+      "Extintor",
+      "Escalera de mano",
+      "Telescopio",
+      "Tubo de ensayo"
+    ]
+  },
+  {
+    "id": "zoom-escalera-de-mano",
+    "nivel": "normal",
+    "emoji": "🪜",
+    "respuesta": "Escalera de mano",
+    "opciones": [
+      "Sierra",
+      "Llave inglesa",
+      "Microscopio",
+      "Escalera de mano"
+    ]
+  },
+  {
+    "id": "zoom-sierra",
+    "nivel": "normal",
+    "emoji": "🪚",
+    "respuesta": "Sierra",
+    "opciones": [
+      "Caja de herramientas",
+      "Brújula",
+      "Sierra",
+      "Telescopio"
+    ]
+  },
+  {
+    "id": "zoom-telescopio",
+    "nivel": "normal",
+    "emoji": "🔭",
+    "respuesta": "Telescopio",
+    "opciones": [
+      "Balanza",
+      "Telescopio",
+      "Llave inglesa",
+      "Tubo de ensayo"
+    ]
+  },
+  {
+    "id": "zoom-llave-inglesa",
+    "nivel": "normal",
+    "emoji": "🔧",
+    "respuesta": "Llave inglesa",
+    "opciones": [
+      "Llave inglesa",
+      "Caja de herramientas",
+      "Microscopio",
+      "Extintor"
+    ]
+  },
+  {
+    "id": "zoom-caja-de-herramientas",
+    "nivel": "normal",
+    "emoji": "🧰",
+    "respuesta": "Caja de herramientas",
+    "opciones": [
+      "Tubo de ensayo",
+      "Brújula",
+      "Escalera de mano",
+      "Caja de herramientas"
+    ]
+  }
+]

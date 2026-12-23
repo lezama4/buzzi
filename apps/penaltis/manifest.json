@@ -1,0 +1,45 @@
+{
+  "id": "penaltis",
+  "nombre": "Penaltis",
+  "icono": "⚽",
+  "descripcion_corta": "Duelos de penaltis: el ganador se queda.",
+  "estado": "disponible",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "admite_cpu": true,
+  "modos_por_numero_de_jugadores": {
+    "1": "contra CPU",
+    "2": "duelo",
+    "3-5": "el ganador se queda"
+  },
+  "duracion_aprox": 300,
+  "admite_equipos": false,
+  "usa_contenido": false,
+  "acciones": {
+    "apuntar": {
+      "normal": "apuntar",
+      "sencillo": "botones",
+      "movimiento": "botones"
+    },
+    "cargar": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    },
+    "confirmar": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  },
+  "explicacion": [
+    "Apunta y carga el tiro; como portero, elige dónde tirarte en secreto.",
+    "Se juega de dos en dos: cada uno lanza cinco penaltis y para los cinco del rival.",
+    "Quien marque más se queda y entra el siguiente. Si empatáis, seguís tirando hasta que uno falle, y cada vez cuesta más marcar. Gana quien quede en pie al final."
+  ],
+  "explicacion_corta": "Cinco tiros cada uno: el ganador se queda y entra el siguiente.",
+  "frase_mando": "Prepara tu mando para lanzar o parar.",
+  "demo": {
+    "segundos": 8
+  }
+}

@@ -1,0 +1,522 @@
+[
+  {
+    "id": "cumpleanos-feliz",
+    "titulo": "Cumpleaños feliz",
+    "estilo": "infantil",
+    "falsas": [
+      "Los pollitos dicen",
+      "Un elefante se balanceaba",
+      "Cucú, cantaba la rana"
+    ]
+  },
+  {
+    "id": "los-pollitos-dicen",
+    "titulo": "Los pollitos dicen",
+    "estilo": "infantil",
+    "falsas": [
+      "Debajo de un botón",
+      "Estrellita, ¿dónde estás?",
+      "El patio de mi casa"
+    ]
+  },
+  {
+    "id": "debajo-de-un-boton",
+    "titulo": "Debajo de un botón",
+    "estilo": "infantil",
+    "falsas": [
+      "Un elefante se balanceaba",
+      "Cucú, cantaba la rana",
+      "Susanita tiene un ratón"
+    ]
+  },
+  {
+    "id": "un-elefante-se-balanceaba",
+    "titulo": "Un elefante se balanceaba",
+    "estilo": "infantil",
+    "falsas": [
+      "Estrellita, ¿dónde estás?",
+      "El patio de mi casa",
+      "Cinco lobitos"
+    ]
+  },
+  {
+    "id": "estrellita-donde-estas",
+    "titulo": "Estrellita, ¿dónde estás?",
+    "estilo": "infantil",
+    "falsas": [
+      "Cucú, cantaba la rana",
+      "Susanita tiene un ratón",
+      "Que llueva, que llueva"
+    ]
+  },
+  {
+    "id": "cucu-cantaba-la-rana",
+    "titulo": "Cucú, cantaba la rana",
+    "estilo": "infantil",
+    "falsas": [
+      "El patio de mi casa",
+      "Cinco lobitos",
+      "La araña pequeñita"
+    ]
+  },
+  {
+    "id": "el-patio-de-mi-casa",
+    "titulo": "El patio de mi casa",
+    "estilo": "infantil",
+    "falsas": [
+      "Susanita tiene un ratón",
+      "Que llueva, que llueva",
+      "En la granja de mi tío"
+    ]
+  },
+  {
+    "id": "susanita-tiene-un-raton",
+    "titulo": "Susanita tiene un ratón",
+    "estilo": "infantil",
+    "falsas": [
+      "Cinco lobitos",
+      "La araña pequeñita",
+      "Baby Shark"
+    ]
+  },
+  {
+    "id": "cinco-lobitos",
+    "titulo": "Cinco lobitos",
+    "estilo": "infantil",
+    "falsas": [
+      "Que llueva, que llueva",
+      "En la granja de mi tío",
+      "Hola, don Pepito"
+    ]
+  },
+  {
+    "id": "que-llueva-que-llueva",
+    "titulo": "Que llueva, que llueva",
+    "estilo": "infantil",
+    "falsas": [
+      "La araña pequeñita",
+      "Baby Shark",
+      "La gallina Turuleca"
+    ]
+  },
+  {
+    "id": "la-arana-pequenita",
+    "titulo": "La araña pequeñita",
+    "estilo": "infantil",
+    "falsas": [
+      "En la granja de mi tío",
+      "Hola, don Pepito",
+      "Había una vez un barquito chiquitito"
+    ]
+  },
+  {
+    "id": "en-la-granja-de-mi-tio",
+    "titulo": "En la granja de mi tío",
+    "estilo": "infantil",
+    "falsas": [
+      "Baby Shark",
+      "La gallina Turuleca",
+      "Soy una taza"
+    ]
+  },
+  {
+    "id": "baby-shark",
+    "titulo": "Baby Shark",
+    "estilo": "infantil",
+    "falsas": [
+      "Hola, don Pepito",
+      "Había una vez un barquito chiquitito",
+      "La cucaracha"
+    ]
+  },
+  {
+    "id": "campana-sobre-campana",
+    "titulo": "Campana sobre campana",
+    "estilo": "navidad",
+    "falsas": [
+      "Noche de paz",
+      "Jingle Bells",
+      "El tamborilero"
+    ]
+  },
+  {
+    "id": "noche-de-paz",
+    "titulo": "Noche de paz",
+    "estilo": "navidad",
+    "falsas": [
+      "Los peces en el río",
+      "Arre, borriquito",
+      "El burrito sabanero"
+    ]
+  },
+  {
+    "id": "los-peces-en-el-rio",
+    "titulo": "Los peces en el río",
+    "estilo": "navidad",
+    "falsas": [
+      "Jingle Bells",
+      "El tamborilero",
+      "Feliz Navidad"
+    ]
+  },
+  {
+    "id": "jingle-bells",
+    "titulo": "Jingle Bells",
+    "estilo": "navidad",
+    "falsas": [
+      "Arre, borriquito",
+      "El burrito sabanero",
+      "Campana sobre campana"
+    ]
+  },
+  {
+    "id": "arre-borriquito",
+    "titulo": "Arre, borriquito",
+    "estilo": "navidad",
+    "falsas": [
+      "El tamborilero",
+      "Feliz Navidad",
+      "Noche de paz"
+    ]
+  },
+  {
+    "id": "el-tamborilero",
+    "titulo": "El tamborilero",
+    "estilo": "navidad",
+    "falsas": [
+      "El burrito sabanero",
+      "Campana sobre campana",
+      "Los peces en el río"
+    ]
+  },
+  {
+    "id": "himno-de-la-champions",
+    "titulo": "Himno de la Champions",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Harry Potter",
+      "Tema de Los Simpson",
+      "Misión imposible"
+    ]
+  },
+  {
+    "id": "tema-de-harry-potter",
+    "titulo": "Tema de Harry Potter",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Star Wars",
+      "Tema de Super Mario",
+      "La Pantera Rosa"
+    ]
+  },
+  {
+    "id": "tema-de-star-wars",
+    "titulo": "Tema de Star Wars",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Los Simpson",
+      "Misión imposible",
+      "Dragon Ball: Cha-La Head-Cha-La"
+    ]
+  },
+  {
+    "id": "tema-de-los-simpson",
+    "titulo": "Tema de Los Simpson",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Super Mario",
+      "La Pantera Rosa",
+      "El ciclo sin fin"
+    ]
+  },
+  {
+    "id": "tema-de-super-mario",
+    "titulo": "Tema de Super Mario",
+    "estilo": "tema",
+    "falsas": [
+      "Misión imposible",
+      "Dragon Ball: Cha-La Head-Cha-La",
+      "Suéltalo (Frozen)"
+    ]
+  },
+  {
+    "id": "mision-imposible",
+    "titulo": "Misión imposible",
+    "estilo": "tema",
+    "falsas": [
+      "La Pantera Rosa",
+      "El ciclo sin fin",
+      "Pokémon"
+    ]
+  },
+  {
+    "id": "la-pantera-rosa",
+    "titulo": "La Pantera Rosa",
+    "estilo": "tema",
+    "falsas": [
+      "Dragon Ball: Cha-La Head-Cha-La",
+      "Suéltalo (Frozen)",
+      "Tetris"
+    ]
+  },
+  {
+    "id": "dragon-ball-cha-la-head-cha-la",
+    "titulo": "Dragon Ball: Cha-La Head-Cha-La",
+    "estilo": "tema",
+    "falsas": [
+      "El ciclo sin fin",
+      "Pokémon",
+      "We Will Rock You"
+    ]
+  },
+  {
+    "id": "el-ciclo-sin-fin",
+    "titulo": "El ciclo sin fin",
+    "estilo": "tema",
+    "falsas": [
+      "Suéltalo (Frozen)",
+      "Tetris",
+      "Para Elisa (la del piano)"
+    ]
+  },
+  {
+    "id": "sueltalo-frozen",
+    "titulo": "Suéltalo (Frozen)",
+    "estilo": "tema",
+    "falsas": [
+      "Pokémon",
+      "We Will Rock You",
+      "La Macarena"
+    ]
+  },
+  {
+    "id": "pokemon",
+    "titulo": "Pokémon",
+    "estilo": "tema",
+    "falsas": [
+      "Tetris",
+      "Para Elisa (la del piano)",
+      "Waka Waka"
+    ]
+  },
+  {
+    "id": "tetris",
+    "titulo": "Tetris",
+    "estilo": "tema",
+    "falsas": [
+      "We Will Rock You",
+      "La Macarena",
+      "Seven Nation Army (el «lo, lo, lo» de los estadios)"
+    ]
+  },
+  {
+    "id": "we-will-rock-you",
+    "titulo": "We Will Rock You",
+    "estilo": "tema",
+    "falsas": [
+      "Para Elisa (la del piano)",
+      "Waka Waka",
+      "Himno de la alegría"
+    ]
+  },
+  {
+    "id": "para-elisa",
+    "titulo": "Para Elisa (la del piano)",
+    "estilo": "tema",
+    "falsas": [
+      "La Macarena",
+      "Seven Nation Army (el «lo, lo, lo» de los estadios)",
+      "We Are the Champions"
+    ]
+  },
+  {
+    "id": "la-macarena",
+    "titulo": "La Macarena",
+    "estilo": "tema",
+    "falsas": [
+      "Waka Waka",
+      "Himno de la alegría",
+      "Tema de Piratas del Caribe"
+    ]
+  },
+  {
+    "id": "waka-waka",
+    "titulo": "Waka Waka",
+    "estilo": "tema",
+    "falsas": [
+      "Seven Nation Army (el «lo, lo, lo» de los estadios)",
+      "We Are the Champions",
+      "Hakuna Matata"
+    ]
+  },
+  {
+    "id": "seven-nation-army",
+    "titulo": "Seven Nation Army (el «lo, lo, lo» de los estadios)",
+    "estilo": "tema",
+    "falsas": [
+      "Himno de la alegría",
+      "Tema de Piratas del Caribe",
+      "Bajo el mar (La Sirenita)"
+    ]
+  },
+  {
+    "id": "hola-don-pepito",
+    "titulo": "Hola, don Pepito",
+    "estilo": "infantil",
+    "falsas": [
+      "La gallina Turuleca",
+      "Soy una taza",
+      "Cumpleaños feliz"
+    ]
+  },
+  {
+    "id": "la-gallina-turuleca",
+    "titulo": "La gallina Turuleca",
+    "estilo": "infantil",
+    "falsas": [
+      "Había una vez un barquito chiquitito",
+      "La cucaracha",
+      "Los pollitos dicen"
+    ]
+  },
+  {
+    "id": "habia-una-vez-un-barquito",
+    "titulo": "Había una vez un barquito chiquitito",
+    "estilo": "infantil",
+    "falsas": [
+      "Soy una taza",
+      "Cumpleaños feliz",
+      "Debajo de un botón"
+    ]
+  },
+  {
+    "id": "soy-una-taza",
+    "titulo": "Soy una taza",
+    "estilo": "infantil",
+    "falsas": [
+      "La cucaracha",
+      "Los pollitos dicen",
+      "Un elefante se balanceaba"
+    ]
+  },
+  {
+    "id": "la-cucaracha",
+    "titulo": "La cucaracha",
+    "estilo": "infantil",
+    "falsas": [
+      "Cumpleaños feliz",
+      "Debajo de un botón",
+      "Estrellita, ¿dónde estás?"
+    ]
+  },
+  {
+    "id": "el-burrito-sabanero",
+    "titulo": "El burrito sabanero",
+    "estilo": "navidad",
+    "falsas": [
+      "Feliz Navidad",
+      "Noche de paz",
+      "Jingle Bells"
+    ]
+  },
+  {
+    "id": "feliz-navidad",
+    "titulo": "Feliz Navidad",
+    "estilo": "navidad",
+    "falsas": [
+      "Campana sobre campana",
+      "Los peces en el río",
+      "Arre, borriquito"
+    ]
+  },
+  {
+    "id": "himno-de-la-alegria",
+    "titulo": "Himno de la alegría",
+    "estilo": "tema",
+    "falsas": [
+      "We Are the Champions",
+      "Hakuna Matata",
+      "Tema de Bob Esponja"
+    ]
+  },
+  {
+    "id": "we-are-the-champions",
+    "titulo": "We Are the Champions",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Piratas del Caribe",
+      "Bajo el mar (La Sirenita)",
+      "Tema de Doraemon"
+    ]
+  },
+  {
+    "id": "tema-de-piratas-del-caribe",
+    "titulo": "Tema de Piratas del Caribe",
+    "estilo": "tema",
+    "falsas": [
+      "Hakuna Matata",
+      "Tema de Bob Esponja",
+      "El baile de los pajaritos"
+    ]
+  },
+  {
+    "id": "hakuna-matata",
+    "titulo": "Hakuna Matata",
+    "estilo": "tema",
+    "falsas": [
+      "Bajo el mar (La Sirenita)",
+      "Tema de Doraemon",
+      "Paquito el chocolatero"
+    ]
+  },
+  {
+    "id": "bajo-el-mar",
+    "titulo": "Bajo el mar (La Sirenita)",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Bob Esponja",
+      "El baile de los pajaritos",
+      "Himno de la Champions"
+    ]
+  },
+  {
+    "id": "tema-de-bob-esponja",
+    "titulo": "Tema de Bob Esponja",
+    "estilo": "tema",
+    "falsas": [
+      "Tema de Doraemon",
+      "Paquito el chocolatero",
+      "Tema de Harry Potter"
+    ]
+  },
+  {
+    "id": "tema-de-doraemon",
+    "titulo": "Tema de Doraemon",
+    "estilo": "tema",
+    "falsas": [
+      "El baile de los pajaritos",
+      "Himno de la Champions",
+      "Tema de Star Wars"
+    ]
+  },
+  {
+    "id": "el-baile-de-los-pajaritos",
+    "titulo": "El baile de los pajaritos",
+    "estilo": "tema",
+    "falsas": [
+      "Paquito el chocolatero",
+      "Tema de Harry Potter",
+      "Tema de Los Simpson"
+    ]
+  },
+  {
+    "id": "paquito-el-chocolatero",
+    "titulo": "Paquito el chocolatero",
+    "estilo": "tema",
+    "falsas": [
+      "Himno de la Champions",
+      "Tema de Star Wars",
+      "Tema de Super Mario"
+    ]
+  }
+]

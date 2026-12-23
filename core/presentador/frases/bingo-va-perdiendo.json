@@ -1,0 +1,20 @@
+[
+  {"texto": "{nombre}, tu cartón está más limpio que un plato recién fregado.", "tono": "burla"},
+  {"texto": "El cartón de {nombre} sigue de estreno. ¡Ya llegarán!", "tono": "animo"},
+  {"texto": "{nombre}, tus números vienen de camino… andando.", "tono": "chiste"},
+  {"texto": "Paciencia, {nombre}: el bombo guarda lo tuyo para el final.", "tono": "animo"},
+  {"texto": "{nombre}, a tu cartón le va a salir todo de golpe.", "tono": "animo"},
+  {"texto": "Los números de {nombre} se han quedado dormidos en el bombo.", "tono": "chiste"},
+  {"texto": "{nombre}, ese cartón está para enmarcar: ni una raya.", "tono": "burla"},
+  {"texto": "Tranquilidad, {nombre}: el que tacha el último tacha mejor.", "tono": "chiste"},
+  {"texto": "Hay un cartón muy limpito por ahí. El bombo ya lo sabe.", "tono": "chiste"},
+  {"texto": "A alguien le debe el bombo una buena racha.", "tono": "animo"},
+  {"texto": "{nombre}, tu boli se va a quedar dormido. ¡Ya llega tu bola!", "tono": "burla"},
+  {"texto": "Al cartón de {nombre} le gusta ir despacio y con buena letra.", "tono": "chiste"},
+  {"texto": "{nombre}, el bombo se sabe tus números. Solo se hace de rogar.", "tono": "chiste"},
+  {"texto": "El boli de {nombre} está nuevo, nuevo. ¡Ya se gastará!", "tono": "burla"},
+  {"texto": "Hay un cartón esperando su momento. Los finales son lo suyo.", "tono": "animo"},
+  {"texto": "{nombre}, tus bolas están al fondo del bombo. ¡Que suban ya!", "tono": "chiste"},
+  {"texto": "Ánimo, {nombre}: los cartones lentos dan los mejores sustos al final.", "tono": "animo"},
+  {"texto": "El bombo tiene pendiente una visita al cartón de {nombre}.", "tono": "chiste"}
+]

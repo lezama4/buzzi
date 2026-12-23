@@ -1,0 +1,110 @@
+/* Escenario «sala de recreativas» (base común: .decorado, en apps/buzzi/host.css). */
+.juego-machaca-boton .machaca-aviso {
+  position: absolute;
+  inset: 1.4cqw 0 auto;
+  margin: 0;
+  color: var(--oro);
+  font-size: 5cqw;
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 .06em 0 #05081c;
+}
+.juego-machaca-boton .machaca-aviso[data-fase="pulsa"] { color: #a5f58a; }
+.juego-machaca-boton .machaca-tiempo {
+  position: absolute;
+  inset: 1.2cqw 1.6cqw auto auto;
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  margin: 0;
+  border: .1em solid var(--oro);
+  border-radius: 50%;
+  background: #150b33;
+  font-size: 4cqw;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.juego-machaca-boton .machaca-maquinas {
+  position: absolute;
+  inset: 8.6cqw 2cqw 1.2cqw;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 17cqw);
+  justify-content: center;
+  gap: 1.8cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.juego-machaca-boton .machaca-maquina {
+  --color-jugador: #73b9ff;
+  /* El morado y el rojo de perfil, tal cual, se apagan sobre la sala oscura. */
+  --luz: color-mix(in srgb, var(--color-jugador) 78%, white);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  justify-items: center;
+}
+.juego-machaca-boton .machaca-cifra { font-size: 4.6cqw; line-height: 1.1; font-variant-numeric: tabular-nums; text-shadow: 0 .06em 0 #05081c; }
+
+/* Columna de bombillas: sube con cada toque */
+.juego-machaca-boton .machaca-columna {
+  position: relative;
+  width: 8cqw;
+  overflow: hidden;
+  border: .5cqw solid #0a0620;
+  border-bottom: 0;
+  border-radius: 1.4cqw 1.4cqw 0 0;
+  background: #0a0620;
+}
+.juego-machaca-boton .machaca-luz {
+  --lleno: 0;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--color-jugador), var(--luz));
+  clip-path: inset(calc((1 - var(--lleno)) * 100%) 0 0 0);
+  transition: clip-path 110ms linear;
+}
+.juego-machaca-boton .machaca-columna::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 1.3cqw, #0a0620 1.3cqw 1.65cqw);
+}
+
+/* Pulsador de seta, como el del mando */
+.juego-machaca-boton .machaca-boton {
+  position: relative;
+  width: 13cqw;
+  height: 5.4cqw;
+}
+.juego-machaca-boton .machaca-boton::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.6cqw;
+  border-radius: .7cqw .7cqw 0 0;
+  background: linear-gradient(180deg, #d9dff5, #8791bd);
+}
+.juego-machaca-boton .machaca-seta {
+  position: absolute;
+  inset: .3cqw 1.8cqw 1cqw;
+  border-radius: 50% 50% 0 0 / 85% 85% 0 0;
+  background: radial-gradient(ellipse at 34% 26%, #ffc0b8 0 9%, transparent 26%), #ff5a52;
+  box-shadow: inset 0 -.8cqw 0 #b52f2a;
+}
+.juego-machaca-boton .machaca-nombre {
+  width: 100%;
+  overflow: hidden;
+  padding: .35em .3em .4em;
+  border-top: .3em solid var(--color-jugador);
+  border-radius: 0 0 .5em .5em;
+  background: #150b33;
+  font-size: 2.2cqw;
+  font-weight: 700;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.juego-machaca-boton.machaca-demo .machaca-nombre { font-size: 3.6cqw; }

@@ -1,0 +1,18 @@
+[
+  {"texto": "¡Uy! No era esa cara. El duelo se lo lleva el rival.", "tono": "animo"},
+  {"texto": "{nombre} se ha lanzado a adivinar… y el personaje secreto era otro.", "tono": "animo"},
+  {"texto": "¡Casi, {nombre}! Esa cara se parecía, pero no era la buena.", "tono": "animo"},
+  {"texto": "No era. El personaje secreto respira tranquilo y el rival se lleva el duelo.", "tono": "chiste"},
+  {"texto": "¡Cara equivocada! Quien se la juega y falla, le regala el duelo al rival.", "tono": "animo"},
+  {"texto": "{nombre} ha sido valiente. Esta vez la lupa apuntaba a la cara de al lado.", "tono": "animo"},
+  {"texto": "¡Ay! Faltaba una pregunta más para estar seguro. Duelo para el rival.", "tono": "animo"},
+  {"texto": "Esa no era. El personaje secreto se estaba riendo debajo del sombrero.", "tono": "chiste"},
+  {"texto": "¡Fallo de detective! Pasa hasta en las mejores películas de misterio.", "tono": "animo"},
+  {"texto": "{nombre} señala una cara… y la cara dice: «¿Yo? Yo pasaba por aquí».", "tono": "chiste"},
+  {"texto": "No ha habido suerte, {nombre}. La próxima vez, una pista más antes de adivinar.", "tono": "animo"},
+  {"texto": "¡Se la ha jugado y no era! Aplauso por el valor y duelo para el rival.", "tono": "animo"},
+  {"texto": "Cara equivocada. El personaje de verdad sigue escondido y muy contento.", "tono": "chiste"},
+  {"texto": "¡Por poco! Adivinar con prisa tiene estas cosas. Gana el rival.", "tono": "animo"},
+  {"texto": "{nombre} ha probado suerte y la suerte estaba mirando para otro lado.", "tono": "chiste"},
+  {"texto": "No era esa. Truco para la próxima: adivinar solo cuando quede una cara en pie.", "tono": "animo"}
+]

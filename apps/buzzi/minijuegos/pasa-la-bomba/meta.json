@@ -1,0 +1,21 @@
+{
+  "id": "pasa-la-bomba",
+  "nombre": "Patata caliente",
+  "tipo": "reflejos",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "duracion_aprox": 35,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🥔",
+  "frase_mando": "Cuando sea tu turno, elige una casilla vecina para pasarla.",
+  "explicacion": [
+    "Cada persona juega dos turnos. Cuando tengas la patata, pásala a una casilla vecina.",
+    "Cada pase suma puntos; la casilla con estrella vale más.",
+    "No hay explosión: si no pasas, el turno va a la siguiente persona."
+  ],
+  "explicacion_corta": "Pásala a una casilla vecina; la estrella suma más.",
+  "consejo_nino": "Busca la estrella antes de que llegue tu turno.",
+  "demo": { "segundos": 6 }
+}

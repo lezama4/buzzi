@@ -1,0 +1,96 @@
+/* La escena deja espacio para los atriles y el presentador de la tele. */
+.app-bingo .bingo-escenario {
+  box-sizing: border-box;
+  height: 46vh;
+  display: flex;
+  flex-direction: column;
+  padding: .8vh 1vw;
+  color: #fff8ec;
+  border: 1px solid #ffc96566;
+  border-radius: 1.3rem;
+  background: radial-gradient(ellipse at 18% 10%, #573a62 0, transparent 40%), linear-gradient(130deg, #221833, #0d1327 75%);
+  box-shadow: inset 0 0 4rem #0005, 0 1rem 2rem #0006;
+}
+.app-bingo .bingo-cabecera, .app-bingo .bingo-tablero-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1.8vh;
+}
+.app-bingo .bingo-etiqueta, .app-bingo .bingo-bola-texto { letter-spacing: .12em; color: #ffdfaa; }
+.app-bingo .bingo-estado { color: #ffd988; border: 1px solid #ffc96588; border-radius: 2rem; padding: .15em .8em; }
+.app-bingo .bingo-principal {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: 23% minmax(0, 1fr);
+  gap: 1vw;
+  align-items: center;
+  margin: .55vh 0;
+}
+.app-bingo .bingo-bombo { display: grid; place-items: center; gap: 1vh; font-size: 2vh; }
+.app-bingo .bingo-bola-texto { letter-spacing: normal; line-height: 1.15; text-wrap: balance; }
+.app-bingo .bingo-bola {
+  display: grid;
+  place-items: center;
+  width: 18vh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #25172c;
+  font-size: 8vh;
+  background: radial-gradient(circle at 30% 22%, white, #ffe9ab 30%, #eaaa49 72%, #9f5927);
+  box-shadow: inset 0 -.3rem .8rem #8a4b3566, 0 0 2.5rem #ffca6980;
+}
+.app-bingo .bingo-tablero { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.app-bingo .bingo-tablero h3 { margin: 0; font-size: inherit; letter-spacing: .08em; }
+.app-bingo .bingo-contador { color: #efcf97; }
+.app-bingo .bingo-numeros {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-auto-rows: 1fr;
+  flex: 1;
+  min-height: 0;
+  gap: .2vh .25vw;
+  margin-top: .4vh;
+  font-size: 3.1vh;
+  line-height: 1;
+}
+.app-bingo .bingo-numeros:has(:nth-child(61)) { font-size: 2.1vh; }
+.app-bingo .bingo-numeros span { display: grid; place-items: center; border-radius: .4rem; color: #b8c5dd; background: #243049; }
+.app-bingo .bingo-numeros .salido { color: #2b1d25; background: linear-gradient(#ffe49e, #f8b94f); }
+.app-bingo .bingo-jugadores { display: flex; gap: 1vw; justify-content: center; }
+.app-bingo .bingo-jugador {
+  flex: 1;
+  min-width: 0;
+  max-width: 22rem;
+  border-top: .3rem solid var(--jugador);
+  border-radius: .7rem;
+  background: #10172b;
+  padding: .25vh .4vw;
+  line-height: 1.1;
+  font-size: 1.6vh;
+}
+.app-bingo .bingo-jugador h4 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-bingo .bingo-mini { display: grid; grid-template-columns: repeat(var(--columnas), 1fr); gap: 1px; }
+/* Números legibles desde el sofá: antes eran de unos 10 px. */
+.app-bingo .bingo-mini span { min-height: 2.3vh; font-size: 1.9vh; line-height: 1.2; background: #ffffff10; border-radius: 2px; }
+.app-bingo .bingo-mini .marcado { background: #ffc965; color: #302032; }
+.app-bingo .bingo-jugador small { color: #c8c0b9; }
+/* El globo del presentador se queda en la columna libre de la derecha:
+   así no tapa el tablero de números cuando alguien canta bingo. */
+.plato[data-fase="jugando"]:has(.app-bingo) .presentador .bocadillo { width: 14.5vw; font-size: 2.4vh; }
+.app-bingo.bingo-demo .bingo-demo-escena { display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem; border-radius: 1rem; background: #171d37; }
+.app-bingo.bingo-demo .bingo-bola { flex: 0 0 auto; width: 12vh; font-size: 5vh; }
+.app-bingo.bingo-demo .bingo-demo-contenido { min-width: 0; font-size: 2.2vh; }
+.app-bingo.bingo-demo p { margin: .3rem 0; }
+.app-bingo.bingo-demo .bingo-demo-carton { display: grid; grid-template-columns: repeat(3, 1fr); gap: .2rem; max-width: 13rem; }
+.app-bingo.bingo-demo .bingo-demo-carton span { text-align: center; background: #f7e8c5; color: #281c36; border-radius: .2rem; }
+.app-bingo.bingo-demo .bingo-demo-carton .marcado { background: #ffc965; }
+/* H16: nombre y «N marcados» de cada jugador se leían a 14-17 px. */
+.app-bingo:not(.bingo-demo) .bingo-jugador { font-size: clamp(.9rem, 2.2vh, 1.55rem); }
+/* H28: la rima de cada bola es la gracia del bingo y se leía a 21 px. Ahora se lee desde el sofá:
+   letra grande y clara, y la bola un poco más pequeña para hacerle sitio (hasta tres líneas). */
+.app-bingo:not(.bingo-demo) .bingo-principal { grid-template-columns: 28% minmax(0, 1fr); }
+.app-bingo:not(.bingo-demo) .bingo-bola-texto { min-height: 2.3em; display: grid; place-items: center; font-size: 3.3vh; font-weight: 700; color: #fff8ec; text-align: center; }
+.app-bingo:not(.bingo-demo) .bingo-bola { width: 14vh; font-size: 6.5vh; }

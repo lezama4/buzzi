@@ -1,0 +1,22 @@
+[
+  { "texto": "Dos mandos, la misma puntuación. Ni copiando los deberes sale así de exacto.", "tono": "chiste" },
+  { "texto": "¡Empate! La próxima jugada tiene mucho que decir.", "tono": "animo" },
+  { "texto": "La balanza está tan recta que os puede servir de regla.", "tono": "chiste" },
+  { "texto": "{nombre} y {rival} comparten puesto. Que siga el duelo.", "tono": "animo" },
+  { "texto": "El marcador se ha quedado en tablas. Que nadie saque el martillo.", "tono": "chiste" },
+  { "texto": "Busco una diferencia entre esas dos cifras. Si la encontráis, avisad.", "tono": "chiste" },
+  { "texto": "Empate a {puntos} puntos. Todo lo anterior nos ha traído a este momento.", "tono": "animo" },
+  { "texto": "Esto parece un espejo: miro un lado, miro el otro y veo los mismos puntos.", "tono": "chiste" },
+  { "texto": "Todavía no hay forma de separaros. Seguid como hasta ahora.", "tono": "animo" },
+  { "texto": "El puesto es compartido. Haced sitio, que con una silla sola no nos apañamos.", "tono": "chiste" },
+  { "texto": "La ventaja está por estrenar. A ver quién la inaugura.", "tono": "animo" },
+  { "texto": "Al marcador le han salido gemelos y los dos quieren sentarse delante.", "tono": "chiste" },
+  { "texto": "Nadie cede un punto; así da gusto ver la partida.", "tono": "animo" },
+  { "texto": "Voy a apuntar quién va por delante… Mejor dejo el lápiz donde estaba.", "tono": "chiste" },
+  { "texto": "¡Los dos caminos han llegado al mismo sitio! Ahora toca buscar otro.", "tono": "animo" },
+  { "texto": "No ajustéis la tele. Esos dos números sí que son iguales.", "tono": "chiste" },
+  { "texto": "Si queríais emoción, fijaos en el marcador. Empieza la parte buena.", "tono": "animo" },
+  { "texto": "El desempate está en manos de los mandos. Literalmente.", "tono": "chiste" },
+  { "texto": "Pocos partidos llegan tan igualados. Aprovechad el momento.", "tono": "animo" },
+  { "texto": "De momento la única ventaja que veo es la mía: tengo sitio en primera fila.", "tono": "chiste" }
+]

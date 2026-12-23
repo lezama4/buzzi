@@ -1,0 +1,21 @@
+{
+  "id": "cazador",
+  "nombre": "Cazador",
+  "tipo": "reflejos",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "duracion_aprox": 25,
+  "admite_cpu": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "✨",
+  "frase_mando": "Atrapa la luz: pulsa el color de la casilla que brilla.",
+  "explicacion": [
+    "Una luz aparece en una de las cuatro casillas de la tele.",
+    "Toca su color en el mando. Tienes un solo intento por luz.",
+    "Si aciertas, ganas más puntos cuanto antes la atrapes."
+  ],
+  "explicacion_corta": "Solo un intento por luz: toca su color lo antes posible.",
+  "consejo_nino": "Fíjate en el nombre del color, además del brillo.",
+  "demo": { "segundos": 6 }
+}

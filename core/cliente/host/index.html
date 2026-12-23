@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tele</title>
+  <link rel="stylesheet" href="/core/cliente/comun/estilo.css">
+  <link rel="stylesheet" href="/core/cliente/host/host.css">
+  <link rel="stylesheet" href="/apps/buzzi/host.css">
+  <link rel="stylesheet" href="/core/cliente/host/reacciones.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script type="module" src="/core/cliente/host/host.js"></script>
+</head>
+<body>
+  <div class="focos" aria-hidden="true"><i></i><i></i><i></i></div>
+  <main class="plato">
+    <header class="cabecera">
+      <div>
+        <span id="nombre-plataforma"></span>
+        <h1 id="nombre-juego"></h1>
+      </div>
+      <div class="ajustes">
+        <button id="silencio" type="button" aria-label="Silenciar sonido" aria-pressed="false">🔊</button>
+        <button id="musica" type="button" aria-label="Quitar la música" aria-pressed="true">🎵</button>
+        <button id="pantalla-completa" type="button" hidden>Pantalla completa</button>
+      </div>
+    </header>
+    <p id="conexion" role="status">Conectando…</p>
+
+    <section id="vista-sala" class="escena sala" aria-labelledby="titulo-sala" hidden>
+      <img id="qr-sala" class="qr-sala" width="300" height="300" alt="Código QR para abrir el mando">
+      <div>
+        <h2 id="titulo-sala">Únete a la partida</h2>
+        <p class="rotulo">Código de sala</p>
+        <strong id="codigo-sala" class="codigo-sala"></strong>
+        <p><a id="url-sala"></a></p>
+        <label id="campo-ip" hidden>Dirección de red <select id="ip-sala"></select></label>
+        <p class="ayuda-sala">¿Los móviles no entran? Activa el punto de acceso y conectadlos todos a ese mismo wifi.</p>
+        <button id="abrir-menu" class="boton-escena" type="button" disabled>Ir al menú</button>
+      </div>
+    </section>
+
+    <section id="vista-menu" class="escena menu-apps" aria-labelledby="titulo-menu" hidden>
+      <h2 id="titulo-menu">Elige un juego</h2>
+      <ul id="lista-apps" aria-label="Juegos"></ul>
+      <div class="acciones-escena" aria-label="Navegar por los juegos">
+        <button id="menu-anterior" class="boton-escena" type="button" aria-label="Juego anterior">←</button>
+        <button id="menu-elegir" class="boton-escena" type="button">Elegir</button>
+        <button id="menu-siguiente" class="boton-escena" type="button" aria-label="Juego siguiente">→</button>
+      </div>
+    </section>
+
+    <section id="vista-preparar" class="escena preparar" aria-labelledby="titulo-preparar" hidden>
+      <h2 id="titulo-preparar">Prepara la partida</h2>
+      <div class="preparacion">
+        <fieldset>
+          <legend>Quién juega</legend>
+          <div id="participantes"></div>
+          <label id="opcion-equipos" hidden><input type="checkbox" id="por-equipos"> Jugar por equipos</label>
+          <label id="opcion-bomba" hidden><input type="checkbox" id="usar-bomba"> 💣 La bomba (sorpresa final)</label>
+        </fieldset>
+        <fieldset id="opciones-carriles" hidden>
+          <legend>Huida por carriles</legend>
+          <label for="modo-carrera">Gana quien…</label>
+          <select id="modo-carrera">
+            <option value="meta">Llegue antes a la meta</option>
+            <option value="monedas">Reúna más monedas</option>
+          </select>
+        </fieldset>
+        <fieldset id="opciones-quien" hidden>
+          <legend>Caras del tablero</legend>
+          <label for="coleccion-quien">Colección</label>
+          <select id="coleccion-quien">
+            <option value="personajes">Personajes dibujados</option>
+            <option value="familia">Fotos de familia</option>
+          </select>
+          <p id="aviso-familia" role="status"></p>
+        </fieldset>
+        <fieldset id="opciones-bingo" hidden>
+          <legend>Formato de Bingo</legend>
+          <label for="bolas-bingo">Bolas por partida</label>
+          <select id="bolas-bingo">
+            <option value="30">30 · Rápido</option>
+            <option value="60">60 · Medio</option>
+            <option value="90">90 · Clásico</option>
+          </select>
+          <label for="partidas-bingo">Partidas</label>
+          <select id="partidas-bingo">
+            <option value="1">Una partida</option>
+            <option value="3">Tres, sumando los puntos</option>
+          </select>
+          <p>Si juegas a solas, tendrás un rival automático.</p>
+        </fieldset>
+        <fieldset id="opciones-parchis" hidden>
+          <legend>Reglas de Parchís</legend>
+        </fieldset>
+        <fieldset id="opciones-app">
+          <legend>Opciones</legend>
+          <label for="modo-app">Modo</label>
+          <select id="modo-app">
+            <option value="rapida">Partida rápida</option>
+            <option value="manual">Elegir minijuegos</option>
+          </select>
+          <fieldset id="seleccion-minijuegos" hidden>
+            <legend>Minijuegos</legend>
+            <div class="grupos-minijuegos">
+              <div id="pestanas-minijuegos" role="tablist" aria-label="Grupos de minijuegos"></div>
+              <span id="cuenta-minijuegos" role="status"></span>
+              <button id="grupo-entero" type="button"></button>
+            </div>
+            <div id="lista-minijuegos"></div>
+          </fieldset>
+          <p id="aviso-minijuegos" role="status"></p>
+        </fieldset>
+      </div>
+      <details id="gestionar-perfiles" hidden>
+        <summary>Gestionar perfiles</summary>
+        <div id="perfiles-ocupados" class="acciones-escena"></div>
+      </details>
+      <p id="error-preparacion" role="status"></p>
+      <div class="acciones-escena">
+        <button id="preparar-volver" class="boton-escena" type="button">Volver al menú</button>
+        <button id="preparar-empezar" class="boton-escena" type="button">Continuar</button>
+      </div>
+    </section>
+
+    <section id="vista-cortinilla" class="escena cortinilla" aria-labelledby="titulo-cortinilla" hidden>
+      <p id="numero-ronda" class="rotulo"></p>
+      <span id="icono-cortinilla" class="icono-cortinilla" aria-hidden="true"></span>
+      <h2 id="titulo-cortinilla"></h2>
+      <div id="ruleta-equipos" class="app-buzzi" hidden></div>
+    </section>
+
+    <section id="vista-explicacion" class="escena explicacion" aria-labelledby="titulo-explicacion" hidden>
+      <h2 id="titulo-explicacion"></h2>
+      <div id="bocadillo" class="bocadillo"></div>
+      <div id="demo-juego" class="demo-juego" aria-label="Demostración"></div>
+      <p id="entendidos" class="rotulo" role="status"></p>
+    </section>
+
+    <section id="vista-partida" class="escena partida" aria-labelledby="titulo-partida" hidden>
+      <h2 id="titulo-partida"></h2>
+      <div id="minijuego" class="minijuego"></div>
+    </section>
+
+    <section id="vista-marcador" class="escena marcador" aria-labelledby="titulo-marcador" hidden>
+      <h2 id="titulo-marcador">Marcador</h2>
+      <div id="marcador-equipos" class="app-buzzi" hidden></div>
+      <ol id="clasificacion"></ol>
+    </section>
+
+    <section id="vista-podio" class="escena podio" aria-labelledby="titulo-podio" hidden>
+      <h2 id="titulo-podio">Podio</h2>
+      <ol id="clasificacion-final"></ol>
+      <button id="podio-volver" class="boton-escena" type="button">Volver al menú</button>
+    </section>
+
+    <aside id="zona-atriles" class="atriles" aria-label="Jugadores" hidden>
+      <ul id="jugadores"></ul>
+    </aside>
+    <aside id="presentador" class="presentador">
+      <span class="micro" role="img" aria-label="Presentador: un micrófono con gafas"></span>
+      <p id="mensaje-presentador" class="bocadillo" role="status" hidden></p>
+    </aside>
+    <div id="celebracion" class="confeti" aria-hidden="true" hidden></div>
+    <footer>
+      <small id="ayuda-teclado">Pulsa la barra espaciadora para avanzar.</small>
+      <small id="aviso-audio" role="status">Pulsa cualquier tecla para activar el sonido</small>
+    </footer>
+  </main>
+</body>
+</html>

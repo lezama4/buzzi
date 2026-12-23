@@ -1,0 +1,22 @@
+[
+  { "texto": "{nombre}, esa jugada ha cogido el camino largo. Tanto, que se ha pasado de parada.", "tono": "burla" },
+  { "texto": "Lo anoto como experimento. Resultado: por ahí, no.", "tono": "chiste" },
+  { "texto": "Ese turno ya se ha ido. A por el siguiente, {nombre}.", "tono": "animo" },
+  { "texto": "¿Era un pase al punto o una carta sin sello, {nombre}? Porque no ha llegado.", "tono": "burla" },
+  { "texto": "Si esa jugada fuera un avión de papel, ahora mismo estaría debajo de la mesa.", "tono": "chiste" },
+  { "texto": "Esa decisión iba tan deprisa que la idea se ha quedado poniéndose el abrigo.", "tono": "burla" },
+  { "texto": "Tiene arreglo: en la siguiente, mira primero y decide después.", "tono": "animo" },
+  { "texto": "{nombre}, el marcador esperaba otra cosa. Yo también, pero él tiene mejor cara de sorpresa.", "tono": "burla" },
+  { "texto": "Qué giro de la historia: hasta el punto parece preguntarse qué acaba de pasar.", "tono": "chiste" },
+  { "texto": "{nombre}, el plan A se nos ha sentado en el banquillo. ¿Sacamos al B?", "tono": "burla" },
+  { "texto": "Ha sido un despiste de un segundo, {nombre}. Ya pasó: sigue jugando.", "tono": "animo" },
+  { "texto": "Pido permiso para guardar la jugada en la carpeta de ideas que sonaban bien.", "tono": "chiste" },
+  { "texto": "Esa jugada hizo un amago tan bueno que engañó hasta a quien la había planeado.", "tono": "burla" },
+  { "texto": "Le doy un diez al giro inesperado. Al resto, que le ponga nota el marcador.", "tono": "chiste" },
+  { "texto": "Ahora ya sabes lo que no toca hacer. Es una pista estupenda para la próxima.", "tono": "animo" },
+  { "texto": "Ese plan sonaba estupendo en el ensayo. En directo se nos ha olvidado el final.", "tono": "burla" },
+  { "texto": "La repetición de la jugada ha pedido salir en las tomas falsas.", "tono": "chiste" },
+  { "texto": "Ese punto iba bien encaminado hasta que vio un cartel de «desvío».", "tono": "burla" },
+  { "texto": "No dejéis que un detalle os fastidie la ronda entera. ¡Todavía estáis jugando!", "tono": "animo" },
+  { "texto": "Silencio de plató para rebobinar… Vale, no tengo botón de rebobinar. ¡Seguimos!", "tono": "chiste" }
+]

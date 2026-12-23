@@ -1,0 +1,193 @@
+.app-quien-es-quien .quien-plato {
+  display: grid;
+  gap: clamp(.3rem, 1vh, .85rem);
+  padding: clamp(.65rem, 1.7vh, 1.35rem) clamp(.8rem, 2vw, 2.2rem);
+  border-radius: 1.1rem;
+  border: 1px solid #a7e6db77;
+  color: #f1fffb;
+  background: radial-gradient(ellipse at 60% 100%, #254e67, transparent 62%),
+    radial-gradient(ellipse at 12% 20%, #245859, transparent 61%), #101c36;
+  box-shadow: inset 0 0 2.5rem #091b2b, 0 1rem 2rem #05102388;
+}
+
+.app-quien-es-quien .quien-cabeza {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: clamp(.55rem, 1.8vw, 1.8rem);
+  padding-bottom: .3rem;
+  border-bottom: 1px solid #c0f8e93d;
+}
+
+.partida:has(.app-quien-es-quien) #titulo-partida { display: none; }
+.app-quien-es-quien .quien-marca {
+  color: #adffe3;
+  font-size: clamp(1.3rem, 3.7vh, 2.65rem);
+  line-height: 1;
+}
+
+.app-quien-es-quien :is(.quien-turno, .quien-reloj, .quien-detalle, .quien-publica-ultima) {
+  font-size: clamp(.9rem, 2.15vh, 1.65rem);
+}
+.app-quien-es-quien .quien-reloj {
+  min-width: 3.7ch;
+  text-align: center;
+  padding: .1em .4em;
+  color: #17283b;
+  background: #ffdb8d;
+  border-radius: .35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-quien-es-quien .quien-anuncio { font-size: clamp(1.75rem, 5vh, 3.65rem); }
+.app-quien-es-quien :is(.quien-detalle, .quien-publica-ultima) { margin: 0; }
+.app-quien-es-quien .quien-publica-ultima { color: #ffe5a0; }
+.app-quien-es-quien .quien-publica-ultima:empty { display: none; }
+
+.app-quien-es-quien .quien-mesas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.55rem, 1.5vw, 1.4rem);
+}
+
+.app-quien-es-quien .quien-bando {
+  min-width: 0;
+  padding: .45em;
+  color: #edfdfa;
+  background: #152b46;
+  border: 1px solid #7ba8b388;
+  border-radius: .8rem;
+}
+.app-quien-es-quien .quien-bando[data-activo="true"] {
+  border-color: #91f3d9;
+  background: #214750;
+}
+.app-quien-es-quien .quien-bando[data-ganador="true"] {
+  border-color: #ffda7c;
+  box-shadow: inset 0 0 1.4rem #ffde8650;
+}
+
+.app-quien-es-quien :is(.quien-bando-nombre, .quien-personas) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.app-quien-es-quien .quien-bando-nombre { font-size: clamp(1.05rem, 3vh, 2.2rem); }
+.app-quien-es-quien :is(.quien-personas, .quien-contador) { font-size: clamp(.78rem, 1.7vh, 1.2rem); }
+.app-quien-es-quien .quien-personas:empty { display: none; }
+
+.app-quien-es-quien .quien-siluetas {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(.15rem, .45vw, .5rem);
+  margin-top: .35em;
+}
+
+.app-quien-es-quien .quien-silueta {
+  display: block;
+  height: clamp(1.25rem, 3.5vh, 2.5rem);
+  border: 1px solid #80c4bb66;
+  border-radius: .25em;
+  background: #0a1627;
+}
+.app-quien-es-quien .quien-silueta[data-levantada="true"] {
+  background: radial-gradient(circle at 50% 33%, #b4e8d9 0 16%, transparent 18%),
+    radial-gradient(ellipse at 50% 89%, #b4e8d9 0 28%, transparent 30%), #26605e;
+}
+
+.app-quien-es-quien.quien-demo .quien-plato { padding: .35rem .5rem; gap: .22rem; }
+.app-quien-es-quien.quien-demo :is(.quien-anuncio, .quien-marca) { font-size: clamp(.95rem, 2.3vh, 1.55rem); }
+.app-quien-es-quien.quien-demo :is(.quien-turno, .quien-reloj, .quien-detalle, .quien-publica-ultima,
+  .quien-bando-nombre, .quien-personas, .quien-contador) { font-size: clamp(.75rem, 1.5vh, 1rem); }
+.app-quien-es-quien.quien-demo .quien-bando { padding: .24rem .4rem; }
+.app-quien-es-quien.quien-demo .quien-silueta { height: clamp(.55rem, 1.6vh, 1.2rem); }
+
+/* ── H16: el tablero de la tele era una franja; las siluetas y los contadores crecen para verse desde el sofá ── */
+.app-quien-es-quien:not(.quien-demo) .quien-silueta { height: clamp(1.6rem, 6.2vh, 4.4rem); }
+.app-quien-es-quien:not(.quien-demo) :is(.quien-personas, .quien-contador) { font-size: clamp(.95rem, 2.4vh, 1.7rem); }
+.app-quien-es-quien:not(.quien-demo) :is(.quien-turno, .quien-reloj, .quien-detalle, .quien-publica-ultima) { font-size: clamp(1rem, 2.6vh, 1.9rem); }
+/* La demostración de la explicación se leía con letra de 16 px: se amplía entera para verla desde el sofá. */
+.app-quien-es-quien.quien-demo { zoom: 1.25; }
+/* Con fotos de familia puede haber menos de 24 caras: las siluetas que sobran no ocupan sitio. */
+.app-quien-es-quien .quien-silueta[hidden] { display: none; }
+
+/* ── H23: torneo rápido por parejas (3 a 5 jugadores) ── */
+/* En el duelo de 2 el panel no pinta caja: sus piezas siguen siendo filas del plato, como antes. */
+.app-quien-es-quien .quien-duelo { display: contents; }
+.app-quien-es-quien .quien-marcha:empty { display: none; }
+.app-quien-es-quien .quien-reloj[hidden] { display: none; }
+
+.app-quien-es-quien .quien-cuadro {
+  display: flex;
+  gap: clamp(.6rem, 1.6vw, 1.8rem);
+}
+.app-quien-es-quien .quien-ronda {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: .35em .7em;
+  border: 1px solid #7ba8b388;
+  border-radius: .7rem;
+  background: #152b46;
+}
+.app-quien-es-quien :is(.quien-ronda-nombre, .quien-cruce, .quien-pase, .quien-apuestas, .quien-marcha) { margin: 0; }
+.app-quien-es-quien .quien-ronda-nombre {
+  color: #adffe3;
+  font-size: clamp(.9rem, 2.2vh, 1.6rem);
+}
+.app-quien-es-quien :is(.quien-cruce, .quien-pase, .quien-apuestas) { font-size: clamp(1rem, 2.9vh, 2.1rem); }
+.app-quien-es-quien .quien-cruce-nombre {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.app-quien-es-quien .quien-cruce-nombre[data-ganador="true"] { color: #ffda7c; }
+.app-quien-es-quien .quien-cruce-nombre[data-ganador="true"]::after { content: "\00a0✓"; }
+.app-quien-es-quien .quien-cruce-nombre[data-eliminado="true"] {
+  color: #9fb3c2;
+  font-weight: 400;
+  text-decoration: line-through;
+}
+.app-quien-es-quien :is(.quien-pase, .quien-apuestas) { color: #ffe5a0; }
+.app-quien-es-quien .quien-apuestas:empty { display: none; }
+
+/* Mientras se presenta el cuadro no hay duelos: la ronda que empieza se lee en grande desde el sofá
+   y las ya jugadas se quedan al lado, en pequeño. */
+.app-quien-es-quien .quien-torneo[data-etapa="cuadro"] .quien-ronda:last-child {
+  flex-grow: 2.4;
+  padding: .8em 1.1em;
+}
+.app-quien-es-quien .quien-torneo[data-etapa="cuadro"] .quien-ronda:last-child :is(.quien-cruce, .quien-pase) { font-size: clamp(1.3rem, 4.6vh, 3.3rem); }
+.app-quien-es-quien .quien-torneo[data-etapa="cuadro"] .quien-ronda:last-child .quien-ronda-nombre { font-size: clamp(1.1rem, 3.2vh, 2.3rem); }
+
+.app-quien-es-quien .quien-duelos {
+  display: grid;
+  gap: clamp(.55rem, 1.5vw, 1.4rem);
+}
+.app-quien-es-quien .quien-duelos:empty { display: none; }
+/* Dos semifinales a la vez: pantalla partida, un duelo a cada lado. */
+.app-quien-es-quien .quien-duelos[data-cantidad="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app-quien-es-quien .quien-torneo .quien-duelo {
+  display: grid;
+  gap: clamp(.25rem, .8vh, .7rem);
+  min-width: 0;
+  padding: .55em .7em;
+  border: 1px solid #a7e6db55;
+  border-radius: .9rem;
+  background: #0f2138;
+}
+.app-quien-es-quien .quien-torneo .quien-marcha {
+  color: #ffdb8d;
+  font-size: clamp(.95rem, 2.4vh, 1.7rem);
+  font-variant-numeric: tabular-nums;
+}
+.app-quien-es-quien .quien-torneo .quien-duelo .quien-anuncio { font-size: clamp(1.4rem, 4vh, 2.9rem); }
+/* Con el cuadro encima, las siluetas del torneo son algo más bajas: todo cabe sin barra de scroll. */
+.app-quien-es-quien.app-quien-es-quien .quien-torneo .quien-silueta { height: clamp(1.4rem, 4.4vh, 3.2rem); }
+
+/* ── Torneo: lo que hay que leer, muy grande (decisión de Koldo) ──
+   Con los duelos en marcha mandan los duelos: el cuadro se queda en una línea y sobra la cabecera. */
+.app-quien-es-quien .quien-torneo:not([data-etapa="cuadro"]) :is(.quien-cabeza, .quien-ronda-nombre) { display: none; }
+.app-quien-es-quien .quien-torneo:not([data-etapa="cuadro"]) .quien-ronda { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.6em; }
+.app-quien-es-quien .quien-torneo .quien-duelo .quien-anuncio { font-size: clamp(1.7rem, 5.2vh, 3.9rem); }
+.app-quien-es-quien .quien-torneo :is(.quien-detalle, .quien-publica-ultima) { font-size: clamp(1.15rem, 3.2vh, 2.4rem); line-height: 1.12; }
+.app-quien-es-quien .quien-torneo .quien-marcha { font-size: clamp(1.1rem, 2.9vh, 2.1rem); }
+.app-quien-es-quien .quien-torneo .quien-contador { font-size: clamp(1.1rem, 2.9vh, 2.1rem); }
+.app-quien-es-quien .quien-torneo .quien-bando-nombre { font-size: clamp(1.2rem, 3.4vh, 2.5rem); }

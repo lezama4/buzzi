@@ -1,0 +1,229 @@
+.app-obstaculos .obstaculos-escena { box-sizing: border-box; height: 45vh; display: flex; flex-direction: column; padding: 1vh 1vw; overflow: hidden; color: #fff; border: 1px solid #ffc96566; border-radius: 1rem; background: radial-gradient(circle at 50% 0, #523960, #101a33 75%); }
+.app-obstaculos .obstaculos-cabecera { display: flex; justify-content: space-between; gap: .5rem; color: #ffe083; font-size: clamp(.85rem, 2vh, 1.5rem); }
+.app-obstaculos .obstaculos-prototipo { color: #c9d6ec; font-size: .75em; }
+.app-obstaculos .obstaculos-pista { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, 1fr); margin: .8vh 0; border: .35vh solid #d5dfeb; border-radius: .6rem; overflow: hidden; }
+.app-obstaculos .obstaculos-via { position: relative; min-height: 0; border-bottom: .2vh dashed #ffffff88; background: linear-gradient(90deg, #655a84, #a27b96); }
+.app-obstaculos .obstaculos-via:last-child { border-bottom: 0; }
+.app-obstaculos .obstaculos-objeto, .app-obstaculos .obstaculos-corredor { position: absolute; transform: translate(-50%, -50%); }
+.app-obstaculos .obstaculos-objeto { top: 50%; font-size: clamp(1.2rem, 3.5vh, 2.7rem); }
+.app-obstaculos .obstaculos-pieza { padding: .25rem .4rem; border: 2px solid #fff; border-radius: .4rem; background: #192844; color: #fff; font-size: clamp(.65rem, 1.4vh, 1rem); font-weight: 800; white-space: nowrap; }
+.app-obstaculos .obstaculos-corredor { z-index: 1; display: grid; place-items: center; width: clamp(1.7rem, 3.5vh, 2.8rem); aspect-ratio: 1; border: .25vh solid var(--color-corredor); border-radius: 50%; background: #12223e; font-size: clamp(1rem, 2.3vh, 1.8rem); }
+.app-obstaculos .obstaculos-corredor.obstaculos-interpolado { transition: left .1s linear; }
+.app-obstaculos .obstaculos-corredor.obstaculos-agrupado { box-sizing: border-box; width: auto; height: calc(100% / var(--cantidad-corredores)); max-height: 3.5vh; color: #fff; font-size: clamp(.65rem, calc(7vh / var(--cantidad-corredores)), 1.2rem); font-weight: 900; }
+.app-obstaculos .obstaculos-alerta { box-shadow: 0 0 0 .4rem var(--color-corredor), 0 0 1.5rem #fff5ab; }
+.app-obstaculos .obstaculos-saltando { outline: .2rem solid #fff9b0; }
+.app-obstaculos .obstaculos-mensaje { margin: .2vh 0; text-align: center; font-size: clamp(.8rem, 1.6vh, 1.2rem); }
+.app-obstaculos .obstaculos-jugadores { display: flex; gap: .5vw; }
+.app-obstaculos .obstaculos-jugador { min-width: 0; flex: 1; display: flex; flex-direction: column; padding: .3vh .4vw; border-top: .3vh solid var(--color-corredor); border-radius: .3rem; background: #ffffff10; font-size: clamp(.7rem, 1.5vh, 1.1rem); overflow-wrap: anywhere; }
+.app-obstaculos.obstaculos-demo .obstaculos-escena { height: 23vh; padding: .4rem; }
+.app-obstaculos.obstaculos-demo .obstaculos-cabecera, .app-obstaculos.obstaculos-demo .obstaculos-jugador { font-size: .8rem; }
+.app-obstaculos.obstaculos-demo .obstaculos-objeto { font-size: 1rem; }
+.app-obstaculos.obstaculos-demo .obstaculos-corredor { width: 1.5rem; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .app-obstaculos .obstaculos-corredor.obstaculos-interpolado { transition: none; } }
+.app-obstaculos .obstaculos-via::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: .7rem; background: repeating-linear-gradient(#fff 0 .45rem, #172139 .45rem .9rem); }
+.app-obstaculos .obstaculos-pista[data-tipo="supervivencia"] .obstaculos-via { background: repeating-linear-gradient(90deg, #27435c 0 3rem, #354f69 3rem 6rem); }
+.app-obstaculos .obstaculos-plataforma { position: absolute; top: 50%; display: grid; place-items: center; width: clamp(2rem, 3.8vh, 3rem); height: clamp(2rem, 3.8vh, 3rem); transform: translate(-50%, -50%); border: .2rem solid #d4e5f5; border-radius: .35rem; background: #597e99; color: #fff; font-size: clamp(1.1rem, 2.4vh, 1.8rem); font-weight: 900; }
+.app-obstaculos .obstaculos-plataforma[data-estado="aviso"] { border-color: #fff0a5; background: #b77722; box-shadow: 0 0 .8rem #ffd25c; }
+.app-obstaculos .obstaculos-plataforma[data-estado="caida"] { border-style: dashed; background: #863a4c; color: #fff0b0; transform: translate(-50%, -30%) rotate(9deg); }
+.app-obstaculos .obstaculos-frenado { outline: .3rem solid #ff8c90; box-shadow: 0 0 1.3rem #ff5b73; }
+
+/* El aviso tiene columna propia: no comparte espacio con pista ni marcador. */
+.obstaculos-3d-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(15rem, 26%, 24rem); gap: 1rem; align-items: stretch; }
+.obstaculos-3d-layout .v3d-escena { min-width: 0; }
+.obstaculos-3d-aviso { box-sizing: border-box; display: flex; align-items: center; justify-content: center; margin: 0; padding: 1rem; border: 2px solid #fff; border-radius: 1rem; background: #101a33; color: #fff; font: 900 clamp(1.25rem, 3vh, 2rem)/1.2 system-ui, sans-serif; text-align: center; overflow-wrap: anywhere; }
+@media (max-width: 720px) { .obstaculos-3d-layout { grid-template-columns: 1fr; } }
+
+.obstaculos-multivista { position: absolute; inset: 4.4vh .4vw .4vh; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .3rem; pointer-events: none; }
+.obstaculos-multivista[data-cantidad="1"] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.obstaculos-multivista[data-cantidad="2"] { grid-template-rows: 1fr; }
+.obstaculos-multivista[data-cantidad="3"] .obstaculos-multicelda:last-child { grid-column: 1 / -1; }
+.obstaculos-multivista[data-cantidad="5"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.obstaculos-multicelda { min-width: 0; min-height: 0; position: relative; border: 2px solid var(--color); border-radius: .5rem; overflow: hidden; }
+.obstaculos-multicelda strong, .obstaculos-multicelda span { position: absolute; left: .3rem; padding: .1rem .35rem; background: #101a33df; color: white; font: 800 clamp(.8rem, 1.8vh, 1.25rem)/1.1 system-ui; }
+.obstaculos-multicelda strong { top: .3rem; }
+.obstaculos-multicelda span { bottom: .3rem; }
+
+/* Con cinco, tres columnas y dos filas: el sexto hueco es para la tabla y los avisos. */
+.obstaculos-3d-layout[data-cantidad="5"] { grid-template-columns: minmax(0, 1fr); }
+.obstaculos-3d-layout[data-cantidad="5"] .v3d-escena { height: 60vh; }
+.obstaculos-3d-layout .obstaculos-3d-panel {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: .6vh;
+  background: #101a33;
+  border: 2px solid #718cc1;
+  border-radius: .6rem;
+}
+.obstaculos-multivista[data-cantidad="5"] > .obstaculos-3d-panel { grid-area: 2 / 3; }
+.obstaculos-3d-panel .obstaculos-clasificacion {
+  padding: 0 .45em;
+  margin: 0;
+  list-style: none;
+  color: #eef6ff;
+  font: 800 2.85vh/1.15 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.obstaculos-clasificacion li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.obstaculos-clasificacion [data-lider="true"],
+.obstaculos-multicelda[data-lider="true"] strong { color: #ffde75; }
+.obstaculos-3d-panel .obstaculos-3d-aviso {
+  padding: .3vh .4vw; border: 0; border-top: 1px solid #718cc1; border-radius: 0;
+  font-size: 2.78vh; line-height: 1.12; color: #a4efff;
+}
+.obstaculos-3d-layout .obstaculos-multicelda strong,
+.obstaculos-3d-layout .obstaculos-multicelda > span { font-size: 2.78vh; }
+
+/* La imagen ocupa toda la vista; la señal solo aparece sobre ella cuando hace falta. */
+.obstaculos-multivista[data-cantidad="5"] .obstaculos-multicelda { --franja-salto: clamp(1.8rem, 3.8vh, 2.6rem); }
+.obstaculos-multivista[data-cantidad="5"] .obstaculos-ventana { position: absolute; inset: 0; pointer-events: none; }
+.obstaculos-multivista[data-cantidad="5"] .obstaculos-senal-propia:not([hidden]) {
+  position: absolute; z-index: 3; left: 0; top: 50%; bottom: auto; width: var(--franja-salto); padding: 0;
+  transform: translateY(-50%); background: #101a33; color: #fff; text-align: center;
+  font: 900 clamp(1.25rem, 3vh, 2rem)/1 system-ui, sans-serif; pointer-events: none;
+}
+
+.obstaculos-multivista[data-cantidad="5"] .obstaculos-senal-propia:not([hidden]) {
+  font-size: clamp(1.45rem, 3.5vh, 2.3rem);
+}
+
+/* Rótulos del juego a escala de tele; la demo conserva su composición compacta. */
+.app-obstaculos:not(.obstaculos-demo) .v3d-calidad,
+.app-obstaculos:not(.obstaculos-demo) .v3d-cabecera,
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-cabecera,
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-pieza,
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-mensaje,
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-jugador { font-size: 2.78vh; }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-prototipo { font-size: 1em; }
+
+/* La cabecera no debe perder contraste sobre el cielo claro. */
+.app-obstaculos .v3d-cabecera {
+  box-sizing: border-box;
+  padding-top: .55vh;
+  padding-bottom: .55vh;
+  line-height: 1.05;
+  background: #101a33;
+  color: #fff;
+}
+
+/* Respaldo 2D: pista de concurso sobre el agua, con espacio para cinco figuras. */
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-escena {
+  height: 60vh;
+  padding: .8vh 1vw;
+  border: .3vh solid #315d7a;
+  background: linear-gradient(#a7e4f0 0 15%, #3987a4 15% 34%, #162b47 34%);
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-cabecera {
+  padding: .35vh .7vw; border-radius: .4rem; background: #101a33; color: #fff;
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-pista {
+  margin: .7vh 0; border: .45vh solid #f4c274; background: #205a79;
+  box-shadow: inset 0 0 0 .4vh #254a67;
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-via {
+  margin-inline: 2.1rem;
+  border-bottom: .28vh dashed #fff8;
+  background: repeating-linear-gradient(90deg, #665486 0 9%, #806b9b 9% 18%);
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-via::after {
+  width: .9rem; background: repeating-conic-gradient(#fff 0 25%, #172139 0 50%) 0 / .9rem .9rem;
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-objeto {
+  z-index: 0; min-width: 2.3rem; padding: .15rem .3rem; border: .18rem solid #fff4d0;
+  border-radius: .35rem; background: #27354f; color: #fff; text-align: center;
+  box-shadow: 0 .22rem 0 #152237;
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-objeto[data-tipo="martillo"] { background: #c84e4d; }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-objeto[data-tipo="puerta"] { background: #744bb6; }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-objeto[data-tipo="rodillo"] { background: #b65b38; }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-corredor {
+  width: 4.1vh; box-sizing: border-box; border: .22vh solid #16233c; border-radius: 40%;
+  background: var(--color-corredor, #fff); color: #101a33; font-weight: 900;
+  box-shadow: inset 0 -.5vh #1a284a55, 0 .25vh .2vh #1119;
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-corredor::before {
+  content: ''; position: absolute; z-index: -1; left: 18%; right: 18%; top: -25%; height: 38%;
+  border: .18vh solid #16233c; border-radius: 48%; background: var(--color-corredor, #fff);
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-corredor::after {
+  content: ''; position: absolute; left: 12%; right: 12%; bottom: -16%; height: 20%;
+  background: linear-gradient(90deg, #172139 0 35%, transparent 35% 65%, #172139 65%);
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-corredor[data-plaza="1"]::before { border-radius: 50% 50% 20% 20%; }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-corredor[data-plaza="2"]::before { border-radius: 15%; }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-corredor[data-plaza="3"]::before { transform: rotate(45deg) scale(.8); }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-corredor[data-plaza="4"]::before { border-radius: 20% 20% 45% 45%; }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-corredor.obstaculos-agrupado {
+  width: auto; font-size: 2.8vh; line-height: 1;
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-jugadores { gap: .4vw; }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-jugador { border-top-width: .4vh; background: #101a33e8; line-height: 1.05; }
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-objeto[data-tipo="martillo"] {
+  width: 3.4rem; height: 2.5rem; font-size: 0; background: transparent; border: 0; box-shadow: none;
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-objeto[data-tipo="martillo"]::before {
+  content: ''; position: absolute; left: 44%; top: -20%; width: 13%; height: 85%; border-radius: .2rem; background: #e7d0a6;
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-objeto[data-tipo="martillo"]::after {
+  content: ''; position: absolute; left: 7%; right: 7%; top: 42%; height: 45%; border: .18rem solid #fff4d0;
+  border-radius: .45rem; background: repeating-linear-gradient(90deg, #f1715f 0 32%, #ffe8c8 32% 40%, #f1715f 40% 60%);
+  box-shadow: 0 .2rem 0 #593646;
+}
+.app-obstaculos:not(.obstaculos-demo) .obstaculos-objeto[data-tipo="rodillo"] {
+  min-width: 3.3rem; border-radius: 45%; background: repeating-linear-gradient(90deg, #e8734a 0 30%, #fff 30% 40%, #e8734a 40% 60%);
+}
+
+/* La explicación usa una sola escena y la misma pista de concurso que el respaldo. */
+.app-obstaculos.obstaculos-demo .obstaculos-escena {
+  height: 23vh; padding: .5vh .6vw; border: .3vh solid #315d7a;
+  background: linear-gradient(#a7e4f0 0 15%, #3987a4 15% 34%, #162b47 34%);
+}
+.app-obstaculos.obstaculos-demo .obstaculos-cabecera {
+  padding: .3vh .6vw; border-radius: .4rem; background: #101a33; color: #fff;
+  font-size: clamp(2.5rem, 4vh, 3rem); line-height: 1;
+}
+.app-obstaculos.obstaculos-demo .obstaculos-pista {
+  flex: 1; margin: .5vh 0 0; border: .4vh solid #f4c274; background: #205a79;
+}
+.app-obstaculos.obstaculos-demo .obstaculos-via {
+  margin-inline: 1.8rem; border-bottom: .25vh dashed #fff8;
+  background: repeating-linear-gradient(90deg, #665486 0 9%, #806b9b 9% 18%);
+}
+.app-obstaculos.obstaculos-demo .obstaculos-corredor {
+  width: 4.7vh; border: .22vh solid #16233c; border-radius: 40%;
+  background: var(--color-corredor, #fff); color: #101a33; font-size: 2.8vh;
+  box-shadow: inset 0 -.5vh #1a284a55, 0 .25vh .2vh #1119;
+}
+.app-obstaculos.obstaculos-demo .obstaculos-objeto {
+  min-width: 3vh; padding: .1vh .35vh; border: .2vh solid #fff4d0; border-radius: .4rem;
+  background: #c84e4d; color: #fff; font-size: 3.2vh; line-height: 1; text-align: center;
+}
+.app-obstaculos.obstaculos-demo .obstaculos-objeto[data-tipo="puerta"] { background: #744bb6; }
+.app-obstaculos.obstaculos-demo .obstaculos-objeto[data-tipo="rodillo"] {
+  background: repeating-linear-gradient(90deg, #e8734a 0 30%, #fff 30% 40%, #e8734a 40% 60%);
+}
+.app-obstaculos .obstaculos-prototipo[hidden],
+.app-obstaculos.obstaculos-demo .obstaculos-mensaje[hidden],
+.app-obstaculos.obstaculos-demo .obstaculos-jugadores[hidden] { display: none; }
+.app-obstaculos.obstaculos-demo .obstaculos-corredor::before {
+  content: ''; position: absolute; z-index: -1; left: 18%; right: 18%; top: -25%; height: 38%;
+  border: .18vh solid #16233c; border-radius: 48%; background: var(--color-corredor, #fff);
+}
+.app-obstaculos.obstaculos-demo .obstaculos-corredor::after {
+  content: ''; position: absolute; left: 12%; right: 12%; bottom: -16%; height: 20%;
+  background: linear-gradient(90deg, #172139 0 35%, transparent 35% 65%, #172139 65%);
+}
+.app-obstaculos.obstaculos-demo .obstaculos-corredor[data-plaza="1"]::before { border-radius: 50% 50% 20% 20%; }
+.app-obstaculos.obstaculos-demo .obstaculos-objeto[data-tipo="martillo"] {
+  width: 3.4rem; height: 2.5rem; font-size: 0; background: transparent; border: 0; box-shadow: none;
+}
+.app-obstaculos.obstaculos-demo .obstaculos-objeto[data-tipo="martillo"]::before {
+  content: ''; position: absolute; left: 44%; top: -20%; width: 13%; height: 85%; border-radius: .2rem; background: #e7d0a6;
+}
+.app-obstaculos.obstaculos-demo .obstaculos-objeto[data-tipo="martillo"]::after {
+  content: ''; position: absolute; left: 7%; right: 7%; top: 42%; height: 45%; border: .18rem solid #fff4d0;
+  border-radius: .45rem; background: repeating-linear-gradient(90deg, #f1715f 0 32%, #ffe8c8 32% 40%, #f1715f 40% 60%);
+}

@@ -1,0 +1,102 @@
+.juego-tararea .tararea-plato {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(.5rem, 1.4vh, 1.2rem);
+  min-height: 43vh;
+  padding: clamp(.75rem, 1.6vh, 1.4rem) clamp(.9rem, 2vw, 2.4rem);
+  color: var(--tinta);
+  border: 2px solid #ff7ab266;
+  border-radius: 1.1rem;
+  background: radial-gradient(ellipse at 15% 20%, #7a2a6e80, transparent 45%), linear-gradient(160deg, #2b1856, #121339 70%);
+  box-shadow: inset 0 0 3rem #0008, 0 1rem 2rem #0004;
+}
+
+.juego-tararea .tararea-cabecera {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: clamp(.55rem, 2vw, 2rem);
+  padding-bottom: .35rem;
+  border-bottom: 1px solid #ff7ab255;
+  font-size: clamp(.8rem, 1.8vh, 1.35rem);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.juego-tararea .tararea-logo { color: #ff9ad0; font-size: clamp(1.3rem, 3.6vh, 2.7rem); line-height: 1; letter-spacing: 0; text-transform: none; }
+
+.juego-tararea .tararea-reloj {
+  min-width: 3.6ch;
+  padding: .18em .5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #2b1030;
+  background: #ff9ad0;
+  border-radius: .4rem;
+}
+
+.juego-tararea .tararea-cuerpo { display: grid; grid-template-rows: 1fr auto; gap: .8rem; min-height: 0; }
+
+.juego-tararea .tararea-centro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: .5rem;
+  min-height: 0;
+  text-align: center;
+}
+
+.juego-tararea .tararea-micro { font-size: clamp(4rem, 17vh, 9rem); line-height: 1; filter: drop-shadow(0 .3rem .5rem #0008); }
+.juego-tararea .tararea-titulo { margin: 0; font-size: clamp(1.6rem, 5vh, 3.6rem); }
+.juego-tararea .tararea-pista { margin: 0; color: var(--suave); font-size: clamp(1.1rem, 2.8vh, 2rem); }
+
+/* Con las cuatro opciones, a la izquierda queda el sonido y a la derecha la lista de canciones. */
+.juego-tararea [data-fase="adivinar"] .tararea-centro,
+.juego-tararea [data-fase="revelar"] .tararea-centro { grid-template-columns: minmax(8rem, 28%) minmax(0, 1fr); align-items: center; gap: clamp(.8rem, 2vw, 2rem); text-align: left; }
+
+.juego-tararea .tararea-sonido { display: grid; justify-items: center; gap: .4rem; text-align: center; }
+.juego-tararea .tararea-nota { font-size: clamp(3rem, 12vh, 6.5rem); line-height: 1; }
+.juego-tararea .tararea-quien { margin: 0; font-size: clamp(.95rem, 2.3vh, 1.6rem); color: var(--suave); }
+
+.juego-tararea .tararea-ondas { display: flex; align-items: flex-end; gap: .25rem; height: 3rem; }
+.juego-tararea .tararea-onda { width: .5rem; height: 100%; border-radius: .25rem; background: #ff9ad0; transform-origin: bottom; animation: tararea-onda 900ms ease-in-out infinite alternate; }
+.juego-tararea .tararea-onda:nth-child(2n) { animation-delay: -300ms; }
+.juego-tararea .tararea-onda:nth-child(3n) { animation-delay: -600ms; }
+.juego-tararea [data-fase="revelar"] .tararea-onda { animation: none; transform: scaleY(.3); }
+@keyframes tararea-onda { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+
+.juego-tararea .tararea-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.juego-tararea .tararea-opcion {
+  display: grid;
+  align-items: center;
+  min-height: clamp(3.4rem, 11vh, 6.5rem);
+  padding: .4em .8em;
+  color: #0b1030;
+  font-size: clamp(1.1rem, 3vh, 2.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  border-bottom: .35rem solid #0004;
+  border-radius: 1rem;
+}
+/* Texto oscuro en las cuatro, como en el mando: el blanco sobre azul y verde se quedaba en 3,7:1 y 3,3:1. */
+.juego-tararea .tararea-azul { background: var(--azul); }
+.juego-tararea .tararea-naranja { background: var(--naranja); }
+.juego-tararea .tararea-verde { background: var(--verde); }
+.juego-tararea .tararea-amarillo { background: var(--amarillo); }
+.juego-tararea .tararea-apagada { opacity: .35; }
+.juego-tararea .tararea-correcta { outline: .3rem solid var(--oro); box-shadow: 0 0 1.6rem var(--oro); }
+
+.juego-tararea .tararea-jugadores { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.juego-tararea .tararea-jugador { padding: .25em .8em; font-size: clamp(1rem, 2.4vh, 1.7rem); border-radius: 2rem; background: #ffffff1c; }
+.juego-tararea .tararea-acierto { background: #43c46366; }
+
+.juego-tararea.tararea-demo .tararea-plato { min-height: 0; height: 100%; }
+/* En la demostración el micro gigante hacía la escena tan alta que encogía toda la explicación. */
+.juego-tararea.tararea-demo .tararea-micro { font-size: 9vh; }
+.juego-tararea.tararea-demo .tararea-nota { font-size: 8vh; }
+
+/* ── Lo que hay que leer, muy grande (decisión de Koldo) ──
+   El título ya está en la cabecera de la tele: repetirlo aquí quitaba sitio a la pregunta. */
+.juego-tararea:not(.tararea-demo) .tararea-logo { display: none; }
+.juego-tararea:not(.tararea-demo) .tararea-cabecera { grid-template-columns: 1fr auto; font-size: clamp(1rem, 2.4vh, 1.8rem); }

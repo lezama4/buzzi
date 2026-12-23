@@ -1,0 +1,31 @@
+{
+  "id": "que-es-esto",
+  "nombre": "¿Qué es esto?",
+  "tipo": "ver-oir",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "duracion_aprox": 120,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "🔍",
+  "frase_mando": "Elige el color de la respuesta en cuanto lo sepas.",
+  "explicacion": [
+    "Hay una imagen escondida detrás de cuadraditos.",
+    "Poco a poco se verá mejor.",
+    "¡Cuanto antes acertéis, más puntos os llevaréis!"
+  ],
+  "explicacion_corta": "¡Imágenes escondidas otra vez! Cuanto antes, más puntos.",
+  "consejo_nino": "Si no lo tienes claro, espera un poco: se verá mejor.",
+  "demo": {
+    "segundos": 8
+  },
+  "admite_cpu": true,
+  "usa_contenido": true,
+  "acciones": {
+    "color": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+[
+  { "texto": "¡Un aplauso para ese podio! Hoy hay mucho que celebrar.", "tono": "animo" },
+  { "texto": "{nombre}, el podio no tiene timbre. Si quieres saludar, te vemos desde aquí.", "tono": "chiste" },
+  { "texto": "Los puntos os han traído hasta aquí. El aplauso os lo ganáis vosotros.", "tono": "animo" },
+  { "texto": "Hay que hacer entrega del trofeo imaginario. Pesa lo mismo que una nube.", "tono": "chiste" },
+  { "texto": "{nombre}, ahí está el premio a no dar un punto por perdido.", "tono": "animo" },
+  { "texto": "En el podio hay sitio para la alegría y para mi pajarita, si cabe de lado.", "tono": "chiste" },
+  { "texto": "Mirad esas posiciones. Detrás de cada una hay un montón de buenas decisiones.", "tono": "animo" },
+  { "texto": "Me dicen que no tire confeti de verdad. Parece que el presupuesto no incluye escoba.", "tono": "chiste" },
+  { "texto": "¡{puntos} puntos, {nombre}! Así se deja huella en el marcador.", "tono": "animo" },
+  { "texto": "Llegar hasta ahí cuesta. Celebradlo con quien os ha hecho esforzaros.", "tono": "animo" },
+  { "texto": "No hace falta discurso. Con una sonrisa y una reverencia nos vale.", "tono": "chiste" },
+  { "texto": "¡Saludad, que el plató entero os está aplaudiendo!", "tono": "animo" },
+  { "texto": "Las medallas son virtuales. La ventaja es que no hay que buscarles cajón.", "tono": "chiste" },
+  { "texto": "También cuentan los ánimos de quienes se han quedado a un paso del podio.", "tono": "animo" },
+  { "texto": "Pido una foto imaginaria para el álbum del concurso. Esta no sale movida.", "tono": "chiste" },
+  { "texto": "{nombre}, disfruta del puesto. Es tu momento.", "tono": "animo" },
+  { "texto": "He ensayado una fanfarria con la boca. Agradeced que no os la ponga.", "tono": "chiste" },
+  { "texto": "Arriba hay buenos puestos. Abajo, gente que ha luchado por ellos. Aplauso para todos.", "tono": "animo" },
+  { "texto": "A este podio no le faltan ganadores. Le falta una rampa para que suba el micrófono.", "tono": "chiste" },
+  { "texto": "Hoy la clasificación acaba aquí. Vuestra próxima oportunidad no tiene dueño.", "tono": "animo" }
+]

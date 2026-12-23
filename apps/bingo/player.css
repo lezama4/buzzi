@@ -1,0 +1,37 @@
+.app-bingo { color: #fff8eb; min-width: 0; }
+.app-bingo .bingo-mando-titulo { margin: 0; text-align: center; font-size: 1.5rem; letter-spacing: .12em; color: #ffda8a; }
+.app-bingo .bingo-mando-aviso { text-align: center; min-height: 1.5em; color: #e6d6c1; }
+.app-bingo .bingo-carton {
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  grid-auto-rows: clamp(3.25rem, 8svh, 5rem);
+  gap: .15rem;
+  padding: .25rem;
+  background: #d7b884;
+  border: .2rem solid #a76b35;
+  border-radius: .7rem;
+}
+.app-bingo .bingo-carton span { background: #bd9a62; border-radius: .3rem; }
+.app-bingo .bingo-casilla {
+  min-width: 0;
+  padding: 0;
+  white-space: nowrap;
+  font-size: clamp(1rem, 5vw, 1.45rem);
+  font-weight: 900;
+  color: #251e32;
+  background: #fff7e2;
+  border: 0;
+  border-radius: .3rem;
+}
+.app-bingo .bingo-casilla:disabled { opacity: 1; color: #4a3b4e; background: #f2e3c9; }
+.app-bingo .bingo-casilla.marcada { background: #ffbb30; box-shadow: inset 0 0 0 .2rem #a65722; }
+.app-bingo .bingo-controles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: .6rem; }
+/* Con marcado automático lo único que hay que pulsar son LÍNEA y BINGO: se hacen enormes. */
+.app-bingo .bingo-controles.sencillo button:not(.bingo-auto) { min-height: 96px; font-size: 1.6rem; }
+.app-bingo .bingo-controles button { min-height: 64px; border: 0; border-radius: .75rem; font-size: 1.2rem; font-weight: 900; color: #25162d; background: #ffcb6b; }
+.app-bingo .bingo-controles button:disabled { opacity: .55; }
+.app-bingo .bingo-controles .bingo-cantar { background: #f66c86; }
+.app-bingo .bingo-controles .bingo-auto { grid-column: 1 / -1; color: white; background: #384365; font-size: 1rem; }
+/* H27 · El número marcado lleva además una ✓: con algún daltonismo el ámbar y el crema se parecen. */
+.app-bingo .bingo-casilla.marcada { position: relative; }
+.app-bingo .bingo-casilla.marcada::after { content: "✓" / ""; position: absolute; top: .1rem; right: .3rem; font-size: .8em; color: #6b3310; }

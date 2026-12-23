@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111522">
+  <title>Mando</title>
+  <link rel="stylesheet" href="/core/cliente/comun/estilo.css">
+  <link rel="stylesheet" href="/core/cliente/play/play.css">
+  <link rel="stylesheet" href="/core/cliente/comun/fotos-familia.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script type="module" src="/core/cliente/play/play.js"></script>
+</head>
+<body>
+  <main class="mando">
+    <h1>Mando</h1>
+    <p id="aviso" role="status">Conectando…</p>
+    <form id="unirse" class="formulario-unirse" hidden>
+      <label for="sala">Código de sala</label>
+      <input id="sala" name="sala" maxlength="4" pattern="[A-HJ-NP-Za-hj-np-z]{4}" autocapitalize="characters" autocomplete="off" required>
+      <button>Ver perfiles</button>
+    </form>
+    <section id="perfiles" class="perfiles" aria-labelledby="titulo-perfiles" hidden>
+      <h2 id="titulo-perfiles">Elige tu perfil</h2>
+      <div id="perfil-recordado"></div>
+      <div id="tarjetas-perfil" class="tarjetas-perfil"></div>
+      <button id="actualizar-perfiles" type="button">Actualizar perfiles</button>
+    </section>
+
+    <section id="partida" class="partida" aria-label="Tu partida" hidden>
+      <div id="ficha" class="ficha-jugador">
+        <span id="avatar-jugador" aria-hidden="true"></span>
+        <div>
+          <strong id="nombre-jugador"></strong>
+          <span id="puntos-jugador"></span>
+        </div>
+        <button id="cambiar-perfil" type="button">Cambiar de jugador</button>
+      </div>
+      <section id="opciones-foto" aria-label="Foto del avatar" hidden>
+        <input id="archivo-foto" type="file" accept="image/*" capture="user" hidden>
+        <button id="hacer-foto" type="button">📸 Hazte una foto</button>
+        <button id="saltar-foto" type="button">Saltar foto</button>
+        <p id="estado-foto" role="status"></p>
+      </section>
+      <p id="ronda" class="ronda"></p>
+      <div id="controles" class="controles-mando"></div>
+      <div id="reacciones" class="reacciones" role="group" aria-label="Reacciones para la tele" hidden></div>
+      <section id="anfitrion" class="controles-anfitrion" aria-label="Controles del anfitrión" hidden></section>
+    </section>
+    <a id="probar-movil" class="probar-movil" href="/play/prueba">🔧 Probar mi móvil (para adultos)</a>
+  </main>
+</body>
+</html>

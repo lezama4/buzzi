@@ -1,0 +1,516 @@
+body {
+  margin: 0;
+  padding: clamp(0.5rem, 3vw, 1rem);
+  background: var(--fondo-mando, #0e111b);
+  color: #f2f4ff;
+  font: 500 1rem var(--fuente, system-ui), sans-serif;
+  color-scheme: dark;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.mando {
+  --plastico: #3a4170;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 2 * clamp(0.5rem, 3vw, 1rem));
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  text-align: center;
+}
+
+/* El título "Mando" ocupa alto sin aportar nada: queda para lectores de pantalla */
+.mando h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#aviso:empty { display: none; }
+#aviso { margin: 0 0 0.75rem; padding: 0.6rem 0.9rem; border: 2px solid #3a4170; border-radius: 1rem; color: #aab4d4; font-size: 1.2rem; font-weight: 600; }
+
+.formulario-unirse:not([hidden]),
+.controles-mando form,
+.mando-opciones:not([hidden]) {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.formulario-unirse {
+  text-align: start;
+  padding: 1rem 0;
+}
+
+.formulario-unirse label { margin-bottom: -0.5rem; }
+
+.formulario-unirse button { margin-top: 0.75rem; }
+
+button,
+input,
+select {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  font: inherit;
+}
+
+.mando button {
+  max-width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 0;
+  border-bottom: 0.4rem solid #1f2447;
+  border-radius: 1.2rem;
+  background: var(--plastico);
+  color: #f2f4ff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mando button:not(:disabled):is(:active, .pulsado) {
+  transform: translateY(0.25rem);
+  border-bottom-width: 0.15rem;
+}
+
+.mando button:disabled {
+  --plastico: #232842;
+  color: #9aa3c7;
+  border-bottom-color: #232842;
+  cursor: default;
+}
+
+.mando :is(button, input, select, summary):focus-visible {
+  outline: 3px solid #ffc533;
+  outline-offset: 3px;
+}
+
+.mando :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #3a4170;
+  border-radius: 0.85rem;
+  background: #1a2033;
+  color: #fff;
+  user-select: text;
+}
+
+.partida:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ficha-jugador {
+  --color-jugador: #7480a3;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 1.1rem;
+  border-inline-start: 0.6rem solid var(--color-jugador);
+  background: #1a2033;
+  text-align: start;
+}
+
+.ficha-jugador > div { min-width: 0; }
+
+#avatar-jugador {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+#nombre-jugador {
+  display: block;
+  /* El color del perfil como letra no daba contraste (el morado, 2,6:1): se aclara */
+  color: color-mix(in srgb, var(--color-jugador) 45%, white);
+  font-size: 1.6rem;
+  overflow-wrap: anywhere;
+}
+
+#puntos-jugador { color: #aab4d4; font-size: 1.2rem; }
+
+.ronda {
+  margin: 0;
+  padding: 0.35rem;
+  color: #aab4d4;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.controles-mando {
+  display: grid;
+  flex: 1;
+  /* Arriba, pegado al título: centrado dejaba un hueco vacío de hasta 190 px
+     entre la cabecera y el contenido cuando el juego ocupa poca altura. */
+  align-content: start;
+  padding: 0.55rem 0 0.8rem;
+  min-width: 0;
+}
+
+.mando-modo h2 {
+  margin: 0 0 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.modo-nuevo { animation: modo-nuevo 180ms ease-out; }
+
+@keyframes modo-nuevo {
+  from { opacity: 0; transform: translateY(0.3rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.controles-mando button {
+  min-height: 3.25rem;
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+  overflow-wrap: anywhere;
+}
+
+.mando .mando-pulsador {
+  --plastico: #ff5a52;
+  width: 100%;
+  min-height: clamp(14rem, 58svh, 36rem);
+  padding: 1rem;
+  border-radius: 2.2rem;
+  border-bottom-width: 0.8rem;
+  border-bottom-color: #9e2a24;
+  color: #0b1030;               /* texto oscuro sobre #ff5a52: 6,0:1 */
+  font-size: clamp(2.2rem, 10vw, 3.6rem);
+}
+
+.mando .mando-pulsador:not(:disabled):is(:active, .pulsado) {
+  transform: translateY(0.5rem);
+  border-bottom-width: 0.3rem;
+}
+
+/* Los cuatro colores, en cuadrícula y llenando la pantalla: se aciertan sin mirar el móvil. */
+.mando-colores:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mando-colores button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.2em;
+  min-height: clamp(8rem, 27svh, 17rem);
+  color: #0b1030;
+  line-height: 1.1;
+}
+.mando-colores button::before { margin: 0; font-size: 2.2em; }
+/* Votar: una lista, porque los nombres pueden ser largos, pero con botones de dedo gordo. */
+.mando-modo[data-modo="votar"] .mando-opciones:not(.mando-sencillo) button { min-height: clamp(3.5rem, 8.6svh, 6rem); }
+
+.mando-colores button:disabled { color: #9aa3c7; }
+
+.color-azul { --plastico: var(--azul, #1e88e5); }
+.color-naranja { --plastico: var(--naranja, #fb8c00); }
+.color-verde { --plastico: var(--verde, #43a047); }
+.color-amarillo { --plastico: var(--amarillo, #fdd835); }
+
+.mando-mensaje,
+.mando-hecho {
+  margin: 0 0 0.8rem;
+  padding: 1.15rem 0.8rem;
+  border-radius: 1rem;
+  background: #1a2033;
+  color: #f2f4ff;
+  font-size: clamp(1.5rem, 6vw, 2.2rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.mando-hecho {
+  background: #123a28;
+  color: #46d369;
+}
+
+.mando-modo[data-modo="bloqueado"] .mando-mensaje::before { content: "🔒 "; }
+
+.mando-modo[data-modo="fantasma"] .mando-mensaje {
+  background: #28224a;
+  color: #eeeaff;
+}
+
+.mando-modo[data-modo="fantasma"] .mando-pulsador {
+  --plastico: #86f3db;
+  min-height: clamp(11rem, 32svh, 19rem);
+  border-bottom-color: #358e90;
+}
+
+.mando-modo[data-modo="fantasma"] .mando-pulsador::before {
+  content: "👻" / "";
+  display: block;
+  font-size: 1.7em;
+}
+
+.mando-modo[data-modo="entendido"] .mando-mensaje {
+  background: #1a2033;
+}
+
+.mando-modo[data-modo="entendido"] button {
+  --plastico: #46d369;
+  border-bottom-color: #1f7a36;
+  color: #0b1030;
+  min-height: 5.5rem;
+  width: 100%;
+}
+
+.controles-anfitrion:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.controles-anfitrion {
+  margin-top: auto;
+  padding-block: 0.75rem 0.35rem;
+  border-top: 2px solid #232842;
+  text-align: center;
+}
+
+.controles-anfitrion :is(button, summary) {
+  padding: 0.5rem 0.7rem;
+  border: 2px solid #3a4170;
+  border-radius: 0.8rem;
+  background: transparent;
+  color: #aab4d4;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Hasta tres botones por fila («Saltar ronda», «Terminar partida», «Volver al menú») en vez de dos filas. */
+.controles-anfitrion > button {
+  flex: 1 1 28%;
+  min-width: 0;
+  padding: 0.35rem 0.3rem;
+  font-size: 0.95rem;
+  line-height: 1.15;
+}
+
+.controles-anfitrion summary {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding-block: 0.65rem;
+  cursor: pointer;
+}
+
+.controles-anfitrion details[open] { width: 100%; }
+
+.controles-anfitrion fieldset {
+  margin: 0.5rem 0 0;
+  border: 2px solid #3a4170;
+  border-radius: 0.8rem;
+  text-align: start;
+}
+
+.controles-anfitrion :is(input[type="checkbox"], label) {
+  min-height: 0;
+  vertical-align: middle;
+}
+
+.partida:has(#preparacion-anfitrion) #controles { display: none; }
+#anfitrion:has(#preparacion-anfitrion) { margin-top: 0; }
+#preparacion-anfitrion { flex-basis: 100%; min-width: 0; }
+#preparacion-anfitrion :is(.dificultades-cpu, .perfiles-preparacion) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+#preparacion-anfitrion :is(label, button, select) { min-height: 3rem; }
+#preparacion-anfitrion label { display: flex; align-items: center; gap: 0.3rem; }
+/* Casilla del tamaño de un dedo (44 px), no de un puntero de ratón. */
+#preparacion-anfitrion input { flex: none; width: 2.75rem; height: 2.75rem; margin: 0; }
+#preparacion-anfitrion select { flex: 1; min-width: 0; padding-inline: 0.35rem; }
+#preparacion-anfitrion .acciones-cpu { display: flex; gap: 0.35rem; margin-block: 0.4rem; }
+#preparacion-anfitrion .acciones-cpu button { flex: 1; }
+#empezar-preparacion-anfitrion { width: 100%; }
+#preparacion-anfitrion p:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .modo-nuevo { animation: none; }
+  .mando button { transition: none; }
+}
+
+.perfiles {
+  text-align: start;
+}
+
+.perfiles h2 { font-size: 2.2rem; margin: 0 0 0.75rem; }
+
+.tarjetas-perfil,
+#perfil-recordado:not(:empty) {
+  display: grid;
+  gap: 0.65rem;
+}
+
+#perfil-recordado:not(:empty) { margin-block-end: 1rem; }
+#perfil-recordado > p { margin: 0; font-size: 1.35rem; }
+#actualizar-perfiles { margin-block-start: 1rem; width: 100%; }
+/* Enlace discreto a la página de calibración: es para adultos, no debe competir con los perfiles. */
+.probar-movil { display: block; margin-block-start: auto; padding: 1rem 0.6rem 0.6rem; color: #aab4d4; font-size: 1rem; }
+/* Dentro de una partida no se ofrece: salir del mando sería abandonarla. */
+#partida:not([hidden]) ~ .probar-movil { display: none; }
+
+.mando .tarjeta-perfil {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 5rem;
+  border-inline-start: 0.75rem solid var(--color-jugador);
+  text-align: start;
+  font-size: 1.7rem;
+}
+
+.tarjeta-perfil > span { font-size: 2.4rem; }
+.tarjeta-perfil > small { margin-inline-start: auto; font-size: 1rem; color: #aab4d4; }
+
+/* Dentro de la ficha, a la derecha del nombre: en una fila propia quitaba 52 px a todos los mandos. */
+.mando #cambiar-perfil {
+  flex: none;
+  align-self: center;
+  max-width: 7.5rem;
+  margin-inline-start: auto;
+  padding: 0.3rem 0.6rem;
+  line-height: 1.15;
+  min-height: 2.75rem;
+  background: transparent;
+  border: 2px solid #3a4170;
+  color: #aab4d4;
+  font-size: 1rem;
+}
+
+#opciones-foto:not([hidden]) { display: grid; gap: 0.5rem; }
+#hacer-foto { min-height: 4.5rem; font-size: 1.4rem; }
+#opciones-foto[data-control="sencillo"] #hacer-foto { min-height: 8rem; font-size: 1.8rem; }
+#estado-foto:empty { display: none; }
+
+.controles-anfitrion .cruceta {
+  display: grid;
+  grid-template-areas: ". arriba ." "izquierda ok derecha" ". abajo .";
+  grid-template-columns: repeat(3, minmax(3.2rem, 1fr));
+  gap: 0.4rem;
+  width: min(100%, 16rem);
+  margin-inline: auto;
+}
+
+.controles-anfitrion .cruceta button { font-size: 1.35rem; }
+
+.controles-mando .mando-sencillo button {
+  /* Dos botones de 30svh más una pregunta de cuatro líneas no cabían en 915 px de alto. */
+  min-height: clamp(8rem, 26svh, 16rem);
+  width: 100%;
+  font-size: clamp(2rem, 9vw, 3.2rem);
+}
+
+/* Quien lleva el mando sencillo y además es el anfitrión tiene debajo la fila de «Saltar ronda»:
+   con 26svh por botón se salía hasta 34 px (¿Quién es más probable?, Se acerca más).
+   :where() para no pisar reglas más concretas (los botones junto a un dibujo, en comun/dibujo.css). */
+.partida:where(:has(#anfitrion:not([hidden]))) .mando-sencillo button { min-height: clamp(8rem, 22svh, 16rem); }
+
+.mando .mando-sencillo .elegir-color { color: #0b1030; }
+.mando .mando-sencillo .elegir-color:disabled { color: #9aa3c7; }
+.posicion-opcion { margin: 0; color: #aab4d4; }
+
+/* Modo cámara: botón grande para hacer la foto, sin animaciones. */
+.mando-foto { display: grid; gap: 0.6rem; }
+.mando-foto .mando-foto-hacer { min-height: 8rem; font-size: 1.8rem; }
+.mando-foto-estado:empty { display: none; }
+
+/* Mando de movimiento: flechas grandes (sin sensores) y botón de acción. Sin animaciones. */
+.mando-aviso-sensores:not([hidden]) {
+  margin: 0 0 0.8rem;
+  color: #ffd35c;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.mando-flechas:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas: ". arriba ." "izquierda . derecha" ". abajo .";
+  gap: 0.6rem;
+  margin: 0 auto 0.8rem;
+  max-width: 22rem;
+}
+
+.mando-flechas.flechas-giro { grid-template-areas: "izquierda . derecha"; }
+.mando-flechas.flechas-vertical { grid-template-columns: 1fr; grid-template-areas: "arriba" "abajo"; }
+.mando-flechas button { min-height: clamp(5rem, 15svh, 9rem); font-size: 2.6rem; touch-action: none; }
+.flecha-arriba { grid-area: arriba; }
+.flecha-abajo { grid-area: abajo; }
+.flecha-izquierda { grid-area: izquierda; }
+.flecha-derecha { grid-area: derecha; }
+
+.mando .mando-accion-grande {
+  --plastico: #43a047;
+  width: 100%;
+  min-height: 6rem;
+  font-size: 2rem;
+}
+
+/* Mando de grabación (micrófono o grabadora del móvil) */
+.mando-grabar { display: grid; gap: 0.9rem; }
+.mando-grabar .grab-estado { margin: 0; min-height: 1.6em; color: #c9d1ff; font-size: 1.15rem; font-weight: 600; }
+.mando-grabar .grab-boton {
+  display: grid;
+  place-items: center;
+  min-height: 7rem;
+  padding: 0.65rem 0.85rem;
+  border: 0;
+  border-bottom: 0.4rem solid #8b1f1a;
+  border-radius: 1.4rem;
+  background: var(--rojo);
+  color: #fff;
+  font-size: 1.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mando-grabar .grab-sin { min-height: 3.2rem; font-size: 1.05rem; background: #2a3166; }
+
+/* Reacciones de quien espera: una fila de emojis bajo el mando. Sin animaciones (batería). */
+.reacciones:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border: 2px dashed #5560a0;
+  border-radius: 1rem;
+}
+
+/* En los mandos largos por diseño (el tablero de «Quién es quién») la fila quedaba fuera de la
+   pantalla: se pega abajo al desplazarse. Donde todo cabe, no cambia nada. */
+.reacciones:not([hidden]) {
+  position: sticky;
+  bottom: 0.25rem;
+  z-index: 2;
+  background: var(--fondo-mando, #0e111b);
+}
+
+.reacciones::before {
+  content: "Mientras esperas, anima en la tele:";
+  grid-column: 1 / -1;
+  font-size: 0.95rem;
+  color: #c9d0f5;
+}
+
+.reacciones button {
+  min-height: 3.25rem;
+  padding: 0;
+  font-size: 1.7rem;
+}
+
+.reacciones button:disabled { opacity: 0.35; }
+
+.reacciones-sencillo:not([hidden]) { grid-template-columns: repeat(3, 1fr); }
+
+.reacciones-sencillo button {
+  min-height: 4.25rem;
+  font-size: 2.2rem;
+}
+
+/* Fotos de familia del anfitrión: ventana a pantalla completa con su propio desplazamiento. */
+.dialogo-familia { box-sizing: border-box; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: .8rem; border: 0; background: #111522; color: #f4f1ea; overflow-y: auto; }
+.dialogo-familia > button { width: 100%; min-height: 3rem; margin-bottom: .8rem; }

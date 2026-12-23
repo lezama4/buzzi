@@ -1,0 +1,922 @@
+[
+  {
+    "id": "mentiroso-01",
+    "pregunta": "¿De qué color es la sangre de un pulpo?",
+    "respuesta": "Azul",
+    "sugerencias_nino": [
+      "Verde",
+      "Morada",
+      "Transparente"
+    ],
+    "falsas_cpu": [
+      "Verde",
+      "Morada",
+      "Transparente",
+      "Amarilla",
+      "Negra",
+      "Naranja"
+    ],
+    "fuente": "Wikipedia (Octopus): la hemocianina, con cobre, vuelve azulada su sangre",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-02",
+    "pregunta": "¿Con qué parte del cuerpo prueban el sabor las mariposas?",
+    "respuesta": "Las patas",
+    "sugerencias_nino": [
+      "Las alas",
+      "Los ojos",
+      "La cola"
+    ],
+    "falsas_cpu": [
+      "Las alas",
+      "Los ojos",
+      "La cola",
+      "La barriga",
+      "El lomo",
+      "Las rodillas"
+    ],
+    "fuente": "Wikipedia (Butterfly): saborean con receptores en los tarsos, las patas",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-04",
+    "pregunta": "¿Qué animal australiano tiene huellas dactilares casi iguales a las de las personas?",
+    "respuesta": "El koala",
+    "sugerencias_nino": [
+      "El canguro",
+      "El ornitorrinco",
+      "El demonio de Tasmania"
+    ],
+    "falsas_cpu": [
+      "El canguro",
+      "El ornitorrinco",
+      "El demonio de Tasmania",
+      "El emú",
+      "El dingo",
+      "El loro"
+    ],
+    "fuente": "Henneberg, Lambert y Leigh, 1997 (Universidad de Adelaida); PBS NOVA: huellas del koala casi iguales a las humanas",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-05",
+    "pregunta": "¿Qué querían fabricar al principio con lo que luego fue el plástico de burbujas?",
+    "respuesta": "Papel pintado",
+    "sugerencias_nino": [
+      "Cortinas de ducha",
+      "Gafas de sol",
+      "Pañales"
+    ],
+    "falsas_cpu": [
+      "Cortinas de ducha",
+      "Gafas de sol",
+      "Pañales",
+      "Bolsas de merienda",
+      "Globos",
+      "Paraguas"
+    ],
+    "fuente": "Wikipedia (Bubble wrap): en 1957 Fielding y Chavannes intentaban hacer papel pintado con relieve",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-06",
+    "pregunta": "Cuando un cometa se acerca al Sol, ¿cuántas colas puede formar?",
+    "respuesta": "Dos",
+    "sugerencias_nino": [
+      "Una",
+      "Tres",
+      "Cuatro"
+    ],
+    "falsas_cpu": [
+      "Una",
+      "Tres",
+      "Cuatro",
+      "Ninguna",
+      "Siete",
+      "Cien"
+    ],
+    "fuente": "Wikipedia (Comet tail): una cola de polvo y otra de gas",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-07",
+    "pregunta": "¿Qué edad tenía el niño que inventó por casualidad el polo de hielo al dejar su bebida fuera de casa una noche fría?",
+    "respuesta": "11 años",
+    "sugerencias_nino": [
+      "7 años",
+      "9 años",
+      "13 años"
+    ],
+    "falsas_cpu": [
+      "7 años",
+      "9 años",
+      "13 años",
+      "15 años",
+      "6 años",
+      "16 años"
+    ],
+    "fuente": "Wikipedia (Popsicle): Frank Epperson, 11 años, Oakland, 1905",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-08",
+    "pregunta": "¿Qué comida usó el inventor del microondas en su primera prueba?",
+    "respuesta": "Palomitas de maíz",
+    "sugerencias_nino": [
+      "Una patata",
+      "Un trozo de pan",
+      "Una salchicha"
+    ],
+    "falsas_cpu": [
+      "Una patata",
+      "Un trozo de pan",
+      "Una salchicha",
+      "Una galleta",
+      "Un bombón",
+      "Un bocadillo"
+    ],
+    "fuente": "Wikipedia (Percy Spencer): tras derretírsele una chocolatina, probó con granos de maíz",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-10",
+    "pregunta": "¿Con qué se envuelven las nutrias marinas para que el mar no se las lleve mientras descansan?",
+    "respuesta": "Con algas",
+    "sugerencias_nino": [
+      "Con una red vieja",
+      "Con su propia cola",
+      "Con espuma"
+    ],
+    "falsas_cpu": [
+      "Con una red vieja",
+      "Con su propia cola",
+      "Con espuma",
+      "Con hojas de palmera",
+      "Con arena mojada",
+      "Con plumas de gaviota"
+    ],
+    "fuente": "Wikipedia (Sea otter): se envuelven en algas (kelp) para no ir a la deriva",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-12",
+    "pregunta": "¿Cuántos cerebros tiene una estrella de mar?",
+    "respuesta": "Ninguno",
+    "sugerencias_nino": [
+      "Uno",
+      "Dos",
+      "Cinco"
+    ],
+    "falsas_cpu": [
+      "Uno",
+      "Dos",
+      "Cinco",
+      "Diez",
+      "Mil",
+      "Tres"
+    ],
+    "fuente": "Wikipedia (Starfish): no tienen un cerebro central, sino un anillo de nervios",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-13",
+    "pregunta": "¿Qué sabor no pueden notar los gatos?",
+    "respuesta": "El dulce",
+    "sugerencias_nino": [
+      "El salado",
+      "El amargo",
+      "El ácido"
+    ],
+    "falsas_cpu": [
+      "El salado",
+      "El amargo",
+      "El ácido",
+      "El picante",
+      "El de pescado",
+      "El de leche"
+    ],
+    "fuente": "Wikipedia (Cat senses): les falta la proteína TAS1R2 del receptor del dulce",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-14",
+    "pregunta": "¿De qué color es la lengua de una jirafa?",
+    "respuesta": "Negra",
+    "sugerencias_nino": [
+      "Rosa clarito",
+      "Amarilla",
+      "Verde"
+    ],
+    "falsas_cpu": [
+      "Rosa clarito",
+      "Amarilla",
+      "Verde",
+      "Naranja",
+      "Blanca",
+      "Roja brillante"
+    ],
+    "fuente": "Wikipedia (Giraffe): la lengua es negra, quizá para protegerse del sol",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-16",
+    "pregunta": "Para los científicos, ¿qué fruta es una baya de verdad?",
+    "respuesta": "El plátano",
+    "sugerencias_nino": [
+      "La fresa",
+      "La frambuesa",
+      "La mora"
+    ],
+    "falsas_cpu": [
+      "La fresa",
+      "La frambuesa",
+      "La mora",
+      "La cereza",
+      "La manzana",
+      "El melocotón"
+    ],
+    "fuente": "Wikipedia (Berry, botany): el plátano es una baya; la fresa y la frambuesa, no",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-17",
+    "pregunta": "¿Por qué lado del horizonte sale el Sol visto desde Venus?",
+    "respuesta": "Por el oeste",
+    "sugerencias_nino": [
+      "Por el este",
+      "Por el norte",
+      "Por el sur"
+    ],
+    "falsas_cpu": [
+      "Por el este",
+      "Por el norte",
+      "Por el sur",
+      "Sale dos veces al día",
+      "No se ve nunca",
+      "Desde abajo"
+    ],
+    "fuente": "NASA, Venus Facts: gira al revés y el Sol sale por el oeste",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-18",
+    "pregunta": "¿Cómo duermen los delfines para no ahogarse?",
+    "respuesta": "Con medio cerebro despierto",
+    "sugerencias_nino": [
+      "Flotando boca arriba",
+      "Agarrados a una roca",
+      "En una cueva con aire"
+    ],
+    "falsas_cpu": [
+      "Flotando boca arriba",
+      "Agarrados a una roca",
+      "En una cueva con aire",
+      "Encima de una ballena",
+      "Con la boca cerrada con alga",
+      "Dando vueltas en círculo"
+    ],
+    "fuente": "Wikipedia (Unihemispheric slow-wave sleep): los delfines duermen con medio cerebro",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-19",
+    "pregunta": "¿Por dónde beben agua las ranas?",
+    "respuesta": "Por la piel",
+    "sugerencias_nino": [
+      "Por la lengua",
+      "Por las orejas",
+      "Por los dedos"
+    ],
+    "falsas_cpu": [
+      "Por la lengua",
+      "Por las orejas",
+      "Por los dedos",
+      "Por la nariz",
+      "Por el ombligo",
+      "Por los ojos"
+    ],
+    "fuente": "Wikipedia (Frog): muchas ranas absorben el agua por la piel",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-20",
+    "pregunta": "¿Qué le regala un pingüino a la pingüina que le gusta?",
+    "respuesta": "Una piedrecita",
+    "sugerencias_nino": [
+      "Un pez",
+      "Una pluma",
+      "Una concha"
+    ],
+    "falsas_cpu": [
+      "Un pez",
+      "Una pluma",
+      "Una concha",
+      "Un trozo de hielo",
+      "Una alga",
+      "Un baile de cumpleaños"
+    ],
+    "fuente": "Wikipedia (Gentoo penguin): el macho ofrece una piedra escogida a la hembra",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-21",
+    "pregunta": "¿Qué animales ya nadaban por el mar antes de que existieran los árboles?",
+    "respuesta": "Los tiburones",
+    "sugerencias_nino": [
+      "Las ballenas",
+      "Los delfines",
+      "Los pingüinos"
+    ],
+    "falsas_cpu": [
+      "Las ballenas",
+      "Los delfines",
+      "Los pingüinos",
+      "Los cocodrilos",
+      "Las focas",
+      "Los patos"
+    ],
+    "fuente": "Museo de Historia Natural de Londres: los tiburones aparecen antes de que existieran los árboles",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-23",
+    "pregunta": "¿Qué tiene el avestruz más grande que su cerebro?",
+    "respuesta": "Un ojo",
+    "sugerencias_nino": [
+      "Una pluma",
+      "Un dedo del pie",
+      "La lengua"
+    ],
+    "falsas_cpu": [
+      "Una pluma",
+      "Un dedo del pie",
+      "La lengua",
+      "Una uña",
+      "El pico",
+      "Una oreja"
+    ],
+    "fuente": "Guinness World Records: el ojo del avestruz, de hasta 5 cm, es mayor que su cerebro",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-24",
+    "pregunta": "Debajo del pelo blanco, ¿de qué color es la piel de un oso polar?",
+    "respuesta": "Negra",
+    "sugerencias_nino": [
+      "Blanca",
+      "Rosa",
+      "Azul"
+    ],
+    "falsas_cpu": [
+      "Blanca",
+      "Rosa",
+      "Azul",
+      "Gris",
+      "Amarilla",
+      "Marrón"
+    ],
+    "fuente": "Wikipedia (Polar bear): la piel es negra y absorbe el calor",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-25",
+    "pregunta": "Hace casi 200 años, un médico recomendaba tomar kétchup de tomate. ¿Como qué lo recomendaba?",
+    "respuesta": "Como medicina",
+    "sugerencias_nino": [
+      "Como pintura",
+      "Como pegamento",
+      "Como champú"
+    ],
+    "falsas_cpu": [
+      "Como pintura",
+      "Como pegamento",
+      "Como champú",
+      "Como tinta",
+      "Como perfume",
+      "Como jabón"
+    ],
+    "fuente": "Popular Science y JSTOR Daily: en la década de 1830 el doctor John Cook Bennett recomendaba el tomate, también en kétchup, como remedio; otros vendieron después píldoras de tomate",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-26",
+    "pregunta": "¿Qué parte del cuerpo de un perro es única, como nuestra huella dactilar?",
+    "respuesta": "La nariz",
+    "sugerencias_nino": [
+      "La cola",
+      "La lengua",
+      "Las orejas"
+    ],
+    "falsas_cpu": [
+      "La cola",
+      "La lengua",
+      "Las orejas",
+      "Las cejas",
+      "Los bigotes",
+      "La barriga"
+    ],
+    "fuente": "Revista Animals, 2021: el dibujo de la nariz de cada perro es único y no cambia (estudios pequeños)",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-27",
+    "pregunta": "¿Qué guarda una nutria marina en un bolsillo de piel que tiene bajo el brazo?",
+    "respuesta": "Su piedra favorita",
+    "sugerencias_nino": [
+      "Pececitos",
+      "Conchas bonitas",
+      "Algas para merendar"
+    ],
+    "falsas_cpu": [
+      "Pececitos",
+      "Conchas bonitas",
+      "Algas para merendar",
+      "Una perla",
+      "Una estrella de mar",
+      "Arena"
+    ],
+    "fuente": "Wikipedia (Sea otter): bolsa de piel bajo cada pata delantera donde guarda comida y una piedra",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-29",
+    "pregunta": "¿Qué es lo que nunca puede hacer un elefante?",
+    "respuesta": "Saltar",
+    "sugerencias_nino": [
+      "Nadar",
+      "Correr",
+      "Tumbarse"
+    ],
+    "falsas_cpu": [
+      "Nadar",
+      "Correr",
+      "Tumbarse",
+      "Dormir de pie",
+      "Barritar",
+      "Rascarse"
+    ],
+    "fuente": "Wikipedia (Elephant): no pueden trotar, saltar ni galopar",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-31",
+    "pregunta": "¿Cuántos corazones tiene un pulpo?",
+    "respuesta": "Tres",
+    "sugerencias_nino": [
+      "Uno",
+      "Dos",
+      "Ocho"
+    ],
+    "falsas_cpu": [
+      "Uno",
+      "Dos",
+      "Ocho",
+      "Cinco",
+      "Ninguno",
+      "Cuatro"
+    ],
+    "fuente": "Wikipedia (Octopus): tres corazones, uno principal y dos para las branquias",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-32",
+    "pregunta": "¿Qué no puede hacer nunca un cocodrilo?",
+    "respuesta": "Sacar la lengua",
+    "sugerencias_nino": [
+      "Cerrar los ojos",
+      "Andar hacia atrás",
+      "Bostezar"
+    ],
+    "falsas_cpu": [
+      "Cerrar los ojos",
+      "Andar hacia atrás",
+      "Bostezar",
+      "Nadar boca arriba",
+      "Estornudar",
+      "Tragar agua"
+    ],
+    "fuente": "Wikipedia (Crocodile): una membrana sujeta la lengua y no la pueden sacar",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-33",
+    "pregunta": "¿Por qué flota una manzana en el agua?",
+    "respuesta": "Porque tiene aire dentro",
+    "sugerencias_nino": [
+      "Porque la piel es de cera",
+      "Porque está hueca en el centro",
+      "Porque el rabito hace de flotador"
+    ],
+    "falsas_cpu": [
+      "Porque la piel es de cera",
+      "Porque está hueca en el centro",
+      "Porque el rabito hace de flotador",
+      "Porque pesa menos que una uva",
+      "Porque las pepitas son de corcho",
+      "Porque el agua la empuja con burbujas"
+    ],
+    "fuente": "Departamento de Agricultura de EE. UU. (hoja infantil): cerca de una cuarta parte de la manzana es aire",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-34",
+    "pregunta": "¿Qué forma tiene la pupila, lo negro del ojo, de una cabra?",
+    "respuesta": "De raya tumbada",
+    "sugerencias_nino": [
+      "De estrella",
+      "De corazón",
+      "De triángulo"
+    ],
+    "falsas_cpu": [
+      "De estrella",
+      "De corazón",
+      "De triángulo",
+      "De media luna",
+      "De cruz",
+      "De gota"
+    ],
+    "fuente": "Wikipedia (Goat): pupilas horizontales en forma de rendija",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-35",
+    "pregunta": "¿De qué color es el «sudor» del hipopótamo?",
+    "respuesta": "Rojo anaranjado",
+    "sugerencias_nino": [
+      "Azul",
+      "Verde",
+      "Blanco como la leche"
+    ],
+    "falsas_cpu": [
+      "Azul",
+      "Verde",
+      "Blanco como la leche",
+      "Amarillo",
+      "Morado",
+      "Negro"
+    ],
+    "fuente": "Wikipedia (Hippopotamus): su piel suelta un líquido que se vuelve rojo anaranjado y hace de crema solar",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-36",
+    "pregunta": "¿En qué parte del cuerpo tienen los oídos los grillos?",
+    "respuesta": "En las patas de delante",
+    "sugerencias_nino": [
+      "En las antenas",
+      "En las alas",
+      "En la barriga"
+    ],
+    "falsas_cpu": [
+      "En las antenas",
+      "En las alas",
+      "En la barriga",
+      "En la cola",
+      "En la espalda",
+      "Debajo de los ojos"
+    ],
+    "fuente": "Wikipedia (Cricket, insect): los tímpanos están en las tibias de las patas delanteras",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-37",
+    "pregunta": "¿De qué está hecho el cuerno de un rinoceronte?",
+    "respuesta": "De lo mismo que tus uñas",
+    "sugerencias_nino": [
+      "De hueso",
+      "De piedra",
+      "De marfil"
+    ],
+    "falsas_cpu": [
+      "De hueso",
+      "De piedra",
+      "De marfil",
+      "De diente",
+      "De madera dura",
+      "De concha"
+    ],
+    "fuente": "Wikipedia (Rhinoceros): el cuerno es de queratina, como el pelo y las uñas",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-38",
+    "pregunta": "El inventor del velcro tuvo la idea al volver de un paseo. ¿Qué se le había pegado a su perro?",
+    "respuesta": "Bolitas pinchudas de una planta",
+    "sugerencias_nino": [
+      "Chicle",
+      "Plumas",
+      "Barro seco"
+    ],
+    "falsas_cpu": [
+      "Chicle",
+      "Plumas",
+      "Barro seco",
+      "Telarañas",
+      "Pegatinas",
+      "Resina de pino"
+    ],
+    "fuente": "Wikipedia (Velcro): George de Mestral, 1941, se fijó en los frutos de bardana pegados al pelo de su perro",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-39",
+    "pregunta": "¿Para qué servía la plastilina Play-Doh antes de ser un juguete?",
+    "respuesta": "Para limpiar el papel de las paredes",
+    "sugerencias_nino": [
+      "Para tapar agujeros",
+      "Para pegar sellos",
+      "Para borrar lápiz"
+    ],
+    "falsas_cpu": [
+      "Para tapar agujeros",
+      "Para pegar sellos",
+      "Para borrar lápiz",
+      "Para hacer velas",
+      "Para pulir zapatos",
+      "Para sellar ventanas"
+    ],
+    "fuente": "Wikipedia (Play-Doh): se fabricó en los años 30 como limpiador de papel pintado",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-40",
+    "pregunta": "Hace mil años, ¿de qué color eran las zanahorias?",
+    "respuesta": "Moradas",
+    "sugerencias_nino": [
+      "Azules",
+      "Verdes",
+      "Rojas"
+    ],
+    "falsas_cpu": [
+      "Azules",
+      "Verdes",
+      "Rojas",
+      "Negras",
+      "Rosas",
+      "Grises"
+    ],
+    "fuente": "Wikipedia (Carrot): en el siglo X las raíces eran moradas; la naranja la criaron los holandeses",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-41",
+    "pregunta": "Visto desde el espacio, ¿de qué color es el Sol?",
+    "respuesta": "Blanco",
+    "sugerencias_nino": [
+      "Amarillo",
+      "Naranja",
+      "Rojo"
+    ],
+    "falsas_cpu": [
+      "Amarillo",
+      "Naranja",
+      "Rojo",
+      "Azul",
+      "Verde",
+      "Dorado"
+    ],
+    "fuente": "NASA Goddard: fuera de la atmósfera el Sol se ve blanco; el aire lo vuelve amarillo",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-42",
+    "pregunta": "¿A qué deporte jugó un astronauta en la Luna?",
+    "respuesta": "Al golf",
+    "sugerencias_nino": [
+      "Al fútbol",
+      "Al tenis",
+      "Al béisbol"
+    ],
+    "falsas_cpu": [
+      "Al fútbol",
+      "Al tenis",
+      "Al béisbol",
+      "A los bolos",
+      "Al baloncesto",
+      "Al ping-pong"
+    ],
+    "fuente": "Wikipedia (Apollo 14): Alan Shepard golpeó dos pelotas de golf en la Luna en 1971",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-43",
+    "pregunta": "¿Cuántos párpados tiene un camello en cada ojo?",
+    "respuesta": "Tres",
+    "sugerencias_nino": [
+      "Uno",
+      "Dos",
+      "Cuatro"
+    ],
+    "falsas_cpu": [
+      "Uno",
+      "Dos",
+      "Cuatro",
+      "Cinco",
+      "Ninguno",
+      "Seis"
+    ],
+    "fuente": "Wikipedia (Camel): además de los dos párpados, tiene un tercero translúcido para quitarse la arena",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-44",
+    "pregunta": "Uno de los inventores del algodón de azúcar tenía un trabajo muy curioso para eso. ¿Cuál?",
+    "respuesta": "Dentista",
+    "sugerencias_nino": [
+      "Bombero",
+      "Payaso",
+      "Granjero"
+    ],
+    "falsas_cpu": [
+      "Bombero",
+      "Payaso",
+      "Granjero",
+      "Peluquero",
+      "Cartero",
+      "Maestro"
+    ],
+    "fuente": "Wikipedia (Cotton candy): el dentista William Morrison y el confitero John Wharton inventaron la máquina en 1897",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-45",
+    "pregunta": "Antes de que existiera el frisbi de plástico, ¿qué se lanzaban los estudiantes para jugar?",
+    "respuesta": "Moldes de tarta vacíos",
+    "sugerencias_nino": [
+      "Tapas de cubos",
+      "Platos de cartón",
+      "Sombreros viejos"
+    ],
+    "falsas_cpu": [
+      "Tapas de cubos",
+      "Platos de cartón",
+      "Sombreros viejos",
+      "Discos de música",
+      "Tapas de cazuela",
+      "Ruedas de juguete"
+    ],
+    "fuente": "Wikipedia (Frisbee): los estudiantes de Yale se lanzaban los moldes vacíos de las tartas de la Frisbie Pie Company",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-46",
+    "pregunta": "¿De qué color son los dientes de delante de un castor?",
+    "respuesta": "Naranjas",
+    "sugerencias_nino": [
+      "Blancos",
+      "Negros",
+      "Verdes"
+    ],
+    "falsas_cpu": [
+      "Blancos",
+      "Negros",
+      "Verdes",
+      "Amarillo clarito",
+      "Marrones",
+      "Grises"
+    ],
+    "fuente": "Wikipedia (Beaver): el esmalte de los incisivos lleva hierro y es de color naranja o marrón rojizo",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-47",
+    "pregunta": "La jirafa tiene el cuello larguísimo. ¿Cuántos huesos tiene dentro del cuello?",
+    "respuesta": "Siete, como tú",
+    "sugerencias_nino": [
+      "Veinte",
+      "Cincuenta",
+      "Cien"
+    ],
+    "falsas_cpu": [
+      "Veinte",
+      "Cincuenta",
+      "Cien",
+      "Catorce",
+      "Treinta",
+      "Doce"
+    ],
+    "fuente": "Wikipedia (Giraffe): tiene siete vértebras cervicales, las mismas que casi todos los mamíferos",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-48",
+    "pregunta": "¿Cuántas horas duerme un koala cada día?",
+    "respuesta": "Unas 20 horas",
+    "sugerencias_nino": [
+      "Unas 8 horas",
+      "Unas 12 horas",
+      "Unas 5 horas"
+    ],
+    "falsas_cpu": [
+      "Unas 8 horas",
+      "Unas 12 horas",
+      "Unas 5 horas",
+      "Unas 15 horas",
+      "Unas 10 horas",
+      "Unas 3 horas"
+    ],
+    "fuente": "Wikipedia (Koala): su dieta da poca energía y duermen 20 horas al día",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-49",
+    "pregunta": "En los caballitos de mar, ¿quién lleva a los bebés en la barriga hasta que nacen?",
+    "respuesta": "El papá",
+    "sugerencias_nino": [
+      "La mamá",
+      "La abuela",
+      "Nadie: van en una concha"
+    ],
+    "falsas_cpu": [
+      "La mamá",
+      "La abuela",
+      "Nadie: van en una concha",
+      "Los hermanos mayores",
+      "Un pez vecino",
+      "Los dos a ratos"
+    ],
+    "fuente": "Wikipedia (Seahorse): la hembra pone los huevos en la bolsa del macho, que los lleva hasta que nacen",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-50",
+    "pregunta": "Los astronautas olieron el polvo de la Luna al volver a la nave. ¿A qué dijeron que olía?",
+    "respuesta": "A pólvora quemada",
+    "sugerencias_nino": [
+      "A queso",
+      "A calcetín sudado",
+      "A palomitas"
+    ],
+    "falsas_cpu": [
+      "A queso",
+      "A calcetín sudado",
+      "A palomitas",
+      "A huevo podrido",
+      "A tierra mojada",
+      "A goma de borrar"
+    ],
+    "fuente": "Wikipedia (Lunar regolith), con cita de NASA Science (2006): el polvo lunar olía a pólvora quemada",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-51",
+    "pregunta": "El perezoso de tres dedos vive en lo alto de un árbol. ¿Cada cuánto baja al suelo para hacer caca?",
+    "respuesta": "Una vez a la semana",
+    "sugerencias_nino": [
+      "Todos los días",
+      "Una vez al mes",
+      "Nunca baja"
+    ],
+    "falsas_cpu": [
+      "Todos los días",
+      "Una vez al mes",
+      "Nunca baja",
+      "Dos veces al día",
+      "Cada tres días",
+      "Una vez al año"
+    ],
+    "fuente": "Wikipedia (Sloth): los perezosos de tres dedos bajan al suelo más o menos una vez por semana para orinar y defecar",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-52",
+    "pregunta": "¿Cómo le cuenta una abeja a sus compañeras dónde hay flores?",
+    "respuesta": "Bailando",
+    "sugerencias_nino": [
+      "Zumbando una canción",
+      "Con un mapa de cera",
+      "Tocándoles las antenas"
+    ],
+    "falsas_cpu": [
+      "Zumbando una canción",
+      "Con un mapa de cera",
+      "Tocándoles las antenas",
+      "Dibujando en la miel",
+      "Cantando",
+      "Dando palmas con las alas"
+    ],
+    "fuente": "Wikipedia (Waggle dance): con la danza del meneo indican la dirección y la distancia de las flores",
+    "verificado": true
+  },
+  {
+    "id": "mentiroso-53",
+    "pregunta": "¿Cuántos ojos tienen casi todas las arañas?",
+    "respuesta": "Ocho",
+    "sugerencias_nino": [
+      "Dos",
+      "Cuatro",
+      "Seis"
+    ],
+    "falsas_cpu": [
+      "Dos",
+      "Cuatro",
+      "Seis",
+      "Diez",
+      "Doce",
+      "Cien"
+    ],
+    "fuente": "Wikipedia (Spider): casi todas tienen cuatro pares de ojos",
+    "verificado": true
+  }
+]

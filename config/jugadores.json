@@ -1,0 +1,17 @@
+[
+  { "id": "atxitxe", "nombre": "Atxitxe", "apodo": null, "avatar": "🦉", "color": "#8e24aa",
+    "nivel": "adulto", "control": "sencillo", "asistido": true,
+    "movimiento": { "sensibilidad": 1, "invertirX": false, "invertirY": false, "zonaMuerta": 0.08 } },
+  { "id": "leire", "nombre": "Leire", "apodo": null, "avatar": "🦊", "color": "#e53935",
+    "nivel": "adulto", "control": "normal", "asistido": false,
+    "movimiento": { "sensibilidad": 1, "invertirX": false, "invertirY": false, "zonaMuerta": 0.08 } },
+  { "id": "belen", "nombre": "Belén", "apodo": null, "avatar": "🐱", "color": "#fb8c00",
+    "nivel": "adulto", "control": "normal", "asistido": false,
+    "movimiento": { "sensibilidad": 1, "invertirX": false, "invertirY": false, "zonaMuerta": 0.08 } },
+  { "id": "amets", "nombre": "Amets", "apodo": null, "avatar": "🐉", "color": "#43a047",
+    "nivel": "nino", "control": "normal", "asistido": false,
+    "movimiento": { "sensibilidad": 1, "invertirX": false, "invertirY": false, "zonaMuerta": 0.08 } },
+  { "id": "koldobika", "nombre": "Koldobika", "apodo": null, "avatar": "🐻", "color": "#1e88e5",
+    "nivel": "adulto", "control": "normal", "asistido": false,
+    "movimiento": { "sensibilidad": 1, "invertirX": false, "invertirY": false, "zonaMuerta": 0.08 } }
+]

@@ -1,0 +1,131 @@
+.juego-brujula-del-tesoro { text-align: center; }
+
+.juego-brujula-del-tesoro .brujula-aviso {
+  margin: 0 0 0.25em;
+  font-size: clamp(1.5rem, 4vh, 2.8rem);
+  font-weight: 700;
+  text-shadow: 0 0.07em #13132e;
+}
+
+.juego-brujula-del-tesoro .brujula-cuerpo {
+  display: grid;
+  grid-template-columns: max-content minmax(14rem, 24rem);
+  justify-content: center;
+  align-items: start;
+  gap: clamp(1rem, 2vw, 2.5rem);
+}
+
+/* La isla: arena sobre un mar oscuro. El alto manda y el ancho sale de la proporción. */
+.juego-brujula-del-tesoro .brujula-mapa {
+  position: relative;
+  height: clamp(12rem, 43vh, 32rem);
+  border: 0.4em solid #1c6e8c;
+  border-radius: 2em;
+  background: radial-gradient(ellipse at 30% 30%, #f1d18a, #d9a441 75%, #b9832f);
+  box-shadow: inset 0 0 2em #7a5a1a88;
+  overflow: hidden;
+}
+
+.juego-brujula-del-tesoro .brujula-capa { position: absolute; inset: 0; }
+
+.juego-brujula-del-tesoro .brujula-adorno,
+.juego-brujula-del-tesoro .brujula-hoyo,
+.juego-brujula-del-tesoro .brujula-cofre,
+.juego-brujula-del-tesoro .brujula-ficha {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.juego-brujula-del-tesoro .brujula-adorno { font-size: clamp(1.4rem, 4.5vh, 3rem); opacity: 0.75; }
+
+.juego-brujula-del-tesoro .brujula-hoyo {
+  font-size: clamp(1rem, 2.8vh, 1.9rem);
+  font-weight: 900;
+  text-shadow: 0 0 0.15em #000;
+}
+
+.juego-brujula-del-tesoro .brujula-cofre {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  aspect-ratio: 1;
+  border: 0.12em solid var(--color-jugador, #fff);
+  border-radius: 50%;
+  background: #fff8;
+  font-size: clamp(1.6rem, 5vh, 3.4rem);
+}
+
+.juego-brujula-del-tesoro .brujula-ficha {
+  --color-jugador: #73b9ff;
+  --brillo: #4fc3f7;
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  aspect-ratio: 1;
+  border: 0.16em solid var(--color-jugador);
+  border-radius: 50%;
+  background: #14204a;
+  box-shadow: 0 0 0 0.16em var(--brillo), 0 0.15em 0.4em #0008;
+  font-size: clamp(1.2rem, 3.4vh, 2.3rem);
+  transition: left 300ms ease-out, top 300ms ease-out;
+}
+
+.juego-brujula-del-tesoro .brujula-ficha[data-calor="1"] { --brillo: #81d4fa; }
+.juego-brujula-del-tesoro .brujula-ficha[data-calor="2"] { --brillo: #ffd54f; }
+.juego-brujula-del-tesoro .brujula-ficha[data-calor="3"] { --brillo: #ff8a3d; }
+.juego-brujula-del-tesoro .brujula-ficha[data-calor="4"] { --brillo: #ff3d3d; }
+
+.juego-brujula-del-tesoro .brujula-flecha {
+  position: absolute;
+  color: var(--color-jugador);
+  font-size: 0.9em;
+  text-shadow: 0 0 0.12em #000, 0 0 0.12em #000;
+  transition: transform 100ms linear;
+}
+
+.juego-brujula-del-tesoro .brujula-ficha[data-encontrado="true"] .brujula-flecha { visibility: hidden; }
+
+.juego-brujula-del-tesoro .brujula-panel {
+  display: grid;
+  gap: 0.3em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+  font-size: clamp(1rem, 2.45vh, 1.7rem);
+  line-height: 1.2;
+}
+
+.juego-brujula-del-tesoro .brujula-panel li {
+  --color-jugador: #73b9ff;
+  display: grid;
+  padding: 0.2em 0.6em;
+  border-inline-start: 0.35em solid var(--color-jugador);
+  border-radius: 0.4em;
+  background: #14204acc;
+}
+
+.juego-brujula-del-tesoro .brujula-panel span { color: #d3d9fa; }
+.juego-brujula-del-tesoro .brujula-panel li[data-calor="3"] span,
+.juego-brujula-del-tesoro .brujula-panel li[data-calor="4"] span { color: #ffb38a; font-weight: 700; }
+
+.juego-brujula-del-tesoro.brujula-demo .brujula-aviso { font-size: 1.1em; }
+.juego-brujula-del-tesoro.brujula-demo .brujula-mapa { height: clamp(8rem, 22vh, 12rem); }
+.juego-brujula-del-tesoro.brujula-demo .brujula-cuerpo { grid-template-columns: auto; }
+.juego-brujula-del-tesoro.brujula-demo .brujula-panel { display: none; }
+
+/* H27 · De quién es cada tesoro: su avatar en una chapa, además del aro de color. */
+.juego-brujula-del-tesoro .brujula-cofre[data-de]::after {
+  content: attr(data-de);
+  position: absolute;
+  right: -0.5em;
+  bottom: -0.5em;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0b1030;
+  color: #fff;
+  font-size: 0.5em;
+}

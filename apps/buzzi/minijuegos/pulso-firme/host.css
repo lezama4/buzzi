@@ -1,0 +1,85 @@
+.juego-pulso-firme { text-align: center; }
+
+.juego-pulso-firme .pulso-aviso {
+  margin: 0 0 0.25em;
+  font-size: clamp(1.5rem, 4vh, 2.8rem);
+  font-weight: 700;
+  text-shadow: 0 0.07em #13132e;
+}
+
+.juego-pulso-firme .pulso-pista:not([hidden]) {
+  display: grid;
+  /* Los nombres ocupan lo que mida el más largo y todos los cables empiezan a la vez. */
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: clamp(0.25rem, 0.7vh, 0.5rem) 1rem;
+}
+
+.juego-pulso-firme .pulso-carril {
+  --color-jugador: #73b9ff;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  text-align: start;
+  font-size: clamp(1rem, 2.4vh, 1.7rem);
+}
+
+.juego-pulso-firme .pulso-nombre { align-self: end; }
+.juego-pulso-firme .pulso-marcador { align-self: start; color: #d3d9fa; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.juego-pulso-firme .pulso-carril svg {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: block;
+  width: 100%;
+  border: 0.15em solid color-mix(in srgb, var(--color-jugador) 60%, transparent);
+  border-radius: 0.6em;
+  background: linear-gradient(#1b2a5e, #101a3d);
+}
+
+.juego-pulso-firme .pulso-mundo,
+.juego-pulso-firme .pulso-aro { transition: transform 100ms linear; }
+
+.juego-pulso-firme .pulso-cable {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.juego-pulso-firme .pulso-aro ellipse {
+  fill: none;
+  stroke: var(--color-jugador);
+  stroke-width: 5;
+}
+
+.juego-pulso-firme .pulso-meta,
+.juego-pulso-firme .pulso-chispa { font-size: 34px; dominant-baseline: central; }
+
+.juego-pulso-firme .pulso-chispa { visibility: hidden; }
+.juego-pulso-firme .pulso-carril[data-chispa="true"] .pulso-chispa { visibility: visible; }
+.juego-pulso-firme .pulso-carril[data-chispa="true"] ellipse { stroke: #fff; }
+.juego-pulso-firme .pulso-carril[data-chispa="true"] svg { border-color: #ffe14d; }
+
+.juego-pulso-firme .pulso-resultados:not([hidden]) {
+  max-width: 56rem;
+  margin: 0.5em auto;
+  padding-inline-start: 1.7em;
+  text-align: start;
+  font-size: clamp(1.3rem, 3.6vh, 2.4rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.juego-pulso-firme .pulso-resultados li { padding: 0.12em 0; border-bottom: 1px solid #aebafa40; }
+.juego-pulso-firme .pulso-resultados li span + span,
+.juego-pulso-firme .pulso-resultados li strong { margin-inline-start: 0.6em; white-space: nowrap; }
+
+.juego-pulso-firme.pulso-demo .pulso-aviso { font-size: 1.1em; }
+.juego-pulso-firme.pulso-demo .pulso-carril { font-size: 0.8em; }
+/* En la demo el dibujo es pequeño: trazos más gordos y sin marcador. */
+.juego-pulso-firme.pulso-demo .pulso-carril { column-gap: .5rem; }
+.juego-pulso-firme.pulso-demo .pulso-marcador { display: none; }
+.juego-pulso-firme.pulso-demo .pulso-nombre { grid-row: 1 / 3; align-self: center; }
+.juego-pulso-firme.pulso-demo .pulso-cable,
+.juego-pulso-firme.pulso-demo .pulso-aro ellipse { stroke-width: 11; }

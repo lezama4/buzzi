@@ -1,0 +1,23 @@
+{
+  "id": "que-suena",
+  "nombre": "¿Qué suena?",
+  "icono": "🎧",
+  "tipo": "ver-oir",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "duracion_aprox": 45,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "admite_cpu": true,
+  "usa_contenido": true,
+  "acciones": { "color": { "normal": "boton", "sencillo": "boton", "movimiento": "boton" } },
+  "frase_mando": "Escucha y elige una de las cuatro respuestas.",
+  "explicacion": [
+    "Escucha el sonido de la tele. Se repite tres veces.",
+    "Elige su nombre en el mando. Si esperas un poco, aparecerá una pista.",
+    "Truco: piensa en el lugar donde lo oirías."
+  ],
+  "explicacion_corta": "Escucha, mira la pista y elige un color.",
+  "consejo_nino": "Piensa en el lugar donde lo oirías.",
+  "demo": { "segundos": 6 }
+}

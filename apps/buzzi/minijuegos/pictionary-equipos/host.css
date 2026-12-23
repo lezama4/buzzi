@@ -1,0 +1,31 @@
+.juego-pictionary-equipos .dibuja-estado {
+  margin: .25em 0;
+  color: var(--oro);
+  font-size: clamp(1.7rem, 3vw, 3.2rem);
+}
+.juego-pictionary-equipos .dibuja-tiempo {
+  margin: .15em 0 .45em;
+  font-variant-numeric: tabular-nums;
+}
+.juego-pictionary-equipos .dibuja-tiempo[data-robo="true"] { color: #ffd48f; }
+.juego-pictionary-equipos .dibuja-equipos {
+  display: flex;
+  gap: .45em;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0 0 .45em;
+  list-style: none;
+}
+.juego-pictionary-equipos .dibuja-equipos li {
+  border: 2px solid #ffc778;
+  background: #192450;
+  border-radius: .55em;
+  padding: .2em .45em;
+  font-size: .75em;
+}
+.juego-pictionary-equipos .dibuja-equipos [data-equipo="luna"] { border-color: #9dc9fe; }
+.juego-pictionary-equipos .dibuja-equipos strong { margin-inline-start: .45em; }
+.juego-pictionary-equipos .dibuja-area canvas { width: min(100%, 24rem, 30svh); }
+.demo-juego .juego-pictionary-equipos .dibuja-estado { font-size: 1em; }
+.demo-juego .juego-pictionary-equipos .dibuja-area canvas { width: min(100%, 9rem, 23svh); }

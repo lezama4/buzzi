@@ -1,0 +1,35 @@
+{
+  "id": "parchis",
+  "nombre": "Parchís",
+  "icono": "🎲",
+  "descripcion_corta": "Lanza el dado y lleva tus fichas a casa.",
+  "estado": "disponible",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "admite_cpu": true,
+  "acumula_noche": false,
+  "modos_por_numero_de_jugadores": {
+    "1": "con CPU",
+    "2-5": "normal"
+  },
+  "duracion_aprox": 600,
+  "admite_equipos": false,
+  "usa_contenido": false,
+  "acciones": {
+    "voto": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
+    }
+  },
+  "explicacion": [
+    "Saca un cinco para llevar una ficha al tablero.",
+    "Tira el dado y mueve tus fichas hasta la meta.",
+    "¡Si te comes una ficha de otro jugador, avanzas veinte casillas!"
+  ],
+  "explicacion_corta": "Tira el dado y lleva tus fichas a la meta.",
+  "frase_mando": "Pulsa para tirar el dado o elige una ficha.",
+  "demo": {
+    "segundos": 8
+  }
+}

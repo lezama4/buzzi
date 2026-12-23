@@ -1,0 +1,25 @@
+{
+  "id": "garabato",
+  "nombre": "Garabato",
+  "tipo": "dibujo",
+  "jugadores_min": 2,
+  "jugadores_max": 5,
+  "duracion_aprox": 100,
+  "admite_cpu": true,
+  "usa_contenido": true,
+  "admite_equipos": false,
+  "admite_eliminacion": false,
+  "icono": "✏️",
+  "frase_mando": "Convierte el garabato rosa en algo increíble.",
+  "explicacion": [
+    "Todos recibís el mismo garabato rosa. ¡No se puede borrar! Dibujad encima lo que queráis.",
+    "Luego poned un título corto a vuestro dibujo, sin que se sepa de quién es.",
+    "Votad el dibujo que más os guste. ¡El vuestro no vale!"
+  ],
+  "explicacion_corta": "Un garabato, mil ideas. ¡A dibujar y a votar!",
+  "consejo_nino": "Mira el garabato de lado: ¿parece una cara, un animal, una nave?",
+  "demo": { "segundos": 8 },
+  "acciones": {
+    "voto": { "normal": "boton", "sencillo": "boton", "movimiento": "boton" }
+  }
+}

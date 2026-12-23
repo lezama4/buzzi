@@ -1,0 +1,34 @@
+{
+  "id": "bingo",
+  "nombre": "Bingo",
+  "icono": "🎱",
+  "descripcion_corta": "Cartones, bolas y un presentador con mucha guasa.",
+  "estado": "disponible",
+  "jugadores_min": 1,
+  "jugadores_max": 5,
+  "admite_cpu": true,
+  "modos_por_numero_de_jugadores": {
+    "1": "con CPU",
+    "2-5": "normal"
+  },
+  "duracion_aprox": 300,
+  "admite_equipos": false,
+  "usa_contenido": false,
+  "acciones": {
+    "elegir": {
+      "normal": "carton",
+      "sencillo": "carton",
+      "movimiento": "carton"
+    }
+  },
+  "explicacion": [
+    "Marca en tu cartón los números que salgan.",
+    "Completa una fila y canta línea; completa el cartón y canta bingo.",
+    "Truco: mira la tele en cada bola para no dejarte ningún número."
+  ],
+  "explicacion_corta": "Marca los números y canta línea o bingo.",
+  "frase_mando": "Prepara tu cartón y pulsa «¡Entendido!».",
+  "demo": {
+    "segundos": 8
+  }
+}
