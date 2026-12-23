@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
@@ -128,5 +128,19 @@ test('sin clave o con una clave que no casa no se publica nada', () => {
     assert.throws(() => publicar({ raiz, puertas: () => {}, clavePrivada: otra }), /no casa/)
     assert.equal(git('tag', '--list'), '')
     assert.equal(git('branch', '--list', 'estable'), '')
+  })
+})
+
+test('las dependencias se publican sin los enlaces de .bin', () => {
+  repositorio(raiz => {
+    const huella = createHash('sha256').update(readFileSync(join(raiz, 'package-lock.json'))).digest('hex')
+    const modulos = join(raiz, 'worktrees', '.deps', huella, 'node_modules')
+    mkdirSync(join(modulos, '.bin'), { recursive: true })
+    mkdirSync(join(modulos, 'paquete'))
+    writeFileSync(join(modulos, 'paquete', 'index.js'), 'paquete')
+    symlinkSync('../paquete/index.js', join(modulos, '.bin', 'orden'))
+    const { archivos } = publicar({ raiz, puertas: () => {}, clavePrivada })
+    assert.ok(archivos['node_modules/paquete/index.js'])
+    assert.equal(Object.keys(archivos).some(ruta => ruta.includes('.bin')), false)
   })
 })

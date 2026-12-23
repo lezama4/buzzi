@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { cargarClavePrivada, crearPar, firmar, rutaClavePrivada } from '../supervisor/firma.js'
@@ -151,7 +151,10 @@ function montarYConfirmar({ raiz, destino, cache, version, commit, fecha, depend
     if (entrada !== '.git') rmSync(join(destino, entrada), { recursive: true, force: true })
   }
   copiarFuentes(raiz, destino)
-  cpSync(join(cache, 'node_modules'), join(destino, 'node_modules'), { recursive: true, dereference: true })
+  // `.bin` son enlaces a órdenes de consola: el juego no los usa y una release solo admite archivos normales.
+  cpSync(join(cache, 'node_modules'), join(destino, 'node_modules'), {
+    recursive: true, dereference: true, filter: ruta => basename(ruta) !== '.bin',
+  })
   writeFileSync(join(destino, '.gitattributes'), '* -text\n')
   const archivos = calcularArchivos(destino)
   // El manifiesto cambia con la fecha: se compara el contenido antes de generarlo.
