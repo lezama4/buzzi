@@ -485,6 +485,17 @@ function crearMunieco(colorCamiseta, esPortero) {
   torso.name = 'torso'
   torso.scale.z = .64
   cuerpo.add(torso)
+  // Las bandas siguen las costuras de la camiseta, sin invadir el dorsal ni las mangas.
+  const franjas = new THREE.LatheGeometry(perfil.map(([r,y]) => new THREE.Vector2(r + .003, y)), 24)
+  const indicesPorGajo = 6 * (perfil.length - 1)
+  franjas.setIndex(Array.from(franjas.index.array).filter((_, i) => {
+    const gajo = Math.floor(i / indicesPorGajo) % 12
+    return gajo === 1 || gajo === 2 || gajo === 9 || gajo === 10
+  }))
+  const rayas = new THREE.Mesh(franjas, material(0xfffcf4))
+  rayas.scale.copy(torso.scale)
+  rayas.visible = false
+  cuerpo.add(rayas)
   // Dos franjas en V sobre el pecho, sin emblemas. El dorsal ocupa la otra cara.
   const frente = esPortero ? 0 : Math.PI
   const galon = new THREE.LatheGeometry([1.235, 1.292, 1.327, 1.355].map(y =>
@@ -573,7 +584,7 @@ function crearMunieco(colorCamiseta, esPortero) {
   return { raiz, cuerpo, piernaIzq: izquierda.cadera, piernaDer: derecha.cadera,
     rodillaIzq: izquierda.rodilla, rodillaDer: derecha.rodilla, pieDer: derecha.pie,
     brazoIzq: brazoI.hombro, brazoDer: brazoD.hombro, codoIzq: brazoI.codo, codoDer: brazoD.codo,
-    manoIzq: brazoI.mano, manoDer: brazoD.mano, camiseta, mangaColor, pecho, torso, sombra, numero, cabeza, sonrisa }
+    manoIzq: brazoI.mano, manoDer: brazoD.mano, camiseta, mangaColor, pecho, torso, rayas, sombra, numero, cabeza, sonrisa }
 }
 
 // Camino del balón: puntos {ms, p} que la animación recorre en línea recta entre cada par.
@@ -632,6 +643,11 @@ export function posicionEnCamino(camino, ms, destino) {
 
 function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
   const resting = !tiroActual
+  const resultado = tiroActual?.resultado
+  const festejo = suavizar((ms - LLEGADA_MS - 60) / 300)
+  const gol = resultado === 'gol' ? festejo : 0
+  const parada = resultado === 'parada' ? festejo : 0
+  const fallo = resultado === 'fuera' || resultado === 'poste' || resultado === 'larguero' ? festejo : parada
   // Lanzador: sale de la zona de espera y golpea el balón.
   const carrera = suavizar(ms / 160)
   lanzador.raiz.position.set(resting ? -2.3 : -2.3 + carrera * 2.3, 0, resting ? 12.6 : 12.6 - carrera * 1.4)
@@ -659,10 +675,24 @@ function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
     objetivoY = metrosY(destino?.y ?? 0.5)
   }
   const salto = resting ? 0 : suavizar((ms - SALIDA_MS + 60) / 520)
-  const dx = objetivoX * salto
-  portero.raiz.position.set(dx + (resting ? Math.sin(ahora / 420) * 0.25 : 0), Math.max(0, (objetivoY - 1.0) * salto * 0.9), 0.55)
-  portero.raiz.rotation.z = -limitar(objetivoX / 3.2, -1, 1) * 1.15 * salto
-  const manos = resting ? .92 : .5 + salto * 2.3
+  // El giro nace en los pies: descontamos la proyección del torso y reservamos
+  // el alcance del brazo. Así ni el guante exterior ni el aterrizaje cruzan el palo.
+  const vuelo = salto * (1 - gol - parada)
+  const angulo = -limitar(objetivoX / 3.2, -1, 1) * 1.15 * vuelo
+  const hombro = portero.brazoDer.position
+  const escala = portero.cuerpo.scale.x
+  const largoBrazo = -portero.codoDer.position.y - portero.manoDer.position.y + portero.manoDer.scale.y
+  const margen = escala * (hombro.x * Math.cos(angulo) + largoBrazo) + .09
+  const limite = ANCHO_PORTERIA / 2 - margen
+  const dx = limitar(objetivoX * salto, -limite, limite) + escala * hombro.y * Math.sin(angulo)
+  const altura = Math.max(0, objetivoY - 1) * vuelo * .9
+  portero.raiz.position.set(resting ? Math.sin(ahora / 420) * .25 : dx, altura, .55)
+  portero.raiz.rotation.z = angulo
+  // Solo el reloj local: la mirada nunca sigue el objetivo privado de ningún mando.
+  const aire = resting ? Math.sin(ahora / 470) : 0
+  portero.cuerpo.scale.y = escala * (1 + aire * .028)
+  portero.cabeza.rotation.y = resting ? Math.sin(ahora / 560) * .46 : 0
+  const manos = resting ? .92 + aire * .13 : .5 + salto * 2.3
   portero.brazoIzq.rotation.z = -manos
   portero.brazoDer.rotation.z = manos
   portero.piernaIzq.rotation.z = resting ? -.22 : -.15 * salto
@@ -682,12 +712,14 @@ function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
       codo.rotation.x *= 1 - alcance
     }
   }
-  // El contacto es intocable. La reacción solo ocupa la cola del plano existente.
-  const festejo = suavizar((ms - LLEGADA_MS - 60) / 300)
-  const gol = tiroActual?.resultado === 'gol' ? festejo : 0
-  const parada = tiroActual?.resultado === 'parada' ? festejo : 0
+  // El pie termina el golpe y da un paso lateral antes del contacto con la red.
+  // El mismo paso en ambos lados evita dar una pista de la dirección del tiro.
+  const paso = resting || resultado === 'tiempo' ? 0 : limitar((ms - 155) / 620, 0, 1)
+  lanzador.raiz.position.x -= 1.98 * paso * paso * (3 - 2 * paso)
+  const apoyo = Math.sin(Math.PI * paso)
+  lanzador.piernaIzq.rotation.z -= .34 * apoyo
+  lanzador.piernaDer.rotation.z += .27 * apoyo
   const saltoFinal = ms >= LLEGADA_MS + 415 ? 0 : Math.sin(Math.PI * Math.max(0, ms - LLEGADA_MS - 70) / 345)
-  lanzador.raiz.position.x -= gol * 1.98 + parada * 1.76
   lanzador.raiz.position.y = saltoFinal * gol * .25
   lanzador.cuerpo.rotation.y -= gol * 2.76
   lanzador.piernaIzq.rotation.z -= gol * .32
@@ -695,17 +727,20 @@ function animarFiguras(lanzador, portero, ms, ahora, tiroActual) {
   lanzador.rodillaDer.rotation.x += gol * .72
   lanzador.brazoIzq.rotation.z -= gol * 1.74
   lanzador.brazoDer.rotation.z += gol * 2.4
-  lanzador.cabeza.rotation.x = -.35 * parada - .08 * gol
+  // Tras el fallo, manos a la cabeza. No se anima una falta de respuesta.
+  lanzador.cabeza.rotation.x = -.32 * fallo - .08 * gol
+  lanzador.brazoIzq.rotation.z -= fallo * 2.38
+  lanzador.brazoDer.rotation.z += fallo * 2.38
+  lanzador.codoIzq.rotation.z = -1.65 * fallo
+  lanzador.codoDer.rotation.z = 1.65 * fallo
   lanzador.sonrisa.scale.set(.066, .012 + .032 * gol, .017)
-  portero.raiz.rotation.z *= 1 - gol - parada
-  portero.raiz.position.y *= 1 - gol - parada
   portero.raiz.position.y += saltoFinal * parada * .19
   portero.brazoIzq.rotation.z += (-2.35 - portero.brazoIzq.rotation.z) * parada
   portero.brazoDer.rotation.z += (2.35 - portero.brazoDer.rotation.z) * parada
   portero.brazoIzq.rotation.z += gol * 2.4
   portero.brazoDer.rotation.z -= gol * 2.4
   portero.sonrisa.scale.set(.068, .012 + .035 * parada, .017)
-  portero.cabeza.rotation.x = gol * .34
+  portero.cabeza.rotation.x = gol * .34 + aire * .09
   for (const figura of [lanzador, portero]) {
     figura.sombra.position.set(figura.raiz.position.x, .03, figura.raiz.position.z)
     const extension = 1 + figura.raiz.position.y * .3
@@ -818,6 +853,7 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
     const clave = elegido ? `${elegido.id}:${elegido.nombre}:${elegido.dorsal}` : ''
     if (figura.claveFutbolista === clave) return
     figura.claveFutbolista = clave
+    figura.rayas.visible = Boolean(elegido)
     figura.numero.visible = !elegido
     figura.pecho.visible = !elegido
     if (figura.rotulo) {
@@ -837,7 +873,8 @@ export function crearEscena3d(contenedor, nombreCalidad = 'media', { alFallar } 
     contexto.textBaseline = 'middle'
     contexto.fillStyle = '#fffdf4'
     contexto.strokeStyle = '#182431'
-    contexto.lineWidth = 7
+    contexto.lineWidth = 13
+    contexto.lineJoin = 'round'
     contexto.font = 'bold 42px sans-serif'
     contexto.strokeText(elegido.nombre, 256, 52, 460)
     contexto.fillText(elegido.nombre, 256, 52, 460)

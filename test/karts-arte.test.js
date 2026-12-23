@@ -30,7 +30,7 @@ const comun = modulo(`
   }
 `)
 const codigo = readFileSync(new URL('../apps/karts/escena3d.js', import.meta.url), 'utf8')
-const { default: montar, distanciaAlTrazado } = await import(modulo(
+const { default: montar, montarMando3d, distanciaAlTrazado } = await import(modulo(
   codigo.replace("'/core/cliente/comun/carreras3d.js'", `'${comun}'`) + '\nexport { distanciaAlTrazado }',
 ))
 
@@ -152,4 +152,36 @@ test('Karts conserva el color de cada piloto y libera las instancias al sustitui
   vista.desmontar()
   assert.equal(escena.cerrada, true)
   comprobar([...bajas.keys()], 1)
+})
+
+test('Karts Baja funde el horizonte costero en el terreno sin añadir dibujos ni superar su presupuesto', t => {
+  const documento = globalThis.document
+  globalThis.document = { createElement: elemento }
+  const escena = {
+    scene: new THREE.Scene(), canvas: elemento(), basico: true,
+    renderer: { info: {}, render() {}, setPixelRatio() {} }, alCuadro() {},
+    material(color, { opacidad = 1 } = {}) { return new THREE.MeshBasicMaterial({ color, opacity: opacidad }) },
+    liberar() { this.scene.traverse(objeto => { objeto.geometry?.dispose(); objeto.material?.dispose() }) },
+  }
+  globalThis.escenaKartsPrueba = escena
+  t.after(() => { globalThis.document = documento; delete globalThis.escenaKartsPrueba })
+  const jugadores = ['coral', 'nube'].map(id => ({ id, nombre: id, conectado: true, control: 'sencillo' }))
+  const { ctx } = crearCtxFalso({ jugadores, aleatorio: azar(17) })
+  const juego = new Karts(ctx)
+  juego.init()
+  const estado = juego.getPlayerState('coral').estado.carrera
+  const vista = montarMando3d(elemento(), 'coral', posicionEnPista, () => {})
+  vista.actualizar(estado)
+  const { geometry: terreno, material } = escena.scene.getObjectByName('terreno-festival')
+  assert.equal(terreno.groups.length, 0, 'Un solo dibujo del terreno y del fondo')
+  assert.ok(material.isMeshBasicMaterial && material.vertexColors)
+  assert.ok(terreno.index.count / 3 < 72 * 56 * 2, 'Menos triángulos que el plano anterior')
+  assert.ok(terreno.attributes.position.count > 61 * 47, 'El mismo dibujo contiene el horizonte')
+  assert.ok(!escena.scene.getObjectByName('horizonte-mediterraneo'), 'Los lotes adicionales siguen siendo solo TV')
+  const colores = terreno.attributes.color
+  const blanco = new THREE.Color('#fffdf4')
+  assert.ok(Array.from({ length: colores.count }, (_, i) => i).some(i =>
+    Math.abs(colores.getX(i) - blanco.r) < 1e-6 && Math.abs(colores.getY(i) - blanco.g) < 1e-6 &&
+    Math.abs(colores.getZ(i) - blanco.b) < 1e-6), 'La paleta de las nubes viaja en los vértices')
+  vista.desmontar()
 })
