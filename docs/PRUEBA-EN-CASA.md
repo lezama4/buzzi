@@ -50,6 +50,7 @@ el portátil (cartel «Pulsa cualquier tecla para activar el sonido»).
 | 2.5 | Penaltis | Ambiente de estadio, silbato y grada | | |
 | 2.6 | Barracas | Música de feria en el menú y efectos al tirar | | |
 | 2.7 | Botón 🔊 | Silencia y vuelve a sonar; se recuerda al reabrir | | |
+| 2.7b | Música y presentador | La música de fondo gusta y baja cuando habla el presentador; explica cada juego en voz alta | | |
 | 2.8 | Volumen de sobremesa | Se entiende con la familia hablando | | |
 
 Huida, Karts y Obstáculos no tienen sonido propio: no es un fallo.
@@ -94,6 +95,10 @@ Dónde ver los fps (abre las herramientas de Chrome con F12 → Consola):
 
 - Si el 3D no arranca, la consola avisa («…se usa la vista 2D…») y el botón
   pone «Gráficos: 2D (sin WebGL)». Anótalo.
+
+Si un juego va lento unos segundos, **baja la calidad él solo**. Para medir una
+calidad concreta, elígela a mano: así ya no cambia. Apunta también si ha bajado
+sola y hasta cuál. Karts es solo para dos.
 
 Mide con la partida en marcha y 5 jugadores (con CPU si hace falta). Anota
 los fps y si se ve fluido a ojo.
@@ -322,7 +327,7 @@ Comprobaciones sueltas:
 | # | Qué probar | Resultado | Notas |
 |---|---|---|---|
 | 9.1 | Penaltis con 1 persona: hay que añadir una CPU a mano; sin ella se queda en «Esperando a un rival» | | |
-| 9.2 | Quién es quién con 3-5: se forman dos equipos y rota quien pregunta | | |
+| 9.2 | Quién es quién con 3-5: torneo de duelos cortos; los demás ven quién juega | | |
 | 9.3 | Obstáculos con 3 o más: el eliminado puede usar «👻 ¡Trampa!» | | |
 | 9.4 | Bingo: Atxitxe y Amets tienen el marcado automático puesto | | |
 | 9.5 | El globo del presentador no tapa nada importante | | |

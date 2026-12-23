@@ -54,3 +54,20 @@ export async function iniciarSupervisor({ signal }) {
   await access(cerrado)
   await assert.rejects(access(senal), { code: 'ENOENT' })
 })
+
+test('el instalador lleva todo lo que el supervisor lee de su carpeta en la primera instalación', async () => {
+  const { readdir } = await import('node:fs/promises')
+  const instalador = await readFile(new URL('../../instalador/instalar.ps1', import.meta.url), 'utf8')
+  const supervisor = new URL('../../supervisor/', import.meta.url)
+  const leidos = new Set()
+  for (const nombre of (await readdir(supervisor)).filter(archivo => archivo.endsWith('.js'))) {
+    const fuente = await readFile(new URL(nombre, supervisor), 'utf8')
+    for (const [, archivo] of fuente.matchAll(/new URL\('\.\/([^']+)', import\.meta\.url\)/g)) leidos.add(archivo)
+  }
+  assert.ok(leidos.has('clave-publica.pem'))
+  for (const archivo of leidos) {
+    if (archivo.endsWith('.js')) continue
+    const copia = instalador.split('\n').find(linea => linea.includes('Copy-Item') && linea.includes(`'${archivo}'`))
+    assert.ok(copia, `instalar.ps1 no copia supervisor/${archivo}`)
+  }
+})

@@ -32,7 +32,9 @@ try {
   if ($faltan) { exit 1 }
 
   $fuente = Join-Path $PSScriptRoot '..\supervisor'
-  if (-not (Test-Path -LiteralPath (Join-Path $fuente 'index.js'))) { throw 'Faltan los archivos del supervisor junto al instalador.' }
+  foreach ($archivo in @('index.js', 'clave-publica.pem')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $fuente $archivo))) { throw "Falta supervisor\$archivo junto al instalador." }
+  }
   foreach ($carpeta in @('repo', 'releases', 'datos', 'config', 'supervisor')) {
     New-Item -ItemType Directory -Force -Path (Join-Path $Raiz $carpeta) | Out-Null
   }
@@ -75,6 +77,8 @@ New-NetFirewallRule -DisplayName 'KabiGames' -Direction Inbound -Action Allow -P
   if ($firewall.ExitCode -ne 0) { throw 'No se pudo configurar el cortafuegos.' }
 
   Copy-Item -Path (Join-Path $fuente '*.js') -Destination (Join-Path $Raiz 'supervisor') -Force
+  # Sin la clave pública no se puede comprobar la firma de la primera versión descargada.
+  Copy-Item -LiteralPath (Join-Path $fuente 'clave-publica.pem') -Destination (Join-Path $Raiz 'supervisor') -Force
   [IO.File]::WriteAllText((Join-Path $Raiz 'supervisor\package.json'), '{"type":"module"}', $utf8)
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'KabiGames.cmd') -Destination $Raiz -Force
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'lanzar.ps1') -Destination $Raiz -Force

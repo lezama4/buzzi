@@ -3,8 +3,9 @@
 Hazlo una vez, en el portátil Windows 11 y con Internet. No se instala ningún
 arranque automático: para jugar, hay que abrir KabiGames desde el escritorio.
 
-1. Copia la carpeta completa del proyecto al portátil y abre PowerShell desde
-   esa carpeta como usuario habitual.
+1. Copia `KabiGames-instalador.zip` al portátil y descomprímelo. Abre la carpeta
+   que sale y, dentro, PowerShell (clic derecho → «Abrir en Terminal»), como
+   usuario habitual.
 2. Ejecuta `powershell -ExecutionPolicy Bypass -File .\instalador\instalar.ps1`.
    Si falta Node.js LTS, Git o Chrome, instala lo que indique el mensaje y vuelve
    a ejecutar el comando. Para otra carpeta de instalación, añade `-Raiz` y la
