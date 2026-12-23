@@ -60,15 +60,36 @@ class Elemento {
     this.hijos = []
     this.dataset = {}
     this.style = { setProperty() {} }
-    this.classList = { add() {}, remove() {}, toggle() {} }
+    const clases = new Set()
+    this.classList = {
+      add(clase) { clases.add(clase) },
+      remove(clase) { clases.delete(clase) },
+      contains(clase) { return clases.has(clase) },
+    }
   }
-  append(...hijos) { for (const hijo of hijos) { hijo.parentElement = this; this.hijos.push(hijo) } }
-  replaceChildren(...hijos) { this.hijos = []; this.append(...hijos) }
+  append(...hijos) {
+    for (const hijo of hijos) {
+      hijo.remove()
+      hijo.parentElement = this
+      this.hijos.push(hijo)
+    }
+  }
+  replaceChildren(...hijos) {
+    for (const hijo of [...this.hijos]) hijo.remove()
+    this.append(...hijos)
+  }
   setAttribute() {}
-  remove() { if (this.parentElement) this.parentElement.hijos = this.parentElement.hijos.filter(hijo => hijo !== this) }
+  remove() {
+    if (!this.parentElement) return
+    this.parentElement.hijos = this.parentElement.hijos.filter(hijo => hijo !== this)
+    this.parentElement = null
+  }
 }
 
 function texto(nodo) { return [nodo.textContent || '', ...nodo.hijos.map(texto)].join(' ') }
+function nodos(nodo, coincide) {
+  return [...(coincide(nodo) ? [nodo] : []), ...nodo.hijos.flatMap(hijo => nodos(hijo, coincide))]
+}
 
 test('la tele presenta objetivo y segundos del servidor solo en Monedas', t => {
   const anterior = globalThis.document
@@ -78,30 +99,37 @@ test('la tele presenta objetivo y segundos del servidor solo en Monedas', t => {
   const vista = montar(contenedor)
   const p = preparar()
   vista.actualizar(p.juego.getHostState().juego.estado)
-  const cabecera = contenedor.hijos[0].hijos[0]
-  assert.equal(cabecera.hijos[1].textContent, '🪙 MÁS MONEDAS · 75 s')
-  assert.equal(cabecera.hijos[1].hidden, false)
-  assert.match(texto(contenedor), /0 monedas/)
-  for (const [cantidad, esperado] of [[0, '0 monedas'], [1, '1 moneda'], [2, '2 monedas']]) {
+  const [objetivo] = nodos(contenedor, nodo => nodo.className === 'carriles-2d-objetivo')
+  assert.equal(objetivo.textContent, 'Más monedas · 75 s')
+  const detalle = () => nodos(contenedor, nodo => nodo.className === 'carriles-2d-datos')[0].textContent
+  assert.equal(detalle(), '0 🪙')
+  for (const cantidad of [0, 1, 2]) {
     const estado = p.juego.getHostState().juego.estado
     estado.corredores[0].monedas = cantidad
     vista.actualizar(estado)
-    const detalle = contenedor.hijos[0].hijos[2].hijos[0].hijos[1].textContent
-    assert.equal(detalle, `🪙 ${esperado}`)
+    assert.equal(detalle(), `${cantidad} 🪙`)
   }
   assert.doesNotMatch(texto(contenedor), /1040 m/)
   p.avanzar(12300)
   vista.actualizar(p.juego.getHostState().juego.estado)
-  assert.equal(cabecera.hijos[1].textContent, '🪙 MÁS MONEDAS · 63 s')
+  assert.equal(objetivo.textContent, 'Más monedas · 63 s')
   p.avanzar(75000)
   vista.actualizar(p.juego.getHostState().juego.estado)
-  assert.equal(cabecera.hijos[1].textContent, '🪙 MÁS MONEDAS · 0 s')
-  vista.actualizar(preparar('meta').juego.getHostState().juego.estado)
-  assert.equal(cabecera.hijos[1].hidden, true)
-  assert.match(texto(contenedor), /600 m/)
+  assert.equal(objetivo.textContent, 'Más monedas · 0 s')
+  const estadoMonedas = p.juego.getHostState().juego.estado
+  estadoMonedas.corredores[0].distancia = estadoMonedas.pista.meta - 5
+  vista.actualizar(estadoMonedas)
+  assert.equal(nodos(contenedor, nodo => nodo.dataset.tipo === 'meta').length, 0)
+  assert.doesNotMatch(texto(contenedor), /1040 m/)
+  const meta = preparar('meta')
+  meta.avanzar(49000)
+  vista.actualizar(meta.juego.getHostState().juego.estado)
+  assert.equal(objetivo.textContent, 'Meta · 600 m')
+  assert.equal(nodos(contenedor, nodo => nodo.dataset.tipo === 'meta').length, 1)
   vista.desmontar()
   const cajaDemo = new Elemento('div')
   const vistaDemo = demo(cajaDemo)
-  assert.equal(cajaDemo.hijos[0].hijos[0].hijos[1].hidden, true)
+  assert.equal(nodos(cajaDemo, nodo => nodo.className === 'carriles-2d-objetivo').length, 0)
+  assert.match(texto(cajaDemo), /Salta la valla/)
   vistaDemo.desmontar()
 })

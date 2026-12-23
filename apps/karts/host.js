@@ -1,7 +1,6 @@
 const INTERPOLAR_MS = 100
 const ANCHO = 880
 const ALTO = 580
-const LIMITES = [-1, 0, 1]
 
 function nodo(tipo, clase, texto) {
   const pieza = document.createElement(tipo)
@@ -35,25 +34,44 @@ export function posicionEnPista(circuito, distancia, lateral = 0) {
   }
 }
 
-function dibujarCircuito(ctx, circuito) {
-  const { ancho, alto, puntos, elementos } = circuito
-  ctx.fillStyle = '#16413d'
-  ctx.fillRect(0, 0, ancho, alto)
-  for (let x = 20; x < ancho; x += 38) {
-    for (let y = 16; y < alto; y += 33) {
-      ctx.fillStyle = (x + y) % 4 < 2 ? '#225048' : '#1a4842'
-      ctx.fillRect(x, y, 4, 3)
-    }
-  }
-
-  ctx.lineJoin = 'round'
+function trazarAnillo(ctx, puntos) {
   ctx.beginPath()
   ctx.moveTo(puntos[0].x, puntos[0].y)
   for (const { x, y } of puntos.slice(1)) ctx.lineTo(x, y)
   ctx.closePath()
+}
+
+function encuadrar(circuito, ancho, alto) {
+  const xs = circuito.puntos.map(punto => punto.x)
+  const ys = circuito.puntos.map(punto => punto.y)
+  const izquierda = Math.min(...xs)
+  const derecha = Math.max(...xs)
+  const arriba = Math.min(...ys)
+  const abajo = Math.max(...ys)
+  const escala = Math.min(ancho / (derecha - izquierda + 134), alto / (abajo - arriba + 134))
+  return [escala, 0, 0, escala, (ancho - escala * (izquierda + derecha)) / 2, (alto - escala * (arriba + abajo)) / 2]
+}
+
+function encuadrarCaja(circuito, ancho, alto) {
+  const caja = circuito.elementos[0]
+  const { x, y, angulo } = posicionEnPista(circuito, caja.distancia, caja.lateral)
+  const escala = Math.min(ancho / 190, alto / 105)
+  const a = escala * Math.cos(angulo)
+  const c = escala * Math.sin(angulo)
+  return [a, -c, c, a, ancho * .64 - a * x - c * y, alto / 2 + c * x - a * y]
+}
+
+function dibujarCircuito(ctx, circuito, enDemo) {
+  const { puntos, elementos } = circuito
+  const centro = puntos.reduce((suma, p) => ({ x: suma.x + p.x / puntos.length, y: suma.y + p.y / puntos.length }), { x: 0, y: 0 })
+  ctx.lineJoin = 'round'
+  trazarAnillo(ctx, puntos)
+  ctx.fillStyle = '#81b38a'
+  ctx.fill()
   for (const [color, anchoLinea, guion] of [
-    ['#0b292b', 87, []], ['#f3d9b3', 77, []], ['#c95751', 77, [12, 12]],
-    ['#213842', 66, []], ['#758e97', 1.7, [10, 12]],
+    ['#75bac3', 105, []], ['#f0d99e', 97, []], ['#1e4751', 85, []],
+    ['#f8e9ca', 81, []], ['#d66c87', 81, [12, 12]],
+    ['#344b63', 71, []], ['#9bb2bf', 1.4, [9, 13]],
   ]) {
     ctx.strokeStyle = color
     ctx.lineWidth = anchoLinea
@@ -61,6 +79,29 @@ function dibujarCircuito(ctx, circuito) {
     ctx.stroke()
   }
   ctx.setLineDash([])
+  // El paseo y sus referencias quedan dentro de la isla, nunca sobre la calzada.
+  ctx.save()
+  ctx.translate(centro.x, centro.y)
+  ctx.fillStyle = '#e7cd99'
+  ctx.beginPath()
+  ctx.ellipse(0, 0, 95, 50, -.12, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#316969'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = '800 31px system-ui, sans-serif'
+  if (!enDemo) ctx.fillText('Costa mediterránea', 0, 0)
+  for (const [x, y] of [[-126, -38], [126, 28], [-123, 40], [129, -35]]) {
+    ctx.fillStyle = '#66564b'
+    ctx.fillRect(x - 2, y, 4, 18)
+    for (let hoja = 0; hoja < 5; hoja++) {
+      ctx.fillStyle = hoja % 2 ? '#3d9870' : '#277866'
+      ctx.beginPath()
+      ctx.ellipse(x, y, 17, 4, hoja * Math.PI / 5, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  ctx.restore()
   const salida = posicionEnPista(circuito, 0)
   ctx.save()
   ctx.translate(salida.x, salida.y)
@@ -92,6 +133,13 @@ function dibujarCircuito(ctx, circuito) {
       ctx.fillRect(-4, -9, 2, 18)
       ctx.fillRect(3, -9, 2, 18)
     } else {
+      if (enDemo) {
+        ctx.strokeStyle = '#fff0bd'
+        ctx.lineWidth = 3
+        ctx.beginPath()
+        ctx.arc(0, 0, 17, 0, 2 * Math.PI)
+        ctx.stroke()
+      }
       ctx.rotate(Math.PI / 4)
       ctx.fillStyle = '#6edef1'
       ctx.fillRect(-8, -8, 16, 16)
@@ -104,38 +152,70 @@ function dibujarCircuito(ctx, circuito) {
   }
 }
 
-function dibujarKart(ctx, circuito, kart, indice) {
-  const { x, y, angulo } = posicionEnPista(circuito, kart.distancia, kart.lateral)
+function dibujarKart(ctx, kart, numero, punto, desplazamiento = 0) {
+  const { x, y, angulo } = punto
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(angulo)
-  ctx.fillStyle = '#0b152a95'
-  ctx.fillRect(-13, -7, 26, 18)
-  if (kart.aire) ctx.translate(0, -4)
-  ctx.fillStyle = '#0a1424'
-  for (const lado of [-1, 1]) {
-    ctx.fillRect(-10, lado * 7 - 3, 7, 6)
-    ctx.fillRect(4, lado * 7 - 3, 7, 6)
-  }
-  ctx.fillStyle = kart.color
-  ctx.fillRect(-12, -6, 23, 12)
-  ctx.fillRect(9, -4, 6, 8)
-  ctx.fillStyle = '#f5ffff'
-  ctx.fillRect(-3, -3, 6, 6)
-  if (kart.escudo) {
-    ctx.strokeStyle = '#b7fbff'
+  if (desplazamiento) {
+    ctx.strokeStyle = '#faffff'
     ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.ellipse(0, 0, 16, 12, 0, 0, Math.PI * 2)
+    ctx.moveTo(0, 0)
+    ctx.lineTo(0, desplazamiento)
+    ctx.stroke()
+    ctx.translate(0, desplazamiento)
+  }
+  ctx.fillStyle = '#0b152aac'
+  ctx.beginPath()
+  ctx.ellipse(0, 4, 26, 13, 0, 0, 2 * Math.PI)
+  ctx.fill()
+  if (kart.aire) ctx.translate(0, -3)
+  ctx.fillStyle = '#0a1424'
+  for (const lado of [-1, 1]) {
+    ctx.fillRect(-19, lado * 13 - 5, 12, 10)
+    ctx.fillRect(9, lado * 13 - 5, 11, 10)
+  }
+  ctx.fillStyle = kart.color || '#f4b942'
+  ctx.strokeStyle = '#fbf2da'
+  ctx.lineWidth = 2.4
+  ctx.beginPath()
+  ctx.roundRect(-23, -12, 48, 24, [7, 12, 12, 7])
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#152c43'
+  ctx.fillRect(12, -8, 6, 16)
+  ctx.fillStyle = '#ffedb9'
+  ctx.fillRect(-22, -9, 5, 5)
+  ctx.fillRect(-22, 4, 5, 5)
+  if (kart.turbo) {
+    ctx.fillStyle = '#ffd45d'
+    ctx.beginPath()
+    ctx.moveTo(-23, -5)
+    ctx.lineTo(-38, 0)
+    ctx.lineTo(-23, 5)
+    ctx.fill()
+  }
+  if (kart.escudo) {
+    ctx.strokeStyle = '#b7fbff'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.ellipse(0, 0, 29, 21, 0, 0, Math.PI * 2)
     ctx.stroke()
   }
+  if (numero !== null) {
+    ctx.rotate(-angulo)
+    ctx.fillStyle = '#102335'
+    ctx.beginPath()
+    ctx.arc(0, 0, 13, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#fff6db'
+    ctx.font = '900 23px system-ui, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(String(numero), 0, 0)
+  }
   ctx.restore()
-  ctx.fillStyle = '#102335'
-  ctx.fillRect(x - 7, y - 22, 14, 14)
-  ctx.fillStyle = '#e8ffff'
-  ctx.font = 'bold 12px system-ui, sans-serif'
-  ctx.textAlign = 'center'
-  ctx.fillText(String((kart.plaza ?? indice) + 1), x, y - 11)
 }
 
 function crono(ms) {
@@ -144,42 +224,44 @@ function crono(ms) {
 }
 
 function montar2d(contenedor) {
-  const plato = nodo('section', 'karts-plato')
+  const enDemo = contenedor.classList.contains('karts-demo')
+  const plato = nodo('section', 'karts-plato karts-plato-2d')
   const cabecera = nodo('header', 'karts-cabecera')
-  const titulo = nodo('strong', 'karts-titulo', 'Karts')
-  const subtitulo = nodo('span', 'karts-rotulo', 'Vista cenital 2D')
+  const titulo = nodo('strong', 'karts-titulo', enDemo ? 'Pasa por la caja' : 'Karts')
+  const subtitulo = nodo('span', 'karts-rotulo', 'Vista de pista')
   const reloj = nodo('span', 'karts-reloj')
-  cabecera.append(titulo, subtitulo, reloj)
+  cabecera.append(titulo)
+  if (!enDemo) cabecera.append(subtitulo, reloj)
   const escena = nodo('div', 'karts-escena')
   const mapa = nodo('figure', 'karts-mapa')
   const lienzo = nodo('canvas', 'karts-lienzo')
-  lienzo.width = ANCHO
-  lienzo.height = ALTO
-  lienzo.setAttribute('aria-label', 'Circuito y posición de los karts')
+  lienzo.setAttribute('aria-label', enDemo ? 'Un kart se acerca a una caja' : 'Circuito y posición de los karts')
   const anuncio = nodo('div', 'karts-anuncio')
-  mapa.append(lienzo, anuncio)
+  mapa.append(lienzo)
+  if (!enDemo) mapa.append(anuncio)
   const panel = nodo('aside', 'karts-panel')
-  const marcador = nodo('h2', 'karts-posiciones', 'POSICIONES')
+  const marcador = nodo('h2', 'karts-posiciones', 'Clasificación')
   const lista = nodo('ol', 'karts-lista')
   const leyenda = nodo('p', 'karts-leyenda', '◇ Caja · ▰ Rampa · ● Charco')
   panel.append(marcador, lista, leyenda)
-  escena.append(mapa, panel)
+  escena.append(mapa)
+  if (!enDemo) escena.append(panel)
   plato.append(cabecera, escena)
   contenedor.replaceChildren(plato)
 
   const ctx = lienzo.getContext('2d')
   const fondo = document.createElement('canvas')
-  fondo.width = ANCHO
-  fondo.height = ALTO
+  const fondoCtx = fondo.getContext('2d')
+  let proyeccion
   let estado
   let clave
   let cuadro
   let desde
   let previos = new Map()
-  const reducir = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const movimiento = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
 
   function kartsEn(ahora) {
-    const parte = reducir ? 1 : Math.max(0, Math.min(1, (ahora - desde) / INTERPOLAR_MS))
+    const parte = movimiento?.matches ? 1 : Math.max(0, Math.min(1, (ahora - desde) / INTERPOLAR_MS))
     return estado.clasificacion.map(kart => {
       const anterior = previos.get(kart.id) ?? kart
       return {
@@ -189,8 +271,36 @@ function montar2d(contenedor) {
     })
   }
 
+  function dibujarFondo() {
+    const ancho = mapa.clientWidth || ANCHO
+    const alto = mapa.clientHeight || ALTO
+    lienzo.width = fondo.width = ancho
+    lienzo.height = fondo.height = alto
+    const encuadre = enDemo ? encuadrarCaja : encuadrar
+    proyeccion = encuadre(estado.circuito, ancho, alto)
+    const agua = fondoCtx.createLinearGradient(0, 0, ancho, alto)
+    agua.addColorStop(0, '#26778d')
+    agua.addColorStop(1, '#164963')
+    fondoCtx.fillStyle = agua
+    fondoCtx.fillRect(0, 0, ancho, alto)
+    fondoCtx.strokeStyle = '#a9e3e52c'
+    fondoCtx.lineWidth = 2
+    for (let y = 18; y < alto; y += 26) {
+      for (let x = 12 + y % 31; x < ancho; x += 64) {
+        fondoCtx.beginPath()
+        fondoCtx.moveTo(x, y)
+        fondoCtx.quadraticCurveTo(x + 9, y - 4, x + 19, y)
+        fondoCtx.stroke()
+      }
+    }
+    fondoCtx.setTransform(...proyeccion)
+    dibujarCircuito(fondoCtx, estado.circuito, enDemo)
+  }
+
   function pintar(ahora) {
+    ctx.resetTransform()
     ctx.drawImage(fondo, 0, 0)
+    ctx.setTransform(...proyeccion)
     for (const peligro of estado.peligros) {
       const { x, y } = posicionEnPista(estado.circuito, peligro.distancia, peligro.lateral)
       ctx.fillStyle = peligro.tipo === 'platano' ? '#ffd95b' : '#e5faff'
@@ -198,21 +308,55 @@ function montar2d(contenedor) {
       ctx.arc(x, y, 5, 0, 2 * Math.PI)
       ctx.fill()
     }
-    kartsEn(ahora).forEach((kart, indice) => dibujarKart(ctx, estado.circuito, kart, indice))
-    cuadro = !reducir && ahora - desde < INTERPOLAR_MS ? requestAnimationFrame(pintar) : undefined
+    const karts = kartsEn(ahora).sort((a, b) => (a.plaza ?? 0) - (b.plaza ?? 0))
+    const puntos = karts.map(kart => posicionEnPista(estado.circuito, kart.distancia, kart.lateral))
+    const cerca = puntos.length === 2 && Math.hypot(puntos[0].x - puntos[1].x, puntos[0].y - puntos[1].y) < 52
+    let lado = 1
+    if (cerca) {
+      const { x, y, angulo } = puntos[0]
+      const lateral = (puntos[1].y - y) * Math.cos(angulo) - (puntos[1].x - x) * Math.sin(angulo)
+      if (lateral < 0) lado = -1
+    }
+    karts.forEach((kart, i) => {
+      // Si coinciden, las líneas unen las dos fichas desplazadas a sus posiciones reales.
+      const punto = cerca ? { ...puntos[i], angulo: puntos[0].angulo } : puntos[i]
+      dibujarKart(ctx, kart, enDemo ? null : (kart.plaza ?? i) + 1, punto, cerca ? (i ? 24 : -24) * lado : 0)
+    })
   }
+
+  function avanzar(ahora) {
+    pintar(ahora)
+    cuadro = !movimiento?.matches && ahora - desde < INTERPOLAR_MS ? requestAnimationFrame(avanzar) : undefined
+  }
+
+  const observador = globalThis.ResizeObserver ? new ResizeObserver(() => {
+    if (!estado || (mapa.clientWidth === lienzo.width && mapa.clientHeight === lienzo.height)) return
+    dibujarFondo()
+    pintar(performance.now())
+  }) : null
+  observador?.observe(mapa)
 
   return {
     actualizar(nuevo) {
       if (!nuevo?.circuito) return
       const ahora = performance.now()
-      if (!estado || estado.circuito.id !== nuevo.circuito.id) {
-        dibujarCircuito(fondo.getContext('2d'), nuevo.circuito)
-        previos.clear()
-      } else previos = new Map(kartsEn(ahora).map(kart => [kart.id, kart]))
+      const cambiaCircuito = estado?.circuito.id !== nuevo.circuito.id
+      previos = cambiaCircuito ? new Map() : new Map(kartsEn(ahora).map(kart => [kart.id, kart]))
       estado = nuevo
       desde = ahora
-      if (cuadro === undefined) cuadro = requestAnimationFrame(pintar)
+      if (cambiaCircuito) dibujarFondo()
+      const seMueve = estado.clasificacion.some(kart => {
+        const anterior = previos.get(kart.id)
+        return anterior && (kart.distancia !== anterior.distancia || kart.lateral !== anterior.lateral)
+      })
+      if (!movimiento?.matches && seMueve) {
+        if (cuadro === undefined) cuadro = requestAnimationFrame(avanzar)
+      } else {
+        if (cuadro !== undefined) cancelAnimationFrame(cuadro)
+        cuadro = undefined
+        pintar(ahora)
+      }
+      if (enDemo) return
       reloj.textContent = crono(estado.cronometro)
       anuncio.hidden = estado.etapa === 'carrera'
       anuncio.textContent = estado.etapa === 'salida' ? String(estado.salida) : '¡META!'
@@ -234,6 +378,7 @@ function montar2d(contenedor) {
       }))
     },
     desmontar() {
+      observador?.disconnect()
       if (cuadro !== undefined) cancelAnimationFrame(cuadro)
       contenedor.replaceChildren()
     },
@@ -282,26 +427,14 @@ export function demo(contenedor) {
     longitud += largo
     return tramo
   })
-  const elementos = tramos.slice(0, 6).map(({ inicio, largo }, i) => ({
-    distancia: inicio + largo * .53, tipo: ['caja', 'rampa', 'charco'][i % 3], lateral: LIMITES[i % 3],
-  }))
+  const caja = tramos[2].inicio + tramos[2].largo * .58
+  const elementos = [{ distancia: caja, tipo: 'caja', lateral: .1 }]
   const circuito = { id: 'demo-karts', ancho: ANCHO, alto: ALTO, longitud, puntos, tramos, elementos }
-  let reloj = 0
-  const avanzar = () => {
-    reloj += 100
-    vista.actualizar({
-      circuito, etapa: reloj < 1000 ? 'salida' : 'carrera', salida: 1, cronometro: Math.max(0, reloj - 1000),
-      vueltas: 3, peligros: [], resultados: [],
-      clasificacion: ['#ffbd68', '#8eeedb'].map((color, i) => ({
-        id: 'demo-' + i, nombre: i ? 'Luna' : 'Sol', color, distancia: Math.max(0, reloj - 1000) * (.07 - i * .007),
-        lateral: i ? -.65 : .55, llegada: null, vuelta: 1,
-      })),
-    })
-  }
-  avanzar()
-  const ciclo = setInterval(avanzar, 100)
+  vista.actualizar({
+    circuito, peligros: [],
+    clasificacion: [{ id: 'demo-kart', plaza: 0, color: '#ff6568', distancia: caja - 56, lateral: .1 }],
+  })
   return { desmontar() {
-    clearInterval(ciclo)
     contenedor.classList.remove('karts-demo')
     vista.desmontar()
   } }

@@ -5,88 +5,135 @@ function nodo(tipo, clase, texto) {
   return elemento
 }
 
-const ICONOS = { valla: '🚧', barrera: '🧱', tren: '🚆', tunel: '🚇' }
+const OBSTACULOS = { valla: 'Valla', barrera: 'Barrera', tren: 'Tren', tunel: 'Túnel' }
+const DETRAS = 10
+const DELANTE = 33
+
+function crearMarca(tipo) {
+  const marca = nodo('span', 'carriles-2d-marca')
+  marca.dataset.tipo = tipo
+  marca.setAttribute('role', 'img')
+  marca.setAttribute('aria-label', OBSTACULOS[tipo] ?? (tipo === 'moneda' ? 'Moneda' : 'Meta'))
+  if (tipo === 'moneda') marca.textContent = '●'
+  return marca
+}
+
+function crearVista2d(enDemo) {
+  const tarjeta = nodo('article', 'carriles-2d-tarjeta')
+  const nombre = nodo('strong', 'carriles-2d-nombre')
+  const datos = nodo('span', 'carriles-2d-datos')
+  const rotulo = nodo('header', 'carriles-2d-rotulo')
+  rotulo.append(nombre, datos)
+  const pista = nodo('div', 'carriles-2d-pista')
+  const vias = Array.from({ length: 3 }, (_, indice) => {
+    const via = nodo('div', 'carriles-2d-via')
+    via.setAttribute('aria-label', `Carril ${indice + 1}`)
+    pista.append(via)
+    return via
+  })
+  const corredor = nodo('span', 'carriles-2d-corredor')
+  const dorsal = nodo('span', 'carriles-2d-dorsal')
+  if (!enDemo) corredor.append(dorsal)
+  corredor.setAttribute('role', 'img')
+  corredor.style.left = `${100 * DETRAS / (DETRAS + DELANTE)}%`
+  if (!enDemo) tarjeta.append(rotulo)
+  tarjeta.append(pista)
+  const marcas = new Map()
+  let carrilAnterior
+
+  return {
+    tarjeta,
+    actualizar(participante, estado, objetos) {
+      const { color, carril, distancia, llegada, monedas, saltando, plaza } = participante
+      const numero = (plaza ?? 0) + 1
+      const textoNombre = `${numero} · ${participante.nombre || 'Corredor'}`
+      const textoDatos = estado.modo === 'monedas' ? `${monedas} 🪙` : llegada != null ? '¡Meta!' : `${Math.round(distancia)} m`
+      if (nombre.textContent !== textoNombre) nombre.textContent = textoNombre
+      if (datos.textContent !== textoDatos) datos.textContent = textoDatos
+      tarjeta.style.setProperty('--tono', color || '#ffce67')
+      pista.dataset.zona = String(Math.floor(distancia / 120) % 5)
+      corredor.dataset.salto = String(Boolean(saltando))
+      if (!enDemo) dorsal.textContent = String(numero)
+      corredor.setAttribute('aria-label', saltando ? 'Saltando' : 'Corriendo')
+      if (carril !== carrilAnterior) {
+        vias[carril]?.append(corredor)
+        carrilAnterior = carril
+      }
+
+      const visibles = new Set()
+      for (const objeto of objetos) {
+        const delta = objeto.distancia - distancia
+        if (delta < -DETRAS - 3 || delta > DELANTE + 3) continue
+        const clave = `${objeto.tipo}:${objeto.carril}:${objeto.distancia}`
+        let marca = marcas.get(clave)
+        if (!marca) {
+          marca = crearMarca(objeto.tipo)
+          vias[objeto.carril]?.append(marca)
+          marcas.set(clave, marca)
+        }
+        marca.style.left = `${100 * (delta + DETRAS) / (DETRAS + DELANTE)}%`
+        visibles.add(clave)
+      }
+      for (const [clave, marca] of marcas) {
+        if (visibles.has(clave)) continue
+        marca.remove()
+        marcas.delete(clave)
+      }
+    },
+  }
+}
 
 function montar2d(contenedor) {
   contenedor.classList.add('app-carriles')
-  const escena = nodo('section', 'carriles-escena')
-  const cabecera = nodo('header', 'carriles-cabecera')
-  const titulo = nodo('strong', '', '🏁 HUIDA POR CARRILES')
-  const objetivo = nodo('span', 'carriles-objetivo')
-  const prototipo = nodo('span', 'carriles-prototipo', 'PROTOTIPO 2D')
-  cabecera.append(titulo, objetivo, prototipo)
-  const pista = nodo('div', 'carriles-pista')
-  pista.setAttribute('aria-label', 'Pista de tres carriles')
-  const carriles = Array.from({ length: 3 }, (_, indice) => {
-    const carril = nodo('div', 'carriles-via')
-    carril.setAttribute('aria-label', `Carril ${indice + 1}`)
-    pista.append(carril)
-    return carril
-  })
-  const participantes = nodo('div', 'carriles-participantes')
-  escena.append(cabecera, pista, participantes)
+  const enDemo = contenedor.classList.contains('carriles-demo')
+  const escena = nodo('section', 'carriles-2d')
+  const cabecera = nodo('header', 'carriles-2d-cabecera')
+  const objetivo = nodo('span', 'carriles-2d-objetivo')
+  cabecera.append(nodo('strong', '', enDemo ? 'Salta la valla' : 'Puerto de Bruma'))
+  if (!enDemo) cabecera.append(objetivo)
+  const panel = nodo('div', 'carriles-2d-panel')
+  const guia = nodo('aside', 'carriles-2d-guia')
+  guia.append(nodo('strong', '', 'Elige tu carril'))
+  for (const [tipo, texto] of [['valla', 'Salta la valla'], ['tren', 'Esquiva el tren'], ['moneda', 'Recoge monedas']]) {
+    const fila = nodo('div', 'carriles-2d-ayuda')
+    fila.append(crearMarca(tipo), nodo('span', '', texto))
+    guia.append(fila)
+  }
+  escena.append(cabecera, panel)
   contenedor.replaceChildren(escena)
-  let clavePista
-  const fichas = new Map()
+  const vistas = new Map()
+  let participantes = ''
+  let fuente
+  let objetos = []
+
   return {
     actualizar(estado) {
       if (!estado?.pista) return
-      const monedas = estado.modo === 'monedas'
-      objetivo.hidden = !monedas
-      if (monedas) {
-        const segundos = Math.ceil(Math.max(0, estado.duracionMs - estado.transcurrido) / 1000)
-        objetivo.textContent = `🪙 MÁS MONEDAS · ${segundos} s`
+      const tiempo = Math.ceil(Math.max(0, (estado.duracionMs ?? 0) - estado.transcurrido) / 1000)
+      const texto = estado.modo === 'monedas' ? `Más monedas · ${tiempo} s` : `Meta · ${estado.pista.meta} m`
+      if (objetivo.textContent !== texto) objetivo.textContent = texto
+      const clave = JSON.stringify([estado.modo, estado.pista])
+      if (clave !== fuente) {
+        fuente = clave
+        objetos = [...estado.pista.obstaculos, ...estado.pista.monedas.map(moneda => ({ ...moneda, tipo: 'moneda' }))]
+        if (estado.modo !== 'monedas') objetos.push({ distancia: estado.pista.meta, carril: 1, tipo: 'meta' })
       }
-      const clave = JSON.stringify(estado.pista)
-      if (clave !== clavePista) {
-        clavePista = clave
-        for (let carril = 0; carril < 3; carril++) {
-          const objetos = []
-          for (const obstaculo of estado.pista.obstaculos) {
-            if (obstaculo.carril !== carril) continue
-            const marca = nodo('span', 'carriles-obstaculo', ICONOS[obstaculo.tipo] || '■')
-            marca.style.left = `${obstaculo.distancia / estado.pista.meta * 100}%`
-            marca.setAttribute('aria-label', obstaculo.tipo)
-            objetos.push(marca)
-          }
-          for (const moneda of estado.pista.monedas) {
-            if (moneda.carril !== carril) continue
-            const marca = nodo('span', 'carriles-moneda', '●')
-            marca.style.left = `${moneda.distancia / estado.pista.meta * 100}%`
-            marca.setAttribute('aria-label', 'Moneda')
-            objetos.push(marca)
-          }
-          carriles[carril].replaceChildren(...objetos)
-        }
+      const corredores = [...estado.corredores].sort((a, b) => (a.plaza ?? 0) - (b.plaza ?? 0))
+      const ids = corredores.map(c => c.id)
+      const siguiente = JSON.stringify(ids)
+      if (siguiente !== participantes) {
+        participantes = siguiente
+        for (const id of vistas.keys()) if (!ids.includes(id)) vistas.delete(id)
+        for (const id of ids) if (!vistas.has(id)) vistas.set(id, crearVista2d(enDemo))
+        panel.dataset.cantidad = String(ids.length)
+        panel.replaceChildren(...ids.map(id => vistas.get(id).tarjeta), ...(!enDemo && ids.length % 2 ? [guia] : []))
       }
-      const ids = new Set(estado.corredores.map(corredor => corredor.id))
-      for (const [id, ficha] of fichas) {
-        if (!ids.has(id)) { ficha.remove(); fichas.delete(id) }
-      }
-      estado.corredores.forEach((corredor, indice) => {
-        let ficha = fichas.get(corredor.id)
-        if (!ficha) {
-          ficha = nodo('span', 'carriles-corredor')
-          fichas.set(corredor.id, ficha)
-        }
-        ficha.classList.toggle('carriles-saltando', Boolean(corredor.saltando))
-        ficha.textContent = corredor.avatar || '🏃'
-        ficha.style.left = `${Math.max(1, Math.min(98, corredor.distancia / estado.pista.meta * 100))}%`
-        ficha.style.top = `${22 + indice * 14}%`
-        ficha.style.setProperty('--color-corredor', corredor.color || '#ffffff')
-        ficha.setAttribute('aria-label', corredor.nombre || 'Corredor')
-        if (ficha.parentElement !== carriles[corredor.carril]) carriles[corredor.carril].append(ficha)
-      })
-      participantes.replaceChildren(...estado.corredores.map(corredor => {
-        const ficha = nodo('div', 'carriles-participante')
-        ficha.style.setProperty('--color-corredor', corredor.color || '#fff')
-        ficha.append(nodo('strong', '', `${corredor.avatar || '🏃'} ${corredor.nombre || 'Jugador'}`),
-          nodo('span', '', monedas ? `🪙 ${corredor.monedas} ${corredor.monedas === 1 ? 'moneda' : 'monedas'}`
-            : `${Math.round(corredor.distancia)} / ${estado.pista.meta} m · 🪙 ${corredor.monedas}`))
-        return ficha
-      }))
+      corredores.forEach(c => vistas.get(c.id).actualizar(c, estado, objetos))
     },
-    desmontar() { fichas.clear(); contenedor.replaceChildren() },
+    desmontar() {
+      vistas.clear()
+      contenedor.replaceChildren()
+    },
   }
 }
 
@@ -119,8 +166,15 @@ export function montar(contenedor, api) {
 export function demo(contenedor) {
   contenedor.classList.add('carriles-demo')
   const vista = montar2d(contenedor)
-  vista.actualizar({ pista: { meta: 600, obstaculos: [{ distancia: 320, carril: 0, tipo: 'valla' },
-    { distancia: 420, carril: 2, tipo: 'barrera' }], monedas: [{ distancia: 360, carril: 1 }] },
-    corredores: [{ nombre: 'Jugador', avatar: '⭐', color: '#ffc965', carril: 1, distancia: 220, monedas: 1 }] })
+  vista.actualizar({
+    modo: 'meta', transcurrido: 4000,
+    pista: {
+      meta: 600,
+      obstaculos: [{ distancia: 131, carril: 1, tipo: 'valla' }], monedas: [],
+    },
+    corredores: [
+      { id: 'demo-sol', plaza: 0, nombre: 'Sol', color: '#ffcb57', carril: 1, distancia: 124, monedas: 0, saltando: true },
+    ],
+  })
   return { desmontar() { contenedor.classList.remove('carriles-demo'); vista.desmontar() } }
 }

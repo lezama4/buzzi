@@ -310,7 +310,11 @@ function montarCamellos(estado, api, motor) {
     const zona = nodo('div', 'barracas-calle')
     zona.dataset.plaza = String(i)
     const avance = nodo('div', 'barracas-avance')
-    const camello = nodo('span', 'barracas-camello', '🐪')
+    const camello = nodo('span', 'barracas-camello')
+    camello.setAttribute('aria-hidden', 'true')
+    for (const pieza of ['cuerpo', 'joroba', 'cuello', 'cabeza', 'pata-delantera', 'pata-trasera']) {
+      camello.append(nodo('i', 'barracas-camello-' + pieza))
+    }
     const cuenta = nodo('span', 'barracas-cuenta')
     avance.append(camello)
     const color = colorJugador(api, jugador, i)
@@ -482,7 +486,7 @@ export function montar(contenedor, api) {
           import('./escena3d.js'), import('/core/cliente/comun/carreras-vista.js'),
         ])
         if (mia !== generacion) return
-        if (!manual && !contenedor.classList.contains('barracas-demo')) {
+        if (!manual) {
           ajuste ??= comun.crearAjusteCalidad(plato, calidad, siguiente => {
             calidad = siguiente
             arrancar3d()
@@ -576,21 +580,19 @@ export function montar(contenedor, api) {
   return resultado
 }
 
-export function demo(contenedor, api) {
+export function demo(contenedor) {
   contenedor.classList.add('barracas-demo')
-  const vista = montar(contenedor, api)
-  const atracciones = Object.entries(ICONOS).map(([id, icono]) => ({
-    id, icono, nombre: { globos: 'Dardos · Globos', diana: 'Dardos · Diana', camellos: 'Carrera de camellos' }[id],
-  }))
-  vista.actualizar({ etapa: 'feria', atracciones, seleccion: 'diana' })
-  const cambio = setTimeout(() => vista.actualizar({
-    etapa: 'dardos', nombreAtraccion: 'Dardos · Diana',
-    disposicion: { tipo: 'diana', giro: 0, sectores: [12, 1, 8, 3, 10, 5, 11, 2, 9, 4, 7, 6] },
-    jugadores: [{ id: 'm1', nombre: 'Sol', disparos: 1, puntos: 50, segundos: 6, rotos: [], ultimo: { x: 0, y: 0 } }],
-  }), 3000)
+  const escena = nodo('section', 'barracas-demo-accion')
+  escena.setAttribute('role', 'img')
+  escena.setAttribute('aria-label', 'Diana de feria con un dardo cerca del centro')
+  const titulo = nodo('strong', 'barracas-demo-titulo', '¡A LA DIANA!')
+  const tablero = crearTablero()
+  tablero.actualizar({ tipo: 'diana', giro: 0, sectores: [12, 1, 8, 3, 10, 5, 11, 2, 9, 4, 7, 6] },
+    { ultimo: { x: .08, y: -.08 } })
+  escena.append(titulo, tablero.svg)
+  contenedor.replaceChildren(escena)
   return { desmontar() {
-    clearTimeout(cambio)
     contenedor.classList.remove('barracas-demo')
-    vista.desmontar()
+    contenedor.replaceChildren()
   } }
 }

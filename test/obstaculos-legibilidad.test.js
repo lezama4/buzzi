@@ -59,7 +59,7 @@ test('cinco coincidentes usan posiciones verticales distintas y números asociad
   vista.actualizar(estado)
   const escena = contenedor.children[0]
   const fichas = escena.children[1].children[1].children
-  assert.equal(escena.children[0].children[1].textContent, 'PROTOTIPO 2D')
+  assert.equal(escena.children[0].children[1].hidden, true)
   assert.deepEqual(fichas.map(f => f.style.top), ['10%', '30%', '50%', '70%', '90%'])
   assert.deepEqual(fichas.map(f => f.textContent), ['1', '2', '3', '4', '5'])
   assert.ok(fichas.every(f => f.style.left === `${40 / 180 * 100}%` && f.clases.has('obstaculos-agrupado')))
