@@ -131,7 +131,7 @@ function anillo(piso, techo, desde, hasta, fill) {
   return figura('path', { d, fill })
 }
 
-function dibujarDiana(diana) {
+function dibujarDiana(diana, cifrasTele = false) {
   const grupos = []
   for (const [i, valor] of diana.sectores.entries()) {
     const ancho = RANGO / diana.sectores.length
@@ -144,15 +144,17 @@ function dibujarDiana(diana) {
       anillo(24, 28.5, desde, hasta, premio), anillo(42, 46.5, desde, hasta, premio),
       figura('text', { x: 50 + Math.cos(centro) * 35, y: 50 + Math.sin(centro) * 35,
         fill: i % 2 ? '#102236' : '#fff1db', 'text-anchor': 'middle', 'dominant-baseline': 'central',
-        'font-size': 6, 'font-weight': 750 }, valor))
+        'font-size': 6, 'font-weight': 750,
+        ...(cifrasTele && String(valor).length > 1 ? { textLength: 10, lengthAdjust: 'spacingAndGlyphs' } : {}) }, valor))
   }
   grupos.push(figura('circle', { cx: 50, cy: 50, r: 7.5, fill: '#3e9877' }),
     figura('circle', { cx: 50, cy: 50, r: 4, fill: '#ef8280' }))
   return grupos
 }
 
-export function crearTablero(marquesina = false) {
-  const svg = figura('svg', { viewBox: '0 0 100 100', class: 'barracas-tablero', 'aria-hidden': 'true' })
+export function crearTablero(marquesina = false, cifrasTele = false) {
+  const svg = figura('svg', { viewBox: '0 0 100 100', class: 'barracas-tablero', 'aria-hidden': 'true',
+    ...(cifrasTele ? { 'data-cifras-tele': 'true' } : {}) })
   const base = figura('g', {})
   const marcas = figura('g', {})
   svg.append(base, marcas)
@@ -171,7 +173,7 @@ export function crearTablero(marquesina = false) {
         globos = new Map()
         const fondo = figura('rect', { width: 100, height: 100, rx: 5, fill: '#122743' })
         let elementos
-        if (disposicion.tipo === 'diana') elementos = dibujarDiana(disposicion)
+        if (disposicion.tipo === 'diana') elementos = dibujarDiana(disposicion, cifrasTele)
         else if (disposicion.tipo === 'globos') {
           elementos = disposicion.globos.map(globo => {
             const grupo = figura('g', {})
@@ -180,7 +182,8 @@ export function crearTablero(marquesina = false) {
             grupo.append(figura('path', { d: 'M ' + x + ' ' + y + ' v 12', stroke: '#cde4e4' }),
               figura('circle', { cx: x, cy: y, r: globo.radio * 50, fill: COLORES[globo.puntos / 10 - 1] }),
               figura('text', { x, y, 'dominant-baseline': 'central', 'text-anchor': 'middle', 'font-size': 7,
-                fill: '#142139', 'font-weight': 750 }, globo.puntos))
+                fill: '#142139', 'font-weight': 750,
+                ...(cifrasTele ? { textLength: globo.radio * 100 * .64, lengthAdjust: 'spacingAndGlyphs' } : {}) }, globo.puntos))
             globos.set(globo.id, grupo)
             return grupo
           })
@@ -264,13 +267,13 @@ function colorJugador(api, jugador, indice) {
   return api.atriles?.get(jugador.id)?.style.getPropertyValue('--color-jugador') || COLORES[indice % COLORES.length]
 }
 
-function montarDardos(estado, api, motor) {
+function montarDardos(estado, api, motor, cifrasTele) {
   const panel = nodo('section', 'barracas-puestos')
   const huecos = new Map()
   const puestos = new Map(estado.jugadores.map((jugador, i) => {
     const puesto = nodo('article', 'barracas-puesto')
     if (motor) puesto.style.setProperty('--tono', colorJugador(api, jugador, i))
-    const tablero = crearTablero()
+    const tablero = crearTablero(false, cifrasTele)
     const cuenta = nodo('p', 'barracas-cuenta')
     // Con 3D el hueco vacío es donde el lienzo pinta el tablero.
     const hueco = motor ? nodo('div', 'barracas-tablero3d') : tablero.svg
@@ -558,7 +561,8 @@ export function montar(contenedor, api) {
         clearInterval(pulsoAudio)
         pulsoAudio = etapa === 'feria' ? setInterval(audio.sincronizar, 180) : undefined
         motor?.limpiar()
-        vista = etapa === 'feria' ? montarFeria(estado, api, motor) : etapa === 'dardos' ? montarDardos(estado, api, motor)
+        vista = etapa === 'feria' ? montarFeria(estado, api, motor) : etapa === 'dardos' ? montarDardos(estado, api, motor,
+            !motor && !contenedor.classList?.contains?.('barracas-demo'))
           : etapa === 'camellos' ? montarCamellos(estado, api, motor) : etapa === 'tombola' ? montarTombola(estado, api, motor)
             : etapa === 'celebracion' ? montarCelebracion(estado, api, motor) : montarTickets(estado, api, motor)
         zona.replaceChildren(vista.panel)
