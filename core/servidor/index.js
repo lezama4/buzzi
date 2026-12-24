@@ -15,6 +15,7 @@ import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint
 import { directorioDatos } from './datos.js'
 import { crearFotos } from './fotos.js'
 import { crearHttps } from './https.js'
+import { crearNan } from './nan.js'
 import { crearFamilia, montarFamilia } from './familia.js'
 import { montarAdmin } from './admin.js'
 import { montarAudio } from './audio.js'
@@ -64,6 +65,7 @@ export async function arrancar({
   dirDatos = directorioDatos(),
   intervaloPing = 2000,
   https: opcionesHttps = {},
+  nan: opcionesNan = {},
   plazoSinUnirse = 15_000,
 } = {}) {
   const salirDuranteInicio = () => process.exit(0)
@@ -83,7 +85,7 @@ export async function arrancar({
     next()
   })
 
-  montarAdmin(app, { dirDatos, version, obtenerEstado: () => estadoSupervisor, obtenerSala: () => salaActiva, obtenerHttps: () => seguro.estado, supervisor: () => enviarIPC({ tipo: 'estado-supervisor' }), enviar: { disponible: () => typeof process.send === 'function' && process.connected, rollback: () => enviarIPC({ tipo: 'rollback' }) } })
+  montarAdmin(app, { dirDatos, version, obtenerEstado: () => estadoSupervisor, obtenerSala: () => salaActiva, obtenerHttps: () => seguro.estado, obtenerNan: () => nan.estado, supervisor: () => enviarIPC({ tipo: 'estado-supervisor' }), enviar: { disponible: () => typeof process.send === 'function' && process.connected, rollback: () => enviarIPC({ tipo: 'rollback' }) } })
   montarAudio(app, { obtenerSala: () => salaActiva })
   for (const vista of ['host', 'play']) {
     app.get(`/${vista}`, (_req, res) => res.sendFile(join(cliente, vista, 'index.html')))
@@ -623,6 +625,17 @@ export async function arrancar({
   void seguro.revisar()
 
   // El mismo reloj del servidor hace avanzar las cortinillas y los minijuegos.
+  // Frases de la IA para el presentador: se piden de fondo mientras se juega y, si llegan, se usan.
+  const nan = crearNan({ ...config.nan, dirDatos, ...opcionesNan })
+  const intervaloNan = setInterval(async () => {
+    const sesion = salaActiva?.sesion
+    if (sesion?.fase !== FASE.JUGANDO) return
+    const nombre = sesion.estadoHost().juego?.meta?.nombre ?? sesion.app?.manifest.nombre
+    const frases = await nan.frases(sesion.presentador.contexto(), nombre)
+    // La partida ha podido acabar mientras contestaba.
+    if (salaActiva?.sesion === sesion) for (const frase of frases) sesion.presentador.aportar(frase)
+  }, 10_000)
+  intervaloNan.unref()
   const intervalo = setInterval(() => {
     salaActiva?.sesion.tick()
   }, 100)
@@ -644,6 +657,7 @@ export async function arrancar({
   function cerrar() {
     if (!cerrando) {
       clearInterval(intervalo)
+      clearInterval(intervaloNan)
       clearInterval(ping)
       process.off('message', recibirIPC)
       process.off('disconnect', salirIPC)

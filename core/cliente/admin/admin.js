@@ -2,6 +2,15 @@ const versiones = document.querySelector('#versiones')
 const copias = document.querySelector('#copias')
 const dispositivos = document.querySelector('#dispositivos')
 const https = document.querySelector('#https')
+const nan = document.querySelector('#nan')
+const NAN = {
+  'sin-clave': 'Sin activar. Doble clic en instalador\\ACTIVAR-NAN.cmd. El presentador usa sus frases de siempre.',
+  listo: 'Funciona.',
+  clave: 'NaN no acepta la clave. Repite ACTIVAR-NAN.cmd con la correcta.',
+  servicio: 'NaN no contesta bien ahora. Se vuelve a probar en unos minutos.',
+  'sin-modelo': 'La clave no tiene ningún modelo de texto disponible.',
+  'sin-internet': 'Sin conexión con NaN. Se vuelve a probar en unos minutos.',
+}
 const boton = document.querySelector('#rollback')
 const HTTPS = {
   'sin-configurar': 'Sin activar. Ejecuta instalador\\https.ps1 una vez (mira el LEEME del instalador).',
@@ -39,6 +48,11 @@ async function actualizar() {
     if (datos.aviso) linea(versiones, datos.aviso, true)
     if (!datos.supervisor) linea(versiones, 'No hay supervisor')
     boton.disabled = !datos.supervisor || !datos.anterior
+    nan.replaceChildren()
+    const ia = datos.nan ?? {}
+    linea(nan, NAN[ia.estado] ?? 'Sin datos', !['listo', 'sin-clave'].includes(ia.estado))
+    if (ia.modelo) linea(nan, `Modelo: ${ia.modelo} · Frases recibidas: ${ia.recibidas}`)
+    if (ia.detalle) linea(nan, `Detalle técnico: ${ia.detalle}`)
     https.replaceChildren()
     const { estado, detalle, caduca } = datos.https ?? {}
     linea(https, HTTPS[estado] ?? 'Sin datos', !['listo', 'preparando', 'propagando', 'sin-configurar'].includes(estado))

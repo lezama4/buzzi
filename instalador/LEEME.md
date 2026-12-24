@@ -50,3 +50,15 @@ Cierra KabiGames. Si quieres conservar partidas y fotos, copia antes la carpeta
 bloque `Host github-kabigames` de tu archivo de usuario `.ssh\config`. Un
 administrador puede eliminar la regla de firewall «KabiGames». Node.js, Git y
 Chrome se desinstalan por separado desde Configuración de Windows.
+
+## Frases nuevas del presentador con IA (NaN Builders)
+
+Es opcional. Sin ella, o sin Internet, el presentador usa sus frases de siempre.
+
+1. Haz doble clic en **ACTIVAR-NAN.cmd**, en esta carpeta, y pega la clave cuando
+   la pida. No se ve al escribir y se guarda solo en este portátil.
+2. Juega una partida de KabiBuzzi. En <http://localhost:3000/admin>, apartado
+   «Frases de la IA», se ve si funciona.
+
+A la IA solo le llegan el nombre del juego, los puestos y las rachas. Nunca los
+nombres, las fotos ni las voces.
