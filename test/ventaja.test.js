@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 import CajaFuerte from '../apps/buzzi/minijuegos/caja-fuerte/server.js'
 import InflaElGlobo from '../apps/buzzi/minijuegos/infla-el-globo/server.js'
 import MachacaBoton from '../apps/buzzi/minijuegos/machaca-boton/server.js'
-import PasaLaBomba from '../apps/buzzi/minijuegos/pasa-la-bomba/server.js'
 import SimonDice from '../apps/buzzi/minijuegos/simon-dice/server.js'
 import TorreDeTortitas from '../apps/buzzi/minijuegos/torre-de-tortitas/server.js'
 import { tiempoQueCuenta, VENTAJA } from '../apps/buzzi/ventaja.js'
@@ -113,10 +112,4 @@ test('Infla el globo, Torre y turnos con reloj: más aire, más puntería y más
     return simon.juego.hasta
   }
   assert.equal(plazo([leire, atxitxe]) - plazo([leire, amets]), VENTAJA.RESPUESTA_MS)
-
-  const { juego: patata } = partida(PasaLaBomba, [leire, atxitxe])
-  const primero = patata.hastaInactividad - patata.desde
-  patata.siguiente(0)
-  const segundo = patata.hastaInactividad - patata.desde
-  assert.equal(Math.abs(primero - segundo), VENTAJA.RESPUESTA_MS)
 })

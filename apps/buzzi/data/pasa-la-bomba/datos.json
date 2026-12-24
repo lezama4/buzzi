@@ -1,0 +1,2128 @@
+[
+  {
+    "id": "araña-patas",
+    "pregunta": "¿Cuántas patas tiene una araña?",
+    "unidad": "patas",
+    "respuesta": 8,
+    "referencias": [
+      6,
+      7,
+      9,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "hormiga-patas",
+    "pregunta": "¿Cuántas patas tiene una hormiga?",
+    "unidad": "patas",
+    "respuesta": 6,
+    "referencias": [
+      4,
+      5,
+      8,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "mariquita-patas",
+    "pregunta": "¿Cuántas patas tiene una mariquita?",
+    "unidad": "patas",
+    "respuesta": 6,
+    "referencias": [
+      3,
+      4,
+      7,
+      8
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "escorpion-patas",
+    "pregunta": "¿Cuántas patas tiene un escorpión?",
+    "unidad": "patas",
+    "respuesta": 8,
+    "referencias": [
+      6,
+      7,
+      10,
+      12
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "perro-patas",
+    "pregunta": "¿Cuántas patas tiene un perro?",
+    "unidad": "patas",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      6,
+      8
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "gato-patas",
+    "pregunta": "¿Cuántas patas tiene un gato?",
+    "unidad": "patas",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "gallina-patas",
+    "pregunta": "¿Cuántas patas tiene una gallina?",
+    "unidad": "patas",
+    "respuesta": 2,
+    "referencias": [
+      1,
+      3,
+      4,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "pato-patas",
+    "pregunta": "¿Cuántas patas tiene un pato?",
+    "unidad": "patas",
+    "respuesta": 2,
+    "referencias": [
+      1,
+      3,
+      4,
+      5
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "pulpo-brazos",
+    "pregunta": "¿Cuántos brazos tiene un pulpo?",
+    "unidad": "brazos",
+    "respuesta": 8,
+    "referencias": [
+      6,
+      7,
+      9,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "mariposa-alas",
+    "pregunta": "¿Cuántas alas tiene una mariposa?",
+    "unidad": "alas",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      6,
+      8
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "avion-alas",
+    "pregunta": "¿Cuántas alas tiene un avión de pasajeros?",
+    "unidad": "alas",
+    "respuesta": 2,
+    "referencias": [
+      1,
+      3,
+      4,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "docena-huevos",
+    "pregunta": "¿Cuántos huevos hay en una docena?",
+    "unidad": "huevos",
+    "respuesta": 12,
+    "referencias": [
+      6,
+      10,
+      11,
+      13,
+      15
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "media-docena",
+    "pregunta": "¿Cuántos huevos hay en media docena?",
+    "unidad": "huevos",
+    "respuesta": 6,
+    "referencias": [
+      3,
+      4,
+      5,
+      8,
+      12
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dedos-manos",
+    "pregunta": "¿Cuántos dedos tienen las dos manos juntas?",
+    "unidad": "dedos",
+    "respuesta": 10,
+    "referencias": [
+      5,
+      8,
+      9,
+      12,
+      15
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dedos-manos-pies",
+    "pregunta": "¿Cuántos dedos tienes entre las manos y los pies?",
+    "unidad": "dedos",
+    "respuesta": 20,
+    "referencias": [
+      10,
+      15,
+      18,
+      22,
+      25
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dedos-mano",
+    "pregunta": "¿Cuántos dedos tiene una mano?",
+    "unidad": "dedos",
+    "respuesta": 5,
+    "referencias": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dientes-leche",
+    "pregunta": "¿Cuántos dientes de leche tiene un niño cuando ya los tiene todos?",
+    "unidad": "dientes",
+    "respuesta": 20,
+    "referencias": [
+      10,
+      16,
+      18,
+      22,
+      24
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dientes-adulto",
+    "pregunta": "¿Cuántos dientes tiene un adulto con todos ellos, muelas del juicio incluidas?",
+    "unidad": "dientes",
+    "respuesta": 32,
+    "referencias": [
+      24,
+      28,
+      30,
+      34,
+      36
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "huesos-adulto",
+    "pregunta": "¿Cuántos huesos tiene el cuerpo de una persona adulta?",
+    "unidad": "huesos",
+    "respuesta": 206,
+    "referencias": [
+      150,
+      186,
+      200,
+      210,
+      250
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "sentidos",
+    "pregunta": "¿Cuántos sentidos tenemos las personas?",
+    "unidad": "sentidos",
+    "respuesta": 5,
+    "referencias": [
+      3,
+      4,
+      6,
+      7
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "cervicales",
+    "pregunta": "¿Cuántos huesos tiene el cuello de una persona (vértebras cervicales)?",
+    "unidad": "huesos",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      9
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "costillas",
+    "pregunta": "¿Cuántas costillas tiene una persona en total (las de los dos lados)?",
+    "unidad": "costillas",
+    "respuesta": 24,
+    "referencias": [
+      18,
+      20,
+      22,
+      26,
+      30
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "futbol-jugadores",
+    "pregunta": "¿Cuántos jugadores de un equipo hay a la vez en el campo en un partido de fútbol?",
+    "unidad": "jugadores",
+    "respuesta": 11,
+    "referencias": [
+      9,
+      10,
+      12,
+      14
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "futbol-total-campo",
+    "pregunta": "¿Cuántos jugadores hay en total en el campo en un partido de fútbol (los dos equipos)?",
+    "unidad": "jugadores",
+    "respuesta": 22,
+    "referencias": [
+      18,
+      20,
+      21,
+      23,
+      24
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "futbol-minutos",
+    "pregunta": "¿Cuántos minutos dura un partido de fútbol, sin descuento?",
+    "unidad": "minutos",
+    "respuesta": 90,
+    "referencias": [
+      60,
+      80,
+      85,
+      95,
+      100
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "futbol-parte",
+    "pregunta": "¿Cuántos minutos dura cada parte de un partido de fútbol?",
+    "unidad": "minutos",
+    "respuesta": 45,
+    "referencias": [
+      30,
+      35,
+      40,
+      50,
+      60
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "futbol-penalti",
+    "pregunta": "¿A cuántos metros de la portería está el punto de penalti?",
+    "unidad": "metros",
+    "respuesta": 11,
+    "referencias": [
+      7,
+      9,
+      10,
+      13,
+      15
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "futbol-expulsion",
+    "pregunta": "Si expulsan a un jugador, ¿con cuántos jugadores se queda ese equipo en el campo?",
+    "unidad": "jugadores",
+    "respuesta": 10,
+    "referencias": [
+      8,
+      9,
+      11,
+      12
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "futbol-prorroga",
+    "pregunta": "¿Cuántos minutos dura una prórroga en fútbol (las dos partes juntas)?",
+    "unidad": "minutos",
+    "respuesta": 30,
+    "referencias": [
+      20,
+      25,
+      35,
+      45
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "futbol-victoria",
+    "pregunta": "¿Cuántos puntos da ganar un partido en la liga de fútbol?",
+    "unidad": "puntos",
+    "respuesta": 3,
+    "referencias": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "futbol-hattrick",
+    "pregunta": "¿Cuántos goles marca quien hace un triplete (hat-trick)?",
+    "unidad": "goles",
+    "respuesta": 3,
+    "referencias": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "laliga-equipos",
+    "pregunta": "¿Cuántos equipos juegan en la Primera División de LaLiga?",
+    "unidad": "equipos",
+    "respuesta": 20,
+    "referencias": [
+      16,
+      18,
+      22,
+      24
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "bundesliga-equipos",
+    "pregunta": "¿Cuántos equipos juegan en la Bundesliga, la primera liga de Alemania?",
+    "unidad": "equipos",
+    "respuesta": 18,
+    "referencias": [
+      14,
+      16,
+      20,
+      22
+    ],
+    "fuente": "Reglas del fútbol",
+    "verificado": true
+  },
+  {
+    "id": "mundial-cada",
+    "pregunta": "¿Cada cuántos años se juega el Mundial de fútbol?",
+    "unidad": "años",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "futbol-sala-minutos",
+    "pregunta": "¿Cuántos minutos dura un partido de fútbol sala (jugando todo el tiempo)?",
+    "unidad": "minutos",
+    "respuesta": 40,
+    "referencias": [
+      30,
+      35,
+      45,
+      60
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "baloncesto-jugadores",
+    "pregunta": "¿Cuántos jugadores de un equipo hay a la vez en la pista en baloncesto?",
+    "unidad": "jugadores",
+    "respuesta": 5,
+    "referencias": [
+      3,
+      4,
+      6,
+      7
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "baloncesto-triple",
+    "pregunta": "¿Cuántos puntos vale un triple en baloncesto?",
+    "unidad": "puntos",
+    "respuesta": 3,
+    "referencias": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "voleibol-jugadores",
+    "pregunta": "¿Cuántos jugadores de un equipo hay a la vez en la pista en voleibol?",
+    "unidad": "jugadores",
+    "respuesta": 6,
+    "referencias": [
+      4,
+      5,
+      7,
+      8
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "balonmano-jugadores",
+    "pregunta": "¿Cuántos jugadores de un equipo hay a la vez en la pista en balonmano (con portero)?",
+    "unidad": "jugadores",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      9
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "rugby-jugadores",
+    "pregunta": "¿Cuántos jugadores tiene un equipo de rugby a quince?",
+    "unidad": "jugadores",
+    "respuesta": 15,
+    "referencias": [
+      11,
+      13,
+      17,
+      20
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "anillos-olimpicos",
+    "pregunta": "¿Cuántos anillos tiene el símbolo de los Juegos Olímpicos?",
+    "unidad": "anillos",
+    "respuesta": 5,
+    "referencias": [
+      3,
+      4,
+      6,
+      7
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "bolos",
+    "pregunta": "¿Cuántos bolos hay que derribar en una jugada de bolera?",
+    "unidad": "bolos",
+    "respuesta": 10,
+    "referencias": [
+      6,
+      8,
+      9,
+      12
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "ajedrez-casillas",
+    "pregunta": "¿Cuántas casillas tiene un tablero de ajedrez?",
+    "unidad": "casillas",
+    "respuesta": 64,
+    "referencias": [
+      48,
+      60,
+      72,
+      81
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "ajedrez-piezas",
+    "pregunta": "¿Cuántas piezas tiene cada jugador al empezar una partida de ajedrez?",
+    "unidad": "piezas",
+    "respuesta": 16,
+    "referencias": [
+      12,
+      14,
+      18,
+      20
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "baraja-espanola",
+    "pregunta": "¿Cuántas cartas tiene la baraja española?",
+    "unidad": "cartas",
+    "respuesta": 40,
+    "referencias": [
+      32,
+      36,
+      48,
+      52
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "baraja-francesa",
+    "pregunta": "¿Cuántas cartas tiene una baraja francesa de póker sin comodines?",
+    "unidad": "cartas",
+    "respuesta": 52,
+    "referencias": [
+      40,
+      48,
+      50,
+      54,
+      56
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dado-puntos",
+    "pregunta": "Si sumas todos los puntos de las seis caras de un dado, ¿cuántos salen?",
+    "unidad": "puntos",
+    "respuesta": 21,
+    "referencias": [
+      18,
+      20,
+      22,
+      24
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "domino",
+    "pregunta": "¿Cuántas fichas tiene un dominó clásico?",
+    "unidad": "fichas",
+    "respuesta": 28,
+    "referencias": [
+      20,
+      24,
+      32,
+      36
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "rubik-cara",
+    "pregunta": "¿Cuántos cuadraditos tiene cada cara de un cubo de Rubik normal?",
+    "unidad": "cuadraditos",
+    "respuesta": 9,
+    "referencias": [
+      6,
+      8,
+      10,
+      12
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "parchis-fichas",
+    "pregunta": "¿Cuántas fichas tiene cada jugador en el parchís?",
+    "unidad": "fichas",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "arcoiris-colores",
+    "pregunta": "¿Cuántos colores tiene el arcoíris?",
+    "unidad": "colores",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      9
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "semaforo-colores",
+    "pregunta": "¿Cuántos colores tiene un semáforo para coches?",
+    "unidad": "colores",
+    "respuesta": 3,
+    "referencias": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "colores-primarios",
+    "pregunta": "¿Cuántos son los colores primarios (rojo, azul y amarillo)?",
+    "unidad": "colores",
+    "respuesta": 3,
+    "referencias": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "kilo-gramos",
+    "pregunta": "¿Cuántos gramos tiene un kilo?",
+    "unidad": "gramos",
+    "respuesta": 1000,
+    "referencias": [
+      500,
+      900,
+      1100,
+      2000
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "metro-cm",
+    "pregunta": "¿Cuántos centímetros tiene un metro?",
+    "unidad": "centímetros",
+    "respuesta": 100,
+    "referencias": [
+      10,
+      50,
+      200,
+      1000
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "km-metros",
+    "pregunta": "¿Cuántos metros tiene un kilómetro?",
+    "unidad": "metros",
+    "respuesta": 1000,
+    "referencias": [
+      100,
+      500,
+      2000,
+      10000
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "agua-hierve",
+    "pregunta": "¿A cuántos grados centígrados hierve el agua al nivel del mar?",
+    "unidad": "grados",
+    "respuesta": 100,
+    "referencias": [
+      80,
+      90,
+      110,
+      120
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "agua-hielo",
+    "pregunta": "¿A cuántos grados centígrados se congela el agua?",
+    "unidad": "grados",
+    "respuesta": 0,
+    "referencias": [
+      -10,
+      -5,
+      5,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "coche-ruedas",
+    "pregunta": "¿Cuántas ruedas tiene un coche, sin contar la de repuesto?",
+    "unidad": "ruedas",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "bici-ruedas",
+    "pregunta": "¿Cuántas ruedas tiene una bicicleta?",
+    "unidad": "ruedas",
+    "respuesta": 2,
+    "referencias": [
+      1,
+      3,
+      4,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "triciclo-ruedas",
+    "pregunta": "¿Cuántas ruedas tiene un triciclo?",
+    "unidad": "ruedas",
+    "respuesta": 3,
+    "referencias": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "cubo-caras",
+    "pregunta": "¿Cuántas caras tiene un cubo?",
+    "unidad": "caras",
+    "respuesta": 6,
+    "referencias": [
+      4,
+      5,
+      8,
+      12
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "cubo-aristas",
+    "pregunta": "¿Cuántas aristas (bordes) tiene un cubo?",
+    "unidad": "aristas",
+    "respuesta": 12,
+    "referencias": [
+      8,
+      10,
+      14,
+      16
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "cubo-vertices",
+    "pregunta": "¿Cuántas esquinas (vértices) tiene un cubo?",
+    "unidad": "esquinas",
+    "respuesta": 8,
+    "referencias": [
+      6,
+      7,
+      9,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dado-caras",
+    "pregunta": "¿Cuántas caras tiene un dado normal?",
+    "unidad": "caras",
+    "respuesta": 6,
+    "referencias": [
+      4,
+      5,
+      8,
+      12
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "moneda-caras",
+    "pregunta": "¿Cuántas caras tiene una moneda?",
+    "unidad": "caras",
+    "respuesta": 2,
+    "referencias": [
+      1,
+      3,
+      4
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "cuadrado-lados",
+    "pregunta": "¿Cuántos lados tiene un cuadrado?",
+    "unidad": "lados",
+    "respuesta": 4,
+    "referencias": [
+      3,
+      5,
+      6,
+      8
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "triangulo-lados",
+    "pregunta": "¿Cuántos lados tiene un triángulo?",
+    "unidad": "lados",
+    "respuesta": 3,
+    "referencias": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "pentagono-lados",
+    "pregunta": "¿Cuántos lados tiene un pentágono?",
+    "unidad": "lados",
+    "respuesta": 5,
+    "referencias": [
+      3,
+      4,
+      6,
+      7
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "hexagono-lados",
+    "pregunta": "¿Cuántos lados tiene un hexágono?",
+    "unidad": "lados",
+    "respuesta": 6,
+    "referencias": [
+      4,
+      5,
+      7,
+      8
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "octogono-lados",
+    "pregunta": "¿Cuántos lados tiene un octógono, como la señal de stop?",
+    "unidad": "lados",
+    "respuesta": 8,
+    "referencias": [
+      6,
+      7,
+      9,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "angulo-recto",
+    "pregunta": "¿Cuántos grados tiene un ángulo recto?",
+    "unidad": "grados",
+    "respuesta": 90,
+    "referencias": [
+      45,
+      60,
+      100,
+      180
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "circulo-grados",
+    "pregunta": "¿Cuántos grados tiene una vuelta completa?",
+    "unidad": "grados",
+    "respuesta": 360,
+    "referencias": [
+      180,
+      270,
+      400,
+      500
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "triangulo-angulos",
+    "pregunta": "Si sumas los tres ángulos de un triángulo, ¿cuántos grados salen?",
+    "unidad": "grados",
+    "respuesta": 180,
+    "referencias": [
+      90,
+      120,
+      270,
+      360
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "telefono-cifras",
+    "pregunta": "¿Cuántas cifras tiene un número de teléfono móvil en España?",
+    "unidad": "cifras",
+    "respuesta": 9,
+    "referencias": [
+      7,
+      8,
+      10,
+      11
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "abecedario-letras",
+    "pregunta": "¿Cuántas letras tiene el abecedario español?",
+    "unidad": "letras",
+    "respuesta": 27,
+    "referencias": [
+      24,
+      26,
+      28,
+      30
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "vocales",
+    "pregunta": "¿Cuántas vocales tiene el abecedario español?",
+    "unidad": "vocales",
+    "respuesta": 5,
+    "referencias": [
+      3,
+      4,
+      6,
+      7
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "bandera-espana-franjas",
+    "pregunta": "¿Cuántas franjas de color tiene la bandera de España?",
+    "unidad": "franjas",
+    "respuesta": 3,
+    "referencias": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "ikurrina-colores",
+    "pregunta": "¿Cuántos colores tiene la ikurriña, la bandera vasca?",
+    "unidad": "colores",
+    "respuesta": 3,
+    "referencias": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "euskadi-provincias",
+    "pregunta": "¿Cuántas provincias tiene la Comunidad Autónoma Vasca?",
+    "unidad": "provincias",
+    "respuesta": 3,
+    "referencias": [
+      2,
+      4,
+      5,
+      7
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "comunidades",
+    "pregunta": "¿Cuántas comunidades autónomas tiene España?",
+    "unidad": "comunidades",
+    "respuesta": 17,
+    "referencias": [
+      15,
+      16,
+      18,
+      20
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "ue-estrellas",
+    "pregunta": "¿Cuántas estrellas tiene la bandera de la Unión Europea?",
+    "unidad": "estrellas",
+    "respuesta": 12,
+    "referencias": [
+      10,
+      11,
+      13,
+      15
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "planetas",
+    "pregunta": "¿Cuántos planetas tiene el sistema solar?",
+    "unidad": "planetas",
+    "respuesta": 8,
+    "referencias": [
+      7,
+      9,
+      10,
+      12
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "planetas-antes-tierra",
+    "pregunta": "¿Cuántos planetas hay entre el Sol y la Tierra?",
+    "unidad": "planetas",
+    "respuesta": 2,
+    "referencias": [
+      1,
+      3,
+      4,
+      5
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "zodiaco",
+    "pregunta": "¿Cuántos signos tiene el zodiaco?",
+    "unidad": "signos",
+    "respuesta": 12,
+    "referencias": [
+      10,
+      11,
+      13,
+      14
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "mandamientos",
+    "pregunta": "¿Cuántos mandamientos de la ley de Dios hay?",
+    "unidad": "mandamientos",
+    "respuesta": 10,
+    "referencias": [
+      7,
+      8,
+      12,
+      15
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "maravillas",
+    "pregunta": "¿Cuántas eran las maravillas del mundo antiguo?",
+    "unidad": "maravillas",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dias-semana",
+    "pregunta": "¿Cuántos días tiene una semana?",
+    "unidad": "días",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "fin-de-semana",
+    "pregunta": "¿Cuántos días tiene un fin de semana?",
+    "unidad": "días",
+    "respuesta": 2,
+    "referencias": [
+      1,
+      3,
+      4,
+      5
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "semana-colegio",
+    "pregunta": "¿Cuántos días de colegio hay en una semana normal, de lunes a viernes?",
+    "unidad": "días",
+    "respuesta": 5,
+    "referencias": [
+      3,
+      4,
+      6,
+      7
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "meses-año",
+    "pregunta": "¿Cuántos meses tiene un año?",
+    "unidad": "meses",
+    "respuesta": 12,
+    "referencias": [
+      10,
+      11,
+      13,
+      14
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dias-año",
+    "pregunta": "¿Cuántos días tiene un año normal?",
+    "unidad": "días",
+    "respuesta": 365,
+    "referencias": [
+      300,
+      350,
+      366,
+      400
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dias-bisiesto",
+    "pregunta": "¿Cuántos días tiene un año bisiesto?",
+    "unidad": "días",
+    "respuesta": 366,
+    "referencias": [
+      350,
+      360,
+      370,
+      400
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dias-febrero",
+    "pregunta": "¿Cuántos días tiene febrero en un año normal?",
+    "unidad": "días",
+    "respuesta": 28,
+    "referencias": [
+      25,
+      27,
+      29,
+      30
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "dias-abril",
+    "pregunta": "¿Cuántos días tiene el mes de abril?",
+    "unidad": "días",
+    "respuesta": 30,
+    "referencias": [
+      28,
+      29,
+      31,
+      33
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "meses-31",
+    "pregunta": "¿Cuántos meses del año tienen 31 días?",
+    "unidad": "meses",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      9
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "horas-dia",
+    "pregunta": "¿Cuántas horas tiene un día?",
+    "unidad": "horas",
+    "respuesta": 24,
+    "referencias": [
+      12,
+      20,
+      28,
+      30
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "minutos-hora",
+    "pregunta": "¿Cuántos minutos tiene una hora?",
+    "unidad": "minutos",
+    "respuesta": 60,
+    "referencias": [
+      30,
+      50,
+      70,
+      100
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "segundos-minuto",
+    "pregunta": "¿Cuántos segundos tiene un minuto?",
+    "unidad": "segundos",
+    "respuesta": 60,
+    "referencias": [
+      30,
+      50,
+      100,
+      120
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "segundos-hora",
+    "pregunta": "¿Cuántos segundos tiene una hora?",
+    "unidad": "segundos",
+    "respuesta": 3600,
+    "referencias": [
+      60,
+      600,
+      3000,
+      4000
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "minutos-dia",
+    "pregunta": "¿Cuántos minutos tiene un día entero?",
+    "unidad": "minutos",
+    "respuesta": 1440,
+    "referencias": [
+      1000,
+      1200,
+      1600,
+      2000
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "cuarto-hora",
+    "pregunta": "¿Cuántos minutos tiene un cuarto de hora?",
+    "unidad": "minutos",
+    "respuesta": 15,
+    "referencias": [
+      10,
+      12,
+      20,
+      30
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "media-hora",
+    "pregunta": "¿Cuántos minutos tiene media hora?",
+    "unidad": "minutos",
+    "respuesta": 30,
+    "referencias": [
+      20,
+      25,
+      40,
+      45
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "semanas-año",
+    "pregunta": "¿Cuántas semanas tiene un año, más o menos?",
+    "unidad": "semanas",
+    "respuesta": 52,
+    "referencias": [
+      48,
+      50,
+      54,
+      60
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "estaciones",
+    "pregunta": "¿Cuántas estaciones tiene el año?",
+    "unidad": "estaciones",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "bisiesto-cada",
+    "pregunta": "¿Cada cuántos años hay un año bisiesto?",
+    "unidad": "años",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "siglo-años",
+    "pregunta": "¿Cuántos años tiene un siglo?",
+    "unidad": "años",
+    "respuesta": 100,
+    "referencias": [
+      10,
+      50,
+      200,
+      1000
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "decada-años",
+    "pregunta": "¿Cuántos años tiene una década?",
+    "unidad": "años",
+    "respuesta": 10,
+    "referencias": [
+      5,
+      8,
+      12,
+      20
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "milenio-años",
+    "pregunta": "¿Cuántos años tiene un milenio?",
+    "unidad": "años",
+    "respuesta": 1000,
+    "referencias": [
+      100,
+      500,
+      1500,
+      2000
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "semestre-meses",
+    "pregunta": "¿Cuántos meses tiene un semestre?",
+    "unidad": "meses",
+    "respuesta": 6,
+    "referencias": [
+      3,
+      4,
+      5,
+      12
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "navidad-dia",
+    "pregunta": "¿Qué día de diciembre es Navidad?",
+    "unidad": "día",
+    "respuesta": 25,
+    "referencias": [
+      15,
+      20,
+      28,
+      30
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "reyes-dia",
+    "pregunta": "¿Qué día de enero es el Día de Reyes?",
+    "unidad": "día",
+    "respuesta": 6,
+    "referencias": [
+      3,
+      4,
+      8,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "san-valentin",
+    "pregunta": "¿Qué día de febrero es San Valentín?",
+    "unidad": "día",
+    "respuesta": 14,
+    "referencias": [
+      10,
+      12,
+      16,
+      20
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "uvas",
+    "pregunta": "¿Cuántas uvas se comen en Nochevieja, una por campanada?",
+    "unidad": "uvas",
+    "respuesta": 12,
+    "referencias": [
+      10,
+      11,
+      13,
+      15
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "notas-musicales",
+    "pregunta": "¿Cuántas notas musicales hay (do, re, mi, fa, sol, la, si)?",
+    "unidad": "notas",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      12
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "guitarra-cuerdas",
+    "pregunta": "¿Cuántas cuerdas tiene una guitarra normal?",
+    "unidad": "cuerdas",
+    "respuesta": 6,
+    "referencias": [
+      4,
+      5,
+      7,
+      8
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "violin-cuerdas",
+    "pregunta": "¿Cuántas cuerdas tiene un violín?",
+    "unidad": "cuerdas",
+    "respuesta": 4,
+    "referencias": [
+      3,
+      5,
+      6,
+      8
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "ukelele-cuerdas",
+    "pregunta": "¿Cuántas cuerdas tiene un ukelele?",
+    "unidad": "cuerdas",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "piano-teclas",
+    "pregunta": "¿Cuántas teclas tiene un piano normal?",
+    "unidad": "teclas",
+    "respuesta": 88,
+    "referencias": [
+      76,
+      80,
+      90,
+      100
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "octava-negras",
+    "pregunta": "¿Cuántas teclas negras hay en cada octava de un piano?",
+    "unidad": "teclas",
+    "respuesta": 5,
+    "referencias": [
+      3,
+      4,
+      6,
+      7
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "pentagrama-lineas",
+    "pregunta": "¿Cuántas líneas tiene un pentagrama?",
+    "unidad": "líneas",
+    "respuesta": 5,
+    "referencias": [
+      3,
+      4,
+      6,
+      7
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "beatles",
+    "pregunta": "¿Cuántos músicos formaban los Beatles?",
+    "unidad": "músicos",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "spice-girls",
+    "pregunta": "¿Cuántas cantantes formaban las Spice Girls?",
+    "unidad": "cantantes",
+    "respuesta": 5,
+    "referencias": [
+      3,
+      4,
+      6,
+      7
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "blancanieves-enanitos",
+    "pregunta": "¿Cuántos enanitos aparecen en Blancanieves?",
+    "unidad": "enanitos",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "tres-cerditos",
+    "pregunta": "¿Cuántos cerditos aparecen en el cuento de los cerditos y el lobo?",
+    "unidad": "cerditos",
+    "respuesta": 3,
+    "referencias": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "ricitos-ositos",
+    "pregunta": "¿Cuántos ositos viven en la casa a la que entra Ricitos de Oro?",
+    "unidad": "ositos",
+    "respuesta": 3,
+    "referencias": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "reyes-magos",
+    "pregunta": "¿Cuántos Reyes Magos visitaron al niño Jesús?",
+    "unidad": "reyes",
+    "respuesta": 3,
+    "referencias": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "ali-baba",
+    "pregunta": "¿Cuántos ladrones salen en el cuento de Alí Babá?",
+    "unidad": "ladrones",
+    "respuesta": 40,
+    "referencias": [
+      20,
+      30,
+      50,
+      100
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "cabritillos",
+    "pregunta": "¿Cuántos cabritillos tenía la cabra del cuento del lobo y los cabritillos?",
+    "unidad": "cabritillos",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      10
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "cenicienta-campanadas",
+    "pregunta": "¿Cuántas campanadas da el reloj de Cenicienta a medianoche?",
+    "unidad": "campanadas",
+    "respuesta": 12,
+    "referencias": [
+      10,
+      11,
+      13,
+      15
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "hercules-trabajos",
+    "pregunta": "¿Cuántos trabajos tuvo que hacer Hércules?",
+    "unidad": "trabajos",
+    "respuesta": 12,
+    "referencias": [
+      8,
+      10,
+      14,
+      20
+    ],
+    "fuente": "Conocimiento general",
+    "verificado": true
+  },
+  {
+    "id": "hp-casas",
+    "pregunta": "¿Cuántas casas tiene el colegio Hogwarts?",
+    "unidad": "casas",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-libros",
+    "pregunta": "¿Cuántos libros tiene la saga de Harry Potter?",
+    "unidad": "libros",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      9
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-peliculas",
+    "pregunta": "¿Cuántas películas hay de Harry Potter en la saga principal?",
+    "unidad": "películas",
+    "respuesta": 8,
+    "referencias": [
+      6,
+      7,
+      9,
+      10
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-quidditch-equipo",
+    "pregunta": "¿Cuántos jugadores tiene un equipo de quidditch?",
+    "unidad": "jugadores",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      9
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-quidditch-campo",
+    "pregunta": "¿Cuántos jugadores hay a la vez en el campo en un partido de quidditch?",
+    "unidad": "jugadores",
+    "respuesta": 14,
+    "referencias": [
+      10,
+      12,
+      16,
+      20
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-quidditch-pelotas",
+    "pregunta": "¿Cuántas pelotas se usan en un partido de quidditch?",
+    "unidad": "pelotas",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-quidditch-aros",
+    "pregunta": "¿Cuántos aros tiene cada portería de quidditch?",
+    "unidad": "aros",
+    "respuesta": 3,
+    "referencias": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-quidditch-gol",
+    "pregunta": "¿Cuántos puntos vale un gol de quidditch?",
+    "unidad": "puntos",
+    "respuesta": 10,
+    "referencias": [
+      5,
+      8,
+      15,
+      20
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-snitch",
+    "pregunta": "¿Cuántos puntos vale atrapar la snitch dorada?",
+    "unidad": "puntos",
+    "respuesta": 150,
+    "referencias": [
+      100,
+      120,
+      200,
+      250
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-reliquias",
+    "pregunta": "¿Cuántas son las Reliquias de la Muerte?",
+    "unidad": "reliquias",
+    "respuesta": 3,
+    "referencias": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-edad",
+    "pregunta": "¿Cuántos años cumple Harry antes de ir a Hogwarts?",
+    "unidad": "años",
+    "respuesta": 11,
+    "referencias": [
+      9,
+      10,
+      12,
+      13
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-cursos",
+    "pregunta": "¿Cuántos cursos se estudian en Hogwarts?",
+    "unidad": "cursos",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      9
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-privet",
+    "pregunta": "¿Qué número tiene la casa de los Dursley en Privet Drive?",
+    "unidad": "número",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-hermanos-ron",
+    "pregunta": "¿Cuántos hermanos tiene Ron Weasley?",
+    "unidad": "hermanos",
+    "respuesta": 6,
+    "referencias": [
+      4,
+      5,
+      7,
+      8
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "hp-torneo",
+    "pregunta": "¿Cuántas pruebas tiene el Torneo de los Tres Magos?",
+    "unidad": "pruebas",
+    "respuesta": 3,
+    "referencias": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "fuente": "Libros y películas de Harry Potter (J. K. Rowling)",
+    "verificado": true
+  },
+  {
+    "id": "db-bolas",
+    "pregunta": "¿Cuántas bolas de dragón hay que reunir para invocar a Shenron?",
+    "unidad": "bolas",
+    "respuesta": 7,
+    "referencias": [
+      5,
+      6,
+      8,
+      9
+    ],
+    "fuente": "Manga y anime de Dragon Ball (Akira Toriyama)",
+    "verificado": true
+  },
+  {
+    "id": "db-estrellas-goku",
+    "pregunta": "¿Cuántas estrellas tiene la bola de dragón de Gohan, el abuelito de Goku?",
+    "unidad": "estrellas",
+    "respuesta": 4,
+    "referencias": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "fuente": "Manga y anime de Dragon Ball (Akira Toriyama)",
+    "verificado": true
+  },
+  {
+    "id": "db-hijos-goku",
+    "pregunta": "¿Cuántos hijos tiene Goku?",
+    "unidad": "hijos",
+    "respuesta": 2,
+    "referencias": [
+      1,
+      3,
+      4,
+      5
+    ],
+    "fuente": "Manga y anime de Dragon Ball (Akira Toriyama)",
+    "verificado": true
+  },
+  {
+    "id": "db-ssj3",
+    "pregunta": "¿Qué número de fase de Super Saiyan es la del pelo larguísimo?",
+    "unidad": "fase",
+    "respuesta": 3,
+    "referencias": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "fuente": "Manga y anime de Dragon Ball (Akira Toriyama)",
+    "verificado": true
+  },
+  {
+    "id": "db-porunga",
+    "pregunta": "¿Cuántos deseos concede Porunga, el dragón de Namek?",
+    "unidad": "deseos",
+    "respuesta": 3,
+    "referencias": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "fuente": "Manga y anime de Dragon Ball (Akira Toriyama)",
+    "verificado": true
+  }
+]

@@ -180,11 +180,17 @@ los juegos de inclinar el móvil (lo dice cada juego).
 - Mando: cuatro colores. Sencillo: de uno en uno.
 - Del móvil usa: solo tocar.
 
-**🥔 Patata caliente**
-- Qué hay que hacer: cuando te toque, pasa la patata a una casilla vecina. La
-  casilla con estrella da más puntos. No explota nunca: si no pasas en 6
-  segundos, le toca al siguiente. Cada uno juega dos turnos.
-- Mando: colores de las casillas. Sencillo: solo salen las dos vecinas.
+**🎈 Patata caliente**
+- Qué hay que hacer: quien tiene el globo contesta si un dato es MAYOR o MENOR
+  que el número que sale en la tele (por ejemplo: «¿Cuántas patas tiene una
+  araña? ¿Mayor o menor que 6?»). Mientras piensa, el globo se hincha. Si
+  acierta, elige a quién se lo pasa y el globo se para un momento. Si falla,
+  sigue con él y sale otro dato. El globo explota cuando menos se espera, y
+  quien lo tiene se queda fuera. Se juega hasta que queda una sola persona.
+- Los que ya han salido apuestan en secreto quién será el siguiente: si
+  aciertan, suman puntos.
+- Mando: dos botones (Mayor y Menor) y, para pasar, los nombres de los demás.
+  Igual en los tres tipos de mando.
 - Del móvil usa: solo tocar.
 
 **⚖️ Equilibrio**
