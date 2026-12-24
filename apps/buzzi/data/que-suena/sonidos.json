@@ -8,7 +8,9 @@
       "Mosquito",
       "Helicóptero",
       "Palomitas"
-    ]
+    ],
+    "audio": "pato.mp3",
+    "credito": "Jonn Leffmann · CC BY 3.0"
   },
   {
     "id": "helicoptero",
@@ -41,7 +43,9 @@
       "Perro",
       "Submarino",
       "Bocina de coche"
-    ]
+    ],
+    "audio": "mosquito.mp3",
+    "credito": "Muczek123 · CC BY-SA 4.0"
   },
   {
     "id": "campana",
@@ -52,7 +56,9 @@
       "Puerta que chirría",
       "Lobo",
       "Trompeta"
-    ]
+    ],
+    "audio": "campana.mp3",
+    "credito": "Glaneur de sons · CC BY 3.0"
   },
   {
     "id": "fantasma",
@@ -85,7 +91,9 @@
       "Cuco",
       "Pelota que bota",
       "Muelle"
-    ]
+    ],
+    "audio": "vaca.mp3",
+    "credito": "MichaeltheFox8621 · CC BY-SA 4.0"
   },
   {
     "id": "timbre",
@@ -96,7 +104,9 @@
       "Gotas",
       "Rayo láser",
       "Olas del mar"
-    ]
+    ],
+    "audio": "timbre.mp3",
+    "credito": "Amada44 · CC0"
   },
   {
     "id": "ovni",
@@ -129,7 +139,9 @@
       "Pasos",
       "Rana",
       "Llaman a la puerta"
-    ]
+    ],
+    "audio": "viento.mp3",
+    "credito": "Gravity Sound · CC BY 4.0"
   },
   {
     "id": "cuco",
@@ -140,7 +152,9 @@
       "Vaca",
       "Cremallera",
       "Castañuelas"
-    ]
+    ],
+    "audio": "cuco.mp3",
+    "credito": "Vladimir Y. Arkhipov · CC BY-SA 3.0"
   },
   {
     "id": "violin",
@@ -151,7 +165,9 @@
       "Xilófono",
       "Mensaje de pitidos",
       "Explosión"
-    ]
+    ],
+    "audio": "violin.mp3",
+    "credito": "Alex Dee · CC BY 2.5"
   },
   {
     "id": "perro",
@@ -162,7 +178,9 @@
       "Grillo",
       "Móvil vibrando",
       "Fuegos artificiales"
-    ]
+    ],
+    "audio": "perro.mp3",
+    "credito": "Amada44 · CC BY-SA 3.0"
   },
   {
     "id": "pasos",
@@ -173,7 +191,9 @@
       "Olas del mar",
       "Vaca",
       "Serrucho"
-    ]
+    ],
+    "audio": "pasos.mp3",
+    "credito": "Gravity Sound · CC BY 4.0"
   },
   {
     "id": "explosion",
@@ -184,7 +204,9 @@
       "Platillo volante",
       "Puerta que chirría",
       "Mosquito"
-    ]
+    ],
+    "audio": "explosion.mp3",
+    "credito": "Fg2 · dominio público"
   },
   {
     "id": "escalera",
@@ -217,7 +239,9 @@
       "Silbido",
       "Moto",
       "Gato"
-    ]
+    ],
+    "audio": "olas.mp3",
+    "credito": "Gravity Sound · CC BY 4.0"
   },
   {
     "id": "burro",
@@ -239,7 +263,9 @@
       "Serrucho",
       "Ronquido",
       "Fantasma"
-    ]
+    ],
+    "audio": "gotas.mp3",
+    "credito": "Gravity Sound · CC BY 4.0"
   },
   {
     "id": "llamar",
@@ -250,7 +276,9 @@
       "Campana",
       "Platillo volante",
       "Guitarra"
-    ]
+    ],
+    "audio": "llamar.mp3",
+    "credito": "Mx. Granger · CC0"
   },
   {
     "id": "salto",
@@ -283,7 +311,9 @@
       "Caballo",
       "Timbre",
       "Gotas"
-    ]
+    ],
+    "audio": "oveja.mp3",
+    "credito": "earthcalling · dominio público"
   },
   {
     "id": "guitarra",
@@ -294,7 +324,9 @@
       "Batería",
       "Lobo",
       "Muelle"
-    ]
+    ],
+    "audio": "guitarra.mp3",
+    "credito": "RyGuy · dominio público"
   },
   {
     "id": "tren",
@@ -305,7 +337,9 @@
       "Coche de carreras",
       "Piano",
       "Castañuelas"
-    ]
+    ],
+    "audio": "tren.mp3",
+    "credito": "Glaneur de sons · CC BY 3.0"
   },
   {
     "id": "gato",
@@ -316,7 +350,9 @@
       "Búho",
       "Xilófono",
       "Teléfono"
-    ]
+    ],
+    "audio": "gato.mp3",
+    "credito": "Smser · GFDL"
   },
   {
     "id": "fuegos",
@@ -349,7 +385,9 @@
       "Violín",
       "Olas del mar",
       "Rayo láser"
-    ]
+    ],
+    "audio": "xilofono.mp3",
+    "credito": "spazzo_1493 · CC BY 3.0"
   },
   {
     "id": "reloj",
@@ -360,7 +398,9 @@
       "Campana",
       "Piano",
       "Videojuego: salto"
-    ]
+    ],
+    "audio": "reloj.mp3",
+    "credito": "LA2 · dominio público"
   },
   {
     "id": "caida",
@@ -382,7 +422,9 @@
       "Pasos",
       "Platillo volante",
       "Burro"
-    ]
+    ],
+    "audio": "trueno.mp3",
+    "credito": "Bidgee · CC BY 3.0"
   },
   {
     "id": "piano",
@@ -393,7 +435,9 @@
       "Batería",
       "Silbido",
       "Cremallera"
-    ]
+    ],
+    "audio": "piano.mp3",
+    "credito": "Sebion7125 · CC BY-SA 3.0"
   },
   {
     "id": "ronquido",
@@ -415,7 +459,9 @@
       "Viento",
       "Rayo láser",
       "Teléfono"
-    ]
+    ],
+    "audio": "latido.mp3",
+    "credito": "Glaneur de sons · CC BY 3.0"
   },
   {
     "id": "silbato",
@@ -426,7 +472,9 @@
       "Piano",
       "Pasos",
       "Oveja"
-    ]
+    ],
+    "audio": "silbato.mp3",
+    "credito": "Christoph Waghubinger · CC BY-SA 3.0 at"
   },
   {
     "id": "claxon",
@@ -437,7 +485,9 @@
       "Moto",
       "Redoble de tambor",
       "Ronquido"
-    ]
+    ],
+    "audio": "claxon.mp3",
+    "credito": "15HPanska_Ruttner_Jan · CC0"
   },
   {
     "id": "castanuelas",
@@ -481,7 +531,9 @@
       "Caballo",
       "Lluvia",
       "Serrucho"
-    ]
+    ],
+    "audio": "rana.mp3",
+    "credito": "MichaeltheFox8621 · CC BY-SA 4.0"
   },
   {
     "id": "buho",
@@ -492,7 +544,9 @@
       "Burro",
       "Mensaje de pitidos",
       "Burbujas"
-    ]
+    ],
+    "audio": "buho.mp3",
+    "credito": "British Library · CC BY-SA 4.0"
   },
   {
     "id": "gallo",
@@ -503,7 +557,9 @@
       "Pájaro",
       "Barco",
       "Explosión"
-    ]
+    ],
+    "audio": "gallo.mp3",
+    "credito": "Yosef Ben Melamed · CC BY-SA 4.0"
   },
   {
     "id": "burbuja",
@@ -514,18 +570,22 @@
       "Timbre",
       "Viento",
       "Corazón"
-    ]
+    ],
+    "audio": "burbuja.mp3",
+    "credito": "stephan · dominio público"
   },
   {
     "id": "caballo",
     "respuesta": "Caballo",
-    "pista": "Va al galope por el camino.",
+    "pista": "Tiene crines y cuatro cascos.",
     "opciones": [
       "Caballo",
       "Rana",
       "Tren",
       "Trueno"
-    ]
+    ],
+    "audio": "caballo.mp3",
+    "credito": "Hü. · dominio público"
   },
   {
     "id": "barco",
@@ -536,7 +596,9 @@
       "Timbre de bici",
       "Búho",
       "Pelota que bota"
-    ]
+    ],
+    "audio": "barco.mp3",
+    "credito": "Frank Schulenburg · CC BY-SA 3.0"
   },
   {
     "id": "flauta",
@@ -547,7 +609,9 @@
       "Xilófono",
       "Pato",
       "Lluvia"
-    ]
+    ],
+    "audio": "flauta.mp3",
+    "credito": "Scott Goff · CC BY-SA 2.0"
   },
   {
     "id": "pajaro",
@@ -558,7 +622,9 @@
       "Gallo",
       "Pato",
       "Timbre de bici"
-    ]
+    ],
+    "audio": "pajaro.mp3",
+    "credito": "Diana Tudor · CC BY 4.0"
   },
   {
     "id": "bateria",
@@ -569,7 +635,9 @@
       "Flauta",
       "Gallo",
       "Barco"
-    ]
+    ],
+    "audio": "bateria.mp3",
+    "credito": "eggsandwichent · CC0"
   },
   {
     "id": "palomitas",
@@ -602,7 +670,9 @@
       "Teléfono",
       "Algo que cae",
       "Silbato de árbitro"
-    ]
+    ],
+    "audio": "puerta.mp3",
+    "credito": "Gravity Sound · CC BY 4.0"
   },
   {
     "id": "sonar",
@@ -613,7 +683,9 @@
       "Algo que cae",
       "Búho",
       "Ronquido"
-    ]
+    ],
+    "audio": "sonar.mp3",
+    "credito": "Hyd · CC BY-SA 3.0"
   },
   {
     "id": "lluvia",
@@ -624,7 +696,9 @@
       "Corazón",
       "Robot",
       "Algo que cae"
-    ]
+    ],
+    "audio": "lluvia.mp3",
+    "credito": "Sage Ross · CC BY-SA 3.0"
   },
   {
     "id": "sirena",
@@ -635,7 +709,9 @@
       "Timbre de bici",
       "Vaca",
       "Guitarra"
-    ]
+    ],
+    "audio": "sirena.mp3",
+    "credito": "Heggyhomolit · CC0"
   },
   {
     "id": "movil",
@@ -668,7 +744,9 @@
       "Castañuelas",
       "Fuegos artificiales",
       "Videojuego: salto"
-    ]
+    ],
+    "audio": "trompeta.mp3",
+    "credito": "Borys Kozielski · CC BY 3.0"
   },
   {
     "id": "silbido",
@@ -679,7 +757,9 @@
       "Lluvia",
       "Burro",
       "Rana"
-    ]
+    ],
+    "audio": "silbido.mp3",
+    "credito": "TwoWings · dominio público"
   },
   {
     "id": "grillo",
@@ -690,7 +770,9 @@
       "Oveja",
       "Gato",
       "Reloj"
-    ]
+    ],
+    "audio": "grillo.mp3",
+    "credito": "Baudewijn Odé · CC BY-SA 4.0"
   },
   {
     "id": "lobo",
@@ -701,7 +783,9 @@
       "Caballo",
       "Videojuego: moneda",
       "Moto"
-    ]
+    ],
+    "audio": "lobo.mp3",
+    "credito": "autor no indicado · dominio público"
   },
   {
     "id": "bici",
@@ -712,7 +796,9 @@
       "Helicóptero",
       "Perro",
       "Palomitas"
-    ]
+    ],
+    "audio": "bici.mp3",
+    "credito": "Luisalvaz · CC BY-SA 4.0"
   },
   {
     "id": "moneda",

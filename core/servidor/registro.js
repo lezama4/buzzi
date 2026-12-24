@@ -69,7 +69,7 @@ export async function cargarApps(directorio) {
       console.warn(`No se pudo cargar la app ${id}: ${error.message}`)
     }
   }
-  const orden = ['buzzi', 'bingo', 'quien-es-quien', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas']
+  const orden = ['buzzi', 'bingo', 'quien-es-quien', 'penaltis', 'parchis', 'carriles', 'karts', 'barracas']
   const prioridad = id => {
     const indice = orden.indexOf(id)
     return indice < 0 ? orden.length : indice

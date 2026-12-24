@@ -1,5 +1,5 @@
-// ¿Qué suena?: cada sonido es una "receta" de síntesis (Web Audio) que se cocina en la tele.
-// No se descarga ninguna muestra: solo osciladores, ruido filtrado y envolventes.
+// ¿Qué suena?: grabaciones reales (apps/buzzi/data/que-suena/audios) y, para lo que no la tiene (el ovni,
+// el láser…) o si el archivo falla, una "receta" de síntesis (Web Audio) que se cocina en la tele.
 // Los tiempos van en segundos desde el inicio del sonido y ninguna receta pasa de 3 s.
 
 // Azar repetible: el mismo sonido suena igual en todas las escuchas.
@@ -752,6 +752,44 @@ export function tocar(id, salida) {
   return () => final.disconnect()
 }
 
+// Las grabaciones ya vienen recortadas y con el mismo volumen; aquí solo se igualan a las recetas.
+const VOLUMEN_GRABACION = 0.8
+const grabaciones = new Map()
+
+function cargarGrabacion(audio, archivo) {
+  if (!grabaciones.has(archivo)) {
+    const carga = fetch('/apps/buzzi/data/que-suena/audios/' + encodeURIComponent(archivo))
+      .then(respuesta => respuesta.ok ? respuesta.arrayBuffer() : Promise.reject(new Error('Sin grabación')))
+      .then(datos => audio.decodeAudioData(datos))
+    carga.catch(() => grabaciones.delete(archivo))
+    grabaciones.set(archivo, carga)
+  }
+  return grabaciones.get(archivo)
+}
+
+// Toca la grabación y devuelve la función que la corta. Si no se puede, suena la receta de siempre.
+export function tocarGrabacion(archivo, id, salida) {
+  if (!salida) return null
+  let cortar
+  let cortado = false
+  cargarGrabacion(salida.context, archivo).then(bufer => {
+    if (cortado) return
+    const fuente = salida.context.createBufferSource()
+    const volumen = salida.context.createGain()
+    volumen.gain.value = VOLUMEN_GRABACION
+    fuente.buffer = bufer
+    fuente.connect(volumen).connect(salida)
+    fuente.start()
+    cortar = () => volumen.disconnect()
+  }).catch(() => {
+    if (!cortado) cortar = tocar(id, salida)
+  })
+  return () => {
+    cortado = true
+    cortar?.()
+  }
+}
+
 function nodo(tipo, clase, texto) {
   const elemento = document.createElement(tipo)
   elemento.className = clase
@@ -766,8 +804,10 @@ export function montar(contenedor, api) {
   const disco = nodo('div', 'oido-disco', '♫')
   const opciones = nodo('div', 'oido-opciones')
   const pista = nodo('p', 'oido-pista')
+  // Autor y licencia, en pequeño. Nunca el título del archivo: sería la respuesta.
+  const credito = nodo('small', 'oido-credito')
   estudio.append(ronda, disco)
-  escena.append(estudio, opciones, pista)
+  escena.append(estudio, opciones, pista, credito)
   contenedor.replaceChildren(escena)
   let ultimo
   let detener
@@ -778,7 +818,9 @@ export function montar(contenedor, api) {
       if (ultimo === clave) return
       ultimo = clave
       detener?.()
-      detener = respuesta ? null : tocar(estado.sonido, api.salidaAudio())
+      detener = respuesta ? null : estado.audio ? tocarGrabacion(estado.audio, estado.sonido, api.salidaAudio())
+        : tocar(estado.sonido, api.salidaAudio())
+      credito.textContent = estado.audio && estado.credito ? 'Sonido: ' + estado.credito : ''
       ronda.textContent = 'SONIDO ' + numero + ' / ' + estado.total
       disco.textContent = respuesta ? '✓' : '♫'
       escena.dataset.sonando = String(Boolean(detener))

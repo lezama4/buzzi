@@ -2,7 +2,7 @@
   "id": "carriles",
   "nombre": "Huida por carriles",
   "icono": "🛤️",
-  "descripcion_corta": "Corre por tres carriles, esquiva y recoge monedas.",
+  "descripcion_corta": "Corre por tres carriles, esquiva y empuja a tus rivales.",
   "estado": "disponible",
   "jugadores_min": 1,
   "jugadores_max": 5,
@@ -12,7 +12,7 @@
     "2": "duelo",
     "3-5": "carrera"
   },
-  "duracion_aprox": 75,
+  "duracion_aprox": 130,
   "admite_equipos": false,
   "usa_contenido": false,
   "acciones": {
@@ -25,12 +25,17 @@
       "normal": "boton",
       "sencillo": "automatico",
       "movimiento": "boton"
+    },
+    "sabotaje": {
+      "normal": "boton",
+      "sencillo": "boton",
+      "movimiento": "boton"
     }
   },
   "explicacion": [
-    "Corres automáticamente por tres carriles.",
-    "Cambia de carril para esquivar los obstáculos y recoger monedas.",
-    "¡Salta las vallas y llega a la meta!"
+    "Corres solo por tres carriles. Cambia de carril para esquivar y salta las vallas.",
+    "Hay cinco niveles: cada vez se corre más rápido y hay más obstáculos.",
+    "Cuando tengas a un rival al lado, pulsa «Empujar» para frenarle un momento."
   ],
   "explicacion_corta": "Cambia de carril, esquiva y corre hasta la meta.",
   "frase_mando": "Toca izquierda o derecha para cambiar de carril.",

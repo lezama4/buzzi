@@ -47,7 +47,7 @@ function crearVista2d(enDemo) {
       const { color, carril, distancia, llegada, monedas, saltando, plaza } = participante
       const numero = (plaza ?? 0) + 1
       const textoNombre = `${numero} · ${participante.nombre || 'Corredor'}`
-      const textoDatos = estado.modo === 'monedas' ? `${monedas} 🪙` : llegada != null ? '¡Meta!' : `${Math.round(distancia)} m`
+      const textoDatos = participante.empujadoPor ? `¡Empujón de ${participante.empujadoPor}!` : estado.modo === 'monedas' ? `${monedas} 🪙` : llegada != null ? '¡Meta!' : `${Math.round(distancia)} m`
       if (nombre.textContent !== textoNombre) nombre.textContent = textoNombre
       if (datos.textContent !== textoDatos) datos.textContent = textoDatos
       tarjeta.style.setProperty('--tono', color || '#ffce67')
@@ -110,7 +110,8 @@ function montar2d(contenedor) {
     actualizar(estado) {
       if (!estado?.pista) return
       const tiempo = Math.ceil(Math.max(0, (estado.duracionMs ?? 0) - estado.transcurrido) / 1000)
-      const texto = estado.modo === 'monedas' ? `Más monedas · ${tiempo} s` : `Meta · ${estado.pista.meta} m`
+      const texto = (estado.modo === 'monedas' ? `Más monedas · ${tiempo} s` : `Meta · ${estado.pista.meta} m`) +
+        (estado.nivel ? ` · Nivel ${estado.nivel} de ${estado.niveles}` : '')
       if (objetivo.textContent !== texto) objetivo.textContent = texto
       const clave = JSON.stringify([estado.modo, estado.pista])
       if (clave !== fuente) {

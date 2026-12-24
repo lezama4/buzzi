@@ -8,6 +8,8 @@ export class MotorCarrera {
     this.pasoMs = 1000 / frecuencia
     this.pendiente = 0
     this.transcurrido = 0
+    this.pasos = 0
+    this.frecuencia = frecuencia
     this.paso = paso
   }
 
@@ -19,7 +21,9 @@ export class MotorCarrera {
     // Conserva el retraso para procesarlo en llamadas posteriores si el sistema se atasca.
     while (this.pendiente + 1e-7 >= this.pasoMs && pasos < 300) {
       this.pendiente -= this.pasoMs
-      this.transcurrido += this.pasoMs
+      this.pasos++
+      // Se cuenta por pasos: sumando fracciones, a los 110 s faltaba una milésima.
+      this.transcurrido = this.pasos * 1000 / this.frecuencia
       this.paso(this.pasoMs / 1000, this.transcurrido)
       pasos++
     }

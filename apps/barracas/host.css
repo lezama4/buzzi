@@ -605,3 +605,7 @@
     stroke-width: 1.6px;
   }
 }
+
+/* Pista larga: la carrera ocupa todo el ancho del plató. */
+.app-barracas .barracas-3d .barracas-carrera { grid-template-columns: minmax(0, 1fr); }
+.app-barracas .barracas-3d .barracas-carrera .barracas-calle { grid-template-columns: 13% minmax(0, 1fr) 13%; }

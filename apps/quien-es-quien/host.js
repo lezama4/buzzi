@@ -60,7 +60,7 @@ function panelDuelo() {
       const resuelto = estado.etapa === 'resolver'
       // Solo los duelos cortos del torneo tienen un número fijo de turnos.
       marcha.textContent = !estado.turnos ? '' : resuelto ? 'Duelo terminado'
-        : 'Turno ' + estado.turno + ' de ' + estado.turnos + ' · ' + estado.segundos + ' s'
+        : 'Turno ' + estado.turno + ' de ' + estado.turnos
       if (resuelto) {
         anuncio.textContent = ganador ? '¡Gana ' + ganador.nombre + '!' : '¡Empate!'
         detalle.textContent = MOTIVOS[estado.motivo] ?? 'Se acabaron los turnos.'
@@ -71,7 +71,9 @@ function panelDuelo() {
       }
       if (estado.ultima) {
         const respuesta = estado.ultima.respuesta === null ? 'Sin respuesta' : estado.ultima.respuesta ? 'SÍ' : 'NO'
-        ultima.textContent = 'Última: ' + estado.ultima.pregunta + ' · ' + respuesta
+        const { tumbadas } = estado.ultima
+        ultima.textContent = 'Última: ' + estado.ultima.pregunta + ' · ' + respuesta +
+          (tumbadas ? ' · ' + (tumbadas === 1 ? 'cae 1 cara' : 'caen ' + tumbadas + ' caras') : '')
       } else ultima.textContent = ''
       estado.equipos.forEach((equipo, indice) => {
         lados[indice].actualizar(equipo, !resuelto && estado.equipoActivo === equipo.id, equipo === ganador, estado.total)
@@ -159,7 +161,7 @@ export function montar(contenedor) {
         plato.append(duelo.caja)
       }
       turno.textContent = 'Turno ' + estado.turno
-      reloj.textContent = estado.segundos + ' s'
+      reloj.hidden = true
       duelo.actualizar(estado)
     },
     desmontar() { contenedor.replaceChildren() },
