@@ -110,6 +110,7 @@ Si el supervisor no puede publicar nada en el portátil, lo indica en `/admin`. 
 - **Decisión de Koldo: el portátil no lanza nada al arrancar.** Nada de tareas programadas, servicios ni autoarranque.
 - Un acceso directo "BUZZI" en el escritorio arranca el supervisor y abre Chrome con `--kiosk`. El supervisor relanza el servidor si se cae, pero solo mientras BUZZI está abierto.
 - Al abrirse, si hay Internet, el supervisor aplica la versión ya preparada o una nueva antes de mostrar el menú (pocos segundos). Sin Internet, arranca la versión actual.
+- Al abrir, el supervisor busca primero una versión nueva (20 s como mucho) y arranca ya con ella; sin Internet abre con la instalada.
 - Las actualizaciones solo llegan mientras BUZZI está abierto (en punto seguro, como siempre).
 - Mientras BUZZI está abierto, el supervisor impide la suspensión y el apagado de pantalla (petición de energía de Windows); al cerrarlo, el portátil vuelve a su configuración normal.
 - Regla del Firewall de Windows: puertos 3000/443 solo en el perfil "Privada" y solo desde la subred local.

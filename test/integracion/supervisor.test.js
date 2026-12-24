@@ -249,6 +249,34 @@ test('Activa una release ya preparada al abrir, aunque el remoto no esté dispon
   assert.deepEqual(await json(join(e.releases, 'estado.json')), { actual: v2, anterior: v1 })
 })
 
+test('Al abrir busca la versión publicada con el juego cerrado y arranca directamente con ella', { timeout: 20000 }, async t => {
+  const e = await entorno(t)
+  await e.publicar(v1)
+  await e.iniciar()
+  await e.esperarVersion(v1)
+  await e.cerrar()
+  await e.publicar(v2)
+  // Las consultas normales no llegan a tiempo: solo puede haberla traído la de la apertura.
+  const supervisor = await e.iniciar({ consulta: 60_000 })
+  assert.equal(supervisor.estado().actual, v2)
+  assert.equal((await e.esperarVersion(v2)).version, v2)
+})
+
+test('Si la búsqueda al abrir tarda, arranca con la instalada y la aplica después', { timeout: 20000 }, async t => {
+  const e = await entorno(t)
+  await e.publicar(v1)
+  await e.iniciar()
+  await e.esperarVersion(v1)
+  await e.cerrar()
+  await e.publicar(v2)
+  const supervisor = await e.iniciar({ alAbrir: 1 })
+  assert.equal(supervisor.estado().actual, v1)
+  await esperar(async () => (await e.prueba())?.disponible === v2, 'La descarga no siguió después de abrir')
+  assert.equal((await e.salud()).version, v1, 'fuera del menú no se cambia de versión')
+  assert.ok(await e.prueba({ seguro: true }))
+  await e.esperarVersion(v2)
+})
+
 test('El fallo de ls-remote aumenta la espera sin reiniciar al servidor', { timeout: 20000 }, async t => {
   const e = await entorno(t)
   await e.publicar(v1)
