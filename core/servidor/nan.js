@@ -83,10 +83,10 @@ export function leerFrases(respuesta, jugadores) {
   })
 }
 
-export function crearNan({ url, modelo = null, dirDatos, carpetaConfig = process.env.KABIGAMES_CONFIG || join(dirname(dirDatos), 'config'),
+export function crearNan({ url, modelos = [], dirDatos, carpetaConfig = process.env.KABIGAMES_CONFIG || join(dirname(dirDatos), 'config'),
   pedir = fetch, ahora = () => performance.now() }) {
   let estado = 'sin-clave'
-  let elegido = modelo
+  let elegido = null
   let detalle = null
   let recibidas = 0
   let enCurso = false
@@ -107,8 +107,11 @@ export function crearNan({ url, modelo = null, dirDatos, carpetaConfig = process
     if (elegido) return elegido
     const { data } = await llamar('/models', clave)
     const ids = (Array.isArray(data) ? data : []).map(({ id }) => id).filter(id => typeof id === 'string' && !NO_SON_DE_TEXTO.test(id))
-    if (!ids.length) throw Object.assign(new Error('NaN'), { codigo: 'sin-modelo' })
-    elegido = ids[0]
+    // Por orden de preferencia. Si no está ninguno no se coge otro cualquiera: podría gastar muchos créditos.
+    const preferido = modelos.map(nombre => ids.find(id => id === nombre) ?? ids.find(id => id.split('/').at(-1).startsWith(nombre))).find(Boolean)
+    const modelo = modelos.length ? preferido : ids[0]
+    if (!modelo) throw Object.assign(new Error('NaN'), { codigo: 'sin-modelo' })
+    elegido = modelo
     return elegido
   }
 
