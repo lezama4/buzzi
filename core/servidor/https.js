@@ -46,6 +46,10 @@ export async function apuntarNombre({ dominio, zona, ip, clave, pedir = fetch })
   }
   const [encontrada] = await llamar(`/zones?name=${encodeURIComponent(zona)}`)
   if (!encontrada) throw Object.assign(new Error('La clave no puede ver el dominio'), { clave: true })
+  // Un dominio dado de alta pero sin activar acepta registros que nadie ve: hay que decirlo.
+  if (encontrada.status !== 'active') {
+    throw Object.assign(new Error(`${zona}: ${encontrada.status}. Servidores que pide esta cuenta: ${(encontrada.name_servers ?? []).join(', ')}`), { zona: true })
+  }
   const base = `/zones/${encontrada.id}/dns_records`
   const registros = await llamar(`${base}?type=A&name=${encodeURIComponent(dominio)}`)
   const registro = { type: 'A', name: dominio, content: ip, ttl: TTL, proxied: false }
@@ -170,7 +174,7 @@ export function crearHttps({
         await apuntarNombre({ dominio, zona, ip: destino, clave, pedir })
         ipApuntada = destino
       } catch (error) {
-        problema = error.clave ? { estado: 'clave', detalle: error.message } : { estado: 'sin-internet', detalle: null }
+        problema = error.zona ? { estado: 'dominio', detalle: error.message } : error.clave ? { estado: 'clave', detalle: error.message } : { estado: 'sin-internet', detalle: null }
       }
     }
     const pocosDias = !certificado || certificado.caduca - ahora() < RENOVAR_DIAS * DIA

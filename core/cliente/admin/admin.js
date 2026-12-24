@@ -13,6 +13,7 @@ const HTTPS = {
   'sin-certificado': 'No se pudo conseguir el certificado. Se volverá a intentar solo.',
   'sin-lego': 'Falta el programa lego. Ejecuta otra vez instalador\\https.ps1.',
   clave: 'La clave de Cloudflare no vale o no tiene permiso para el dominio.',
+  dominio: 'El dominio no está activo en la cuenta de Cloudflare de esta clave.',
   puerto: 'Otro programa usa el puerto 443. Ciérralo y vuelve a abrir KabiGames.',
 }
 const mensaje = document.querySelector('#mensaje')
