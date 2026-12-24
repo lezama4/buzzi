@@ -46,7 +46,7 @@ const retratos = new Map()
 const avatares = new WeakMap()
 const ipSala = el('ip-sala')
 let estado
-let protocolo
+let versionPagina
 let claveVista
 let vistaJuego
 let minijuegos
@@ -945,12 +945,15 @@ function cambiarVista(juego) {
   }
 }
 
-socket.on(EV.PROTOCOLO, ({ protocolo: nuevo }) => {
-  if (protocolo !== undefined && nuevo !== protocolo) {
+socket.on(EV.PROTOCOLO, ({ protocolo, version }) => {
+  // El servidor solo cambia de versión en un punto seguro: al volver la conexión, la página se pone al día.
+  const nueva = protocolo + ' ' + version
+  if (versionPagina !== undefined && nueva !== versionPagina) {
     location.reload()
     return
   }
-  protocolo = nuevo
+  versionPagina = nueva
+  el('version-juego').textContent = version
   el('conexion').textContent = 'Preparando la sala…'
   const sala = localStorage.getItem(claveSala) || undefined
   const tokenTele = localStorage.getItem(claveTokenTele) || undefined

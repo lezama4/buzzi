@@ -309,7 +309,7 @@ test('El supervisor recibe el punto seguro y confirma el checkpoint por IPC', { 
   const tele = e.nuevoSocket(origen)
   const protocolo = once(tele, EV.PROTOCOLO, { signal: limite() })
   tele.connect()
-  assert.deepEqual((await protocolo)[0], { protocolo: declarada.protocolo })
+  assert.deepEqual((await protocolo)[0], { protocolo: declarada.protocolo, version: declarada.version })
   const salaInsegura = once(hijo, 'message', { signal: limite() })
   const { sala } = await ack(tele, EV.HOST_CREAR_SALA, {})
   assert.deepEqual((await salaInsegura)[0], { tipo: 'seguro', seguro: false })

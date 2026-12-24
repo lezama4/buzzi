@@ -49,7 +49,7 @@ const erroresFoto = {
 
 let identidad
 let estado
-let protocolo
+let versionPagina
 let secuencia = 0
 let vista
 let faseAnfitrion
@@ -961,12 +961,14 @@ async function mantenerPantalla() {
   }
 }
 
-socket.on(EV.PROTOCOLO, ({ protocolo: nuevo }) => {
-  if (protocolo !== undefined && nuevo !== protocolo) {
+socket.on(EV.PROTOCOLO, ({ protocolo, version }) => {
+  // El servidor solo cambia de versión en un punto seguro: al volver la conexión, la página se pone al día.
+  const nueva = protocolo + ' ' + version
+  if (versionPagina !== undefined && nueva !== versionPagina) {
     location.reload()
     return
   }
-  protocolo = nuevo
+  versionPagina = nueva
   perfiles.inert = false
   enviarFormulario.disabled = false
   codigo.disabled = false

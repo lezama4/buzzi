@@ -27,7 +27,7 @@
     "socket.io-client": "^4.8.4"
   },
   "buzzi": {
-    "protocolo": 1,
+    "protocolo": 2,
     "formatoDatos": 1
   }
 }
