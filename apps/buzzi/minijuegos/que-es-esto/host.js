@@ -5,6 +5,24 @@ function nodo(tipo, clase, texto) {
   return elemento
 }
 
+// La foto (o el dibujo) se cambia solo cuando cambia: rehacerla en cada estado la haría parpadear.
+export function pintarFigura(figura, juego, { foto, svg, emoji }) {
+  const ruta = foto ? 'fotos/' + encodeURIComponent(foto) : svg ? 'svg/' + encodeURIComponent(svg) : ''
+  const clave = ruta || emoji || '❔'
+  if (figura.dataset.clave === clave) return
+  figura.dataset.clave = clave
+  figura.dataset.foto = Boolean(foto)
+  figura.textContent = emoji || '❔'
+  if (!ruta) return
+  const imagen = document.createElement('img')
+  // Si el archivo faltara, se queda el emoji.
+  imagen.onload = () => { if (figura.dataset.clave === clave) figura.replaceChildren(imagen) }
+  imagen.alt = ''
+  imagen.src = `/apps/buzzi/data/${juego}/${ruta}`
+  if (foto) figura.textContent = ''
+  imagen.onerror = () => { if (figura.dataset.clave === clave) figura.textContent = emoji || '❔' }
+}
+
 export function montar(contenedor) {
   const escena = nodo('section', 'qe-escena')
   const cabecera = nodo('div', 'qe-cabecera')
@@ -25,13 +43,7 @@ export function montar(contenedor) {
       if (!estado) return
       ronda.textContent = `IMAGEN ${estado.ronda} / ${estado.total}`
       pista.textContent = estado.respuesta ? `¡Era ${estado.respuesta}!` : '¿QUÉ SE ESCONDE AQUÍ?'
-      figura.textContent = estado.emoji || '❔'
-      if (estado.svg) {
-        const foto = document.createElement('img')
-        foto.src = `/apps/buzzi/data/que-es-esto/svg/${encodeURIComponent(estado.svg)}`
-        foto.alt = ''
-        figura.replaceChildren(foto)
-      }
+      pintarFigura(figura, 'que-es-esto', estado)
       const visibles = estado.fase === 'resultados' ? 9 : estado.visibles
       mosaico.replaceChildren(...Array.from({ length: 9 }, (_, i) => nodo('span', i < visibles ? 'descubierto' : '')))
       opciones.replaceChildren(...estado.opciones.map((texto, indice) => {

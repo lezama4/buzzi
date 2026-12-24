@@ -20,3 +20,10 @@
 @media (prefers-reduced-motion: reduce) { .juego-zoom-extremo .zoom-imagen { transition: none; } }
 /* La demostración de la explicación se leía con letra de 12-14 px: se amplía entera para verla desde el sofá. */
 .juego-zoom-extremo.zoom-demo { zoom: 1.5; }
+/* Con foto: llena el marco, que es más grande. */
+.juego-zoom-extremo:not(.zoom-demo) .zoom-escena { height: 52vh; }
+.juego-zoom-extremo:not(.zoom-demo) .zoom-contenido { grid-template-columns: 43% 1fr; }
+.juego-zoom-extremo:not(.zoom-demo) .zoom-ventana { width: min(43vh, 100%); }
+.juego-zoom-extremo:not(.zoom-demo) .zoom-opcion { padding-block: 2.6vh; font-size: clamp(1.2rem, 3.4vh, 2.4rem); }
+.juego-zoom-extremo .zoom-imagen[data-foto="true"] { height: 100%; }
+.juego-zoom-extremo .zoom-imagen[data-foto="true"] img { object-fit: cover; }

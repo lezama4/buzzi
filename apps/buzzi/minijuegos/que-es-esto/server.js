@@ -91,7 +91,7 @@ export default class QueEsEsto extends JuegoBase {
 
   getHostState() {
     return { ronda: this.ronda, total: this.total, fase: this.fase, emoji: this.elemento?.emoji,
-      svg: this.elemento?.svg, opciones: this.elemento?.opciones ?? [], visibles: this.visibles,
+      svg: this.elemento?.svg, foto: this.elemento?.foto, opciones: this.elemento?.opciones ?? [], visibles: this.visibles,
       respuesta: this.fase === 'resultados' ? this.elemento?.respuesta : null,
       resultados: this.fase === 'resultados' ? [...this.respuestas.values()] : [] }
   }

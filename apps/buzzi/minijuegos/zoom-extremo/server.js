@@ -7,7 +7,9 @@ export default class ZoomExtremo extends QueEsEsto {
 
   getHostState() {
     const { visibles, ...estado } = super.getHostState()
-    const zoom = estado.fase === 'resultados' ? 1 : 4 - visibles / 3
+    // Una foto aguanta empezar mucho más cerca que un emoji.
+    const cerca = estado.foto ? 7 : 4
+    const zoom = estado.fase === 'resultados' ? 1 : cerca - visibles * (cerca - 1) / 9
     return { ...estado, zoom }
   }
 

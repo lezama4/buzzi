@@ -1,3 +1,5 @@
+import { pintarFigura } from '/apps/buzzi/minijuegos/que-es-esto/host.js'
+
 function nodo(tipo, clase, texto) {
   const elemento = document.createElement(tipo)
   if (clase) elemento.className = clase
@@ -28,13 +30,7 @@ export function montar(contenedor) {
       const nuevaRonda = rondaAnterior !== estado.ronda
       rondaAnterior = estado.ronda
       if (nuevaRonda) imagen.style.transition = 'none'
-      imagen.textContent = estado.emoji || '❔'
-      if (estado.svg) {
-        const foto = document.createElement('img')
-        foto.src = `/apps/buzzi/data/zoom-extremo/svg/${encodeURIComponent(estado.svg)}`
-        foto.alt = ''
-        imagen.replaceChildren(foto)
-      }
+      pintarFigura(imagen, 'zoom-extremo', estado)
       imagen.style.transform = `scale(${Number.isFinite(estado.zoom) ? estado.zoom : 1})`
       if (nuevaRonda) {
         void imagen.offsetWidth
