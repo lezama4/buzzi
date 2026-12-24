@@ -8,7 +8,7 @@ const NAN = {
   listo: 'Funciona.',
   clave: 'NaN no acepta la clave. Repite ACTIVAR-NAN.cmd con la correcta.',
   servicio: 'NaN no contesta bien ahora. Se vuelve a probar en unos minutos.',
-  'sin-modelo': 'La clave no tiene ningún modelo de texto disponible.',
+  'sin-modelo': 'La clave no tiene ninguno de los modelos elegidos (config.json).',
   'sin-internet': 'Sin conexión con NaN. Se vuelve a probar en unos minutos.',
 }
 const boton = document.querySelector('#rollback')

@@ -2,7 +2,7 @@
   "plataforma": "KabiGames",
   "puerto": 3000,
   "https": { "dominio": "juegos.kbika.com", "puerto": 443 },
-  "nan": { "url": "https://api.nan.builders/v1", "modelo": null },
+  "nan": { "url": "https://api.nan.builders/v1", "modelos": ["gemma4", "qwen3.8-flash"] },
   "maxJugadores": 5,
   "presentador": {
     "charla": "normal"
