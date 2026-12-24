@@ -103,8 +103,10 @@ const ESPECIALES = {
   semaforo: (antes, ahora) => ahora.luz !== antes.luz && ({ verde: 'verde', rojo: 'rojo' })[ahora.luz],
   'caja-fuerte': (antes, ahora) => ahora.fase === antes.fase &&
     ahora.jugadores.some(({ rueda }, i) => rueda !== antes.jugadores[i]?.rueda) && 'ruedecilla',
-  'pasa-la-bomba': (antes, ahora) => ahora.turno !== antes.turno && !ahora.ultimo?.sinPase &&
-    (ahora.ultimo?.puntos >= 60 ? ['boing', 'monedas'] : 'boing'),
+  // Al enseñar el dato suena si acertó; al pasar, un bote; y el globo hace «pum» al estallar.
+  'pasa-la-bomba': (antes, ahora) => ahora.fase !== antes.fase && (ahora.fase === 'estallido' ? ['pum', 'plaf']
+    : ahora.fase === 'dato' ? (ahora.revelado?.acierto ? 'acierto' : 'fallo')
+      : ahora.fase === 'pregunta' && antes.fase === 'pasar' && 'boing'),
   'isla-que-se-hunde': (antes, ahora) => ahora.fase !== antes.fase && (ahora.fase === 'trampa' ? 'alarma'
     : ahora.fase === 'caida' && (ahora.eliminadoId ? ['hundir', 'chapoteo'] : 'hundir')),
   'que-es-esto': (antes, ahora) => ahora.ronda === antes.ronda && ahora.visibles > antes.visibles && 'burbuja',

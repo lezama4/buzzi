@@ -160,6 +160,11 @@ function pintarSencillo(contenedor, sencillo, enviar, entendido, omitir) {
   if (tipo === 'omitir') return contenedor.append(boton('Saltar', omitir))
   if (!opciones?.length) return
 
+  // Con dos opciones (mayor o menor, sí o no…) se ven las dos: siguen siendo dos botones enormes.
+  if (opciones.length === 2 && !rapido) {
+    return contenedor.append(...opciones.map(({ texto, input }) => boton(texto, () => enviar(input))))
+  }
+
   let indice = 0
   const etiqueta = elemento('p')
   etiqueta.className = 'posicion-opcion'
@@ -319,11 +324,16 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
         }
         case MANDO.COLORES: {
           acciones.className = 'mando-opciones mando-colores'
-          COLORES.forEach((color, valor) => {
+          // `orden` (opcional) solo cambia el sitio de los botones: el valor enviado no cambia.
+          const orden = Array.isArray(mando.orden) && mando.orden.length === COLORES.length ? mando.orden : COLORES.map((_, i) => i)
+          orden.forEach(valor => {
+            const color = COLORES[valor]
+            if (!color) return
             const etiqueta = mando.etiquetas?.[valor] || color
             const opcion = botonRapido(etiqueta, () => enviar({ tipo: 'color', valor }))
             if (etiqueta !== color) opcion.setAttribute('aria-label', etiqueta + ', ' + color)
             opcion.className = 'color-' + color
+            opcion.dataset.valor = valor
             acciones.append(opcion)
           })
           break
@@ -374,7 +384,8 @@ export function crearPintorMando(contenedor, { enviar, entendido, enviarTrazos =
         break
       case MANDO.COLORES:
         if (sencillo) break
-        for (const [valor, opcion] of Array.from(acciones.children).entries()) {
+        for (const opcion of acciones.children) {
+          const valor = Number(opcion.dataset.valor)
           opcion.disabled = ocupado || (mando.deshabilitados?.includes(valor) ?? false)
         }
         break

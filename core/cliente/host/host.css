@@ -761,3 +761,5 @@ footer small { font-size: 1em; }
 #lista-minijuegos[data-todos="true"] .ficha-juego > strong { font-size: .92em; }
 .grupos-minijuegos { gap: .3em; font-size: .86em; }
 .pestana-grupo, #grupo-entero { padding-inline: .5em; }
+.plato[data-escenario="3d"] .atril[data-turno="true"] { border-color: var(--oro); box-shadow: 0 0 1.6em var(--oro); }
+.plato[data-escenario="3d"] .atril[data-eliminado="true"] { opacity: .6; filter: grayscale(.8); }

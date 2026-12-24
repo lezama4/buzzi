@@ -12,6 +12,7 @@ export default class Cazador extends JuegoBase {
     this.ronda = 0
     this.totalRondas = this.ctx.opciones.prueba ? 1 : 5
     this.objetivo = null
+    this.orden = [0, 1, 2, 3]
     this.preparar(this.ctx.ahora())
   }
 
@@ -28,6 +29,7 @@ export default class Cazador extends JuegoBase {
       // Cambia de casilla para que no se pueda acertar con el botón anterior por inercia.
       const posibles = [0, 1, 2, 3].filter(color => color !== this.objetivo)
       this.objetivo = posibles[Math.floor(this.ctx.aleatorio() * posibles.length)]
+      this.orden = this.ordenNuevo()
       this.fase = 'luz'
       this.desde = ahora
       this.hasta = ahora + VENTANA_MS
@@ -43,6 +45,18 @@ export default class Cazador extends JuegoBase {
       this.preparar(ahora)
     } else return
     this.ctx.actualizar()
+  }
+
+  // Los botones del móvil cambian de sitio en cada luz: una permutación nunca igual a la anterior.
+  ordenNuevo() {
+    const orden = [0, 1, 2, 3]
+    for (let i = orden.length - 1; i > 0; i--) {
+      const j = Math.floor(this.ctx.aleatorio() * (i + 1))
+      ;[orden[i], orden[j]] = [orden[j], orden[i]]
+    }
+    // Si sale igual que la anterior, se gira una posición (así nunca se repite ni se atasca).
+    if (orden.every((valor, i) => valor === this.orden[i])) orden.push(orden.shift())
+    return orden
   }
 
   todosRespondieron() {
@@ -87,7 +101,7 @@ export default class Cazador extends JuegoBase {
 
   getPlayerState(id) {
     return { mando: this.fase === 'luz'
-      ? { modo: MANDO.COLORES, etiquetas: COLORES, texto: '¡Atrapa la luz!', hecho: this.respuestas.has(id) }
+      ? { modo: MANDO.COLORES, etiquetas: COLORES, orden: this.orden, texto: '¡Atrapa la luz!', hecho: this.respuestas.has(id) }
       : { modo: MANDO.ESPERA, texto: 'Espera a que aparezca la próxima luz.' } }
   }
 }

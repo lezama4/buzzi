@@ -4,7 +4,7 @@
   "tipo": "ver-oir",
   "jugadores_min": 1,
   "jugadores_max": 5,
-  "duracion_aprox": 90,
+  "duracion_aprox": 150,
   "admite_cpu": true,
   "admite_equipos": true,
   "admite_eliminacion": false,
