@@ -80,7 +80,7 @@ export function montar(contenedor, api) {
         const legal = Array.isArray(informacion.legales) && informacion.legales.includes(indice) &&
           mando?.opciones?.some(opcion => opcion.valor === 'ficha-' + indice)
         const ubicacion = posicion < 0 ? 'En casa' : posicion >= informacion.meta ? 'En meta'
-          : posicion >= informacion.anillo ? 'Camino a meta' : 'En el tablero'
+          : posicion >= informacion.pasillo ? 'Camino a meta' : 'En el tablero'
         boton.disabled = !legal
         if (legal) primeraLegal ??= boton
         boton.classList.toggle('parchis-mando-legal', Boolean(legal))

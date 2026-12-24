@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { RECORRIDO } from '../../apps/parchis/server.js'
 import { directorioDatos, escribirJsonAtomico } from './datos.js'
 
 // Cada asiento tiene un color: no entregar un turno guardado a otro grupo.
@@ -12,7 +13,7 @@ export function partidaParchis(jugadores, directorio = directorioDatos()) {
   let recuperada
   try {
     const datos = JSON.parse(readFileSync(archivo, 'utf8'))
-    if (datos?.formato === 1 && datos.numeroJugadores === jugadores.length && datos.reglas) recuperada = datos
+    if (datos?.formato === 1 && datos.recorrido === RECORRIDO && datos.numeroJugadores === jugadores.length && datos.reglas) recuperada = datos
   } catch (error) {
     if (error.code !== 'ENOENT') console.warn('No se pudo leer la partida de Parchís.')
   }

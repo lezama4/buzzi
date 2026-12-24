@@ -4,7 +4,9 @@
 .app-parchis .parchis-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4vh; }
 .app-parchis .parchis-etiqueta { margin: 0; color: #d3c8b7; font-size: 1.6vh; letter-spacing: .12em; }
 .app-parchis .parchis-turno { margin: 0; font-size: 3.2vh; }
+.app-parchis .parchis-dado svg { width: 86%; height: 86%; }
 .app-parchis .parchis-dado { display: grid; place-items: center; width: 7vh; height: 7vh; border-radius: 1rem; color: #22213a; background: #fff5d9; font-size: 4vh; font-weight: 900; box-shadow: 0 .4rem #aa927c; }
+.app-parchis:not(.parchis-demo) .parchis-dado { width: 11vh; height: 11vh; }
 .app-parchis .parchis-mensaje { margin: .4vh 0; font-size: 2vh; text-align: center; }
 .app-parchis .parchis-jugadores { width: min(100%, 30rem); display: grid; gap: .3vh; }
 .app-parchis .parchis-jugador { display: flex; align-items: center; gap: .5rem; border: 2px solid transparent; padding: .3vh .6vw; border-radius: .4rem; background: #ffffff10; font-size: 1.7vh; }
@@ -20,8 +22,8 @@
 .app-parchis.parchis-demo .parchis-dado { width: 4vh; height: 4vh; font-size: 2.4vh; }
 .app-parchis.parchis-demo .parchis-turno { font-size: 1.8vh; }
 .app-parchis.parchis-demo .parchis-etiqueta,.app-parchis.parchis-demo .parchis-mensaje,.app-parchis.parchis-demo .parchis-jugador { font-size: 1.2vh; }
-.app-parchis:not(.parchis-demo) .parchis-escena { height: 55vh; }
-.app-parchis:not(.parchis-demo) .parchis-tablero { flex-basis: 54vh; }
+.app-parchis:not(.parchis-demo) .parchis-escena { height: 66vh; }
+.app-parchis:not(.parchis-demo) .parchis-tablero { flex-basis: 64vh; }
 /* H16: el panel lateral tiene sitio de sobra; su texto estaba a 17-18 px. */
 .app-parchis:not(.parchis-demo) .parchis-etiqueta { font-size: 2.1vh; }
 .app-parchis:not(.parchis-demo) .parchis-turno { font-size: 4.4vh; }
@@ -30,3 +32,6 @@
 .app-parchis:not(.parchis-demo) .parchis-jugador { font-size: 2.6vh; }
 /* La demostración de la explicación se leía con letra de 13 px: se amplía entera para verla desde el sofá. */
 .app-parchis.parchis-demo { zoom: 1.4; }
+/* En el ejemplo no caben las chapas: el color ya está en la ficha de cada fila. */
+.app-parchis.parchis-demo .parchis-jugador .parchis-chapa { display: none; }
+.app-parchis .parchis-jugador { box-sizing: border-box; min-width: 0; }

@@ -49,102 +49,173 @@ function chapaColor(jugador) {
   return chapa
 }
 
-function punto(anillo, indice) {
-  if (anillo === 68) {
-    const lado = Math.floor(indice / 17)
-    const avance = (indice % 17) / 17
-    if (lado === 0) return [50 + avance * 380, 50]
-    if (lado === 1) return [430, 50 + avance * 380]
-    if (lado === 2) return [430 - avance * 380, 430]
-    return [50, 430 - avance * 380]
-  }
-  const angulo = -Math.PI / 2 + indice * Math.PI * 2 / anillo
-  return [240 + Math.cos(angulo) * 188, 240 + Math.sin(angulo) * 188]
+// ---- Geometría del tablero clásico ----
+// Un brazo por color, de tres columnas y ocho filas, alrededor de la meta. Cada brazo aporta 17 casillas:
+// la del extremo (el seguro por el que se entra al pasillo) y ocho a cada lado. Vale igual para la cruz
+// de cuatro brazos y para la estrella de seis (cinco jugadores).
+const CENTRO = 500
+const FILAS = 8
+const MEDIDAS = { 4: { ancho: 94, alto: 41, ficha: 19 }, 6: { ancho: 72, alto: 34.5, ficha: 16.5 } }
+// La casilla 0 del servidor es la salida del amarillo, que en el tablero lleva el número 5.
+const SALIDA = 5
+
+function medidas(colores) {
+  const { ancho, alto, ficha } = MEDIDAS[colores]
+  // Distancia del centro a la base de los brazos: la meta es un polígono con un lado por color.
+  const base = 1.5 * ancho / Math.tan(Math.PI / colores)
+  return { ancho, alto, ficha, base, final: base + FILAS * alto }
 }
 
-function centroJugador(indice, colores) {
-  if (colores === 4) return [[125, 125], [355, 125], [355, 355], [125, 355]][indice]
-  const angulo = -Math.PI / 2 + indice * Math.PI * 2 / colores
-  return [240 + Math.cos(angulo) * 115, 240 + Math.sin(angulo) * 115]
+// `lejos` se mide desde el centro por el eje del brazo y `lado`, a su derecha mirando hacia fuera del centro
+// en el de abajo. Los brazos giran como se juega: en sentido contrario al reloj.
+function enBrazo(colores, brazo, lejos, lado) {
+  const giro = brazo * 2 * Math.PI / colores
+  return [CENTRO + Math.sin(giro) * lejos + Math.cos(giro) * lado, CENTRO + Math.cos(giro) * lejos - Math.sin(giro) * lado]
 }
 
-function fichaPunto(jugador, ficha, posicion, estado) {
-  const centro = centroJugador(jugador, estado.colores)
-  if (posicion < 0) return [centro[0] + (ficha % 2 ? 18 : -18), centro[1] + (ficha > 1 ? 18 : -18)]
-  if (posicion < estado.anillo) {
-    const base = punto(estado.anillo, (jugador * 17 + posicion) % estado.anillo)
-    return [base[0] + (ficha % 2 ? 4 : -4), base[1] + (ficha > 1 ? 4 : -4)]
+function lugarCasilla(colores, casilla) {
+  const { ancho, alto, final } = medidas(colores)
+  const n = casilla + SALIDA + FILAS
+  const brazo = Math.floor(n / 17) % colores
+  const puesto = n % 17 - FILAS
+  const fila = puesto ? Math.abs(puesto) - 1 : 0
+  return { brazo, lejos: final - (fila + .5) * alto, lado: Math.sign(puesto) * ancho }
+}
+
+const lugarPasillo = (colores, jugador, paso) => {
+  const { alto, final } = medidas(colores)
+  return { brazo: jugador, lejos: final - (paso + 1.5) * alto, lado: 0 }
+}
+
+// La casa queda entre el brazo del jugador y el siguiente, junto a su salida.
+function casa(colores, jugador) {
+  const { ancho, base, final } = medidas(colores)
+  const hueco = 7
+  const cuadrada = colores === 4
+  const giro = (jugador + .5) * 2 * Math.PI / colores
+  const lejos = cuadrada ? (base + final) / 2 * Math.SQRT2 : Math.hypot(base, 1.5 * ancho) + (final - base) / Math.sqrt(3)
+  const esquinas = [enBrazo(colores, jugador, base + hueco, 1.5 * ancho + hueco), enBrazo(colores, jugador, final, 1.5 * ancho + hueco)]
+  if (cuadrada) esquinas.push(enBrazo(colores, jugador, final, final))
+  const siguiente = (jugador + 1) % colores
+  esquinas.push(enBrazo(colores, siguiente, final, -1.5 * ancho - hueco))
+  if (cuadrada) esquinas.push(enBrazo(colores, siguiente, base + hueco, -1.5 * ancho - hueco))
+  return { x: CENTRO + Math.sin(giro) * lejos, y: CENTRO + Math.cos(giro) * lejos, radio: (final - base) * (cuadrada ? .4 : .24), esquinas }
+}
+
+// Centro de una ficha. `puesto` y `total` reparten las que comparten casilla.
+function fichaPunto(jugador, ficha, posicion, estado, puesto = 0, total = 1) {
+  const { colores } = estado
+  const { ancho, base, ficha: radio } = medidas(colores)
+  if (posicion < 0) {
+    const { x, y } = casa(colores, jugador)
+    const paso = radio * (colores === 4 ? 2 : 1.3)
+    return [x + (ficha % 2 ? paso : -paso), y + (ficha > 1 ? paso : -paso)]
   }
-  const entrada = punto(estado.anillo, (jugador * 17 + estado.anillo - 1) % estado.anillo)
   if (posicion >= estado.meta) {
-    // Las llegadas de cada jugador quedan entre dos pasillos, sin tapar la meta central.
-    const angulo = Math.atan2(entrada[1] - 240, entrada[0] - 240) + Math.PI / estado.colores
-    const radio = 64 + 24 * ficha
-    return [240 + Math.cos(angulo) * radio, 240 + Math.sin(angulo) * radio]
+    // Las que han llegado se ponen en fila dentro del triángulo de su color.
+    return enBrazo(colores, jugador, base * .8, (ficha - 1.5) * radio * 2.08)
   }
-  const proporcion = (posicion - estado.anillo + 1) / 8
-  return [entrada[0] + (240 - entrada[0]) * proporcion, entrada[1] + (240 - entrada[1]) * proporcion]
+  const { brazo, lejos, lado } = posicion < estado.pasillo
+    ? lugarCasilla(colores, (jugador * 17 + posicion) % estado.anillo) : lugarPasillo(colores, jugador, posicion - estado.pasillo)
+  const separacion = Math.max(2 * radio + 1, ancho / 2)
+  return enBrazo(colores, brazo, lejos, lado + (puesto - (total - 1) / 2) * separacion)
+}
+
+const lista = puntos => puntos.map(punto => punto.map(n => n.toFixed(1)).join(',')).join(' ')
+
+function pintarCasilla(mesa, colores, { brazo, lejos, lado }, relleno) {
+  const { ancho, alto } = medidas(colores)
+  const [a, b] = [ancho / 2, alto / 2]
+  const esquinas = [[-b, -a], [b, -a], [b, a], [-b, a]].map(([dl, dv]) => enBrazo(colores, brazo, lejos + dl, lado + dv))
+  mesa.append(svg('polygon', { points: lista(esquinas), fill: relleno, stroke: LINEA, 'stroke-width': 2.5 }))
+}
+
+const LINEA = '#4a3b2c'
+
+// La mesa no cambia durante la partida: se dibuja una vez y encima solo se mueven las fichas.
+function dibujarMesa(estado) {
+  const { colores, anillo } = estado
+  const { ancho, base, final, ficha } = medidas(colores)
+  const mesa = svg('g', { class: 'parchis-mesa' })
+  if (colores === 4) {
+    mesa.append(svg('rect', { x: 6, y: 6, width: 988, height: 988, rx: 34, fill: '#8a5a34' }),
+      svg('rect', { x: 20, y: 20, width: 960, height: 960, rx: 22, fill: '#fdf6e6' }))
+  } else {
+    mesa.append(svg('circle', { cx: CENTRO, cy: CENTRO, r: 496, fill: '#8a5a34' }), svg('circle', { cx: CENTRO, cy: CENTRO, r: 484, fill: '#fdf6e6' }))
+  }
+  for (let color = 0; color < colores; color++) {
+    const { x, y, radio, esquinas } = casa(colores, color)
+    mesa.append(svg('polygon', { points: lista(esquinas), fill: COLORES[color], stroke: LINEA, 'stroke-width': 3, 'stroke-linejoin': 'round' }),
+      svg('circle', { cx: x, cy: y, r: radio, fill: '#fdf6e6', stroke: LINEA, 'stroke-width': 3 }),
+      forma(color, x, y, radio / 12.5, COLORES[color] + '66', 5))
+    // La meta: un triángulo por color.
+    mesa.append(svg('polygon', { points: lista([[CENTRO, CENTRO], enBrazo(colores, color, base, -1.5 * ancho), enBrazo(colores, color, base, 1.5 * ancho)]),
+      fill: COLORES[color], stroke: LINEA, 'stroke-width': 3, 'stroke-linejoin': 'round', class: 'parchis-llegada' }))
+  }
+  for (let i = 0; i < anillo; i++) {
+    const lugar = lugarCasilla(colores, i)
+    const propia = i % 17 === 0
+    const segura = estado.reglas?.seguras !== false && [0, 7, 12].includes(i % 17)
+    pintarCasilla(mesa, colores, lugar, propia ? COLORES[i / 17] : '#fffdf7')
+    const [x, y] = enBrazo(colores, lugar.brazo, lugar.lejos, lugar.lado)
+    if (segura) mesa.append(svg('circle', { cx: x, cy: y, r: ficha * .92, fill: propia ? '#ffffff66' : '#d9d2c5', stroke: '#8d8069', 'stroke-width': 2, class: 'parchis-seguro' }))
+    const numero = svg('text', { x: x.toFixed(1), y: (y + 6).toFixed(1), 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: '#5b4c3a' })
+    numero.textContent = String((i + SALIDA - 1) % anillo + 1)
+    mesa.append(numero)
+  }
+  for (let color = 0; color < colores; color++) {
+    for (let paso = 0; paso < FILAS - 1; paso++) pintarCasilla(mesa, colores, lugarPasillo(colores, color, paso), COLORES[color])
+  }
+  return mesa
+}
+
+function pintarFicha(capa, jugador, ficha, [x, y], radio, propietario) {
+  // Canto oscuro debajo: parece una ficha de verdad y se separa de su propia casilla de color.
+  capa.append(svg('circle', { cx: x, cy: y + radio * .2, r: radio, fill: '#0b102066' }),
+    svg('circle', { cx: x, cy: y, r: radio, fill: COLORES[jugador], stroke: '#1d1a26', 'stroke-width': 2.5,
+      role: 'img', 'aria-label': `${propietario}, ficha ${ficha + 1}, ${FORMAS[jugador].nombre}` }),
+    forma(jugador, x, y, radio / 11.5, '#fff', 2))
+  const numero = svg('text', { x, y: y + radio * .36, 'text-anchor': 'middle', 'font-size': radio, 'font-weight': 900, fill: '#142039' })
+  numero.textContent = String(ficha + 1)
+  capa.append(numero)
 }
 
 function pintarTablero(contenedor, estado) {
-  const tablero = svg('svg', { viewBox: '0 0 480 480', role: 'img', 'aria-label': 'Tablero de Parchís' })
-  tablero.append(svg('rect', { x: 8, y: 8, width: 464, height: 464, rx: 30, fill: '#f7e7c7', stroke: '#c4a372', 'stroke-width': 5 }))
-  for (let i = 0; i < estado.colores; i++) {
-    const [x, y] = centroJugador(i, estado.colores)
-    tablero.append(svg('circle', { cx: x, cy: y, r: estado.colores === 4 ? 55 : 36, fill: COLORES[i], opacity: '.2', stroke: COLORES[i], 'stroke-width': 4 }))
-    // La casa lleva dibujada la forma del jugador: no se reconoce solo por el color.
-    tablero.append(forma(i, x, y, estado.colores === 4 ? 5 : 3.3, '#5e4937', 2.5))
+  const clave = [estado.colores, estado.reglas?.seguras].join()
+  let tablero = contenedor.children[0]
+  if (contenedor.dataset.clave !== clave || !tablero) {
+    contenedor.dataset.clave = clave
+    tablero = svg('svg', { viewBox: '0 0 1000 1000', role: 'img', 'aria-label': 'Tablero de Parchís' })
+    tablero.append(dibujarMesa(estado), svg('g', { class: 'parchis-fichas' }))
+    contenedor.replaceChildren(tablero)
   }
-  for (let i = 0; i < estado.anillo; i++) {
-    const [x, y] = punto(estado.anillo, i)
-    const segura = estado.reglas?.seguras !== false && [0, 7, 12].includes(i % 17)
-    tablero.append(svg('circle', { cx: x, cy: y, r: estado.colores === 4 ? 9 : 6, fill: segura ? '#f5cb6b' : '#fffaf0', stroke: '#b9a784', 'stroke-width': 1.5 }))
-  }
-  for (let jugador = 0; jugador < estado.colores; jugador++) {
-    for (let avance = 0; avance < 7; avance++) {
-      const [x, y] = fichaPunto(jugador, 0, estado.anillo + avance, estado)
-      tablero.append(svg('circle', { cx: x, cy: y, r: 8, fill: COLORES[jugador], opacity: '.45', stroke: '#fffaf0', 'stroke-width': 1 }))
-      // El pasillo de cada jugador también lleva su forma.
-      tablero.append(forma(jugador, x, y, 0.6, '#5e4937', 1.5))
-    }
-  }
-  // Vincular las llegadas con META incluso si la primera en llegar es la ficha más alejada.
-  estado.jugadores.forEach(({ fichas }, jugador) => {
-    const ultima = fichas.lastIndexOf(estado.meta)
-    if (ultima < 0) return
-    const [x2, y2] = fichaPunto(jugador, ultima, estado.meta, estado)
-    tablero.append(svg('line', { x1: 240, y1: 240, x2, y2, stroke: '#aa8154', 'stroke-width': 3 }))
-  })
-  tablero.append(svg('circle', { cx: 240, cy: 240, r: 32, fill: '#fff2ca', stroke: '#aa8154', 'stroke-width': 3 }))
-  const meta = svg('text', { x: 240, y: 245, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, fill: '#5e4937' })
-  meta.textContent = 'META'
-  tablero.append(meta)
+  const capa = tablero.children[1]
+  capa.replaceChildren()
+  const { ficha: radio } = medidas(estado.colores)
   const agrupadas = new Map()
-  for (let jugador = 0; jugador < estado.jugadores.length; jugador++) {
-    estado.jugadores[jugador].fichas.forEach((posicion, ficha) => {
-      const clave = posicion < 0 ? `casa-${jugador}-${ficha}` : posicion < estado.anillo
-        ? `casilla-${(jugador * 17 + posicion) % estado.anillo}` : `pasillo-${jugador}-${posicion}`
-      if (!agrupadas.has(clave)) agrupadas.set(clave, [])
-      agrupadas.get(clave).push({ jugador, ficha, posicion })
-    })
-  }
+  estado.jugadores.forEach(({ fichas }, jugador) => fichas.forEach((posicion, ficha) => {
+    const clave = posicion < 0 || posicion >= estado.meta ? `suelta-${jugador}-${ficha}` : posicion < estado.pasillo
+      ? `casilla-${(jugador * 17 + posicion) % estado.anillo}` : `pasillo-${jugador}-${posicion}`
+    if (!agrupadas.has(clave)) agrupadas.set(clave, [])
+    agrupadas.get(clave).push({ jugador, ficha, posicion })
+  }))
   for (const fichas of agrupadas.values()) {
-    fichas.forEach(({ jugador, ficha, posicion }, indice) => {
-      let [x, y] = fichaPunto(jugador, ficha, posicion, estado)
-      if (fichas.length > 1 && posicion < estado.meta) {
-        if (posicion < estado.anillo) [x, y] = punto(estado.anillo, (jugador * 17 + posicion) % estado.anillo)
-        x += (indice - (fichas.length - 1) / 2) * 21
-      }
+    fichas.forEach(({ jugador, ficha, posicion }, puesto) => {
       const propietario = estado.jugadores[jugador].nombre || 'Jugador ' + (jugador + 1)
-      tablero.append(svg('circle', { cx: x, cy: y, r: 10, fill: COLORES[jugador], stroke: '#fff', 'stroke-width': 2,
-        role: 'img', 'aria-label': `${propietario}, ficha ${ficha + 1}, ${FORMAS[jugador].nombre}` }))
-      tablero.append(forma(jugador, x, y))
-      const numero = svg('text', { x, y: y + 4, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 900, fill: '#142039' })
-      numero.textContent = String(ficha + 1)
-      tablero.append(numero)
+      pintarFicha(capa, jugador, ficha, fichaPunto(jugador, ficha, posicion, estado, puesto, fichas.length), radio, propietario)
     })
   }
-  contenedor.replaceChildren(tablero)
+}
+
+const PUNTOS_DADO = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }
+function pintarDado(contenedor, valor) {
+  contenedor.setAttribute('role', 'img')
+  contenedor.setAttribute('aria-label', valor ? 'Dado: ' + valor : 'Sin tirar')
+  const cara = svg('svg', { viewBox: '0 0 60 60' })
+  for (const i of PUNTOS_DADO[valor] ?? []) {
+    cara.append(svg('circle', { cx: 14 + i % 3 * 16, cy: 14 + Math.floor(i / 3) * 16, r: 5.6, fill: valor === 1 ? '#c8323c' : '#22213a' }))
+  }
+  contenedor.replaceChildren(cara)
 }
 
 export function montar(contenedor) {
@@ -206,7 +277,7 @@ export function montar(contenedor) {
       // El nombre va en blanco (el color del jugador no daba contraste: 2,7:1) junto a su ficha con forma.
       turno.replaceChildren(...(FORMAS[estado.turno] ? [marcaJugador(estado.turno), ' '] : []), activo?.nombre || 'Jugador',
         ...(FORMAS[estado.turno] ? [' ', chapaColor(estado.turno)] : []))
-      dado.textContent = estado.dado ?? '🎲'
+      pintarDado(dado, estado.dado)
       mensaje.textContent = estado.ganador !== null ? `¡${estado.jugadores[estado.ganador]?.nombre || 'Jugador'} gana!`
         : estado.bono ? `Premio: avanza ${estado.bono}` : estado.fase === 'tirar' ? '¡Tira el dado!' : 'Elige una ficha'
       jugadores.replaceChildren(...estado.jugadores.map((jugador, i) => {
@@ -227,7 +298,7 @@ export function montar(contenedor) {
 export function demo(contenedor) {
   contenedor.classList.add('parchis-demo')
   const vista = montar(contenedor)
-  vista.actualizar({ colores: 4, anillo: 68, meta: 75, turno: 0, fase: 'elegir', dado: 5, bono: 0, ganador: null,
+  vista.actualizar({ colores: 4, anillo: 68, pasillo: 64, meta: 71, turno: 0, fase: 'elegir', dado: 5, bono: 0, ganador: null,
     jugadores: [{ nombre: 'Jugador', avatar: '⭐', fichas: [0, -1, -1, -1] }, { nombre: 'Rival', avatar: '🤖', fichas: [-1, -1, -1, -1] }] })
   return { desmontar() { contenedor.classList.remove('parchis-demo'); vista.desmontar() } }
 }
