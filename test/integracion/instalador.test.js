@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 
-for (const nombre of ['instalar.ps1', 'https.ps1', 'lanzar.ps1', 'ejecutar.cjs', 'KabiGames.cmd']) {
+for (const nombre of ['instalar.ps1', 'https.ps1', 'lanzar.ps1', 'ejecutar.cjs', 'KabiGames.cmd', 'INSTALAR.cmd', 'ACTIVAR-SENSORES.cmd']) {
   test(`el instalador ${nombre} no incluye secretos ni rutas de desarrollo`, async () => {
     const texto = await readFile(new URL(`../../instalador/${nombre}`, import.meta.url), 'utf8')
     assert.ok(texto.length > 0)
@@ -69,5 +69,14 @@ test('el instalador lleva todo lo que el supervisor lee de su carpeta en la prim
     if (archivo.endsWith('.js')) continue
     const copia = instalador.split('\n').find(linea => linea.includes('Copy-Item') && linea.includes(`'${archivo}'`))
     assert.ok(copia, `instalar.ps1 no copia supervisor/${archivo}`)
+  }
+})
+
+test('los .cmd de doble clic no se cierran sin dejar leer el error', async () => {
+  for (const nombre of ['INSTALAR.cmd', 'ACTIVAR-SENSORES.cmd']) {
+    const texto = await readFile(new URL(`../../instalador/${nombre}`, import.meta.url), 'latin1')
+    assert.match(texto, /\r\npause\r\n$/)
+    // Sin tildes ni saltos de línea de Linux: la consola de Windows los estropea.
+    assert.doesNotMatch(texto, /[^\x00-\x7f]|[^\r]\n/)
   }
 })

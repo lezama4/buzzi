@@ -3,10 +3,10 @@
 Hazlo una vez, en el portátil Windows 11 y con Internet. No se instala ningún
 arranque automático: para jugar, hay que abrir KabiGames desde el escritorio.
 
-1. Copia `KabiGames-instalador.zip` al portátil y descomprímelo. Abre la carpeta
-   que sale y, dentro, PowerShell (clic derecho → «Abrir en Terminal»), como
-   usuario habitual.
-2. Ejecuta `powershell -ExecutionPolicy Bypass -File .\instalador\instalar.ps1`.
+1. Copia `KabiGames-instalador.zip` al portátil. Clic derecho sobre él → **Extraer
+   todo**. No vale abrirlo sin extraer.
+2. En la carpeta extraída, entra en `instalador` y haz doble clic en
+   **INSTALAR.cmd**. La ventana no se cierra sola: se puede leer lo que diga.
    Si falta Node.js LTS, Git o Chrome, instala lo que indique el mensaje y vuelve
    a ejecutar el comando. Para otra carpeta de instalación, añade `-Raiz` y la
    ruta entre comillas.
@@ -26,8 +26,7 @@ activa una vez y se renueva solo. Sin esto se juega igual, con botones.
    personalizado**. Permisos: **Zona · Zona · Leer** y **Zona · DNS · Editar**.
    Recursos de zona: **Incluir · Zona específica · kbika.com**. Copia el token:
    solo se enseña una vez.
-2. En la carpeta del instalador, ejecuta
-   `powershell -ExecutionPolicy Bypass -File .\instalador\https.ps1` y pega el
+2. En la carpeta `instalador`, doble clic en **ACTIVAR-SENSORES.cmd** y pega el
    token cuando lo pida. No lo mandes por chat ni por correo.
 3. Cierra y vuelve a abrir KabiGames, con Internet. En un par de minutos la tele
    dirá «🔒 Micro y movimiento de los móviles, listos».
