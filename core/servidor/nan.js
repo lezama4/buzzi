@@ -85,7 +85,8 @@ export function leerFrases(respuesta, jugadores) {
 
 export function crearNan({ url, modelos = [], dirDatos, carpetaConfig = process.env.KABIGAMES_CONFIG || join(dirname(dirDatos), 'config'),
   pedir = fetch, ahora = () => performance.now() }) {
-  let estado = 'sin-clave'
+  let estado = 'comprobando'
+  let claveActual = null
   let elegido = null
   let detalle = null
   let recibidas = 0
@@ -121,18 +122,52 @@ export function crearNan({ url, modelos = [], dirDatos, carpetaConfig = process.
     detalle = Number.isInteger(error.codigo) ? `código ${error.codigo}` : null
   }
 
+  // Lee la clave del disco cada vez, para no tener que reiniciar al ponerla. Una clave nueva empieza de cero.
+  async function leerClave() {
+    let texto = ''
+    let ilegible = false
+    try {
+      texto = await readFile(join(carpetaConfig, '.env'), 'utf8')
+    } catch (error) {
+      ilegible = error.code !== 'ENOENT'
+    }
+    const clave = leerClaveNan(texto)
+    if (!clave) estado = ilegible ? 'ilegible' : 'sin-clave'
+    if (clave !== claveActual) {
+      claveActual = clave
+      elegido = null
+      detalle = null
+      proxima = 0
+      if (clave) estado = 'comprobando'
+    }
+    return clave
+  }
+
+  // Comprueba la clave sin esperar a que haya una partida (pedir la lista de modelos no gasta). Nunca lanza.
+  async function comprobar() {
+    if (enCurso) return
+    enCurso = true
+    try {
+      const clave = await leerClave()
+      if (!clave || elegido || ahora() < proxima) return
+      await elegirModelo(clave)
+      estado = 'preparada'
+      detalle = null
+    } catch (error) {
+      anotarFallo(error)
+    } finally {
+      enCurso = false
+    }
+  }
+
   // Pide frases para lo que puede pasar ahora. Devuelve [] si no toca, no hay clave o algo falla: nunca lanza.
   async function frases(contexto, juego) {
     const jugadores = contexto?.jugadores ?? []
-    if (enCurso || jugadores.length < 2 || ahora() < proxima) return []
+    if (enCurso || jugadores.length < 2) return []
     enCurso = true
     try {
-      const clave = leerClaveNan(await readFile(join(carpetaConfig, '.env'), 'utf8').catch(() => ''))
-      if (!clave) {
-        estado = 'sin-clave'
-        proxima = ahora() + RITMO_MS
-        return []
-      }
+      const clave = await leerClave()
+      if (!clave || ahora() < proxima) return []
       proxima = ahora() + RITMO_MS
       const respuesta = await llamar('/chat/completions', clave, {
         model: await elegirModelo(clave), temperature: 0.9, max_tokens: 1500,
@@ -151,5 +186,5 @@ export function crearNan({ url, modelos = [], dirDatos, carpetaConfig = process.
     }
   }
 
-  return { frases, get estado() { return { estado, modelo: elegido, detalle, recibidas } } }
+  return { frases, comprobar, get estado() { return { estado, modelo: elegido, detalle, recibidas } } }
 }

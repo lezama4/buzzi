@@ -85,7 +85,7 @@ export async function arrancar({
     next()
   })
 
-  montarAdmin(app, { dirDatos, version, obtenerEstado: () => estadoSupervisor, obtenerSala: () => salaActiva, obtenerHttps: () => seguro.estado, obtenerNan: () => nan.estado, supervisor: () => enviarIPC({ tipo: 'estado-supervisor' }), enviar: { disponible: () => typeof process.send === 'function' && process.connected, rollback: () => enviarIPC({ tipo: 'rollback' }) } })
+  montarAdmin(app, { dirDatos, version, obtenerEstado: () => estadoSupervisor, obtenerSala: () => salaActiva, obtenerHttps: () => seguro.estado, obtenerNan: () => { void nan.comprobar(); return nan.estado }, supervisor: () => enviarIPC({ tipo: 'estado-supervisor' }), enviar: { disponible: () => typeof process.send === 'function' && process.connected, rollback: () => enviarIPC({ tipo: 'rollback' }) } })
   montarAudio(app, { obtenerSala: () => salaActiva })
   for (const vista of ['host', 'play']) {
     app.get(`/${vista}`, (_req, res) => res.sendFile(join(cliente, vista, 'index.html')))
@@ -629,6 +629,7 @@ export async function arrancar({
   // El mismo reloj del servidor hace avanzar las cortinillas y los minijuegos.
   // Frases de la IA para el presentador: se piden de fondo mientras se juega y, si llegan, se usan.
   const nan = crearNan({ ...config.nan, dirDatos, ...opcionesNan })
+  void nan.comprobar()
   const intervaloNan = setInterval(async () => {
     const sesion = salaActiva?.sesion
     if (sesion?.fase !== FASE.JUGANDO) return
