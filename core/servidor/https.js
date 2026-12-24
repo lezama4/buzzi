@@ -22,6 +22,12 @@ const PASAJERO = /accountDoesNotExist|badNonce|serverInternal/
 const TTL = 600
 const API = 'https://api.cloudflare.com/client/v4'
 
+function publico() {
+  const resolutor = new dns.Resolver({ timeout: 3000, tries: 2 })
+  resolutor.setServers(['1.1.1.1', '8.8.8.8'])
+  return resolutor
+}
+
 export function leerClave(texto) {
   const linea = texto.split(/\r?\n/).find(renglon => /^\s*CLOUDFLARE_DNS_API_TOKEN\s*=/.test(renglon))
   const valor = linea?.slice(linea.indexOf('=') + 1).trim().replace(/^(['"])(.*)\1$/, '$2')
@@ -29,7 +35,7 @@ export function leerClave(texto) {
 }
 
 // Apunta el nombre a la IP del portátil. Solo toca ese registro A.
-export async function apuntarNombre({ dominio, zona, ip, clave, pedir = fetch }) {
+export async function apuntarNombre({ dominio, zona, ip, clave, pedir = fetch, servidoresDe = async () => null }) {
   async function llamar(ruta, method = 'GET', cuerpo) {
     const respuesta = await pedir(API + ruta, {
       method, signal: AbortSignal.timeout(15_000),
@@ -47,8 +53,10 @@ export async function apuntarNombre({ dominio, zona, ip, clave, pedir = fetch })
   const [encontrada] = await llamar(`/zones?name=${encodeURIComponent(zona)}`)
   if (!encontrada) throw Object.assign(new Error('La clave no puede ver el dominio'), { clave: true })
   // Un dominio dado de alta pero sin activar acepta registros que nadie ve: hay que decirlo.
-  if (encontrada.status !== 'active') {
-    throw Object.assign(new Error(`${zona}: ${encontrada.status}. Servidores que pide esta cuenta: ${(encontrada.name_servers ?? []).join(', ')}`), { zona: true })
+  const pedidos = (encontrada.name_servers ?? []).map(nombre => nombre.toLowerCase())
+  const reales = (await servidoresDe(zona).catch(() => null))?.map(nombre => nombre.toLowerCase())
+  if (encontrada.status !== 'active' || (reales && !reales.some(nombre => pedidos.includes(nombre)))) {
+    throw Object.assign(new Error(`${zona} (${encontrada.status}): esta cuenta usa ${pedidos.join(', ')} y el dominio apunta a ${reales?.join(', ') ?? '?'}`), { zona: true })
   }
   const base = `/zones/${encontrada.id}/dns_records`
   const registros = await llamar(`${base}?type=A&name=${encodeURIComponent(dominio)}`)
@@ -104,11 +112,8 @@ export function crearHttps({
   // Para las pruebas.
   pausa = 15_000, pedir = fetch, lego = ejecutarLego, ahora = Date.now, servidorAcme = process.env.KABIGAMES_ACME,
   resolver = nombre => dns.lookup(nombre, { family: 4 }).then(({ address }) => address),
-  resolverPublico = async nombre => {
-    const publico = new dns.Resolver({ timeout: 3000, tries: 2 })
-    publico.setServers(['1.1.1.1', '8.8.8.8'])
-    return (await publico.resolve4(nombre))[0]
-  },
+  resolverPublico = async nombre => (await publico().resolve4(nombre))[0],
+  servidoresDe = nombre => publico().resolveNs(nombre),
 }) {
   const carpeta = join(carpetaConfig, 'https')
   const marcaFallo = join(carpeta, 'ultimo-fallo.txt')
@@ -171,7 +176,7 @@ export function crearHttps({
     let problema = null
     if (clave && ipApuntada !== destino) {
       try {
-        await apuntarNombre({ dominio, zona, ip: destino, clave, pedir })
+        await apuntarNombre({ dominio, zona, ip: destino, clave, pedir, servidoresDe })
         ipApuntada = destino
       } catch (error) {
         problema = error.zona ? { estado: 'dominio', detalle: error.message } : error.clave ? { estado: 'clave', detalle: error.message } : { estado: 'sin-internet', detalle: null }

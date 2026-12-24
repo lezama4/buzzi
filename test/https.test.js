@@ -73,6 +73,7 @@ test('el nombre se apunta a la IP y no se toca si ya está bien', async () => {
   await apuntarNombre({ ...datos, ip: '192.168.1.9' })
   assert.equal(cf.registros[0].content, '192.168.1.9')
   await assert.rejects(apuntarNombre({ ...datos, pedir: cloudflare([], 'moved').pedir, ip: '192.168.1.9' }), /moved.*a\.ns, b\.ns/)
+  await assert.rejects(apuntarNombre({ ...datos, ip: '192.168.1.9', servidoresDe: async () => ['otra.ns'] }), /apunta a otra\.ns/)
   await assert.rejects(apuntarNombre({ ...datos, clave: 'x'.repeat(30), ip: '192.168.1.9' }), error => error.clave === true)
 })
 
@@ -95,7 +96,7 @@ test('pide el certificado, abre la puerta y distingue si el router esconde la di
     dirDatos, dominio: DOMINIO, puerto: 0, ip: () => '192.168.1.5', ...sinJuego, pedir: cf.pedir,
     alCambiar: ({ estado }) => cambios.push(estado),
     async lego({ clave }) { pedidos++; assert.equal(clave, CLAVE); cpSync(emitido, join(carpeta, 'certificates'), { recursive: true }) },
-    resolver: async () => casaResuelve, resolverPublico: async () => '192.168.1.5',
+    resolver: async () => casaResuelve, servidoresDe: async () => null, resolverPublico: async () => '192.168.1.5',
   })
   t.after(() => https.cerrar())
   assert.equal(https.url, null)
@@ -118,7 +119,7 @@ test('un fallo de lego se cuenta sin la clave y no se repite enseguida', async t
   const https = crearHttps({
     dirDatos, dominio: DOMINIO, puerto: 0, ip: () => '192.168.1.5', ...sinJuego, pedir: cloudflare().pedir, ahora: () => hora,
     async lego() { pedidos++; throw new Error('límite alcanzado') },
-    resolver: async () => null, resolverPublico: async () => null,
+    resolver: async () => null, servidoresDe: async () => null, resolverPublico: async () => null,
   })
   t.after(() => https.cerrar())
   await https.revisar()
@@ -139,7 +140,7 @@ test('un tropiezo pasajero de Let’s Encrypt se reintenta en el momento, una so
       if (++pedidos === 1) throw new Error('urn:ietf:params:acme:error:accountDoesNotExist')
       cpSync(emitido, join(carpeta, 'certificates'), { recursive: true })
     },
-    resolver: async () => '192.168.1.5', resolverPublico: async () => null,
+    resolver: async () => '192.168.1.5', servidoresDe: async () => null, resolverPublico: async () => null,
   })
   t.after(() => https.cerrar())
   await https.revisar()
@@ -149,14 +150,14 @@ test('un tropiezo pasajero de Let’s Encrypt se reintenta en el momento, una so
 test('sin configurar no llama a nadie; sin Internet vale el certificado guardado', conOpenssl, async t => {
   const nadie = () => { throw new Error('no debía llamar') }
   const vacio = crearHttps({ dirDatos: casa({ clave: null }).dirDatos, dominio: DOMINIO, puerto: 0, ip: () => '1.2.3.4', ...sinJuego,
-    pedir: nadie, lego: nadie, resolver: nadie, resolverPublico: nadie })
+    pedir: nadie, lego: nadie, resolver: nadie, resolverPublico: nadie, servidoresDe: nadie })
   await vacio.revisar()
   assert.equal(vacio.estado.estado, 'sin-configurar')
   await vacio.cerrar()
 
   const caido = async () => { throw new TypeError('fetch failed') }
   const sinInternet = crearHttps({ dirDatos: casa({ certificado: emitido }).dirDatos, dominio: DOMINIO, puerto: 0, ip: () => '192.168.1.5',
-    ...sinJuego, pedir: caido, lego: nadie, resolver: caido, resolverPublico: caido })
+    ...sinJuego, pedir: caido, lego: nadie, resolver: caido, resolverPublico: caido, servidoresDe: caido })
   t.after(() => sinInternet.cerrar())
   await sinInternet.revisar()
   assert.equal(sinInternet.estado.estado, 'sin-internet')
@@ -165,7 +166,7 @@ test('sin configurar no llama a nadie; sin Internet vale el certificado guardado
 
 test('se juega por las dos puertas a la vez y un nombre ajeno no entra', conOpenssl, async t => {
   const { dirDatos } = casa({ clave: null, certificado: emitido })
-  const juego = await arrancar({ puerto: 0, dirDatos, https: { dominio: DOMINIO, puerto: 0, resolver: async () => null, resolverPublico: async () => null } })
+  const juego = await arrancar({ puerto: 0, dirDatos, https: { dominio: DOMINIO, puerto: 0, resolver: async () => null, servidoresDe: async () => null, resolverPublico: async () => null } })
   t.after(() => juego.cerrar())
   await juego.seguro.revisar()
   const puerto = new URL(juego.seguro.url).port
@@ -201,7 +202,7 @@ test('el puerto ocupado no tumba el juego', conOpenssl, async t => {
   await new Promise(bien => ocupado.once('listening', bien))
   t.after(() => ocupado.close())
   const https = crearHttps({ dirDatos: casa({ clave: null, certificado: emitido }).dirDatos, dominio: DOMINIO, puerto: ocupado.address().port,
-    ip: () => '192.168.1.5', ...sinJuego, resolver: async () => null, resolverPublico: async () => null })
+    ip: () => '192.168.1.5', ...sinJuego, resolver: async () => null, servidoresDe: async () => null, resolverPublico: async () => null })
   await https.revisar()
   assert.equal(https.estado.estado, 'puerto')
   assert.equal(https.url, null)
