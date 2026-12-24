@@ -64,13 +64,14 @@ test('el zoom se aleja, se oculta la solución y premia antes que después', t =
   const p = preparar(t, [{ id: 'a', conectado: true }, { id: 'b', conectado: true }])
   const juego = new Zoom(p.ctx)
   juego.init()
-  assert.equal(juego.getHostState().zoom, 4)
+  const cerca = juego.elemento.foto ? 7 : 4
+  assert.equal(juego.getHostState().zoom, cerca)
   assert.equal(juego.getHostState().respuesta, null)
   assert.equal(juego.getPlayerState('a').mando.modo, MANDO.COLORES)
   const valor = juego.elemento.opciones.indexOf(juego.elemento.respuesta)
   juego.onPlayerInput('a', { tipo: INPUT.COLOR, valor }, p.ahora())
   p.avanzar(juego, 10000)
-  assert.ok(juego.getHostState().zoom < 4)
+  assert.ok(juego.getHostState().zoom < cerca)
   juego.onPlayerInput('b', { tipo: INPUT.COLOR, valor }, p.ahora())
   assert.ok(p.registro.puntos[0].puntos > p.registro.puntos[1].puntos)
   assert.equal(juego.getHostState().zoom, 1)
@@ -102,4 +103,19 @@ test('demo aislada no consume ninguna imagen real', t => {
   p.avanzar(juego, 3000)
   assert.equal(juego.terminado, true)
   assert.equal(p.servicio.paraMinijuego('zoom-extremo', false).restante('elementos'), 60)
+})
+
+test('cada foto existe, cita a su autor y la cita no dice la respuesta', () => {
+  const plano = texto => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  for (const juego of ['que-es-esto', 'zoom-extremo']) {
+    const base = new URL(`../apps/buzzi/data/${juego}/`, import.meta.url)
+    const banco = JSON.parse(readFileSync(new URL('elementos.json', base)))
+    const conFoto = banco.filter(({ foto }) => foto)
+    assert.ok(conFoto.length >= banco.length - 1)
+    for (const { foto, credito, respuesta } of conFoto) {
+      assert.ok(readFileSync(new URL('fotos/' + foto, base)).length > 5000, foto)
+      assert.match(credito, / · /)
+      assert.equal(plano(credito).includes(plano(respuesta)), false, credito)
+    }
+  }
 })

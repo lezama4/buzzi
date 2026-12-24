@@ -393,6 +393,7 @@ function revisarContenido(raiz, ruta, datos, errores, avisos) {
       if (!/^[\w-]+\.jpg$/.test(nombre) || !existsSync(resolve(raiz, `${RUTA_DATOS}/${juego}/fotos`, nombre))) {
         errores.push(`${ruta} [${posicion}]: no existe la foto "${nombre}"`)
       }
+      if (!esTexto(elemento.credito)) errores.push(`${ruta} [${posicion}]: la foto no cita a su autor`)
     })
   }
   if (ruta.startsWith(`${RUTA_DATOS}/que-es-esto/`)) {

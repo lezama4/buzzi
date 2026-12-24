@@ -27,3 +27,6 @@
 .juego-zoom-extremo:not(.zoom-demo) .zoom-opcion { padding-block: 2.6vh; font-size: clamp(1.2rem, 3.4vh, 2.4rem); }
 .juego-zoom-extremo .zoom-imagen[data-foto="true"] { height: 100%; }
 .juego-zoom-extremo .zoom-imagen[data-foto="true"] img { object-fit: cover; }
+.juego-zoom-extremo .foto-marco { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-content: center; min-width: 0; height: 100%; min-height: 0; }
+.juego-zoom-extremo .foto-credito { max-width: 100%; overflow: hidden; color: #cfc6e0; font-size: 1.35vh; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.juego-zoom-extremo .foto-credito:empty { display: none; }

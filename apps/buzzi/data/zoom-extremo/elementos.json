@@ -9,6 +9,12 @@
       "Barra de pan",
       "Queso",
       "Patatas fritas"
+    ],
+    "foto": "cruasan.jpg",
+    "credito": "Petr Kratochvil · CC0",
+    "foco": [
+      50,
+      50
     ]
   },
   {
@@ -21,6 +27,12 @@
       "Pizza",
       "Perrito caliente",
       "Barra de pan"
+    ],
+    "foto": "barra-de-pan.jpg",
+    "credito": "Nick Thweatt · CC BY-SA 3.0",
+    "foco": [
+      53,
+      70
     ]
   },
   {
@@ -33,6 +45,12 @@
       "Palomitas",
       "Pan de molde",
       "Queso"
+    ],
+    "foto": "pan-de-molde.jpg",
+    "credito": "FranHogan · CC BY-SA 4.0",
+    "foco": [
+      60,
+      67
     ]
   },
   {
@@ -45,6 +63,12 @@
       "Queso",
       "Pizza",
       "Patatas fritas"
+    ],
+    "foto": "queso.jpg",
+    "credito": "Manuel2 · CC BY-SA 2.0 de",
+    "foco": [
+      35,
+      72
     ]
   },
   {
@@ -57,6 +81,12 @@
       "Hamburguesa",
       "Perrito caliente",
       "Cruasán"
+    ],
+    "foto": "pizza.jpg",
+    "credito": "igorovsyannykov · CC0",
+    "foco": [
+      43,
+      63
     ]
   },
   {
@@ -69,6 +99,12 @@
       "Palomitas",
       "Barra de pan",
       "Hamburguesa"
+    ],
+    "foto": "hamburguesa.jpg",
+    "credito": "Hongreddot · CC BY-SA 3.0",
+    "foco": [
+      53,
+      47
     ]
   },
   {
@@ -81,6 +117,12 @@
       "Pan de molde",
       "Patatas fritas",
       "Perrito caliente"
+    ],
+    "foto": "patatas-fritas.jpg",
+    "credito": "StockSnap · CC0",
+    "foco": [
+      60,
+      83
     ]
   },
   {
@@ -93,6 +135,12 @@
       "Perrito caliente",
       "Palomitas",
       "Cruasán"
+    ],
+    "foto": "perrito-caliente.jpg",
+    "credito": "Czar, original photographed by Renee Comet · dominio público",
+    "foco": [
+      47,
+      33
     ]
   },
   {
@@ -105,6 +153,12 @@
       "Gofre",
       "Barra de pan",
       "Pizza"
+    ],
+    "foto": "palomitas.jpg",
+    "credito": "msgohan · dominio público",
+    "foco": [
+      70,
+      47
     ]
   },
   {
@@ -117,6 +171,12 @@
       "Pan de molde",
       "Hamburguesa",
       "Gofre"
+    ],
+    "foto": "gofre.jpg",
+    "credito": "Parkerman & Christie from San Diego, USA · CC BY 2.0",
+    "foco": [
+      63,
+      53
     ]
   },
   {
@@ -129,6 +189,12 @@
       "Aguacate",
       "Arándanos",
       "Zanahoria"
+    ],
+    "foto": "melon.jpg",
+    "credito": "Filo gèn' · CC BY-SA 4.0",
+    "foco": [
+      50,
+      50
     ]
   },
   {
@@ -141,6 +207,12 @@
       "Mango",
       "Mazorca de maíz",
       "Aguacate"
+    ],
+    "foto": "aguacate.jpg",
+    "credito": "B.navez · CC BY-SA 3.0",
+    "foco": [
+      50,
+      50
     ]
   },
   {
@@ -153,6 +225,12 @@
       "Patata",
       "Coco",
       "Arándanos"
+    ],
+    "foto": "coco.jpg",
+    "credito": "Tom Woodward from Richmond, VA, US · CC BY-SA 2.0",
+    "foco": [
+      77,
+      40
     ]
   },
   {
@@ -165,6 +243,12 @@
       "Arándanos",
       "Mango",
       "Zanahoria"
+    ],
+    "foto": "arandanos.jpg",
+    "credito": "Oven Fresh · dominio público",
+    "foco": [
+      43,
+      40
     ]
   },
   {
@@ -177,6 +261,12 @@
       "Tomate",
       "Mazorca de maíz",
       "Melón"
+    ],
+    "foto": "mango.jpg",
+    "credito": "Ivar Leidus · CC BY-SA 4.0",
+    "foco": [
+      77,
+      73
     ]
   },
   {
@@ -189,6 +279,12 @@
       "Patata",
       "Aguacate",
       "Tomate"
+    ],
+    "foto": "tomate.jpg",
+    "credito": "Softeis · CC BY-SA 3.0",
+    "foco": [
+      53,
+      27
     ]
   },
   {
@@ -201,6 +297,12 @@
       "Coco",
       "Zanahoria",
       "Mazorca de maíz"
+    ],
+    "foto": "zanahoria.jpg",
+    "credito": "nanao wagatsuma · CC BY 2.0",
+    "foco": [
+      53,
+      53
     ]
   },
   {
@@ -213,6 +315,12 @@
       "Mazorca de maíz",
       "Patata",
       "Melón"
+    ],
+    "foto": "mazorca-de-maiz.jpg",
+    "credito": "Jonathunder · CC BY-SA 3.0",
+    "foco": [
+      47,
+      40
     ]
   },
   {
@@ -225,6 +333,12 @@
       "Cebolla",
       "Aguacate",
       "Mango"
+    ],
+    "foto": "patata.jpg",
+    "credito": "Scott Bauer, USDA ARS · dominio público",
+    "foco": [
+      53,
+      57
     ]
   },
   {
@@ -237,6 +351,12 @@
       "Coco",
       "Tomate",
       "Cebolla"
+    ],
+    "foto": "cebolla.jpg",
+    "credito": "Colin · CC BY-SA 3.0",
+    "foco": [
+      43,
+      57
     ]
   },
   {
@@ -249,6 +369,12 @@
       "Yoyó",
       "Piñata",
       "Pieza de puzle"
+    ],
+    "foto": "osito-de-peluche.jpg",
+    "credito": "Smithsonian Museum of Natural History · CC BY-SA 2.0",
+    "foco": [
+      47,
+      23
     ]
   },
   {
@@ -261,6 +387,12 @@
       "Varita mágica",
       "Trineo",
       "Yoyó"
+    ],
+    "foto": "yoyo.jpg",
+    "credito": "Evan-Amos · dominio público",
+    "foco": [
+      57,
+      67
     ]
   },
   {
@@ -273,6 +405,12 @@
       "Tiovivo",
       "Muñecas encajables",
       "Piñata"
+    ],
+    "foto": "munecas-encajables.jpg",
+    "credito": "Fanghong · CC BY-SA 3.0",
+    "foco": [
+      50,
+      53
     ]
   },
   {
@@ -285,6 +423,12 @@
       "Piñata",
       "Varita mágica",
       "Pieza de puzle"
+    ],
+    "foto": "pinata.jpg",
+    "credito": "JEDIKNIGHT1970 · dominio público",
+    "foco": [
+      50,
+      47
     ]
   },
   {
@@ -309,6 +453,12 @@
       "Tiovivo",
       "Yoyó",
       "Bumerán"
+    ],
+    "foto": "bumeran.jpg",
+    "credito": "Tilemahos Efthimiadis from Athens, Greece · CC BY 2.0",
+    "foco": [
+      50,
+      50
     ]
   },
   {
@@ -321,6 +471,12 @@
       "Muñecas encajables",
       "Pieza de puzle",
       "Trineo"
+    ],
+    "foto": "pieza-de-puzle.jpg",
+    "credito": "Scouten · CC BY-SA 3.0",
+    "foco": [
+      50,
+      50
     ]
   },
   {
@@ -333,6 +489,12 @@
       "Trineo",
       "Tiovivo",
       "Osito de peluche"
+    ],
+    "foto": "trineo.jpg",
+    "credito": "Denali National Park and Preserve · dominio público",
+    "foco": [
+      33,
+      50
     ]
   },
   {
@@ -345,6 +507,12 @@
       "Paracaídas",
       "Yoyó",
       "Varita mágica"
+    ],
+    "foto": "tiovivo.jpg",
+    "credito": "Jebulon · CC BY-SA 3.0",
+    "foco": [
+      53,
+      57
     ]
   },
   {
@@ -357,6 +525,12 @@
       "Muñecas encajables",
       "Bumerán",
       "Paracaídas"
+    ],
+    "foto": "paracaidas.jpg",
+    "credito": "Capt Raymond Geoffroy · dominio público",
+    "foco": [
+      60,
+      53
     ]
   },
   {
@@ -369,6 +543,12 @@
       "Tejón",
       "Castor",
       "Bisonte"
+    ],
+    "foto": "erizo.jpg",
+    "credito": "Jörg Hempel · CC BY-SA 2.0 de",
+    "foco": [
+      57,
+      47
     ]
   },
   {
@@ -381,6 +561,12 @@
       "Mamut",
       "Lagarto",
       "Tejón"
+    ],
+    "foto": "tejon.jpg",
+    "credito": "Charles J. Sharp · CC BY-SA 4.0",
+    "foco": [
+      30,
+      53
     ]
   },
   {
@@ -393,6 +579,12 @@
       "Tiranosaurio",
       "Ardilla",
       "Castor"
+    ],
+    "foto": "ardilla.jpg",
+    "credito": "Peter Trimming · CC BY 2.0",
+    "foco": [
+      63,
+      80
     ]
   },
   {
@@ -405,6 +597,12 @@
       "Castor",
       "Mamut",
       "Bisonte"
+    ],
+    "foto": "castor.jpg",
+    "credito": "Steve from Washington, DC, USA · CC BY-SA 2.0",
+    "foco": [
+      50,
+      50
     ]
   },
   {
@@ -417,6 +615,12 @@
       "Jabalí",
       "Lagarto",
       "Erizo"
+    ],
+    "foto": "mamut.jpg",
+    "credito": "Lou.gruber · dominio público",
+    "foco": [
+      73,
+      40
     ]
   },
   {
@@ -429,6 +633,12 @@
       "Tiranosaurio",
       "Tejón",
       "Jabalí"
+    ],
+    "foto": "jabali.jpg",
+    "credito": "Valentin Panzirsch · CC BY-SA 3.0 at",
+    "foco": [
+      53,
+      33
     ]
   },
   {
@@ -441,6 +651,12 @@
       "Ardilla",
       "Bisonte",
       "Lagarto"
+    ],
+    "foto": "bisonte.jpg",
+    "credito": "Jack Dykinga · dominio público",
+    "foco": [
+      43,
+      63
     ]
   },
   {
@@ -453,6 +669,12 @@
       "Lagarto",
       "Tiranosaurio",
       "Erizo"
+    ],
+    "foto": "lagarto.jpg",
+    "credito": "Hans Hillewaert · CC BY-SA 4.0",
+    "foco": [
+      50,
+      50
     ]
   },
   {
@@ -465,6 +687,12 @@
       "Dinosaurio de cuello largo",
       "Tejón",
       "Mamut"
+    ],
+    "foto": "tiranosaurio.jpg",
+    "credito": "ScottRobertAnselmo · CC BY-SA 3.0",
+    "foco": [
+      40,
+      37
     ]
   },
   {
@@ -477,6 +705,12 @@
       "Ardilla",
       "Jabalí",
       "Dinosaurio de cuello largo"
+    ],
+    "foto": "dinosaurio-de-cuello-largo.jpg",
+    "credito": "Matt Wedel · CC BY 3.0",
+    "foco": [
+      53,
+      60
     ]
   },
   {
@@ -489,6 +723,12 @@
       "Carpa de circo",
       "Playa con sombrilla",
       "Templo con columnas"
+    ],
+    "foto": "tornado.jpg",
+    "credito": "Justin Hobson · CC BY-SA 3.0",
+    "foco": [
+      47,
+      77
     ]
   },
   {
@@ -501,6 +741,12 @@
       "Ciudad de noche",
       "Fábrica",
       "Carpa de circo"
+    ],
+    "foto": "carpa-de-circo.jpg",
+    "credito": "Solipsist · CC BY-SA 2.0",
+    "foco": [
+      57,
+      70
     ]
   },
   {
@@ -513,6 +759,12 @@
       "Vía de tren",
       "Campamento",
       "Playa con sombrilla"
+    ],
+    "foto": "campamento.jpg",
+    "credito": "Jess Mann · CC BY-SA 4.0",
+    "foco": [
+      43,
+      40
     ]
   },
   {
@@ -525,6 +777,12 @@
       "Playa con sombrilla",
       "Ciudad de noche",
       "Templo con columnas"
+    ],
+    "foto": "playa-con-sombrilla.jpg",
+    "credito": "Otto Normalverbraucher · CC BY-SA 2.0 at",
+    "foco": [
+      57,
+      63
     ]
   },
   {
@@ -537,6 +795,12 @@
       "Ciudad al atardecer",
       "Fábrica",
       "Tornado"
+    ],
+    "foto": "ciudad-de-noche.jpg",
+    "credito": "Dllu · CC BY-SA 4.0",
+    "foco": [
+      33,
+      50
     ]
   },
   {
@@ -549,6 +813,12 @@
       "Vía de tren",
       "Carpa de circo",
       "Ciudad al atardecer"
+    ],
+    "foto": "ciudad-al-atardecer.jpg",
+    "credito": "Diliff · CC BY-SA 3.0",
+    "foco": [
+      57,
+      50
     ]
   },
   {
@@ -561,6 +831,12 @@
       "Campamento",
       "Templo con columnas",
       "Fábrica"
+    ],
+    "foto": "templo-con-columnas.jpg",
+    "credito": "Steve Swayne · CC BY 2.0",
+    "foco": [
+      60,
+      43
     ]
   },
   {
@@ -573,6 +849,12 @@
       "Fábrica",
       "Vía de tren",
       "Tornado"
+    ],
+    "foto": "fabrica.jpg",
+    "credito": "AndreasPraefcke · CC BY 3.0",
+    "foco": [
+      23,
+      63
     ]
   },
   {
@@ -585,6 +867,12 @@
       "Autopista",
       "Carpa de circo",
       "Ciudad de noche"
+    ],
+    "foto": "via-de-tren.jpg",
+    "credito": "Australian National (empleado) · CC BY 4.0",
+    "foco": [
+      40,
+      50
     ]
   },
   {
@@ -597,6 +885,12 @@
       "Campamento",
       "Ciudad al atardecer",
       "Autopista"
+    ],
+    "foto": "autopista.jpg",
+    "credito": "Michigan DOT · dominio público",
+    "foco": [
+      50,
+      53
     ]
   },
   {
@@ -609,6 +903,12 @@
       "Microscopio",
       "Balanza",
       "Sierra"
+    ],
+    "foto": "tubo-de-ensayo.jpg",
+    "credito": "Amitchell125 at English Wikipedia · CC BY-SA 3.0",
+    "foco": [
+      37,
+      40
     ]
   },
   {
@@ -621,6 +921,12 @@
       "Extintor",
       "Telescopio",
       "Microscopio"
+    ],
+    "foto": "microscopio.jpg",
+    "credito": "Chad Anderson · CC BY-SA 2.0",
+    "foco": [
+      47,
+      53
     ]
   },
   {
@@ -633,6 +939,12 @@
       "Llave inglesa",
       "Brújula",
       "Balanza"
+    ],
+    "foto": "brujula.jpg",
+    "credito": "Jacek Halicki · CC BY-SA 4.0",
+    "foco": [
+      33,
+      53
     ]
   },
   {
@@ -645,6 +957,12 @@
       "Balanza",
       "Extintor",
       "Sierra"
+    ],
+    "foto": "balanza.jpg",
+    "credito": "Poussin jean · CC BY-SA 3.0",
+    "foco": [
+      47,
+      77
     ]
   },
   {
@@ -657,6 +975,12 @@
       "Escalera de mano",
       "Telescopio",
       "Tubo de ensayo"
+    ],
+    "foto": "extintor.jpg",
+    "credito": "Kocio · CC BY-SA 3.0",
+    "foco": [
+      50,
+      27
     ]
   },
   {
@@ -669,6 +993,12 @@
       "Llave inglesa",
       "Microscopio",
       "Escalera de mano"
+    ],
+    "foto": "escalera-de-mano.jpg",
+    "credito": "Wikideas1 · CC0",
+    "foco": [
+      40,
+      43
     ]
   },
   {
@@ -681,6 +1011,12 @@
       "Brújula",
       "Sierra",
       "Telescopio"
+    ],
+    "foto": "sierra.jpg",
+    "credito": "Mnemosine · dominio público",
+    "foco": [
+      37,
+      70
     ]
   },
   {
@@ -693,6 +1029,12 @@
       "Telescopio",
       "Llave inglesa",
       "Tubo de ensayo"
+    ],
+    "foto": "telescopio.jpg",
+    "credito": "Science Museum UK · CC BY 4.0",
+    "foco": [
+      60,
+      60
     ]
   },
   {
@@ -705,6 +1047,12 @@
       "Caja de herramientas",
       "Microscopio",
       "Extintor"
+    ],
+    "foto": "llave-inglesa.jpg",
+    "credito": "Lucasbosch · CC BY-SA 3.0",
+    "foco": [
+      43,
+      57
     ]
   },
   {
@@ -717,6 +1065,12 @@
       "Brújula",
       "Escalera de mano",
       "Caja de herramientas"
+    ],
+    "foto": "caja-de-herramientas.jpg",
+    "credito": "5Diraptor · CC BY-SA 4.0",
+    "foco": [
+      50,
+      43
     ]
   }
 ]

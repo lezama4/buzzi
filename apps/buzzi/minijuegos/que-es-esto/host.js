@@ -23,6 +23,14 @@ export function pintarFigura(figura, juego, { foto, svg, emoji }) {
   imagen.onerror = () => { if (figura.dataset.clave === clave) figura.textContent = emoji || '❔' }
 }
 
+// Autor y licencia, en pequeño bajo la foto. Nunca el título del archivo: sería la respuesta.
+export function textoCredito({ foto, credito }) {
+  return foto && credito ? 'Foto: ' + credito : ''
+}
+
+// Turno en que se destapa cada trozo: salteado, y el centro, que es lo que más dice, al final.
+const ORDEN_MOSAICO = [3, 6, 1, 5, 8, 2, 0, 7, 4]
+
 export function montar(contenedor) {
   const escena = nodo('section', 'qe-escena')
   const cabecera = nodo('div', 'qe-cabecera')
@@ -35,7 +43,10 @@ export function montar(contenedor) {
   const mosaico = nodo('div', 'qe-mosaico')
   imagen.append(figura, mosaico)
   const opciones = nodo('div', 'qe-opciones')
-  contenido.append(imagen, opciones)
+  const credito = nodo('small', 'foto-credito')
+  const marco = nodo('div', 'foto-marco')
+  marco.append(imagen, credito)
+  contenido.append(marco, opciones)
   escena.append(cabecera, contenido)
   contenedor.replaceChildren(escena)
   return {
@@ -44,8 +55,9 @@ export function montar(contenedor) {
       ronda.textContent = `IMAGEN ${estado.ronda} / ${estado.total}`
       pista.textContent = estado.respuesta ? `¡Era ${estado.respuesta}!` : '¿QUÉ SE ESCONDE AQUÍ?'
       pintarFigura(figura, 'que-es-esto', estado)
+      credito.textContent = textoCredito(estado)
       const visibles = estado.fase === 'resultados' ? 9 : estado.visibles
-      mosaico.replaceChildren(...Array.from({ length: 9 }, (_, i) => nodo('span', i < visibles ? 'descubierto' : '')))
+      mosaico.replaceChildren(...Array.from({ length: 9 }, (_, i) => nodo('span', ORDEN_MOSAICO[i] < visibles ? 'descubierto' : '')))
       opciones.replaceChildren(...estado.opciones.map((texto, indice) => {
         const opcion = nodo('div', `qe-opcion color-${indice}`, texto)
         if (estado.respuesta === texto) opcion.classList.add('correcta')
