@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { appendFile, cp, lstat, mkdir, open, readFile, readdir, rename, rm, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { mover } from './archivos.js'
 import { compararVersiones, esVersion } from './releases.js'
 
 const MAX_LOG = 256 * 1024
@@ -25,7 +26,7 @@ async function guardarJson(archivo, valor) {
     } finally {
       await descriptor.close()
     }
-    await rename(temporal, archivo)
+    await mover(temporal, archivo)
   } finally {
     await rm(temporal, { force: true })
   }
@@ -186,7 +187,7 @@ export function crearAlmacen(raiz) {
   }
 
   function log(mensaje) {
-    const linea = `${new Date().toISOString()} ${mensaje.replace(/[\r\n]/g, ' ').slice(0, 240)}\n`
+    const linea = `${new Date().toISOString()} ${mensaje.replace(/[\r\n]/g, ' ').slice(0, 700)}\n`
     const pendiente = colaLog.then(async () => {
       const tamano = await stat(registro).then(info => info.size, error => {
         if (error.code !== 'ENOENT') throw error

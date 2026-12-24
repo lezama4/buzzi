@@ -80,3 +80,25 @@ test('los .cmd de doble clic no se cierran sin dejar leer el error', async () =>
     assert.doesNotMatch(texto, /[^\x00-\x7f]|[^\r]\n/)
   }
 })
+
+test('KabiGames.cmd no termina la ruta en barra invertida y comilla: Windows las juntaría', async () => {
+  const texto = await readFile(new URL('../../instalador/KabiGames.cmd', import.meta.url), 'latin1')
+  assert.match(texto, /-Raiz "%~dp0\."/)
+  assert.doesNotMatch(texto, /%~dp0"\s*$/m)
+})
+
+test('si el supervisor falla, el motivo queda escrito para el lanzador', async t => {
+  const { mkdtemp, mkdir, rm, writeFile } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dir = await mkdtemp(join(tmpdir(), 'kabigames-motivo-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  await mkdir(join(dir, 'datos'))
+  const entrada = join(dir, 'supervisor.mjs')
+  await writeFile(entrada, `export async function iniciarSupervisor() {
+    throw Object.assign(new Error('No hay versión'), { code: 'EPERM', detalle: 'https://usuario:clave@github.com' })
+  }`)
+  const { status } = spawnSync(process.execPath, ['instalador/ejecutar.cjs', dir, entrada, join(dir, 'senal'), String(process.pid)])
+  assert.equal(status, 1)
+  assert.equal(await readFile(join(dir, 'datos', 'ultimo-error.txt'), 'utf8'), 'No hay versión · EPERM · https://***@github.com')
+})

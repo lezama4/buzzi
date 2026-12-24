@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { lstat, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
+import { lstat, mkdir, readFile, readdir, rm } from 'node:fs/promises'
 import { isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { BORRAR, mover } from './archivos.js'
 import { verificarFirma } from './firma.js'
 
 const ejecutar = promisify(execFile)
@@ -118,19 +119,20 @@ export function crearReleases({ raiz, remoto, timeoutGit = 30_000, clavePublica 
   const releases = join(raiz, 'releases')
   let fuente
 
-  async function git(operacion, argumentos, envExtra) {
+  async function git(operacion, argumentos, envExtra, limite = timeoutGit) {
     try {
       const { stdout } = await ejecutar('git', [
         `--git-dir=${bare}`, '-c', 'core.autocrlf=false', '-c', 'protocol.ext.allow=never', ...argumentos,
       ], {
-        cwd: raiz, encoding: 'utf8', windowsHide: true, timeout: timeoutGit,
+        cwd: raiz, encoding: 'utf8', windowsHide: true, timeout: limite,
         maxBuffer: 32 * 1024 * 1024,
         env: { ...process.env, GIT_TERMINAL_PROMPT: '0', ...envExtra },
       })
       return stdout
-    } catch {
-      // Los errores originales de Git pueden contener credenciales o URLs.
-      throw new Error(`Git: no se pudo ${operacion}`)
+    } catch (error) {
+      // El mensaje no lleva lo que dijo Git (puede traer direcciones); va aparte y `explicar` lo limpia.
+      const motivo = error.killed ? 'tiempo agotado' : error.code === 'ENOENT' ? 'no se encuentra Git' : String(error.stderr ?? '').trim().slice(-300)
+      throw Object.assign(new Error(`Git: no se pudo ${operacion}`), { detalle: motivo })
     }
   }
 
@@ -203,7 +205,7 @@ export function crearReleases({ raiz, remoto, timeoutGit = 30_000, clavePublica 
 
   async function preparar(sha) {
     if (!shaGit.test(sha)) throw new Error('Referencia estable inválida')
-    await git('obtener estable', ['fetch', '--depth=1', '--no-tags', '--', fuente, rama])
+    await git('obtener estable', ['fetch', '--depth=1', '--no-tags', '--', fuente, rama], undefined, timeoutGit * 4)
     const obtenido = (await git('resolver estable', ['rev-parse', '--verify', 'FETCH_HEAD'])).trim()
     if (obtenido !== sha) throw new Error('Estable cambió durante la descarga')
     const crudo = await git('leer el manifiesto', ['show', `${sha}:release.json`])
@@ -227,14 +229,14 @@ export function crearReleases({ raiz, remoto, timeoutGit = 30_000, clavePublica 
       await mkdir(indice)
       const entorno = { GIT_INDEX_FILE: join(indice, 'index'), GIT_WORK_TREE: temporal }
       await git('leer el árbol', ['read-tree', sha], entorno)
-      await git('extraer la release', ['checkout-index', '--all', `--prefix=${temporal}${sep}`], entorno)
+      await git('extraer la release', ['checkout-index', '--all', `--prefix=${temporal}${sep}`], entorno, timeoutGit * 4)
       await verificar(temporal, datos.version)
-      await rm(destino, { recursive: true, force: true })
-      await rename(temporal, destino)
+      await rm(destino, BORRAR)
+      await mover(temporal, destino)
       return datos
     } finally {
-      await rm(indice, { recursive: true, force: true })
-      await rm(temporal, { recursive: true, force: true })
+      await rm(indice, BORRAR)
+      await rm(temporal, BORRAR)
     }
   }
 
