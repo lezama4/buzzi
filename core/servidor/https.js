@@ -17,8 +17,10 @@ const RENOVAR_DIAS = 30
 const ESPERA_TRAS_FALLO = 20 * 60 * 1000
 const REVISION = { listo: 60 * 60 * 1000, pendiente: 60 * 1000 }
 const LEGO_MAXIMO = 5 * 60 * 1000
-// Tropiezos de Let's Encrypt que se pasan solos: una cuenta recién creada tarda unos segundos en existir.
-const PASAJERO = /accountDoesNotExist|badNonce|serverInternal/
+// Tropiezos de Let's Encrypt que se pasan solos: lo que acaba de crear tarda unos segundos en existir para
+// todos sus servidores («account not found», «No such authorization»…). No cuentan para su límite de fallos.
+const PASAJERO = /accountDoesNotExist|badNonce|serverInternal|No such (authorization|order|challenge)|error: 5\d\d/
+const INTENTOS = 3
 const TTL = 600
 const API = 'https://api.cloudflare.com/client/v4'
 
@@ -206,11 +208,15 @@ export function crearHttps({
         await mkdir(carpeta, { recursive: true })
         try {
           const pedirCertificado = () => lego({ programa, carpeta, dominio, clave, servidor: servidorAcme })
-          await pedirCertificado().catch(async error => {
-            if (!PASAJERO.test(error.message)) throw error
-            await esperar(pausa)
-            return pedirCertificado()
-          })
+          for (let intento = 1; ; intento++) {
+            try {
+              await pedirCertificado()
+              break
+            } catch (error) {
+              if (intento === INTENTOS || cerrado || !PASAJERO.test(error.message)) throw error
+              await esperar(pausa * intento)
+            }
+          }
           certificado = await leerCertificado(carpeta, dominio, ahora())
           if (!certificado) throw new Error('lego terminó sin dejar un certificado válido')
           if (!cerrado) await servir(certificado)

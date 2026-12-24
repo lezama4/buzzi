@@ -147,20 +147,21 @@ test('un fallo de lego se cuenta sin la clave y no se repite enseguida', async t
   assert.equal(pedidos, 2)
 })
 
-test('un tropiezo pasajero de Let’s Encrypt se reintenta en el momento, una sola vez', conOpenssl, async t => {
+test('un tropiezo pasajero de Let’s Encrypt se reintenta en el momento, hasta tres veces', conOpenssl, async t => {
   const { dirDatos, carpeta } = casa()
   let pedidos = 0
   const https = crearHttps({
     dirDatos, dominio: DOMINIO, puerto: 0, pausa: 1, ip: () => '192.168.1.5', ...sinJuego, pedir: cloudflare().pedir,
     async lego() {
       if (++pedidos === 1) throw new Error('urn:ietf:params:acme:error:accountDoesNotExist')
+      if (pedidos === 2) throw new Error('urn:ietf:params:acme:error:malformed :: No such authorization')
       cpSync(emitido, join(carpeta, 'certificates'), { recursive: true })
     },
     resolver: async () => '192.168.1.5', servidoresDe: async () => null, resolverPublico: async () => null,
   })
   t.after(() => https.cerrar())
   await https.revisar()
-  assert.deepEqual([pedidos, https.estado.estado], [2, 'listo'])
+  assert.deepEqual([pedidos, https.estado.estado], [3, 'listo'])
 })
 
 test('sin configurar no llama a nadie; sin Internet vale el certificado guardado', conOpenssl, async t => {
