@@ -385,6 +385,17 @@ export const VALIDADORES = {
 // Comprueba los recursos SVG y avisa si faltan elementos por nivel.
 function revisarContenido(raiz, ruta, datos, errores, avisos) {
   if (!Array.isArray(datos)) return
+  const [, juego] = ruta.match(/\/(que-es-esto|zoom-extremo)\/elementos\.json$/) ?? []
+  if (juego) {
+    datos.forEach((elemento, posicion) => {
+      if (!esObjeto(elemento) || elemento.foto === undefined) return
+      const nombre = elemento.foto
+      if (!/^[\w-]+\.jpg$/.test(nombre) || !existsSync(resolve(raiz, `${RUTA_DATOS}/${juego}/fotos`, nombre))) {
+        errores.push(`${ruta} [${posicion}]: no existe la foto "${nombre}"`)
+      }
+      if (!esTexto(elemento.credito)) errores.push(`${ruta} [${posicion}]: la foto no cita a su autor`)
+    })
+  }
   if (ruta.startsWith(`${RUTA_DATOS}/que-es-esto/`)) {
     datos.forEach((elemento, posicion) => {
       if (!esObjeto(elemento) || !esTexto(elemento.svg)) return

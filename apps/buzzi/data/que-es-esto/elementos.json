@@ -9,7 +9,9 @@
       "Perro",
       "Conejo",
       "Oso"
-    ]
+    ],
+    "foto": "perro.jpg",
+    "credito": "Crkuberan · CC BY-SA 4.0"
   },
   {
     "id": "gato",
@@ -21,7 +23,9 @@
       "Ratón",
       "Tigre",
       "Zorro"
-    ]
+    ],
+    "foto": "gato.jpg",
+    "credito": "Karin Langner-Bahmann · CC BY-SA 3.0"
   },
   {
     "id": "manzana",
@@ -33,7 +37,9 @@
       "Cereza",
       "Manzana",
       "Naranja"
-    ]
+    ],
+    "foto": "manzana.jpg",
+    "credito": "fir0002 (flagstaffotos) · GFDL 1.2"
   },
   {
     "id": "platano",
@@ -45,7 +51,9 @@
       "Melón",
       "Sandía",
       "Plátano"
-    ]
+    ],
+    "foto": "platano.jpg",
+    "credito": "Evan-Amos · CC BY-SA 3.0"
   },
   {
     "id": "coche",
@@ -57,7 +65,9 @@
       "Coche",
       "Tren",
       "Avión"
-    ]
+    ],
+    "foto": "coche.jpg",
+    "credito": "Daniel Lu · CC BY-SA 4.0"
   },
   {
     "id": "pelota",
@@ -69,7 +79,9 @@
       "Pelota de tenis",
       "Balón de fútbol",
       "Balón de rugby"
-    ]
+    ],
+    "foto": "pelota.jpg",
+    "credito": "OhanaUnitedTalk · CC BY-SA 4.0"
   },
   {
     "id": "sol",
@@ -81,7 +93,9 @@
       "Estrella",
       "Nube",
       "Sol"
-    ]
+    ],
+    "foto": "sol.jpg",
+    "credito": "Dietmar Rabich · CC BY-SA 4.0"
   },
   {
     "id": "casa",
@@ -93,7 +107,9 @@
       "Castillo",
       "Tienda de campaña",
       "Faro"
-    ]
+    ],
+    "foto": "casa.jpg",
+    "credito": "Tony Hisgett from Birmingham, UK · CC BY 2.0"
   },
   {
     "id": "flor",
@@ -105,7 +121,9 @@
       "Tulipán",
       "Girasol",
       "Margarita"
-    ]
+    ],
+    "foto": "flor.jpg",
+    "credito": "Fir0002 · GFDL 1.2"
   },
   {
     "id": "pez",
@@ -117,7 +135,9 @@
       "Pez",
       "Pulpo",
       "Caracola"
-    ]
+    ],
+    "foto": "pez.jpg",
+    "credito": "לינה אבוגוש · CC BY-SA 3.0"
   },
   {
     "id": "jirafa",
@@ -129,7 +149,9 @@
       "Ciervo",
       "Caballo",
       "Jirafa"
-    ]
+    ],
+    "foto": "jirafa.jpg",
+    "credito": "Muhammad Mahdi Karim · GFDL 1.2"
   },
   {
     "id": "cebra",
@@ -141,7 +163,9 @@
       "Burro",
       "Caballo",
       "Vaca"
-    ]
+    ],
+    "foto": "cebra.jpg",
+    "credito": "Yathin S Krishnappa · CC BY-SA 3.0"
   },
   {
     "id": "koala",
@@ -153,7 +177,9 @@
       "Koala",
       "Mapache",
       "Perezoso"
-    ]
+    ],
+    "foto": "koala.jpg",
+    "credito": "Diliff · CC BY-SA 3.0"
   },
   {
     "id": "brocoli",
@@ -165,7 +191,9 @@
       "Alcachofa",
       "Brócoli",
       "Espinaca"
-    ]
+    ],
+    "foto": "brocoli.jpg",
+    "credito": "Fir0002 · GFDL 1.2"
   },
   {
     "id": "berenjena",
@@ -177,7 +205,9 @@
       "Berenjena",
       "Pepino",
       "Zanahoria"
-    ]
+    ],
+    "foto": "berenjena.jpg",
+    "credito": "Joydeep · CC BY-SA 3.0"
   },
   {
     "id": "trompeta",
@@ -189,7 +219,9 @@
       "Trombón",
       "Clarinete",
       "Trompeta"
-    ]
+    ],
+    "foto": "trompeta.jpg",
+    "credito": "Yamaha · CC BY-SA 4.0"
   },
   {
     "id": "caracol",
@@ -201,7 +233,9 @@
       "Babosa",
       "Gusano",
       "Oruga"
-    ]
+    ],
+    "foto": "caracol.jpg",
+    "credito": "autor no indicado · dominio público"
   },
   {
     "id": "buho",
@@ -213,7 +247,9 @@
       "Loro",
       "Búho",
       "Pato"
-    ]
+    ],
+    "foto": "buho.jpg",
+    "credito": "Martin Mecnarowski · CC BY-SA 3.0"
   },
   {
     "id": "helicoptero",
@@ -225,7 +261,9 @@
       "Cohete",
       "Dirigible",
       "Helicóptero"
-    ]
+    ],
+    "foto": "helicoptero.jpg",
+    "credito": "Fly45yt · CC BY 4.0"
   },
   {
     "id": "castillo",
@@ -237,7 +275,9 @@
       "Castillo",
       "Iglesia",
       "Molino"
-    ]
+    ],
+    "foto": "castillo.jpg",
+    "credito": "AuHaidhausen · CC BY 4.0"
   },
   {
     "id": "cerdo",
@@ -249,7 +289,9 @@
       "Vaca",
       "Oveja",
       "Pato"
-    ]
+    ],
+    "foto": "cerdo.jpg",
+    "credito": "kallerna · CC BY-SA 4.0"
   },
   {
     "id": "vaca",
@@ -261,7 +303,9 @@
       "Gallina",
       "Ratón",
       "Vaca"
-    ]
+    ],
+    "foto": "vaca.jpg",
+    "credito": "Kim Hansen · CC BY-SA 3.0"
   },
   {
     "id": "caballo",
@@ -273,7 +317,9 @@
       "Rana",
       "Caballo",
       "Oveja"
-    ]
+    ],
+    "foto": "caballo.jpg",
+    "credito": "François Marchal y Dana Boomer · CC BY-SA 3.0"
   },
   {
     "id": "oveja",
@@ -285,7 +331,9 @@
       "Oveja",
       "Gallina",
       "Pato"
-    ]
+    ],
+    "foto": "oveja.jpg",
+    "credito": "Keith Weller · dominio público"
   },
   {
     "id": "gallina",
@@ -297,7 +345,9 @@
       "Conejo",
       "Ratón",
       "Cerdo"
-    ]
+    ],
+    "foto": "gallina.jpg",
+    "credito": "Andrei Niemimäki from Turku, Finland · CC BY-SA 2.0"
   },
   {
     "id": "conejo",
@@ -309,7 +359,9 @@
       "Rana",
       "Vaca",
       "Conejo"
-    ]
+    ],
+    "foto": "conejo.jpg",
+    "credito": "euqirneto · CC BY 4.0"
   },
   {
     "id": "pato",
@@ -321,7 +373,9 @@
       "Caballo",
       "Pato",
       "Ratón"
-    ]
+    ],
+    "foto": "pato.jpg",
+    "credito": "Richard Bartz · CC BY-SA 2.5"
   },
   {
     "id": "raton",
@@ -333,7 +387,9 @@
       "Ratón",
       "Rana",
       "Cerdo"
-    ]
+    ],
+    "foto": "raton.jpg",
+    "credito": "autor desconocido, edición de Ilmari Karonen · dominio público"
   },
   {
     "id": "rana",
@@ -345,7 +401,9 @@
       "Oso",
       "Vaca",
       "Gallina"
-    ]
+    ],
+    "foto": "rana.jpg",
+    "credito": "Richard Bartz · CC BY-SA 2.5"
   },
   {
     "id": "oso",
@@ -357,7 +415,9 @@
       "Caballo",
       "Conejo",
       "Oso"
-    ]
+    ],
+    "foto": "oso.jpg",
+    "credito": "Yathin S Krishnappa · CC BY-SA 3.0"
   },
   {
     "id": "pera",
@@ -369,7 +429,9 @@
       "Naranja",
       "Uvas",
       "Limón"
-    ]
+    ],
+    "foto": "pera.jpg",
+    "credito": "Keith Weller · dominio público"
   },
   {
     "id": "naranja",
@@ -381,7 +443,9 @@
       "Fresa",
       "Cerezas",
       "Naranja"
-    ]
+    ],
+    "foto": "naranja.jpg",
+    "credito": "Ivar Leidus · CC BY-SA 4.0"
   },
   {
     "id": "sandia",
@@ -393,7 +457,9 @@
       "Melocotón",
       "Sandía",
       "Uvas"
-    ]
+    ],
+    "foto": "sandia.jpg",
+    "credito": "Fred Hsu · CC BY-SA 3.0"
   },
   {
     "id": "uvas",
@@ -405,7 +471,9 @@
       "Uvas",
       "Fresa",
       "Limón"
-    ]
+    ],
+    "foto": "uvas.jpg",
+    "credito": "Vyacheslav Argenberg · CC BY 4.0"
   },
   {
     "id": "fresa",
@@ -417,7 +485,9 @@
       "Piña",
       "Cerezas",
       "Pera"
-    ]
+    ],
+    "foto": "fresa.jpg",
+    "credito": "Ivar Leidus · CC BY-SA 4.0"
   },
   {
     "id": "pina",
@@ -429,7 +499,9 @@
       "Melocotón",
       "Naranja",
       "Piña"
-    ]
+    ],
+    "foto": "pina.jpg",
+    "credito": "Suniltg at Malayalam Wikipedia · CC BY 3.0"
   },
   {
     "id": "limon",
@@ -441,7 +513,9 @@
       "Sandía",
       "Limón",
       "Cerezas"
-    ]
+    ],
+    "foto": "limon.jpg",
+    "credito": "Elena Chochkova · CC BY-SA 4.0"
   },
   {
     "id": "cerezas",
@@ -453,7 +527,9 @@
       "Cerezas",
       "Melocotón",
       "Pera"
-    ]
+    ],
+    "foto": "cerezas.jpg",
+    "credito": "spurekar · CC BY 2.0"
   },
   {
     "id": "melocoton",
@@ -465,7 +541,9 @@
       "Kiwi",
       "Naranja",
       "Fresa"
-    ]
+    ],
+    "foto": "melocoton.jpg",
+    "credito": "Jack Dykinga, USDA · dominio público"
   },
   {
     "id": "kiwi",
@@ -477,7 +555,9 @@
       "Sandía",
       "Piña",
       "Kiwi"
-    ]
+    ],
+    "foto": "kiwi.jpg",
+    "credito": "Luc Viatour · CC BY-SA 2.5"
   },
   {
     "id": "balon-de-baloncesto",
@@ -489,7 +569,9 @@
       "Balón de fútbol americano",
       "Balón de voleibol",
       "Hoyo de golf"
-    ]
+    ],
+    "foto": "balon-de-baloncesto.jpg",
+    "credito": "Reisio · dominio público"
   },
   {
     "id": "balon-de-futbol-americano",
@@ -501,7 +583,9 @@
       "Pala de ping-pong",
       "Guante de boxeo",
       "Balón de fútbol americano"
-    ]
+    ],
+    "foto": "balon-de-futbol-americano.jpg",
+    "credito": "autor no indicado · dominio público"
   },
   {
     "id": "pelota-de-tenis",
@@ -513,7 +597,9 @@
       "Bolos",
       "Pelota de tenis",
       "Balón de voleibol"
-    ]
+    ],
+    "foto": "pelota-de-tenis.jpg",
+    "credito": "Miscellaneous contributor · CC0"
   },
   {
     "id": "balon-de-voleibol",
@@ -525,7 +611,9 @@
       "Balón de voleibol",
       "Pala de ping-pong",
       "Hoyo de golf"
-    ]
+    ],
+    "foto": "balon-de-voleibol.jpg",
+    "credito": "Petar Milošević · CC BY-SA 4.0"
   },
   {
     "id": "pala-de-ping-pong",
@@ -537,7 +625,9 @@
       "Bolos",
       "Guante de boxeo",
       "Balón de baloncesto"
-    ]
+    ],
+    "foto": "pala-de-ping-pong.jpg",
+    "credito": "Misafir · CC BY-SA 4.0"
   },
   {
     "id": "badminton",
@@ -549,7 +639,9 @@
       "Bolos",
       "Balón de fútbol americano",
       "Raqueta de bádminton"
-    ]
+    ],
+    "foto": "badminton.jpg",
+    "credito": "Antony Stanley · CC BY-SA 2.0"
   },
   {
     "id": "golf",
@@ -561,7 +653,9 @@
       "Pelota de tenis",
       "Hoyo de golf",
       "Guante de boxeo"
-    ]
+    ],
+    "foto": "golf.jpg",
+    "credito": "Lotus Head from Johannesburg, Gauteng, South Africa · CC BY-SA 3.0"
   },
   {
     "id": "guante-de-boxeo",
@@ -573,7 +667,9 @@
       "Guante de boxeo",
       "Bolos",
       "Balón de baloncesto"
-    ]
+    ],
+    "foto": "guante-de-boxeo.jpg",
+    "credito": "Julieb2768 · CC BY-SA 3.0"
   },
   {
     "id": "bolos",
@@ -585,7 +681,9 @@
       "Monopatín",
       "Balón de fútbol americano",
       "Pala de ping-pong"
-    ]
+    ],
+    "foto": "bolos.jpg",
+    "credito": "RCraig09 · CC BY-SA 4.0"
   },
   {
     "id": "monopatin",
@@ -597,7 +695,9 @@
       "Pelota de tenis",
       "Raqueta de bádminton",
       "Monopatín"
-    ]
+    ],
+    "foto": "monopatin.jpg",
+    "credito": "AugLarkin · CC0"
   },
   {
     "id": "bicicleta",
@@ -609,7 +709,9 @@
       "Autobús",
       "Avión",
       "Camión de bomberos"
-    ]
+    ],
+    "foto": "bicicleta.jpg",
+    "credito": "齐健 from Peking, People's Republic of China · CC BY 2.0"
   },
   {
     "id": "autobus",
@@ -621,7 +723,9 @@
       "Cohete",
       "Tractor",
       "Autobús"
-    ]
+    ],
+    "foto": "autobus.jpg",
+    "credito": "Martin Ruthe · CC BY-SA 2.0"
   },
   {
     "id": "tren",
@@ -633,7 +737,9 @@
       "Moto",
       "Tren",
       "Avión"
-    ]
+    ],
+    "foto": "tren.jpg",
+    "credito": "PTG Dudva · CC BY-SA 3.0"
   },
   {
     "id": "avion",
@@ -645,7 +751,9 @@
       "Avión",
       "Cohete",
       "Camión de bomberos"
-    ]
+    ],
+    "foto": "avion.jpg",
+    "credito": "Maarten Visser from Capelle aan den IJssel, Nederland · CC BY-SA 2.0"
   },
   {
     "id": "cohete",
@@ -657,7 +765,9 @@
       "Barco",
       "Tractor",
       "Bicicleta"
-    ]
+    ],
+    "foto": "cohete.jpg",
+    "credito": "NASA · dominio público"
   },
   {
     "id": "barco",
@@ -669,7 +779,9 @@
       "Moto",
       "Autobús",
       "Barco"
-    ]
+    ],
+    "foto": "barco.jpg",
+    "credito": "Corey Seeman · CC BY-SA 4.0"
   },
   {
     "id": "camion-de-bomberos",
@@ -681,7 +793,9 @@
       "Tren",
       "Camión de bomberos",
       "Tractor"
-    ]
+    ],
+    "foto": "camion-de-bomberos.jpg",
+    "credito": "William Murphy · CC BY-SA 2.0"
   },
   {
     "id": "tractor",
@@ -693,7 +807,9 @@
       "Tractor",
       "Moto",
       "Bicicleta"
-    ]
+    ],
+    "foto": "tractor.jpg",
+    "credito": "Mulad · CC BY 2.0"
   },
   {
     "id": "moto",
@@ -705,7 +821,9 @@
       "Taxi",
       "Autobús",
       "Cohete"
-    ]
+    ],
+    "foto": "moto.jpg",
+    "credito": "Devanand.j · CC BY-SA 4.0"
   },
   {
     "id": "taxi",
@@ -717,7 +835,9 @@
       "Tren",
       "Barco",
       "Taxi"
-    ]
+    ],
+    "foto": "taxi.jpg",
+    "credito": "Calreyn88 · CC BY-SA 4.0"
   },
   {
     "id": "luna",
@@ -729,19 +849,23 @@
       "Estrella",
       "Arcoíris",
       "Cactus"
-    ]
+    ],
+    "foto": "luna.jpg",
+    "credito": "Gregory H. Revera · CC BY-SA 3.0"
   },
   {
     "id": "estrella",
     "nivel": "facil",
     "emoji": "⭐",
-    "respuesta": "Estrella",
+    "respuesta": "Estrella de mar",
     "opciones": [
       "Nube",
       "Copo de nieve",
       "Hoja de arce",
-      "Estrella"
-    ]
+      "Estrella de mar"
+    ],
+    "foto": "estrella.jpg",
+    "credito": "Klaus Rassinger y otros · CC BY-SA 4.0"
   },
   {
     "id": "nube",
@@ -753,7 +877,9 @@
       "Ola",
       "Nube",
       "Arcoíris"
-    ]
+    ],
+    "foto": "nube.jpg",
+    "credito": "PiccoloNamek · CC BY-SA 3.0"
   },
   {
     "id": "arcoiris",
@@ -765,7 +891,9 @@
       "Arcoíris",
       "Copo de nieve",
       "Cactus"
-    ]
+    ],
+    "foto": "arcoiris.jpg",
+    "credito": "Eric Rolph at English Wikipedia · CC BY-SA 2.5"
   },
   {
     "id": "copo-de-nieve",
@@ -777,7 +905,9 @@
       "Árbol",
       "Hoja de arce",
       "Luna"
-    ]
+    ],
+    "foto": "copo-de-nieve.jpg",
+    "credito": "Janek Lass · CC BY 4.0"
   },
   {
     "id": "arbol",
@@ -789,7 +919,9 @@
       "Ola",
       "Estrella",
       "Árbol"
-    ]
+    ],
+    "foto": "arbol.jpg",
+    "credito": "menergo · CC BY-SA 3.0"
   },
   {
     "id": "cactus",
@@ -801,7 +933,9 @@
       "Nube",
       "Cactus",
       "Hoja de arce"
-    ]
+    ],
+    "foto": "cactus.jpg",
+    "credito": "WClarke · CC BY-SA 3.0"
   },
   {
     "id": "hoja-de-arce",
@@ -813,7 +947,9 @@
       "Hoja de arce",
       "Ola",
       "Luna"
-    ]
+    ],
+    "foto": "hoja-de-arce.jpg",
+    "credito": "Willow · CC BY-SA 2.5"
   },
   {
     "id": "ola",
@@ -825,7 +961,9 @@
       "Fuego",
       "Estrella",
       "Copo de nieve"
-    ]
+    ],
+    "foto": "ola.jpg",
+    "credito": "Alvesgaspar · CC BY-SA 4.0"
   },
   {
     "id": "fuego",
@@ -837,7 +975,9 @@
       "Nube",
       "Árbol",
       "Fuego"
-    ]
+    ],
+    "foto": "fuego.jpg",
+    "credito": "Emeldil · CC BY-SA 3.0"
   },
   {
     "id": "zorro",
@@ -849,7 +989,9 @@
       "León",
       "Elefante",
       "Canguro"
-    ]
+    ],
+    "foto": "zorro.jpg",
+    "credito": "ClaudiaTen · CC BY-SA 4.0"
   },
   {
     "id": "leon",
@@ -861,7 +1003,9 @@
       "Hipopótamo",
       "Perezoso",
       "León"
-    ]
+    ],
+    "foto": "leon.jpg",
+    "credito": "Giles Laurent · CC BY-SA 4.0"
   },
   {
     "id": "tigre",
@@ -873,7 +1017,9 @@
       "Mofeta",
       "Tigre",
       "Elefante"
-    ]
+    ],
+    "foto": "tigre.jpg",
+    "credito": "Charles J. Sharp · CC BY-SA 4.0"
   },
   {
     "id": "elefante",
@@ -885,7 +1031,9 @@
       "Elefante",
       "Hipopótamo",
       "Canguro"
-    ]
+    ],
+    "foto": "elefante.jpg",
+    "credito": "Giles Laurent · CC BY-SA 4.0"
   },
   {
     "id": "hipopotamo",
@@ -897,7 +1045,9 @@
       "Rinoceronte",
       "Perezoso",
       "Zorro"
-    ]
+    ],
+    "foto": "hipopotamo.jpg",
+    "credito": "Muhammad Mahdi Karim · CC BY-SA 4.0"
   },
   {
     "id": "rinoceronte",
@@ -909,7 +1059,9 @@
       "Mofeta",
       "León",
       "Rinoceronte"
-    ]
+    ],
+    "foto": "rinoceronte.jpg",
+    "credito": "Giles Laurent · CC BY-SA 4.0"
   },
   {
     "id": "canguro",
@@ -921,7 +1073,9 @@
       "Tigre",
       "Canguro",
       "Perezoso"
-    ]
+    ],
+    "foto": "canguro.jpg",
+    "credito": "fir0002 (flagstaffotos) · GFDL 1.2"
   },
   {
     "id": "perezoso",
@@ -933,7 +1087,9 @@
       "Perezoso",
       "Mofeta",
       "Zorro"
-    ]
+    ],
+    "foto": "perezoso.jpg",
+    "credito": "Daniella Maraschiello · CC BY-SA 4.0"
   },
   {
     "id": "mofeta",
@@ -945,7 +1101,9 @@
       "Nutria",
       "León",
       "Hipopótamo"
-    ]
+    ],
+    "foto": "mofeta.jpg",
+    "credito": "Wallace Keck · dominio público"
   },
   {
     "id": "nutria",
@@ -957,7 +1115,9 @@
       "Tigre",
       "Rinoceronte",
       "Nutria"
-    ]
+    ],
+    "foto": "nutria.jpg",
+    "credito": "Bernard Landgraf · CC BY-SA 3.0"
   },
   {
     "id": "pulpo",
@@ -969,7 +1129,9 @@
       "Cangrejo",
       "Delfín",
       "Gamba"
-    ]
+    ],
+    "foto": "pulpo.jpg",
+    "credito": "albert kok · CC BY-SA 3.0"
   },
   {
     "id": "cangrejo",
@@ -981,7 +1143,9 @@
       "Ballena",
       "Foca",
       "Cangrejo"
-    ]
+    ],
+    "foto": "cangrejo.jpg",
+    "credito": "Nosferattus · CC0"
   },
   {
     "id": "tiburon",
@@ -993,7 +1157,9 @@
       "Caracola",
       "Tiburón",
       "Delfín"
-    ]
+    ],
+    "foto": "tiburon.jpg",
+    "credito": "Pterantula (Terry Goss) at en.wikipedia · CC BY 2.5"
   },
   {
     "id": "delfin",
@@ -1005,7 +1171,9 @@
       "Delfín",
       "Ballena",
       "Gamba"
-    ]
+    ],
+    "foto": "delfin.jpg",
+    "credito": "NASA · dominio público"
   },
   {
     "id": "ballena",
@@ -1017,7 +1185,9 @@
       "Calamar",
       "Foca",
       "Pulpo"
-    ]
+    ],
+    "foto": "ballena.jpg",
+    "credito": "Juan Cruzado Cortés · CC BY 4.0"
   },
   {
     "id": "calamar",
@@ -1029,7 +1199,9 @@
       "Caracola",
       "Cangrejo",
       "Calamar"
-    ]
+    ],
+    "foto": "calamar.jpg",
+    "credito": "Diego Delso · CC BY-SA 4.0"
   },
   {
     "id": "gamba",
@@ -1041,7 +1213,9 @@
       "Tiburón",
       "Gamba",
       "Foca"
-    ]
+    ],
+    "foto": "gamba.jpg",
+    "credito": "Etrusko25 · dominio público"
   },
   {
     "id": "foca",
@@ -1053,7 +1227,9 @@
       "Foca",
       "Caracola",
       "Pulpo"
-    ]
+    ],
+    "foto": "foca.jpg",
+    "credito": "Charles J. Sharp · CC BY-SA 4.0"
   },
   {
     "id": "caracola",
@@ -1065,7 +1241,9 @@
       "Tortuga",
       "Cangrejo",
       "Ballena"
-    ]
+    ],
+    "foto": "caracola.jpg",
+    "credito": "RDeminicis (WMB) · CC BY-SA 4.0"
   },
   {
     "id": "tortuga",
@@ -1077,7 +1255,9 @@
       "Tiburón",
       "Calamar",
       "Tortuga"
-    ]
+    ],
+    "foto": "tortuga.jpg",
+    "credito": "Charles J. Sharp · CC BY-SA 4.0"
   },
   {
     "id": "guitarra",
@@ -1089,7 +1269,9 @@
       "Violín",
       "Piano",
       "Saxofón"
-    ]
+    ],
+    "foto": "guitarra.jpg",
+    "credito": "Martin Möller · CC BY-SA 2.0 de"
   },
   {
     "id": "violin",
@@ -1101,7 +1283,9 @@
       "Acordeón",
       "Auriculares",
       "Violín"
-    ]
+    ],
+    "foto": "violin.jpg",
+    "credito": "Just plain Bill · CC0"
   },
   {
     "id": "tambor",
@@ -1113,7 +1297,9 @@
       "Campana",
       "Tambor",
       "Piano"
-    ]
+    ],
+    "foto": "tambor.jpg",
+    "credito": "Chocho at French Wikipedia · FAL"
   },
   {
     "id": "piano",
@@ -1125,7 +1311,9 @@
       "Piano",
       "Acordeón",
       "Saxofón"
-    ]
+    ],
+    "foto": "piano.jpg",
+    "credito": "Gryffindor · CC BY-SA 3.0"
   },
   {
     "id": "acordeon",
@@ -1137,7 +1325,9 @@
       "Banjo",
       "Auriculares",
       "Guitarra"
-    ]
+    ],
+    "foto": "acordeon.jpg",
+    "credito": "Necz0r · CC BY-SA 3.0"
   },
   {
     "id": "banjo",
@@ -1149,7 +1339,9 @@
       "Campana",
       "Violín",
       "Banjo"
-    ]
+    ],
+    "foto": "banjo.jpg",
+    "credito": "Lardyfatboy · CC BY-SA 4.0"
   },
   {
     "id": "saxofon",
@@ -1161,7 +1353,9 @@
       "Tambor",
       "Saxofón",
       "Auriculares"
-    ]
+    ],
+    "foto": "saxofon.jpg",
+    "credito": "Jonathanischoice · CC BY 4.0"
   },
   {
     "id": "auriculares",
@@ -1173,7 +1367,9 @@
       "Auriculares",
       "Campana",
       "Guitarra"
-    ]
+    ],
+    "foto": "auriculares.jpg",
+    "credito": "muzyczny.pl · CC BY-SA 4.0"
   },
   {
     "id": "campana",
@@ -1185,7 +1381,9 @@
       "Micrófono",
       "Violín",
       "Acordeón"
-    ]
+    ],
+    "foto": "campana.jpg",
+    "credito": "Trougnouf (Benoit Brummer) · CC BY 4.0"
   },
   {
     "id": "microfono",
@@ -1197,7 +1395,9 @@
       "Tambor",
       "Banjo",
       "Micrófono"
-    ]
+    ],
+    "foto": "microfono.jpg",
+    "credito": "Holger.Ellgaard · CC BY-SA 3.0"
   },
   {
     "id": "llave",
@@ -1209,7 +1409,9 @@
       "Candado",
       "Tijeras",
       "Cepillo de dientes"
-    ]
+    ],
+    "foto": "llave.jpg",
+    "credito": "Willh26 · CC BY-SA 4.0"
   },
   {
     "id": "candado",
@@ -1221,7 +1423,9 @@
       "Imán",
       "Jabón",
       "Candado"
-    ]
+    ],
+    "foto": "candado.jpg",
+    "credito": "Tomasz Sienicki · CC BY-SA 3.0"
   },
   {
     "id": "martillo",
@@ -1233,7 +1437,9 @@
       "Cubo",
       "Martillo",
       "Tijeras"
-    ]
+    ],
+    "foto": "martillo.jpg",
+    "credito": "Santeri Viinamäki · CC BY-SA 4.0"
   },
   {
     "id": "tijeras",
@@ -1245,7 +1451,9 @@
       "Tijeras",
       "Imán",
       "Cepillo de dientes"
-    ]
+    ],
+    "foto": "tijeras.jpg",
+    "credito": "Doggerelblogger · CC BY-SA 4.0"
   },
   {
     "id": "iman",
@@ -1257,7 +1465,9 @@
       "Escoba",
       "Jabón",
       "Llave"
-    ]
+    ],
+    "foto": "iman.jpg",
+    "credito": "Chetvorno · CC0"
   },
   {
     "id": "escoba",
@@ -1269,7 +1479,9 @@
       "Cubo",
       "Candado",
       "Escoba"
-    ]
+    ],
+    "foto": "escoba.jpg",
+    "credito": "Edal Anton Lefterov · CC BY-SA 3.0"
   },
   {
     "id": "cepillo-de-dientes",
@@ -1281,7 +1493,9 @@
       "Martillo",
       "Cepillo de dientes",
       "Jabón"
-    ]
+    ],
+    "foto": "cepillo-de-dientes.jpg",
+    "credito": "Jonas Bergsten · dominio público"
   },
   {
     "id": "jabon",
@@ -1293,7 +1507,9 @@
       "Jabón",
       "Cubo",
       "Llave"
-    ]
+    ],
+    "foto": "jabon.jpg",
+    "credito": "Malene Thyssen, simplified by HLHJ · CC BY 2.5"
   },
   {
     "id": "cubo",
@@ -1305,7 +1521,9 @@
       "Linterna",
       "Candado",
       "Imán"
-    ]
+    ],
+    "foto": "cubo.jpg",
+    "credito": "Wolfgang Sauber · CC BY-SA 3.0"
   },
   {
     "id": "linterna",
@@ -1317,7 +1535,9 @@
       "Martillo",
       "Escoba",
       "Linterna"
-    ]
+    ],
+    "foto": "linterna.jpg",
+    "credito": "Brownse10 · CC BY-SA 4.0"
   },
   {
     "id": "montana",
@@ -1329,7 +1549,9 @@
       "Volcán",
       "Desierto",
       "Montaña rusa"
-    ]
+    ],
+    "foto": "montana.jpg",
+    "credito": "chil (Camptocamp.org) y Zacharie Grossen · CC BY-SA 3.0"
   },
   {
     "id": "volcan",
@@ -1341,7 +1563,9 @@
       "Estadio",
       "Torre",
       "Volcán"
-    ]
+    ],
+    "foto": "volcan.jpg",
+    "credito": "Carsten Steger · CC BY-SA 4.0"
   },
   {
     "id": "isla",
@@ -1353,7 +1577,9 @@
       "Puente",
       "Isla",
       "Estadio"
-    ]
+    ],
+    "foto": "isla.jpg",
+    "credito": "NASA · dominio público"
   },
   {
     "id": "desierto",
@@ -1365,7 +1591,9 @@
       "Desierto",
       "Estadio",
       "Montaña rusa"
-    ]
+    ],
+    "foto": "desierto.jpg",
+    "credito": "Harald Süpfle · CC BY-SA 2.5"
   },
   {
     "id": "estadio",
@@ -1377,7 +1605,9 @@
       "Noria",
       "Torre",
       "Montaña"
-    ]
+    ],
+    "foto": "estadio.jpg",
+    "credito": "Oh-Barcelona.com · CC BY 2.0"
   },
   {
     "id": "noria",
@@ -1389,7 +1619,9 @@
       "Puente",
       "Volcán",
       "Noria"
-    ]
+    ],
+    "foto": "noria.jpg",
+    "credito": "GenerousExistence · CC BY-SA 4.0"
   },
   {
     "id": "montana-rusa",
@@ -1401,7 +1633,9 @@
       "Isla",
       "Montaña rusa",
       "Torre"
-    ]
+    ],
+    "foto": "montana-rusa.jpg",
+    "credito": "Stevage · CC BY-SA 2.5"
   },
   {
     "id": "torre",
@@ -1413,7 +1647,9 @@
       "Torre",
       "Puente",
       "Montaña"
-    ]
+    ],
+    "foto": "torre.jpg",
+    "credito": "Benh LIEU SONG · dominio público"
   },
   {
     "id": "puente",
@@ -1425,7 +1661,9 @@
       "Tienda de campaña",
       "Volcán",
       "Estadio"
-    ]
+    ],
+    "foto": "puente.jpg",
+    "credito": "Frank Schulenburg · CC BY-SA 4.0"
   },
   {
     "id": "tienda-de-campana",
@@ -1437,6 +1675,8 @@
       "Isla",
       "Noria",
       "Tienda de campaña"
-    ]
+    ],
+    "foto": "tienda-de-campana.jpg",
+    "credito": "Paste · CC BY-SA 3.0"
   }
 ]
