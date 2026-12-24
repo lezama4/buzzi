@@ -216,6 +216,8 @@ export function crearHttps({
           if (!cerrado) await servir(certificado)
         } catch (error) {
           await writeFile(marcaFallo, error.message).catch(() => {})
+          // La próxima vez se vuelve a limpiar lo que este intento haya dejado en el DNS.
+          ipApuntada = null
         }
       }
     }
