@@ -40,6 +40,16 @@ function barrer(t, desde) {
   return redondear(.92 * (2 * Math.min(fraccion, 2 - fraccion) - 1))
 }
 
+// El pulso: la mira se balancea sola alrededor de donde se apunta, y más con cada dardo. Sin esto se
+// acertaba siempre (Koldo, 2026-12-24). No es azar: se ve en el móvil y hay que soltar en el momento justo.
+const PULSO = { x: .2, y: .15 }
+
+export function pulso(t, desde, disparos) {
+  const s = Math.max(0, t - desde) / 1000
+  const amplitud = 1 + disparos * .2
+  return { x: redondear(PULSO.x * amplitud * Math.sin(2.7 * s)), y: redondear(PULSO.y * amplitud * Math.sin(3.9 * s)) }
+}
+
 export class Dardos {
   constructor({ jugadores, disposicion, ahora, aleatorio }) {
     this.disposicion = disposicion
@@ -69,7 +79,9 @@ export class Dardos {
       puesto.mira = { x: input.x * 2 - 1, y: input.y * 2 - 1 }
     } else if (input.tipo === INPUT.LANZAR && puesto.mira && Number.isFinite(input.intensidad) &&
         input.intensidad >= 0 && input.intensidad <= 1) {
-      this.lanzar(puesto, puesto.mira.x, puesto.mira.y, input.intensidad, t)
+      // El error de la CPU ya va en su puntería.
+      const temblor = puesto.cpu ? { x: 0, y: 0 } : pulso(t, puesto.desde, puesto.disparos)
+      this.lanzar(puesto, puesto.mira.x + temblor.x, puesto.mira.y + temblor.y, input.intensidad, t)
     } else return false
     return true
   }
@@ -144,11 +156,12 @@ export class Dardos {
     const mira = !p.sencillo ? p.mira : barrido === 'x' ? { x: barrer(ahora, p.desde), y: 0 }
       : { x: p.fijaX, y: barrer(ahora, p.desdeY) }
     return {
-      estado: { disposicion: this.disposicion, sencillo: p.sencillo, mira, rotos: [...p.rotos],
+      estado: { disposicion: this.disposicion, sencillo: p.sencillo, mira,
+        pulso: p.sencillo || p.disparos >= TIROS ? null : pulso(ahora, p.desde, p.disparos), rotos: [...p.rotos],
         ultimo: p.ultimo, puntos: p.puntos, segundos: p.disparos >= TIROS ? 0 : Math.ceil(Math.max(0, p.desde + PLAZO - ahora) / 1000) },
       mando: { modo: p.disparos >= TIROS ? MANDO.ESPERA : p.sencillo ? MANDO.PULSADOR : MANDO.APUNTAR,
         texto: p.disparos >= TIROS ? 'Tanda completa' : barrido === 'x' ? 'Fija la columna' :
-          barrido === 'y' ? 'Fija la altura y lanza' : 'Apunta y tira',
+          barrido === 'y' ? 'Fija la altura y lanza' : '¡La mira se mueve! Toca para tirar',
         disparos: p.disparos, puedeTirar, barrido, apuntado: Boolean(p.mira) },
     }
   }

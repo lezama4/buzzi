@@ -39,3 +39,5 @@
 }
 /* La demostración de la explicación se leía con letra de 17 px: se amplía entera para verla desde el sofá. */
 .juego-que-suena.oido-demo { zoom: 1.1; }
+.juego-que-suena .oido-credito { display: block; overflow: hidden; color: #cfc6e0; font-size: 1.35vh; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.juego-que-suena .oido-credito:empty { display: none; }

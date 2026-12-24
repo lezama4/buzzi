@@ -82,7 +82,7 @@ export default class QueSuena extends JuegoBase {
 
   getHostState() {
     return {
-      ronda: this.ronda, total: this.total, sonido: this.sonido.id, repeticion: this.repeticion,
+      ronda: this.ronda, total: this.total, sonido: this.sonido.id, audio: this.sonido.audio, credito: this.sonido.credito, repeticion: this.repeticion,
       opciones: this.opciones, pista: this.sonido.pista,
       respuesta: this.revelado ? this.sonido.respuesta : null,
     }

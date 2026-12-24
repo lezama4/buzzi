@@ -127,6 +127,6 @@ test('la tele del torneo pinta el cuadro, el pase directo, las apuestas y un pan
   assert.deepEqual(nombres.map(({ textContent, dataset }) => [textContent, dataset.ganador]), [['Luna', false], ['Mar', true]])
   assert.equal(apuestas.textContent, 'Sol apuesta por Mar')
   assert.equal(zona.dataset.cantidad, 2)
-  assert.deepEqual(zona.hijos.map(caja => caja.hijos[0].textContent), ['Turno 3 de 10 · 9 s', 'Turno 3 de 10 · 9 s'])
+  assert.deepEqual(zona.hijos.map(caja => caja.hijos[0].textContent), ['Turno 3 de 10', 'Turno 3 de 10'])
   assert.deepEqual(zona.hijos.map(caja => caja.hijos[1].textContent), ['Luna pregunta', 'Río pregunta'])
 })

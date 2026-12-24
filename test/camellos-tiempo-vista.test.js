@@ -36,11 +36,11 @@ for (const sencillo of [false, true]) {
     const pista = taller.hijos[1]
     const carga = taller.hijos[3].hijos[3]
     const tiempo = pista.hijos[0]
-    assert.equal(pista.textContent, '3/15 pasos · +3')
+    assert.equal(pista.textContent, '3/30 pasos · +3')
     assert.equal(tiempo.textContent, '45 s restantes')
     if (sencillo) carga.eventos.pointerdown({ pointerId: 7, button: 0 })
     vista.actualizar({ estado: { ...estado, segundos: 9 }, mando: { ...mando, cargando: sencillo } })
-    assert.equal(pista.textContent, '3/15 pasos · +3')
+    assert.equal(pista.textContent, '3/30 pasos · +3')
     assert.equal(pista.hijos[0], tiempo)
     assert.equal(tiempo.textContent, '9 s restantes')
     assert.equal(taller.hijos[3].hijos[3], carga)
@@ -52,7 +52,7 @@ for (const sencillo of [false, true]) {
     assert.equal(tiempo.textContent, '0 s restantes')
     vista.actualizar({ estado: { ...estado, segundos: undefined }, mando })
     assert.equal(tiempo.textContent, '')
-    assert.equal(pista.textContent, '3/15 pasos · +3')
+    assert.equal(pista.textContent, '3/30 pasos · +3')
     vista.actualizar({ estado: { etapa: 'dardos', sencillo, disposicion: crearGlobos(() => .5), puntos: 20, segundos: 8 },
       mando: { puedeTirar: true, disparos: 1 } })
     assert.equal(pista.textContent, '1/3 dardos · 20 pts · 8 s')

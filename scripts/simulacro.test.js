@@ -9,7 +9,7 @@ import {
 
 test('la noche recorre todas las apps y KabiBuzzi dos veces', () => {
   const apps = NOCHE.filter(etapa => etapa.app).map(etapa => etapa.app)
-  for (const app of ['buzzi', 'bingo', 'quien-es-quien', 'parchis', 'penaltis', 'carriles', 'karts', 'obstaculos', 'barracas']) {
+  for (const app of ['buzzi', 'bingo', 'quien-es-quien', 'parchis', 'penaltis', 'carriles', 'karts', 'barracas']) {
     assert.ok(apps.includes(app), app)
   }
   assert.equal(apps.filter(app => app === 'buzzi').length, 2)

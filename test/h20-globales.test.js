@@ -38,26 +38,26 @@ test('quién es quién: el turno de un equipo sin móviles se salta tras un marg
   const ausente = p.juego.atacante.miembros[0]
   const presente = p.juego.defensor.miembros[0]
   p.jugadores.find(({ id }) => id === ausente.id).conectado = false
-  p.avanzar(3900)
+  p.avanzar(14900)
   assert.equal(p.host().turno, 1, 'antes del margen se le espera por si vuelve')
   p.avanzar(200)
   assert.equal(p.host().turno, 2, 'pasado el margen juega el otro equipo')
   assert.equal(p.host().equipoActivo, p.juego.equipoDe(presente.id).id)
-  // El presente pregunta: la respuesta del ausente la da el servidor sin agotar los 9 s.
+  // El presente pregunta: la respuesta del ausente la da el servidor.
   p.enviar(presente.id, 'pregunta:' + p.juego.getPlayerState(presente.id).mando.opciones[0].valor.split(':')[1])
   assert.equal(p.host().etapa, 'responder')
   p.avanzar(1100)
   assert.equal(p.host().turno, 3)
   assert.equal(typeof p.host().ultima.respuesta, 'boolean')
   p.avanzar(1100)
-  assert.equal(p.host().turno, 4, 'la segunda ausencia seguida ya no espera 4 s')
+  assert.equal(p.host().turno, 4, 'la segunda ausencia seguida ya no espera 15 s')
   // Al volver recupera su turno normal.
   p.jugadores.find(({ id }) => id === ausente.id).conectado = true
-  p.avanzar(5000)
-  p.avanzar(11000)
+  p.enviar(presente.id, p.juego.getPlayerState(presente.id).mando.opciones.find(({ valor }) => valor.startsWith('pregunta:')).valor)
+  for (const valor of ['respuesta:si', 'respuesta:no']) p.enviar(ausente.id, valor)
   assert.equal(p.host().equipoActivo, p.juego.equipoDe(ausente.id).id)
-  p.avanzar(5000)
-  assert.equal(p.host().equipoActivo, p.juego.equipoDe(ausente.id).id, 'conectado dispone de sus 15 s')
+  p.avanzar(10 * 60_000)
+  assert.equal(p.host().equipoActivo, p.juego.equipoDe(ausente.id).id, 'conectado, piensa sin tiempo')
 })
 
 test('quién es quién: el presentador celebra el acierto y comenta el fallo al adivinar', () => {

@@ -36,7 +36,7 @@ test('el catálogo permite jugar a las apps disponibles y mantiene las próximas
   const sesion = new Sesion({ sala, apps, registro: new Map(), partidaRapida: [] })
   assert.equal(sesion.seleccion, 'buzzi')
   assert.deepEqual([...apps.keys()], [
-    'buzzi', 'bingo', 'quien-es-quien', 'penaltis', 'parchis', 'obstaculos', 'carriles', 'karts', 'barracas',
+    'buzzi', 'bingo', 'quien-es-quien', 'penaltis', 'parchis', 'carriles', 'karts', 'barracas',
   ])
   sesion.fase = FASE.MENU
   assert.equal(apps.get('bingo').manifest.estado, 'disponible')
@@ -44,7 +44,7 @@ test('el catálogo permite jugar a las apps disponibles y mantiene las próximas
   assert.equal(apps.get('barracas').manifest.estado, 'disponible')
   assert.equal(apps.get('parchis').manifest.estado, 'disponible')
   assert.equal(apps.get('penaltis').manifest.estado, 'disponible')
-  for (const id of ['obstaculos', 'carriles', 'karts']) {
+  for (const id of ['carriles', 'karts']) {
     assert.equal(apps.get(id).manifest.estado, 'disponible')
   }
 })

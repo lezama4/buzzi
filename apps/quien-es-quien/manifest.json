@@ -12,7 +12,7 @@
     "2": "duelo",
     "3-5": "torneo por parejas"
   },
-  "duracion_aprox": 180,
+  "duracion_aprox": 300,
   "admite_equipos": false,
   "usa_contenido": false,
   "acciones": {
@@ -24,7 +24,7 @@
   },
   "explicacion": [
     "Tu personaje secreto solo sale en tu mando. Pregunta por el del rival: te dirá sí o no.",
-    "Toca una cara para tumbarla cuando sepas que no es. Tócala otra vez para levantarla.",
+    "Las caras que no son se tumban solas. No hay tiempo: piensa con calma. También puedes tumbarlas o levantarlas tocándolas.",
     "Cuando lo sepas, pulsa «¡Ya lo sé!» y elige la cara. Truco: asegúrate antes, porque si fallas gana el rival."
   ],
   "explicacion_corta": "Pregunta, descarta y adivina al personaje del rival.",

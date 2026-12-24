@@ -290,9 +290,12 @@ export function montar(contenedor, { enviar, fotoFamilia, mando: mandoEstandar }
       titulo.textContent = mando?.titulo ?? estado.equipo
       mensaje.textContent = mando?.texto ?? ''
       reloj.textContent = Number.isFinite(estado.segundos) ? estado.segundos + ' s' : ''
+      reloj.hidden = !reloj.textContent
       if (estado.ultima) {
         const respuesta = estado.ultima.respuesta === null ? 'Sin respuesta' : estado.ultima.respuesta ? 'Sí' : 'No'
-        ultima.textContent = estado.ultima.pregunta + ' · ' + respuesta
+        const { tumbadas } = estado.ultima
+        ultima.textContent = estado.ultima.pregunta + ' · ' + respuesta +
+          (tumbadas ? ' · ' + (tumbadas === 1 ? '1 cara tumbada' : tumbadas + ' caras tumbadas') : '')
       } else ultima.textContent = ''
       const propio = estado.tablero.find(personaje => personaje.id === estado.secreto)
       if (propio && propio.id !== claveSecreto) {

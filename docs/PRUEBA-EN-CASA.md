@@ -53,13 +53,13 @@ el portátil (cartel «Pulsa cualquier tecla para activar el sonido»).
 | 2.7b | Música y presentador | La música de fondo gusta y baja cuando habla el presentador; explica cada juego en voz alta | | |
 | 2.8 | Volumen de sobremesa | Se entiende con la familia hablando | | |
 
-Huida, Karts y Obstáculos no tienen sonido propio: no es un fallo.
+Huida y Karts no tienen sonido propio: no es un fallo.
 
 ## 3. Rendimiento del 3D (fps por juego y calidad)
 
 Dónde cambiar la calidad:
 
-- **Huida, Karts y Obstáculos**: botón **«Gráficos: …»** en la tele (Alta →
+- **Huida y Karts**: botón **«Gráficos: …»** en la tele (Alta →
   Media → Baja → 2D). La elección es común a los tres. Por defecto, Media.
 - **Barracas**: botón **«Gráficos: …»** o **tecla G**. Por defecto, Alta.
 - **Penaltis**: lista **«Calidad de la vista»** (Alta, Media, Baja, 2D). Por
@@ -73,7 +73,7 @@ Dónde ver los fps (abre las herramientas de Chrome con F12 → Consola):
   document.querySelector('canvas.penal-lienzo').dataset.fps
   ```
 
-- **Huida, Karts, Obstáculos y Barracas** no publican los fps. Pega esto una
+- **Huida, Karts y Barracas** no publican los fps. Pega esto una
   vez en la consola; escribe los fps de la página cada 5 segundos:
 
   ```js
@@ -111,7 +111,6 @@ los fps y si se ve fluido a ojo.
 | Barracas · camellos | | | | | | |
 | Huida por carriles | | | | | | |
 | Karts | | | | | | |
-| Obstáculos | | | | | | |
 
 | # | Qué probar | Cómo | Resultado | Notas |
 |---|---|---|---|---|
@@ -319,7 +318,6 @@ Una partida de cada uno, con los jugadores que haya.
 | Penaltis | | | | |
 | Huida por carriles | | | | |
 | Karts | | | | |
-| Obstáculos | | | | |
 | Barracas (con tómbola) | | | | |
 
 Comprobaciones sueltas:
@@ -328,7 +326,6 @@ Comprobaciones sueltas:
 |---|---|---|---|
 | 9.1 | Penaltis con 1 persona: hay que añadir una CPU a mano; sin ella se queda en «Esperando a un rival» | | |
 | 9.2 | Quién es quién con 3-5: torneo de duelos cortos; los demás ven quién juega | | |
-| 9.3 | Obstáculos con 3 o más: el eliminado puede usar «👻 ¡Trampa!» | | |
 | 9.4 | Bingo: Atxitxe y Amets tienen el marcado automático puesto | | |
 | 9.5 | El globo del presentador no tapa nada importante | | |
 
