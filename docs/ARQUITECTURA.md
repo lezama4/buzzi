@@ -65,6 +65,7 @@ Nombres exactos en `core/compartido/eventos.js` (`EV`). Con respuesta = *ack*.
 | `jugador:perfiles` | mando → srv | `{ sala }` | `{ ok, perfiles: [TarjetaPerfil] }` [F2] |
 | `jugador:unirse` | mando → srv | `{ sala, perfilId, dispositivoId }` [F2] | `{ ok }` o `{ ok:false, error: 'sala-no-existe'|'perfil-ocupado' }` |
 | `jugador:foto` | mando → srv | `{ datos }` (JPEG base64, ≤ 256 px, ≤ 60 KB) [F2] | `{ ok }` |
+| `jugador:mi-foto` | mando → srv | — (cada mando solo recibe la foto de su propio perfil) | `{ ok, datos? }` |
 | `jugador:salir` | mando → srv | `{}` ("cambiar de jugador") [F2] | – |
 | `jugador:entendido` | mando → srv | `{}` | – |
 | `jugador:input` | mando → srv | `Accion` (§8) | – |

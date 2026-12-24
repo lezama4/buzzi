@@ -17,6 +17,22 @@ function directorio(t) {
   return dir
 }
 
+test('un clic en una carátula abre ese juego y un id inventado no rompe nada', t => {
+  const jugadores = ['a', 'b'].map(id => ({ id, nombre: id, conectado: true, puntos: 0, control: 'normal' }))
+  const sala = { jugadores, anfitrionId: 'a', puntosNoche: {}, dispositivos: new Map(jugadores.map(j => [j.id, true])) }
+  const s = new Sesion({ apps, sala, dirDatos: directorio(t), ahora: () => 0 })
+  s.accion(ACCION.EMPEZAR)
+  s.accion(ACCION.MENU_OK, { id: 'penaltis' })
+  assert.equal(s.fase, FASE.PREPARAR)
+  assert.equal(s.app.manifest.id, 'penaltis')
+  s.accion(ACCION.VOLVER_MENU)
+  s.accion(ACCION.MENU_OK, { id: '__proto__' })
+  assert.equal(s.app.manifest.id, 'penaltis', 'se queda en el juego que ya estaba elegido')
+  assert.ok(validaAccion({ accion: ACCION.MENU_OK, datos: { id: 'karts' } }))
+  assert.ok(!validaAccion({ accion: ACCION.MENU_OK, datos: { id: 7 } }))
+  assert.ok(!validaAccion({ accion: ACCION.MENU_OK, datos: { id: 'karts', otro: 1 } }))
+})
+
 function preparar(dirDatos, cantidad, azar = crearAzar(34)) {
   const jugadores = Array.from({ length: cantidad }, (_, i) => ({
     id: 'alias-' + i, nombre: 'Prueba ' + i, conectado: true, puntos: 0, control: 'sencillo',

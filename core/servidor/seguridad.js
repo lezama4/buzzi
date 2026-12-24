@@ -123,6 +123,9 @@ export function validaAccion(mensaje) {
     case ACCION.MENU_MOVER:
       return !!datos && (Number.isFinite(datos.dx) || Number.isFinite(datos.dy)) &&
         opcional(datos.dx, Number.isFinite) && opcional(datos.dy, Number.isFinite)
+    case ACCION.MENU_OK:
+      return datos === undefined || Object.keys(datos).length === 0 ||
+        (Object.keys(datos).length === 1 && textoAcotado(datos.id, 64))
     case ACCION.NARRANDO:
       return typeof datos?.activo === 'boolean'
     case ACCION.ELEGIR_JUGADORES:

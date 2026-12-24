@@ -14,6 +14,8 @@ tablet hace de mando. No hace falta Internet.
    escribe en Chrome la dirección que aparece debajo del QR.
 5. **Elige tu perfil**: Atxitxe, Leire, Belén, Amets o Koldobika. No hay que
    escribir ningún nombre. Si quieres, hazte una foto para tu perfil.
+   Se guarda para otros días y se cambia con «Cambiar foto».
+   Para volver a entrar o liberar un perfil, pulsa «📱 Jugadores» arriba en la tele.
 6. **El primero que entra es el anfitrión.** El anfitrión elige el juego, dice
    quién juega y pulsa «Empezar». También se puede elegir con las flechas del
    portátil.
