@@ -731,9 +731,14 @@ function pintarPlato3d() {
   plato.dataset.escenario = visible ? '3d' : ''
   if (visible) {
     const participan = estado.jugadores.filter(({ id }) => estado.participantes.includes(id) || atriles.get(id)?.dataset.espectador === 'false')
+    // Un juego puede decir en su estado quién tiene el turno (`titularId`) y quién está eliminado (`vivo: false`).
+    const { titularId, jugadores: enJuego } = (escena === FASE.JUGANDO && estado.juego?.estado) || {}
+    const eliminados = new Set(Array.isArray(enJuego) ? enJuego.filter(j => j?.vivo === false).map(j => j.id) : [])
     plato3d.actualizar(participan.map(({ id, color, puntos, cpu, conectado }) => {
       const atril = atriles.get(id)
-      return { id, color, puntos, cpu, presente: conectado, placa: atril,
+      atril.dataset.turno = id === titularId
+      atril.dataset.eliminado = eliminados.has(id)
+      return { id, color, puntos, cpu, presente: conectado, eliminado: eliminados.has(id), placa: atril,
         listo: atril.dataset.listo === 'true', lider: atril.dataset.lider === 'true' }
     }), escena === FASE.JUGANDO)
   }

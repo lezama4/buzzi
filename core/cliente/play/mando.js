@@ -160,6 +160,11 @@ function pintarSencillo(contenedor, sencillo, enviar, entendido, omitir) {
   if (tipo === 'omitir') return contenedor.append(boton('Saltar', omitir))
   if (!opciones?.length) return
 
+  // Con dos opciones (mayor o menor, sí o no…) se ven las dos: siguen siendo dos botones enormes.
+  if (opciones.length === 2 && !rapido) {
+    return contenedor.append(...opciones.map(({ texto, input }) => boton(texto, () => enviar(input))))
+  }
+
   let indice = 0
   const etiqueta = elemento('p')
   etiqueta.className = 'posicion-opcion'
