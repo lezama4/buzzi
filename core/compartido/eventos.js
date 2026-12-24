@@ -28,7 +28,7 @@ export const EV = {
   FAMILIA_FOTO: 'familia:foto',           // datos: { id } -> ack { ok, datos? } (solo ids de la partida en curso para ese jugador)
 
   PING: 'ping',
-  PROTOCOLO: 'protocolo',                 // servidor -> tele y mando: { protocolo }
+  PROTOCOLO: 'protocolo',                 // servidor -> tele y mando: { protocolo, version }
 
   // ---- Servidor -> tele ----
   PARCHIS_DADO: 'parchis:dado',

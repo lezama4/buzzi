@@ -717,3 +717,47 @@ footer small { font-size: 1em; }
 #lista-panel .avatar img { width: 100%; height: 100%; object-fit: contain; }
 #lista-panel .boton-escena { font-size: 1.3rem; }
 .panel-jugadores form { margin-top: 1rem; text-align: end; }
+#version-juego { opacity: .7; font-size: .85em; }
+.plato:not([data-fase="sala"], [data-fase="menu"]) #version-juego { display: none; }
+
+/* ── El plató de KabiBuzzi ──
+   El 3D va detrás de todo. Encima, el minijuego en una pantalla gigante y, abajo, los concursantes con su placa. */
+.plato-3d { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+.plato[data-escenario="3d"] .atriles { height: 30vh; }
+.plato[data-escenario="3d"] .atriles ul { height: 100%; align-items: end; }
+.plato[data-escenario="3d"] .atril {
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 0;
+  padding: .12em .5em .18em;
+  border: .1em solid var(--color-jugador);
+  border-radius: .5em;
+  background: #0b1130ee;
+  box-shadow: 0 0 1.2em color-mix(in srgb, var(--color-jugador) 45%, transparent);
+}
+.plato[data-escenario="3d"] .atril .avatar { --emoji: 1.15em; align-self: center; margin-top: 0; }
+.plato[data-escenario="3d"] .atril[data-lider="true"]::after { content: none; }
+.plato[data-escenario="3d"] :is(#vista-partida, #vista-marcador, #vista-cortinilla, #vista-explicacion) {
+  padding: .35em .5em;
+  border: .12em solid #62e5ff;
+  border-radius: .7em;
+  background: #0a0d2ce8;
+  box-shadow: 0 0 1.4em #298cff66, inset 0 0 1.6em #34419450;
+}
+
+/* Mientras se juega, la fila de concursantes es más alta: la pantalla no les tapa la cabeza. */
+.plato[data-escenario="3d"][data-fase="jugando"] .atriles { height: 33vh; }
+/* Pestaña «Todos»: una sola rejilla que se desplaza; se ve media fila más para que se note que sigue. */
+#lista-minijuegos[data-todos="true"] {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 17.5vh;
+  gap: .4em;
+  height: 68.5vh;
+  padding: .2em;
+  overflow-y: auto;
+  scrollbar-color: var(--borde) transparent;
+}
+#lista-minijuegos[data-todos="true"] .grupo-fichas { display: contents; }
+#lista-minijuegos[data-todos="true"] .ficha-juego > strong { font-size: .92em; }
+.grupos-minijuegos { gap: .3em; font-size: .86em; }
+.pestana-grupo, #grupo-entero { padding-inline: .5em; }
