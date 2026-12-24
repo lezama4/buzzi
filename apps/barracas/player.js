@@ -155,18 +155,29 @@ export function montar(contenedor, { enviar }) {
     }
   }
 
+  // La mira que se ve es la que cuenta: donde se apunta más el balanceo que manda el servidor.
+  function pintarDardos(base) {
+    const temblor = estado.pulso ?? { x: 0, y: 0 }
+    tablero.actualizar(estado.disposicion, { ...estado,
+      mira: base && { x: acotar(base.x + temblor.x, -1, 1), y: acotar(base.y + temblor.y, -1, 1) } })
+  }
+
+  function pintarGesto() {
+    const { x, y } = gesto.punto
+    pintarDardos({ x: x * 2 - 1, y: y * 2 - 1 })
+  }
+
   tablero.svg.addEventListener('pointerdown', evento => {
     if (!mando?.puedeTirar || estado.sencillo || evento.button !== 0 || gesto) return
-    gesto = { id: evento.pointerId, desde: posiciones(evento) }
+    const desde = posiciones(evento)
+    gesto = { id: evento.pointerId, desde, punto: desde }
     tablero.svg.setPointerCapture(evento.pointerId)
   })
 
   tablero.svg.addEventListener('pointermove', evento => {
     if (gesto?.id !== evento.pointerId) return
-    const punto = posiciones(evento)
-    if (estado.etapa === 'dardos') tablero.actualizar(estado.disposicion, {
-      ...estado, mira: { x: punto.x * 2 - 1, y: punto.y * 2 - 1 },
-    })
+    gesto.punto = posiciones(evento)
+    if (estado.etapa === 'dardos') pintarGesto()
   })
 
   tablero.svg.addEventListener('pointerup', evento => {
@@ -174,10 +185,11 @@ export function montar(contenedor, { enviar }) {
     const pos = posiciones(evento)
     const ascenso = gesto.desde.y - pos.y
     const desplaza = ascenso > .10
-    const mira = desplaza && estado.etapa === 'dardos' ? gesto.desde : pos
     gesto = null
     if (!mando?.puedeTirar) return
-    enviarMira(mira)
+    enviarMira(pos)
+    // En los dardos basta un toque: el dardo sale al levantar el dedo.
+    if (estado.etapa === 'dardos') return enviar({ tipo: INPUT.LANZAR, intensidad: 1 })
     if (desplaza) enviar({ tipo: INPUT.LANZAR, intensidad: acotar(ascenso * 1.8 + .12, 0, 1) })
   })
   function cancelarGesto(evento) {
@@ -295,7 +307,10 @@ export function montar(contenedor, { enviar }) {
       const dardos = etapa === 'dardos'
       carril.hidden = dardos
       if (!dardos && estado.disposicion?.meta > 0) figura.style.left = 100 * Math.max(0, Math.min(1, estado.pasos / estado.disposicion.meta)) + '%'
-      if (!gesto) tablero.actualizar(estado.disposicion, estado)
+      if (!dardos) {
+        if (!gesto) tablero.actualizar(estado.disposicion, estado)
+      } else if (gesto) pintarGesto()
+      else pintarDardos(estado.mira ?? (mando.puedeTirar && !estado.sencillo ? { x: 0, y: 0 } : null))
       pista.textContent = dardos
         ? mando.disparos + '/3 dardos · ' + estado.puntos + ' pts · ' + estado.segundos + ' s'
         : estado.pasos + '/' + estado.disposicion.meta + ' pasos' + (estado.ultimo ? ' · +' + estado.ultimo.valor : '')
@@ -312,8 +327,8 @@ export function montar(contenedor, { enviar }) {
       raiz.dataset.ajusteAbierto = String(Boolean(ajustes.open && !estado.sencillo))
       nombreEjeY.textContent = dardos ? 'Altura' : 'Potencia'
       horizontal.disabled = vertical.disabled = !mando.puedeTirar
-      centro.hidden = estado.sencillo
-      lanzar.hidden = estado.sencillo
+      // Los botones solo hacen falta a quien apunta con los controles de «Ajustar la mira».
+      centro.hidden = lanzar.hidden = estado.sencillo || (dardos && !ajustes.open)
       centro.disabled = !mando.puedeTirar
       lanzar.disabled = !mando.puedeTirar || !mando.apuntado || faltaPotencia
       digital.hidden = !estado.sencillo || !dardos

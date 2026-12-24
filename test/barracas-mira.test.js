@@ -41,7 +41,7 @@ function preparar(t, etapa, inicial) {
 }
 
 for (const etapa of ['dardos', 'camellos']) {
-  test(`${etapa}: rangos y puntero coinciden en extremos y centro sin lanzar`, t => {
+  test(`${etapa}: rangos y puntero coinciden en extremos y centro`, t => {
     const p = preparar(t, etapa)
     assert.equal(p.svg.atributos['aria-hidden'], 'false')
     assert.match(p.svg.atributos['aria-label'], /Ajustar la mira/)
@@ -55,7 +55,9 @@ for (const etapa of ['dardos', 'camellos']) {
       p.entradas.length = 0
       p.svg.eventos.pointerdown({ pointerId: 1, clientX: x * 100, clientY: y * 100, button: 0 })
       p.svg.eventos.pointerup({ pointerId: 1, clientX: x * 100, clientY: y * 100 })
-      assert.deepEqual(p.entradas, [{ tipo: INPUT.APUNTAR, x, y }])
+      // En los dardos el toque ya tira; en los camellos solo apunta.
+      assert.deepEqual(p.entradas, [{ tipo: INPUT.APUNTAR, x, y },
+        ...(etapa === 'dardos' ? [{ tipo: INPUT.LANZAR, intensidad: 1 }] : [])])
     }
   })
 }
