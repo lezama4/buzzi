@@ -189,19 +189,19 @@ los juegos de inclinar el móvil (lo dice cada juego).
 - Qué hay que hacer: tienes una bandeja con una bolita que se quiere escapar.
   Mantenla en el centro durante 30 segundos. Cada segundo en el centro suma.
   Si se cae, vuelve sola; no pierdes puntos.
-- Mando normal y sencillo: cuatro flechas.
-- Mando de movimiento: inclina un poquito el móvil. Si no funcionan los
-  sensores, salen las flechas.
-- Del móvil usa: sensores de inclinación (solo con el mando de movimiento).
+- Mando normal: inclina un poquito el móvil. Si no funcionan los sensores, o
+  pulsas «Prefiero las flechas», salen las flechas.
+- Mando sencillo: cuatro flechas.
+- Del móvil usa: sensores de inclinación (o las flechas, si lo prefieres).
 
 **🔐 Caja fuerte**
 - Qué hay que hacer: tu caja tiene un número secreto del 0 al 99. Mueve la
   rueda: el mando te dice frío, tibio o caliente. Cuando estés encima, el
   móvil vibra: pulsa **¡Abrir!** Quien abre antes gana más. Son 3 cajas.
-- Mando normal y sencillo: flechas izquierda y derecha.
-- Mando de movimiento: gira un poquito el móvil. Si no funcionan los
-  sensores, salen las flechas.
-- Del móvil usa: sensores de inclinación (solo con movimiento) y vibración.
+- Mando normal: gira un poquito el móvil. Si no funcionan los sensores, o
+  pulsas «Prefiero las flechas», salen las flechas.
+- Mando sencillo: flechas izquierda y derecha.
+- Del móvil usa: sensores de inclinación (o las flechas) y vibración.
 
 **🏝️ Isla que se hunde**
 - Qué hay que hacer: elige una plataforma de color. Una de las plataformas
@@ -435,8 +435,9 @@ los juegos de inclinar el móvil (lo dice cada juego).
 - **No se oye nada**: pulsa una tecla en el portátil, mira que el botón 🔊 de
   la tele no esté tachado y sube el volumen de la tele.
 - **No puedo inclinar el móvil para jugar**: Chrome solo deja usar los
-  sensores con una conexión segura (HTTPS), y en casa no la hay. No pasa
-  nada: el juego pone flechas y se juega igual.
+  sensores con una conexión segura. Mira si arriba, en Chrome, pone
+  `juegos.kbika.com`: si pone números, ese móvil ha entrado sin ella. Vuelve a
+  escanear el QR. Si sigue igual, el juego pone flechas y se juega igual.
 - **El micrófono no graba dentro del juego**: por lo mismo, el botón abre la
   grabadora del propio móvil. Graba, acepta y se envía. Si no hay manera,
   pulsa «Sin micro, solo voto».

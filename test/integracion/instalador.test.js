@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 
-for (const nombre of ['instalar.ps1', 'lanzar.ps1', 'ejecutar.cjs', 'KabiGames.cmd']) {
+for (const nombre of ['instalar.ps1', 'https.ps1', 'lanzar.ps1', 'ejecutar.cjs', 'KabiGames.cmd']) {
   test(`el instalador ${nombre} no incluye secretos ni rutas de desarrollo`, async () => {
     const texto = await readFile(new URL(`../../instalador/${nombre}`, import.meta.url), 'utf8')
     assert.ok(texto.length > 0)
@@ -13,7 +13,7 @@ for (const nombre of ['instalar.ps1', 'lanzar.ps1', 'ejecutar.cjs', 'KabiGames.c
 
 test('PowerShell puede analizar los scripts', t => {
   if (spawnSync('pwsh', ['-NoProfile', '-Command', 'exit 0']).error?.code === 'ENOENT') return t.skip('pwsh no está instalado')
-  for (const nombre of ['instalar.ps1', 'lanzar.ps1']) {
+  for (const nombre of ['instalar.ps1', 'https.ps1', 'lanzar.ps1']) {
     const resultado = spawnSync('pwsh', ['-NoProfile', '-Command',
       `[void][ScriptBlock]::Create((Get-Content -Raw 'instalador/${nombre}'))`], { encoding: 'utf8' })
     assert.equal(resultado.status, 0, resultado.stderr)

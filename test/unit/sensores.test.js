@@ -116,10 +116,10 @@ test('sin eventos con datos en 1,5 s cae a las flechas; parar apaga el oyente', 
   assert.equal(otra.oyentes.size, 0)
 })
 
-test('el servidor solo enciende sensores con el control movimiento y valida el rango', () => {
+test('el servidor ofrece los sensores a todos menos al mando sencillo y valida el rango', () => {
   const mando = { modo: MANDO.INCLINAR, eje: 'girar', boton: '¡Abrir!' }
   assert.equal(adaptarMando(mando, 'movimiento').sensores, 'girar')
-  assert.equal(adaptarMando(mando, 'normal').sensores, undefined)
+  assert.equal(adaptarMando(mando, 'normal').sensores, 'girar')
   assert.equal(adaptarMando(mando, 'sencillo').sensores, undefined)
   assert.deepEqual(normalizarAccion({ tipo: INPUT.MOVER, x: 9, y: -9 }), { tipo: INPUT.MOVER, x: 1, y: -1 })
   assert.deepEqual(normalizarAccion({ tipo: INPUT.GIRAR, valor: -3 }), { tipo: INPUT.GIRAR, valor: -1 })

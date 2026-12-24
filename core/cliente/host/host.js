@@ -159,7 +159,17 @@ function reajustarDesdeCero() {
   reajustarEscena()
 }
 
-function pintarSala({ sala, urls, ips, ipElegida, jugadores }) {
+// Lo justo para saber si los móviles tendrán micro y movimiento; el detalle está en /admin.
+const TEXTO_SEGURO = {
+  listo: '🔒 Micro y movimiento de los móviles, listos',
+  preparando: '⏳ Preparando el micro y el movimiento de los móviles…',
+  propagando: '⏳ Preparando el micro y el movimiento de los móviles…',
+}
+const SEGURO_PARCIAL = 'Puede que algún móvil juegue con botones en vez de micro y movimiento'
+
+function pintarSala({ sala, urls, ips, ipElegida, jugadores, seguro = 'sin-configurar' }) {
+  el('seguro-sala').hidden = seguro === 'sin-configurar'
+  el('seguro-sala').textContent = TEXTO_SEGURO[seguro] ?? SEGURO_PARCIAL
   el('codigo-sala').textContent = sala
   el('url-sala').textContent = urls.play
   el('url-sala').href = urls.play

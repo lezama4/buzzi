@@ -93,6 +93,7 @@ New-NetFirewallRule -DisplayName 'KabiGames' -Direction Inbound -Action Allow -P
   & (Join-Path $Raiz 'lanzar.ps1') -Raiz $Raiz -SoloComprobar
   if ($LASTEXITCODE -ne 0) { throw 'La primera comprobación no ha terminado correctamente.' }
   Write-Host 'Instalación terminada. Abre KabiGames desde el escritorio para jugar.'
+  Write-Host 'Para usar el micro y los sensores de los móviles, ejecuta después instalador\https.ps1.'
 } catch {
   Write-Host "No se pudo instalar KabiGames: $($_.Exception.Message)"
   exit 1

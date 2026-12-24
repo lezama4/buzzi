@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -13,6 +14,7 @@ import { normalizarLoteTrazos } from '../entrada/dibujo.js'
 import { cargarCheckpoint, guardarCheckpoint, recuperarSala } from './checkpoint.js'
 import { directorioDatos } from './datos.js'
 import { crearFotos } from './fotos.js'
+import { crearHttps } from './https.js'
 import { crearFamilia, montarFamilia } from './familia.js'
 import { montarAdmin } from './admin.js'
 import { montarAudio } from './audio.js'
@@ -61,6 +63,7 @@ export async function arrancar({
   dirJuegos = join(buzzi, 'minijuegos'),
   dirDatos = directorioDatos(),
   intervaloPing = 2000,
+  https: opcionesHttps = {},
   plazoSinUnirse = 15_000,
 } = {}) {
   const salirDuranteInicio = () => process.exit(0)
@@ -80,7 +83,7 @@ export async function arrancar({
     next()
   })
 
-  montarAdmin(app, { dirDatos, version, obtenerEstado: () => estadoSupervisor, obtenerSala: () => salaActiva, supervisor: () => enviarIPC({ tipo: 'estado-supervisor' }), enviar: { disponible: () => typeof process.send === 'function' && process.connected, rollback: () => enviarIPC({ tipo: 'rollback' }) } })
+  montarAdmin(app, { dirDatos, version, obtenerEstado: () => estadoSupervisor, obtenerSala: () => salaActiva, obtenerHttps: () => seguro.estado, supervisor: () => enviarIPC({ tipo: 'estado-supervisor' }), enviar: { disponible: () => typeof process.send === 'function' && process.connected, rollback: () => enviarIPC({ tipo: 'rollback' }) } })
   montarAudio(app, { obtenerSala: () => salaActiva })
   for (const vista of ['host', 'play']) {
     app.get(`/${vista}`, (_req, res) => res.sendFile(join(cliente, vista, 'index.html')))
@@ -128,9 +131,29 @@ export async function arrancar({
 
   const servidor = createServer(app)
   const ipsLocales = ipsLan(networkInterfaces())
+  const ipMandos = () => salaActiva?.ipElegida ?? ipsLocales[0] ?? '127.0.0.1'
+  // Segunda puerta para los móviles, con candado: entrega las peticiones al mismo servidor.
+  const seguro = crearHttps({
+    dirDatos, dominio: config.https.dominio, ip: ipMandos,
+    // Fuera de Windows el 443 pide permisos de administrador: en desarrollo se usa otro.
+    puerto: Number(process.env.PUERTO_HTTPS ?? config.https.puerto),
+    manejar: (req, res) => servidor.emit('request', req, res),
+    manejarUpgrade: (req, socket, cabeza) => servidor.emit('upgrade', req, socket, cabeza),
+    alCambiar: ({ estado, detalle }) => {
+      console.log(`HTTPS: ${estado}${detalle ? ` (${detalle})` : ''}`)
+      if (!salaActiva) return
+      salaActiva.seguro = estado
+      salaActiva.sesion.notificar()
+    },
+    ...opcionesHttps,
+  })
+  // Cada móvil pregunta aquí por dónde entrar. `id` demuestra que las dos puertas son este mismo servidor.
+  const idServidor = randomUUID()
+  app.get('/api/conexion', (_req, res) => res.set({ 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' })
+    .json({ id: idServidor, http: `http://${ipMandos()}:${puerto}`, https: seguro.url }))
   // Origin y Host deben ser los nuestros: ni otra web ni un nombre ajeno que apunte al portátil.
   const cabecerasPermitidas = req => originPermitido(req.headers.origin, req.headers.host) &&
-    hostPermitido(req.headers.host, ipsLocales, puerto)
+    (hostPermitido(req.headers.host, ipsLocales, puerto) || seguro.esSuya(req))
   const io = new Server(servidor, {
     maxHttpBufferSize: MAX_MENSAJE,
     allowRequest: (req, continuar) => {
@@ -246,6 +269,7 @@ export async function arrancar({
   }
 
   function preparar(sala) {
+    sala.seguro = seguro.estado.estado
     for (const jugador of sala.jugadores) jugador.foto = fotos.fotoPerfil(jugador.id)
     sala.mandos = new Map()
     const medidores = new Map()
@@ -416,7 +440,10 @@ export async function arrancar({
       if (!esTele() || !aceptarAccion({}, performance.now()) || !salas.elegirIp(sala, datos.ip)) {
         return responder(ack, { ok: false })
       }
-      if (sala.ipElegida !== anterior) guardar()
+      if (sala.ipElegida !== anterior) {
+        guardar()
+        void seguro.revisar()
+      }
       responder(ack, { ok: true, urls: sala.urls })
       sala.sesion.notificar()
     })
@@ -578,6 +605,9 @@ export async function arrancar({
     })
   })
 
+  // En segundo plano: el juego no espera al certificado ni a Internet.
+  void seguro.revisar()
+
   // El mismo reloj del servidor hace avanzar las cortinillas y los minijuegos.
   const intervalo = setInterval(() => {
     salaActiva?.sesion.tick()
@@ -608,7 +638,7 @@ export async function arrancar({
         try {
           salaActiva?.sesion.cerrar()
         } finally {
-          await io.close()
+          await Promise.all([io.close(), seguro.cerrar()])
         }
       })
     }
@@ -619,6 +649,7 @@ export async function arrancar({
     servidor,
     puerto,
     get estadoSupervisor() { return estadoSupervisor },
+    seguro,
     solicitarEstadoSupervisor: () => enviarIPC({ tipo: 'estado-supervisor' }),
     latencia: id => salaActiva?.latencia(id) ?? null,
     cerrar,
