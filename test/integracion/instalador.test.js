@@ -102,3 +102,15 @@ test('si el supervisor falla, el motivo queda escrito para el lanzador', async t
   assert.equal(status, 1)
   assert.equal(await readFile(join(dir, 'datos', 'ultimo-error.txt'), 'utf8'), 'No hay versión · EPERM · https://***@github.com')
 })
+
+test('instalar y lanzar usan Git for Windows aunque haya otro Git delante', async () => {
+  const [instalar, lanzar] = await Promise.all(['instalar.ps1', 'lanzar.ps1'].map(nombre =>
+    readFile(new URL(`../../instalador/${nombre}`, import.meta.url), 'utf8')))
+  const buscar = texto => texto.slice(texto.indexOf('function Buscar-Git'), texto.indexOf('$env:Path = '))
+  assert.ok(buscar(instalar).includes('GitForWindows'))
+  assert.equal(buscar(instalar), buscar(lanzar), 'los dos buscan igual')
+  // El cambio tiene que estar hecho antes de usar Git y de abrir el supervisor, que hereda la ruta.
+  assert.ok(instalar.indexOf('$env:Path = ') < instalar.indexOf('git.exe ls-remote'))
+  assert.ok(lanzar.indexOf('$env:Path = ') < lanzar.indexOf('Start-Process -FilePath $nodo'))
+  assert.doesNotMatch(instalar, /Get-Command git/)
+})
