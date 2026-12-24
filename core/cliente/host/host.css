@@ -717,3 +717,5 @@ footer small { font-size: 1em; }
 #lista-panel .avatar img { width: 100%; height: 100%; object-fit: contain; }
 #lista-panel .boton-escena { font-size: 1.3rem; }
 .panel-jugadores form { margin-top: 1rem; text-align: end; }
+#version-juego { opacity: .7; font-size: .85em; }
+.plato:not([data-fase="sala"], [data-fase="menu"]) #version-juego { display: none; }

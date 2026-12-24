@@ -369,7 +369,7 @@ export async function arrancar({
       }, plazoSinUnirse)
     }
     esperarUnion()
-    socket.emit(EV.PROTOCOLO, { protocolo: version.protocolo })
+    socket.emit(EV.PROTOCOLO, { protocolo: version.protocolo, version: version.version })
 
     function aceptarAccion(datos, t) {
       if (!permiteAccion(t)) return false
