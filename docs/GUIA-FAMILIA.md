@@ -83,8 +83,10 @@ Los minijuegos están explicados uno a uno en el apartado 3.
 
 - **Qué hay que hacer**: tienes un personaje secreto que solo sale en tu
   móvil. Por turnos, pregunta cosas del personaje del rival que se contesten
-  con sí o no. Toca una cara para tumbarla cuando sepas que no es; tócala otra
-  vez para levantarla. Cuando lo sepas, pulsa **«¡Ya lo sé!»** y elige la cara.
+  con sí o no. Cuando te contestan, las caras que no son **se tumban solas**
+  (también puedes tumbarlas o levantarlas tocándolas). Cuando lo sepas, pulsa
+  **«¡Ya lo sé!»** y elige la cara.
+- **No hay tiempo**: piensa todo lo que quieras.
 - **Ojo**: si fallas al adivinar, gana el otro lado.
 - **Antes de empezar** podéis elegir un futbolista del Athletic o jugar con
   vuestro perfil. No cambia nada: es solo por gusto. Pulsad **«¡Listo!»**.

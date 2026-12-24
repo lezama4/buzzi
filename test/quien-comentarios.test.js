@@ -53,11 +53,11 @@ test('comenta una vez tras la respuesta aceptada, no al preguntar ni al intentar
   p.enviar('m1', 'respuesta:si')
   assert.deepEqual(p.comentarios, [{
     tipo: EQUILIBRADA, opciones: BAJA,
-    ultimaPublicada: { pregunta: '¿Lleva gafas?', respuesta: true }, etapaPublicada: 'preguntar',
+    ultimaPublicada: { pregunta: '¿Lleva gafas?', respuesta: true, tumbadas: 12 }, etapaPublicada: 'preguntar',
   }])
   p.enviar('m1', 'respuesta:si')
   assert.equal(p.comentarios.length, 1)
-  assert.equal(p.host().segundos, 15)
+  assert.equal(p.host().segundos, null)
 })
 
 test('el comentario no cambia con la respuesta contraria, descartes privados, nivel o CPU', () => {
@@ -80,25 +80,25 @@ test('el comentario no cambia con la respuesta contraria, descartes privados, ni
   assert.deepEqual(avisos, [[[EQUILIBRADA, BAJA]], [[EQUILIBRADA, BAJA]]])
 })
 
-test('un rasgo desigual se comenta al resolver por plazo; las preguntas orales no se califican', () => {
+test('un rasgo desigual se comenta al contestar; las preguntas orales no se califican', () => {
   const p = preparar()
   p.enviar('m0', 'oral')
   p.enviar('m1', 'respuesta:si')
   p.enviar('m1', 'oral')
-  p.avanzar(9000)
-  assert.deepEqual(p.host().ultima, { pregunta: 'Pregunta en voz alta', respuesta: null })
+  p.enviar('m0', 'respuesta:no')
+  assert.deepEqual(p.host().ultima, { pregunta: 'Pregunta en voz alta', respuesta: false })
   assert.deepEqual(p.comentarios, [])
   p.enviar('m0', 'pregunta:pelo-castano')
-  p.avanzar(8999)
+  p.avanzar(60 * 60_000)
   assert.equal(p.host().etapa, 'responder')
   assert.deepEqual(p.comentarios, [])
-  p.avanzar(1)
+  p.enviar('m1', 'respuesta:no')
   assert.deepEqual(p.comentarios, [{
     tipo: DESIGUAL, opciones: BAJA,
     ultimaPublicada: { pregunta: '¿Tiene el pelo castaño?', respuesta: false }, etapaPublicada: 'preguntar',
   }])
   assert.equal(p.host().turno, 4)
-  assert.equal(p.host().segundos, 15)
+  assert.equal(p.host().segundos, null)
 })
 
 test('ambos bancos se emiten por la cola real sin nombres, voz aparte ni susurros', t => {
