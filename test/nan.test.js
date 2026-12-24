@@ -9,13 +9,13 @@ const jugadores = [{ id: 'amets', nombre: 'Amets', puesto: 1, racha: 3, puntos: 
 const frase = (texto, tipo = 'va-ganando', jugador = 'J1') => ({ tipo, jugador, texto })
 const chat = contenido => ({ choices: [{ message: { content: contenido } }] })
 
-function preparar(t, responder, clave = 'NAN_API_KEY=clave-de-prueba-123\n') {
+function preparar(t, responder, clave = 'NAN_API_KEY=clave-de-prueba-123\n', modelos) {
   const carpetaConfig = mkdtempSync(join(tmpdir(), 'nan-'))
   t.after(() => rmSync(carpetaConfig, { recursive: true, force: true }))
   if (clave) writeFileSync(join(carpetaConfig, '.env'), 'CLOUDFLARE_DNS_API_TOKEN=otra\n' + clave)
   const llamadas = []
   let hora = 0
-  const nan = crearNan({ url: 'https://nan.invalid/v1', dirDatos: carpetaConfig, carpetaConfig, ahora: () => hora,
+  const nan = crearNan({ url: 'https://nan.invalid/v1', dirDatos: carpetaConfig, carpetaConfig, modelos, ahora: () => hora,
     pedir: async (ruta, opciones) => {
       llamadas.push({ ruta, ...opciones })
       const [codigo, cuerpo] = responder(ruta)
@@ -72,4 +72,17 @@ test('la clave se lee solo de su línea y la descripción no lleva nombres', () 
   assert.equal(leerClaveNan('OTRA=nan-abc.def_123'), null)
   assert.equal(leerClaveNan('NAN_API_KEY=con espacios dentro'), null)
   assert.equal(describirPartida({ jugadores }, 'Cazador'), 'Juego: Cazador.\nJ1: puesto 1, lleva 3 aciertos seguidos\nJ2: puesto 2, lleva 2 fallos seguidos')
+})
+
+test('usa el modelo preferido que haya y no coge otro cualquiera, que podría ser caro', async t => {
+  const probar = async ids => {
+    const p = preparar(t, ruta => ruta.endsWith('/models') ? [200, { data: ids.map(id => ({ id })) }] : [200, chat('[]')],
+      undefined, ['gemma4', 'qwen3.8-flash'])
+    await p.nan.frases({ jugadores }, 'x')
+    return p.nan.estado
+  }
+  assert.equal((await probar(['claude-opus-5-5', 'qwen3.8-flash', 'gemma4'])).modelo, 'gemma4')
+  assert.equal((await probar(['glm5.3', 'google/gemma4-31b'])).modelo, 'google/gemma4-31b')
+  assert.equal((await probar(['glm5.3', 'qwen3.8-flash'])).modelo, 'qwen3.8-flash')
+  assert.deepEqual(await probar(['claude-opus-5-5']), { estado: 'sin-modelo', modelo: null, detalle: null, recibidas: 0 })
 })
