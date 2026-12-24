@@ -38,7 +38,7 @@ function casa({ clave = CLAVE, certificado } = {}) {
   return { raiz, dirDatos, carpeta: join(raiz, 'config', 'https') }
 }
 
-function cloudflare(registros = []) {
+function cloudflare(registros = [], estadoZona = 'active') {
   const llamadas = []
   return {
     llamadas, registros,
@@ -46,7 +46,7 @@ function cloudflare(registros = []) {
       const { pathname, searchParams } = new URL(url)
       llamadas.push(`${method} ${pathname.replace('/client/v4', '')}`)
       if (headers.Authorization !== `Bearer ${CLAVE}`) return Response.json({ success: false }, { status: 403 })
-      if (pathname.endsWith('/zones')) return Response.json({ success: true, result: searchParams.get('name') === 'ejemplo.test' ? [{ id: 'z1' }] : [] })
+      if (pathname.endsWith('/zones')) return Response.json({ success: true, result: searchParams.get('name') === 'ejemplo.test' ? [{ id: 'z1', status: estadoZona, name_servers: ['a.ns', 'b.ns'] }] : [] })
       if (method === 'GET') return Response.json({ success: true, result: registros })
       registros[0] = { id: 'r1', ...JSON.parse(body) }
       return Response.json({ success: true, result: registros[0] })
@@ -72,6 +72,7 @@ test('el nombre se apunta a la IP y no se toca si ya está bien', async () => {
   assert.equal(cf.llamadas.filter(llamada => !llamada.startsWith('GET')).length, 1)
   await apuntarNombre({ ...datos, ip: '192.168.1.9' })
   assert.equal(cf.registros[0].content, '192.168.1.9')
+  await assert.rejects(apuntarNombre({ ...datos, pedir: cloudflare([], 'moved').pedir, ip: '192.168.1.9' }), /moved.*a\.ns, b\.ns/)
   await assert.rejects(apuntarNombre({ ...datos, clave: 'x'.repeat(30), ip: '192.168.1.9' }), error => error.clave === true)
 })
 
