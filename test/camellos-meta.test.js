@@ -48,14 +48,14 @@ function fila(jugadorId, tickets, puesto, victoriaCarrera = false) {
 test('sin llegada: cero, un líder 3–0 y un empate por avance dejan los tickets sin vencedores', () => {
   for (const [lanzan, esperado] of [
     [[], [fila(nube, 0, 1), fila(coral, 0, 1), fila(luna, 0, 1)]],
-    [[nube], [fila(nube, 3, 1), fila(coral, 0, 2), fila(luna, 0, 2)]],
-    [[nube, coral], [fila(nube, 3, 1), fila(coral, 3, 1), fila(luna, 0, 3)]],
+    [[nube], [fila(nube, 2, 1), fila(coral, 0, 2), fila(luna, 0, 2)]],
+    [[nube, coral], [fila(nube, 2, 1), fila(coral, 2, 1), fila(luna, 0, 3)]],
   ]) {
     const p = visita()
     lanzan.forEach(id => p.lanzar(id, 0))
-    p.tick(44_999)
+    p.tick(89_999)
     assert.equal(p.tele().etapa, 'camellos')
-    p.tick(45_000)
+    p.tick(90_000)
     assert.equal(p.tele().etapa, 'tickets')
     assert.deepEqual(p.tele().ganadores, [])
     assert.deepEqual(p.tele().tickets, esperado)
@@ -67,16 +67,16 @@ test('sin llegada: cero, un líder 3–0 y un empate por avance dejan los ticket
   }
 })
 
-test('la bola que cruza a 45 000 ms gana; a 45 001 ms queda fuera aunque se lea más tarde', () => {
+test('la bola que cruza a 90 000 ms gana; a 90 001 ms queda fuera aunque se lea más tarde', () => {
   for (const [lanzamiento, esperado] of [
-    [44_360, fila(nube, 20, 1, true)],
-    [44_361, fila(nube, 12, 1)],
+    [89_360, fila(nube, 20, 1, true)],
+    [89_361, fila(nube, 14, 1)],
   ]) {
     const p = visita()
-    for (let i = 0; i < 4; i++) p.lanzar(nube, i * 850)
+    for (let i = 0; i < 9; i++) p.lanzar(nube, i * 850)
     p.lanzar(nube, lanzamiento)
-    p.tick(44_999)
-    assert.equal(p.tele().jugadores[0].pasos, 12)
+    p.tick(89_999)
+    assert.equal(p.tele().jugadores[0].pasos, 27)
     assert.equal(p.tele().jugadores[0].rodando, true)
     p.tick(lanzamiento + 640)
     assert.equal(p.tele().etapa, 'tickets')
@@ -87,13 +87,13 @@ test('la bola que cruza a 45 000 ms gana; a 45 001 ms queda fuera aunque se lea 
 
 test('dos llegadas simultáneas ganan; un cruce posterior no suma ni desplaza a los primeros', () => {
   const p = visita()
-  for (let i = 0; i < 4; i++) for (const id of [nube, coral, luna]) p.lanzar(id, i * 850)
-  p.lanzar(nube, 4_000)
-  p.lanzar(coral, 4_000)
-  p.lanzar(luna, 4_001)
-  p.tick(4_641)
+  for (let i = 0; i < 9; i++) for (const id of [nube, coral, luna]) p.lanzar(id, i * 850)
+  p.lanzar(nube, 8_000)
+  p.lanzar(coral, 8_000)
+  p.lanzar(luna, 8_001)
+  p.tick(8_641)
   assert.deepEqual(p.tele().ganadores, [nube, coral])
-  assert.deepEqual(p.tele().tickets, [fila(nube, 20, 1, true), fila(coral, 20, 1, true), fila(luna, 12, 3)])
+  assert.deepEqual(p.tele().tickets, [fila(nube, 20, 1, true), fila(coral, 20, 1, true), fila(luna, 14, 3)])
 })
 
 function elemento() {
@@ -149,13 +149,13 @@ for (const llega of [false, true]) {
     assert.equal(carrera.etapa, 'camellos')
     assert.notEqual(host().carreraSinVictoria, true)
     const hoyo = carrera.disposicion.agujeros.find(({ valor }) => valor === 3)
-    for (let i = 0; i < (llega ? 5 : 1); i++) {
+    for (let i = 0; i < (llega ? 10 : 1); i++) {
       ahora = i * 850
       tirar(enviar, hoyo, nube)
     }
-    ahora = llega ? 4 * 850 + 640 : 45_000
+    ahora = llega ? 9 * 850 + 640 : 90_000
     sesion.tick()
-    const clasificacion = [fila(nube, llega ? 20 : 3, 1, llega), fila(coral, 0, 2)]
+    const clasificacion = [fila(nube, llega ? 20 : 2, 1, llega), fila(coral, 0, 2)]
     const cierre = host()
     assert.equal(cierre.juego.estado.etapa, 'tickets')
     assert.deepEqual(cierre.juego.estado.tickets, clasificacion)

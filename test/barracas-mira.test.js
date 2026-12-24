@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { montar } from '../apps/barracas/player.js'
 import { crearDiana } from '../apps/barracas/atracciones/dardos/server.js'
-import { Camellos, crearCamellos } from '../apps/barracas/atracciones/camellos/server.js'
+import { crearCamellos } from '../apps/barracas/atracciones/camellos/server.js'
 import { INPUT } from '../core/compartido/eventos.js'
 
 function elemento(tipo) {
@@ -40,46 +40,42 @@ function preparar(t, etapa, inicial) {
   return { vista, estado, mando, entradas, svg, acciones, ajustes, horizontal, vertical, estadoMira }
 }
 
-for (const etapa of ['dardos', 'camellos']) {
-  test(`${etapa}: rangos y puntero coinciden en extremos y centro`, t => {
-    const p = preparar(t, etapa)
-    assert.equal(p.svg.atributos['aria-hidden'], 'false')
-    assert.match(p.svg.atributos['aria-label'], /Ajustar la mira/)
-    assert.equal(p.ajustes.hidden, false)
-    for (const [x, y] of [[0, 0], [0, 1], [.5, .5], [1, 0], [1, 1]]) {
-      p.entradas.length = 0
-      p.horizontal.value = String(x * 100)
-      p.vertical.value = String((1 - y) * 100)
-      p.horizontal.eventos.input()
-      assert.deepEqual(p.entradas, [{ tipo: INPUT.APUNTAR, x, y }])
-      p.entradas.length = 0
-      p.svg.eventos.pointerdown({ pointerId: 1, clientX: x * 100, clientY: y * 100, button: 0 })
-      p.svg.eventos.pointerup({ pointerId: 1, clientX: x * 100, clientY: y * 100 })
-      // En los dardos el toque ya tira; en los camellos solo apunta.
-      assert.deepEqual(p.entradas, [{ tipo: INPUT.APUNTAR, x, y },
-        ...(etapa === 'dardos' ? [{ tipo: INPUT.LANZAR, intensidad: 1 }] : [])])
-    }
-  })
-}
+test('dardos: rangos y puntero coinciden en extremos y centro, y el toque ya tira', t => {
+  const p = preparar(t, 'dardos')
+  assert.equal(p.svg.atributos['aria-hidden'], 'false')
+  assert.match(p.svg.atributos['aria-label'], /Ajustar la mira/)
+  assert.equal(p.ajustes.hidden, false)
+  for (const [x, y] of [[0, 0], [0, 1], [.5, .5], [1, 0], [1, 1]]) {
+    p.entradas.length = 0
+    p.horizontal.value = String(x * 100)
+    p.vertical.value = String((1 - y) * 100)
+    p.horizontal.eventos.input()
+    assert.deepEqual(p.entradas, [{ tipo: INPUT.APUNTAR, x, y }])
+    p.entradas.length = 0
+    p.svg.eventos.pointerdown({ pointerId: 1, clientX: x * 100, clientY: y * 100, button: 0 })
+    p.svg.eventos.pointerup({ pointerId: 1, clientX: x * 100, clientY: y * 100 })
+    assert.deepEqual(p.entradas, [{ tipo: INPUT.APUNTAR, x, y }, { tipo: INPUT.LANZAR, intensidad: 1 }])
+  }
+})
 
-test('la posición no cambia en instantáneas y Camellos comunica la potencia enviada al lanzar', t => {
+test('camellos: la bola sale con la velocidad y la dirección del dedo; tocar un agujero no lanza', t => {
   const p = preparar(t, 'camellos')
-  p.horizontal.value = '25'
-  p.vertical.value = '75'
-  p.vertical.eventos.input()
-  assert.deepEqual(p.entradas, [{ tipo: INPUT.APUNTAR, x: .25, y: .25 }])
-  assert.equal(p.vertical.atributos['aria-valuetext'], 'Potencia: 75 %')
-  assert.equal(p.estadoMira.textContent, 'Horizontal: 25 %. Potencia: 75 %.')
-  const horizontal = p.horizontal
-  const vertical = p.vertical
-  p.vista.actualizar({ estado: { ...p.estado, pasos: 1 }, mando: p.mando })
-  assert.equal(p.horizontal, horizontal)
-  assert.equal(p.vertical, vertical)
-  assert.equal(p.horizontal.value, '25')
-  assert.equal(p.vertical.value, '75')
-  assert.equal(p.estadoMira.textContent, 'Horizontal: 25 %. Potencia: 75 %.')
-  p.acciones[1].eventos.click()
-  assert.deepEqual(p.entradas.at(-1), { tipo: INPUT.LANZAR, intensidad: .75 })
+  let ahora = 0
+  t.mock.method(performance, 'now', () => ahora)
+  const deslizar = (x, y, ms) => {
+    p.entradas.length = 0
+    p.svg.eventos.pointerdown({ pointerId: 1, clientX: 50, clientY: 90, button: 0 })
+    ahora += ms
+    p.svg.eventos.pointerup({ pointerId: 1, clientX: x, clientY: y })
+    return p.entradas
+  }
+  assert.ok(p.ajustes.hidden && p.acciones.every(boton => boton.hidden), 'sin botones para acertar siempre')
+  assert.deepEqual(deslizar(50, 90, 80), [])
+  const [recto, suave] = deslizar(50, 40, 400)
+  assert.deepEqual(recto, { tipo: INPUT.APUNTAR, x: .5, y: .5 })
+  const [torcido, fuerte] = deslizar(70, 40, 100)
+  assert.ok(torcido.x > .7)
+  assert.ok(fuerte.intensidad > suave.intensidad * 2)
 })
 
 test('en sencillo los ajustes siguen ocultos y conserva la carga original', t => {
@@ -92,44 +88,10 @@ test('en sencillo los ajustes siguen ocultos y conserva la carga original', t =>
   assert.deepEqual(p.entradas, [{ tipo: INPUT.CARGAR, fase: 'inicio' }, { tipo: INPUT.CARGAR, fase: 'fin' }])
 })
 
-test('al reconectar Camellos bloquea el tiro hasta confirmar una potencia local', t => {
-  const disposicion = crearCamellos(() => .5)
-  const servidor = new Camellos({ jugadores: [{ id: 'p0', control: 'normal' }], disposicion,
-    ahora: 0, aleatorio: () => .5 })
-  assert.equal(servidor.entrada('p0', { tipo: INPUT.APUNTAR, x: .7, y: .8 }, 0), true)
-  const snapshot = servidor.estadoMando('p0', 0)
-  const p = preparar(t, 'camellos', snapshot)
-  assert.equal(p.horizontal.value, '70')
-  assert.equal(p.vertical.value, '50')
-  assert.equal(p.acciones[1].disabled, true)
-  p.acciones[1].eventos.click()
-  assert.deepEqual(p.entradas, [])
-  p.vista.actualizar({ estado: { ...snapshot.estado, etapa: 'camellos' }, mando: snapshot.mando })
-  assert.equal(p.acciones[1].disabled, true)
-
-  p.horizontal.value = '70'
-  p.vertical.value = '75'
-  p.vertical.eventos.input()
-  assert.deepEqual(p.entradas, [{ tipo: INPUT.APUNTAR, x: .7, y: .25 }])
-  assert.equal(servidor.entrada('p0', p.entradas[0], 0), true)
-  assert.equal(p.acciones[1].disabled, false)
-  p.acciones[1].eventos.click()
-  assert.deepEqual(p.entradas.at(-1), { tipo: INPUT.LANZAR, intensidad: .75 })
-  assert.equal(servidor.entrada('p0', p.entradas.at(-1), 0), true)
-  assert.equal(servidor.calles.get('p0').pendiente.fuerza, .75)
-})
-
-test('reapuntar al centro permite lanzar y Dardos no requiere potencia local', t => {
-  const p = preparar(t, 'camellos')
-  assert.equal(p.acciones[1].disabled, true)
+test('Dardos: el centro y el botón de «Ajustar la mira» siguen sirviendo', t => {
+  const p = preparar(t, 'dardos')
+  p.ajustes.open = true
   p.acciones[0].eventos.click()
-  assert.equal(p.acciones[1].disabled, false)
   p.acciones[1].eventos.click()
-  assert.deepEqual(p.entradas, [{ tipo: INPUT.APUNTAR, x: .5, y: .5 }, { tipo: INPUT.LANZAR, intensidad: .5 }])
-  p.entradas.length = 0
-  p.vista.actualizar({ estado: { etapa: 'dardos', sencillo: false, disposicion: crearDiana(() => .5), puntos: 0, segundos: 8 },
-    mando: { puedeTirar: true, apuntado: true, disparos: 0 } })
-  assert.equal(p.acciones[1].disabled, false)
-  p.acciones[1].eventos.click()
-  assert.deepEqual(p.entradas, [{ tipo: INPUT.LANZAR, intensidad: .97 }])
+  assert.deepEqual(p.entradas, [{ tipo: INPUT.APUNTAR, x: .5, y: .5 }, { tipo: INPUT.LANZAR, intensidad: .97 }])
 })

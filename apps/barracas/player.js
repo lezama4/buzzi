@@ -1,4 +1,5 @@
 import { FASE_CARGA, INPUT } from '../../core/compartido/eventos.js'
+import { activarLanzamiento } from '../../core/cliente/play/sensores.js'
 import { crearTablero } from './host.js'
 
 const acotar = (n, min, max) => Math.min(max, Math.max(min, n))
@@ -70,10 +71,8 @@ export function montar(contenedor, { enviar }) {
   fuerza.setAttribute('aria-label', 'Fuerza de la bola')
   const digital = boton('Fijar mira', () => enviar({ tipo: INPUT.PULSAR }))
   const lanzar = boton('Lanzar', () => {
-    if (!mando?.puedeTirar || !mando.apuntado ||
-        (estado.etapa === 'camellos' && !estado.sencillo && !ultimaMira)) return
-    const intensidad = ultimaMira && estado.etapa === 'camellos' ? 1 - ultimaMira.y : .97
-    enviar({ tipo: INPUT.LANZAR, intensidad })
+    if (!mando?.puedeTirar || !mando.apuntado) return
+    enviar({ tipo: INPUT.LANZAR, intensidad: .97 })
   })
   const centro = boton('Apuntar al centro', () => enviarMira({ x: .5, y: .5 }))
   const carga = boton('Toca para lanzar')
@@ -108,7 +107,9 @@ export function montar(contenedor, { enviar }) {
   let estado
   let mando
   let gesto
-  let ultimaMira
+  let gestoMovil
+  let conSensores = false
+  let lateral = 0
   let cargaActiva
   let ignorarClick = false
   let temporizadorClick
@@ -122,9 +123,8 @@ export function montar(contenedor, { enviar }) {
     horizontal.value = String(x)
     vertical.value = String(y)
     horizontal.setAttribute('aria-valuetext', `${x} % desde la izquierda`)
-    const eje = estado?.etapa === 'camellos' ? 'Potencia' : 'Altura'
-    vertical.setAttribute('aria-valuetext', `${eje}: ${y} %`)
-    if (anunciar) posicionActual.textContent = `Horizontal: ${x} %. ${eje}: ${y} %.`
+    vertical.setAttribute('aria-valuetext', `Altura: ${y} %`)
+    if (anunciar) posicionActual.textContent = `Horizontal: ${x} %. Altura: ${y} %.`
   }
 
   function ajustarMira() {
@@ -146,13 +146,40 @@ export function montar(contenedor, { enviar }) {
   }
 
   function enviarMira(posicion) {
-    ultimaMira = posicion
     describirMira(posicion)
     enviar({ tipo: INPUT.APUNTAR, ...posicion })
-    if (estado.etapa === 'camellos' && !estado.sencillo && mando?.puedeTirar && mando.apuntado) {
-      lanzar.disabled = false
-      texto.textContent = mando.texto ?? ''
+  }
+
+  // Camellos: la bola sale con un gesto, del móvil (si da sensores) o del dedo. No se elige el agujero:
+  // cuenta lo fuerte y lo recto que sale el gesto. x va de -1 a 1.
+  function lanzarBola({ x, intensidad }) {
+    if (!mando?.puedeTirar || estado?.etapa !== 'camellos' || estado.sencillo) return
+    enviar({ tipo: INPUT.APUNTAR, x: (x + 1) / 2, y: .5 })
+    enviar({ tipo: INPUT.LANZAR, intensidad })
+  }
+
+  function pintarCamellos() {
+    tablero.actualizar(estado.disposicion, { ...estado,
+      ...(conSensores && !estado.sencillo ? { mira: { x: lateral, y: .84 } } : {}) })
+  }
+
+  // Los sensores solo se encienden mientras se juega a los camellos (batería).
+  function ajustarSensores(hacenFalta) {
+    if (hacenFalta === Boolean(gestoMovil)) return
+    if (!hacenFalta) {
+      gestoMovil.parar()
+      gestoMovil = null
+      conSensores = false
+      return
     }
+    gestoMovil = activarLanzamiento({
+      alLanzar: lanzarBola,
+      alEmpezar() { conSensores = true },
+      alMover(x) {
+        lateral = x
+        if (!gesto && estado?.etapa === 'camellos') pintarCamellos()
+      },
+    })
   }
 
   // La mira que se ve es la que cuenta: donde se apunta más el balanceo que manda el servidor.
@@ -170,7 +197,7 @@ export function montar(contenedor, { enviar }) {
   tablero.svg.addEventListener('pointerdown', evento => {
     if (!mando?.puedeTirar || estado.sencillo || evento.button !== 0 || gesto) return
     const desde = posiciones(evento)
-    gesto = { id: evento.pointerId, desde, punto: desde }
+    gesto = { id: evento.pointerId, desde, punto: desde, t: performance.now() }
     tablero.svg.setPointerCapture(evento.pointerId)
   })
 
@@ -183,14 +210,20 @@ export function montar(contenedor, { enviar }) {
   tablero.svg.addEventListener('pointerup', evento => {
     if (gesto?.id !== evento.pointerId) return
     const pos = posiciones(evento)
-    const ascenso = gesto.desde.y - pos.y
-    const desplaza = ascenso > .10
+    const { desde, t } = gesto
     gesto = null
     if (!mando?.puedeTirar) return
-    enviarMira(pos)
-    // En los dardos basta un toque: el dardo sale al levantar el dedo.
-    if (estado.etapa === 'dardos') return enviar({ tipo: INPUT.LANZAR, intensidad: 1 })
-    if (desplaza) enviar({ tipo: INPUT.LANZAR, intensidad: acotar(ascenso * 1.8 + .12, 0, 1) })
+    if (estado.etapa === 'dardos') {
+      // Basta un toque: el dardo sale al levantar el dedo.
+      enviarMira(pos)
+      enviar({ tipo: INPUT.LANZAR, intensidad: 1 })
+      return
+    }
+    const ascenso = desde.y - pos.y
+    if (ascenso < .06) return
+    // Cuentan la velocidad del dedo (en tableros por segundo) y lo torcido que va.
+    const velocidad = ascenso / Math.max(.03, (performance.now() - t) / 1000)
+    lanzarBola({ x: acotar((pos.x - desde.x) / ascenso * 1.6, -1, 1), intensidad: acotar(velocidad / 5, .05, 1) })
   })
   function cancelarGesto(evento) {
     if (!gesto || (evento?.pointerId !== undefined && evento.pointerId !== gesto.id)) return
@@ -271,7 +304,6 @@ export function montar(contenedor, { enviar }) {
       if (!estado || !mando) return
       if (etapa !== estado.etapa) {
         gesto = null
-        ultimaMira = null
         cargaActiva = null
         etapa = estado.etapa
         const x = estado.mira?.x ?? estado.objetivo
@@ -282,8 +314,11 @@ export function montar(contenedor, { enviar }) {
       }
       const enJuego = etapa === 'dardos' || etapa === 'camellos'
       titulo.textContent = enJuego ? (etapa === 'dardos' ? 'Tus dardos' : 'Tu camello') : (mando.titulo ?? 'Barracas')
-      const faltaPotencia = etapa === 'camellos' && !estado.sencillo && mando.apuntado && !ultimaMira
-      texto.textContent = faltaPotencia ? 'Vuelve a apuntar para confirmar la potencia antes de lanzar.' : (mando.texto ?? '')
+      const lanzaBolas = etapa === 'camellos' && !estado.sencillo
+      ajustarSensores(lanzaBolas)
+      texto.textContent = !lanzaBolas ? (mando.texto ?? '')
+        : conSensores ? '¡Agarra bien el móvil! Inclínalo para apuntar y haz el gesto de lanzar'
+          : 'Desliza el dedo hacia arriba: cuanto más rápido, más lejos'
       menu.hidden = enJuego
       taller.hidden = !enJuego
       const opciones = mando.opciones ?? []
@@ -308,7 +343,7 @@ export function montar(contenedor, { enviar }) {
       carril.hidden = dardos
       if (!dardos && estado.disposicion?.meta > 0) figura.style.left = 100 * Math.max(0, Math.min(1, estado.pasos / estado.disposicion.meta)) + '%'
       if (!dardos) {
-        if (!gesto) tablero.actualizar(estado.disposicion, estado)
+        if (!gesto) pintarCamellos()
       } else if (gesto) pintarGesto()
       else pintarDardos(estado.mira ?? (mando.puedeTirar && !estado.sencillo ? { x: 0, y: 0 } : null))
       pista.textContent = dardos
@@ -322,15 +357,14 @@ export function montar(contenedor, { enviar }) {
       tablero.svg.setAttribute('aria-hidden', estado.sencillo ? 'true' : 'false')
       tablero.svg.setAttribute('role', 'img')
       tablero.svg.setAttribute('aria-label', dardos ? 'Diana de dardos. Usa Ajustar la mira para controlar ambos ejes.'
-        : 'Pista de camellos. Usa Ajustar la mira para controlar posición y potencia.')
-      ajustes.hidden = estado.sencillo
-      raiz.dataset.ajusteAbierto = String(Boolean(ajustes.open && !estado.sencillo))
-      nombreEjeY.textContent = dardos ? 'Altura' : 'Potencia'
+        : 'Pista de camellos. Desliza hacia arriba para lanzar.')
+      ajustes.hidden = estado.sencillo || !dardos
+      raiz.dataset.ajusteAbierto = String(Boolean(ajustes.open && !ajustes.hidden))
       horizontal.disabled = vertical.disabled = !mando.puedeTirar
       // Los botones solo hacen falta a quien apunta con los controles de «Ajustar la mira».
-      centro.hidden = lanzar.hidden = estado.sencillo || (dardos && !ajustes.open)
+      centro.hidden = lanzar.hidden = estado.sencillo || !dardos || !ajustes.open
       centro.disabled = !mando.puedeTirar
-      lanzar.disabled = !mando.puedeTirar || !mando.apuntado || faltaPotencia
+      lanzar.disabled = !mando.puedeTirar || !mando.apuntado
       digital.hidden = !estado.sencillo || !dardos
       digital.disabled = !mando.puedeTirar
       digital.textContent = mando.barrido === 'x' ? 'Fijar columna' : 'Fijar altura y tirar'
@@ -342,6 +376,7 @@ export function montar(contenedor, { enviar }) {
     },
     desmontar() {
       cancelarTodo()
+      ajustarSensores(false)
       clearTimeout(temporizadorClick)
       globalThis.removeEventListener?.('blur', cancelarTodo)
       globalThis.removeEventListener?.('pagehide', cancelarTodo)

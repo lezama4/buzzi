@@ -22,7 +22,7 @@ test('camellos habilita calles simultáneas, bolas ilimitadas y el primero en ll
   assert.deepEqual(new Set(disposicion.agujeros.map(({ valor }) => valor)), new Set([1, 2, 3]))
   assert.notDeepEqual(disposicion, crearCamellos(() => .2))
   const ronda = new Camellos({ jugadores: jugadores(3), disposicion, ahora: 0, aleatorio: () => .5 })
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     const ahora = i * 850
     // Los dos primeros reciben puntería y lanzamiento en calle propia sin esperar al otro.
     tiro(ronda, 'm1', ahora, 3)
@@ -32,12 +32,12 @@ test('camellos habilita calles simultáneas, bolas ilimitadas y el primero en ll
     assert.equal(ronda.entrada('m1', { tipo: INPUT.LANZAR, intensidad: .8 }, ahora + 3), false)
     ronda.tick(ahora + 641)
   }
-  const estado = ronda.estadoHost(4110)
+  const estado = ronda.estadoHost(8360)
   assert.equal(ronda.finalizada, true)
   assert.deepEqual(estado.ganadores, ['m1'])
-  assert.deepEqual(estado.jugadores.map(({ pasos }) => pasos), [12, 15, 4])
-  assert.deepEqual(estado.jugadores.map(({ disparos }) => disparos), [5, 5, 5])
-  assert.deepEqual(ronda.tickets(), [{ id: 'm0', tickets: 12 }, { id: 'm1', tickets: 20 }, { id: 'm2', tickets: 4 }])
+  assert.deepEqual(estado.jugadores.map(({ pasos }) => pasos), [27, 30, 9])
+  assert.deepEqual(estado.jugadores.map(({ disparos }) => disparos), [10, 10, 10])
+  assert.deepEqual(ronda.tickets(), [{ id: 'm0', tickets: 14 }, { id: 'm1', tickets: 20 }, { id: 'm2', tickets: 5 }])
 })
 
 test('sencillo carga y suelta con tiempo del servidor, no puede forzar coordenadas ni doble bola', () => {
@@ -102,7 +102,7 @@ test('una visita a Camellos con CPU registra disposición, ganador, tickets y ci
   assert.equal(estado().etapa, 'camellos')
   assert.deepEqual(disposiciones, [crearCamellos(() => .5)])
   assert.equal(juego.getPlayerState('m0').mando.modo, MANDO.APUNTAR)
-  while (estado().etapa === 'camellos' && ahora <= 45000) {
+  while (estado().etapa === 'camellos' && ahora <= 90000) {
     ahora += 100
     juego.tick(ahora)
     for (const { id, cpu } of participantes) {

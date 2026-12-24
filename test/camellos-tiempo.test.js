@@ -20,8 +20,8 @@ test('TV y mandos de Camellos comparten los segundos del servidor sin publicar a
   assert.equal(tele().etapa, 'camellos')
   const publicaciones = registro.actualizaciones
 
-  for (const [transcurrido, segundos] of [[0, 45], [999, 45], [1_000, 44], [43_999, 2],
-    [44_000, 1], [44_999, 1], [45_000, 0], [45_001, 0]]) {
+  for (const [transcurrido, segundos] of [[0, 90], [999, 90], [1_000, 89], [88_999, 2],
+    [89_000, 1], [89_999, 1], [90_000, 0], [90_001, 0]]) {
     ahora = inicio + transcurrido
     assert.equal(tele().segundos, segundos, `TV a los ${transcurrido} ms`)
     for (const { id } of jugadores) {

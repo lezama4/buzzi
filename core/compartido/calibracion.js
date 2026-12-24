@@ -30,6 +30,15 @@ export const POSTURA = {
 }
 export const POSTURAS = ['Boca arriba', 'Boca abajo', 'De pie', 'Tumbado']
 
+// --- Gesto de lanzar con el móvil (Camellos): aceleración en m/s², sin contar la gravedad ---
+export const LANZAMIENTO = {
+  UMBRAL: 8, // por debajo no es un lanzamiento: es mover la mano
+  TOPE: 30, // a partir de aquí la bola sale con toda la fuerza
+  VENTANA_MS: 260, // desde que empieza el gesto se busca el tirón más fuerte (coger impulso también cuenta como inicio)
+  DESCANSO_MS: 600, // el rebote de la mano no lanza otra bola
+  LATERAL: 1.8, // cuánto desvía la bola tener el móvil inclinado: con unos 33° llega al borde
+}
+
 // --- Color de una foto (Caza el color) ---
 export const COLOR = {
   LADO_FOTO: 32, // la foto se reduce a 32 x 32 puntos: sobra para saber su color

@@ -132,8 +132,10 @@ Una feria con varios puestos. Uno de vosotros (el anfitrión) elige el puesto.
 - **Dardos · Globos** y **Dardos · Diana**: tienes **tres tiros**. Toca
   donde quieras tirar. La mira se mueve sola: puedes dejar el dedo puesto y
   levantarlo en el momento justo. ¡Cada dardo tiembla más!
-- **Carrera de camellos**: lanza bolas a los agujeros para que tu camello
-  avance. Gana el primero que llega a la meta.
+- **Carrera de camellos**: haz el **gesto de lanzar con el móvil** (sin
+  soltarlo) o desliza el dedo hacia arriba. Cuanto más
+  fuerte, más lejos rueda la bola. Cada agujero hace avanzar a tu camello de 1 a
+  3 pasos. Gana el primero que da 30 pasos.
 - **Tómbola**: cada puesto da tickets. Cuando queráis acabar, id a la tómbola
   y cambiadlos por premios de broma. Al abrir la tómbola se termina la feria.
 - **Mando sencillo**: en dardos, la mira se mueve sola y tú pulsas «Fijar
