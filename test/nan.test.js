@@ -86,3 +86,29 @@ test('usa el modelo preferido que haya y no coge otro cualquiera, que podría se
   assert.equal((await probar(['glm5.3', 'qwen3.8-flash'])).modelo, 'qwen3.8-flash')
   assert.deepEqual(await probar(['claude-opus-5-5']), { estado: 'sin-modelo', modelo: null, detalle: null, recibidas: 0 })
 })
+
+test('la clave se comprueba sin jugar, y ponerla o cambiarla se nota sin reiniciar', async t => {
+  const carpetaConfig = mkdtempSync(join(tmpdir(), 'nan-'))
+  t.after(() => rmSync(carpetaConfig, { recursive: true, force: true }))
+  const usadas = []
+  const nan = crearNan({ url: 'https://nan.invalid/v1', dirDatos: carpetaConfig, carpetaConfig, modelos: ['gemma4'], ahora: () => 0,
+    pedir: async (_ruta, { headers }) => {
+      usadas.push(headers.Authorization)
+      const ok = headers.Authorization.endsWith('clave-buena-123')
+      return { ok, status: ok ? 200 : 401, json: async () => ({ data: [{ id: 'gemma4' }] }) }
+    } })
+  const poner = clave => writeFileSync(join(carpetaConfig, '.env'), 'NAN_API_KEY=' + clave + '\n')
+  assert.equal(nan.estado.estado, 'comprobando')
+  await nan.comprobar()
+  assert.equal(nan.estado.estado, 'sin-clave')
+  poner('clave-mala-12345')
+  await nan.comprobar()
+  await nan.comprobar()
+  assert.equal(nan.estado.estado, 'clave')
+  assert.equal(usadas.length, 1, 'no insiste con la que ya falló')
+  poner('clave-buena-123')
+  await nan.comprobar()
+  await nan.comprobar()
+  assert.deepEqual(nan.estado, { estado: 'preparada', modelo: 'gemma4', detalle: null, recibidas: 0 })
+  assert.equal(usadas.length, 2)
+})

@@ -5,6 +5,9 @@ const https = document.querySelector('#https')
 const nan = document.querySelector('#nan')
 const NAN = {
   'sin-clave': 'Sin activar. Doble clic en instalador\\ACTIVAR-NAN.cmd. El presentador usa sus frases de siempre.',
+  comprobando: 'Comprobando la clave…',
+  preparada: 'Clave aceptada. Las frases llegan al jugar, con dos jugadores o más.',
+  ilegible: 'Windows no deja leer el archivo de la clave. Repite ACTIVAR-NAN.cmd con el mismo usuario que abre KabiGames.',
   listo: 'Funciona.',
   clave: 'NaN no acepta la clave. Repite ACTIVAR-NAN.cmd con la correcta.',
   servicio: 'NaN no contesta bien ahora. Se vuelve a probar en unos minutos.',
@@ -50,7 +53,7 @@ async function actualizar() {
     boton.disabled = !datos.supervisor || !datos.anterior
     nan.replaceChildren()
     const ia = datos.nan ?? {}
-    linea(nan, NAN[ia.estado] ?? 'Sin datos', !['listo', 'sin-clave'].includes(ia.estado))
+    linea(nan, NAN[ia.estado] ?? 'Sin datos', !['listo', 'preparada', 'comprobando', 'sin-clave'].includes(ia.estado))
     if (ia.modelo) linea(nan, `Modelo: ${ia.modelo} · Frases recibidas: ${ia.recibidas}`)
     if (ia.detalle) linea(nan, `Detalle técnico: ${ia.detalle}`)
     https.replaceChildren()
