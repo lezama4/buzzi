@@ -7,7 +7,7 @@ const RESPUESTA_MS = 3200
 const repeticionEn = ms => Math.min(2, Math.floor(ms / 4500))
 
 export default class QueSuena extends JuegoBase {
-  static elementosPorPartida = 3
+  static elementosPorPartida = 5
 
   init() {
     this.ronda = 0

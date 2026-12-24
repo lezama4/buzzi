@@ -200,7 +200,7 @@ Los juegos reciben **acciones**, nunca eventos crudos. Hoy (`jugador:input`):
 
 Se amplían [F2 contrato / F9 implementación] con: `confirmar`, `accion`, `secundaria`, `mover {x:-1..1, y:-1..1}`, `girar {valor:-1..1}`, `saltar`, `apuntar {x:0..1, y:0..1}`, `lanzar {intensidad:0..1}`, `cargar {fase:'inicio'|'fin'}`, `elegir {valor}` (rejilla, ficha, número del cartón). La capa `core/entrada` traduce cada tipo de control (normal, sencillo, movimiento, y teclado de pruebas) a estas acciones; el juego no sabe cuál usó el jugador. `ctx.opciones.asistido[id]` le permite aplicar ayudas discretas.
 
-**Mando** (lo que pinta el móvil, siempre en `EstadoJugador.mando`): `espera`, `pulsador`, `colores {etiquetas?, deshabilitados?}`, `escribir {maxLength, sugerencias?}`, `votar {opciones}`, `dibujar`, `bloqueado`, `fantasma {sabotajes?}`, `entendido {texto, icono}`, y nuevos [F2+]: `cruceta`, `rejilla {opciones}`, `apuntar`, `potencia`, `dado`, `carton {…}`, `tablero {…}`, `reacciones`. Campos comunes: `titulo`, `texto`, `hecho`. El modo `sencillo` reduce cualquier mando a 1-2 botones enormes sin gestos.
+**Mando** (lo que pinta el móvil, siempre en `EstadoJugador.mando`): `espera`, `pulsador`, `colores {etiquetas?, deshabilitados?, orden?}` (`orden`: permutación de [0,1,2,3] que solo recoloca los botones; el valor enviado no cambia), `escribir {maxLength, sugerencias?}`, `votar {opciones}`, `dibujar`, `bloqueado`, `fantasma {sabotajes?}`, `entendido {texto, icono}`, y nuevos [F2+]: `cruceta`, `rejilla {opciones}`, `apuntar`, `potencia`, `dado`, `carton {…}`, `tablero {…}`, `reacciones`. Campos comunes: `titulo`, `texto`, `hecho`. El modo `sencillo` reduce cualquier mando a 1-2 botones enormes sin gestos.
 
 ### 8.1 Dibujo [F4]
 
@@ -258,3 +258,5 @@ Para una partida rápida por equipos: `npm run bots -- --app buzzi --equipos --j
 ## 13. Previsto para el backlog
 
 Apps nuevas = carpeta en `apps/` + `npm run nueva-app`; minijuegos de BUZZI = `npm run nuevo-minijuego`; atracciones de Barracas = `apps/barracas/atracciones/<id>/` con el mismo patrón. Todo juego futuro: 1-5 jugadores (con CPU), perfiles fijos, contenido sin repeticiones, eventos al presentador, 3 tipos de control.
+
+**Plató de KabiBuzzi (3D).** `core/cliente/host/plato3d.js` dibuja con WebGL 2 propio (sin three.js) el público, la escalera, los atriles y un concursante por jugador, a 30 fps, en `#plato-3d`, detrás de toda la página. Solo con la app `buzzi`. No decide nada: lee `jugadores` (color, puntos, conectado), el atril de cada uno (listo, líder) y los eventos `atril` (`apagar` = cara de pena; los demás, celebración). Cada figura se coloca encima de la placa de su jugador. Los minijuegos no cambian: salen en la pantalla gigante. Sin WebGL 2 quedan los atriles planos. El aspecto de cada perfil está en `ASPECTOS`.

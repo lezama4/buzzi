@@ -3,7 +3,7 @@ import { MANDO } from '../../../../core/compartido/eventos.js'
 
 // Ambos juegos comparten tiempos, puntuación, rivales y progresión de nueve pasos.
 export default class ZoomExtremo extends QueEsEsto {
-  static elementosPorPartida = 3
+  static elementosPorPartida = 5
 
   getHostState() {
     const { visibles, ...estado } = super.getHostState()

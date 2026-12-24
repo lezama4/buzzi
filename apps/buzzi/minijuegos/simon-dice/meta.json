@@ -4,7 +4,7 @@
   "tipo": "reflejos",
   "jugadores_min": 1,
   "jugadores_max": 5,
-  "duracion_aprox": 40,
+  "duracion_aprox": 120,
   "admite_cpu": true,
   "admite_equipos": false,
   "admite_eliminacion": false,

@@ -175,8 +175,8 @@ los juegos de inclinar el móvil (lo dice cada juego).
 
 **🧠 Simón dice**
 - Qué hay que hacer: mira los colores que se encienden en la tele y, cuando
-  ponga «Te toca», repítelos en el mismo orden. Primero son 2, luego 3 y
-  luego 4. Si fallas uno, se acaba tu intento.
+  ponga «Te toca», repítelos en el mismo orden. Son 5 rondas: primero 3
+  colores, luego 4, 5, 6 y 7, y la luz va cada vez más rápido. Si fallas uno, se acaba tu intento.
 - Mando: cuatro colores. Sencillo: de uno en uno.
 - Del móvil usa: solo tocar.
 
@@ -261,25 +261,25 @@ los juegos de inclinar el móvil (lo dice cada juego).
 
 **🔎 Zoom extremo**
 - Qué hay que hacer: la imagen sale muy, muy de cerca y se va alejando. Elige
-  qué es. Cuanto antes aciertes, más puntos. Son 3 imágenes.
+  qué es. Cuanto antes aciertes, más puntos. Son 5 imágenes.
 - Mando: cuatro respuestas de colores. Sencillo: de una en una.
 - Del móvil usa: solo tocar.
 
 **🎧 ¿Qué suena?**
 - Qué hay que hacer: la tele pone un sonido tres veces. Elige qué es. A
-  partir de la segunda vez sale una pista, pero vale menos puntos. Son 3
+  partir de la segunda vez sale una pista, pero vale menos puntos. Son 5
   sonidos. ¡Hay que subir el volumen de la tele!
 - Mando: cuatro respuestas de colores. Sencillo: de una en una.
 - Del móvil usa: solo tocar.
 
 **⚖️ ¿Cuál es más?**
-- Qué hay que hacer: salen cuatro cantidades. Elige la mayor. Son 3 rondas.
+- Qué hay que hacer: salen cuatro cantidades. Elige la mayor. Son 5 rondas.
 - Mando: cuatro colores. Sencillo: de uno en uno.
 - Del móvil usa: solo tocar.
 
 **📊 Ordénalos**
 - Qué hay que hacer: salen cuatro cantidades. Púlsalas de menor a mayor, una
-  a una. Cada una bien colocada suma. Son 3 rondas.
+  a una. Cada una bien colocada suma. Son 5 rondas.
 - Mando: cuatro colores. Sencillo: de uno en uno.
 - Del móvil usa: solo tocar.
 

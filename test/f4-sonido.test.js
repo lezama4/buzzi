@@ -10,15 +10,15 @@ const sonidos = JSON.parse(readFileSync(new URL('../apps/buzzi/data/que-suena/so
 const demo = JSON.parse(readFileSync(new URL('../apps/buzzi/data/que-suena/demo.json', import.meta.url), 'utf8'))
 const jugadores = [{ id: 'a', conectado: true }, { id: 'b', conectado: true, cpu: true }]
 
-test('tres sonidos por partida y al menos veinte partidas seguidas sin repetir', () => {
+test('cinco sonidos por partida y al menos doce partidas seguidas sin repetir', () => {
   const { ctx } = crearCtxFalso({ jugadores, contenido: { sonidos } })
-  const partidas = Math.floor(sonidos.length / 3)
-  assert.ok(partidas >= 20)
+  const partidas = Math.floor(sonidos.length / 5)
+  assert.ok(partidas >= 12)
   const vistos = new Set()
   for (let partida = 0; partida < partidas; partida++) {
     const juego = new QueSuena(ctx)
     juego.init()
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 5; i++) {
       const estado = juego.getHostState()
       assert.equal(estado.ronda, i + 1)
       assert.equal(estado.respuesta, null)
@@ -29,8 +29,8 @@ test('tres sonidos por partida y al menos veinte partidas seguidas sin repetir',
       juego.tick(juego.hasta)
     }
   }
-  assert.equal(vistos.size, partidas * 3)
-  assert.equal(ctx.contenido.restante('sonidos'), sonidos.length - partidas * 3)
+  assert.equal(vistos.size, partidas * 5)
+  assert.equal(ctx.contenido.restante('sonidos'), sonidos.length - partidas * 5)
 })
 
 test('cada sonido del banco y de la demo tiene su receta, y no sobra ninguna receta', () => {

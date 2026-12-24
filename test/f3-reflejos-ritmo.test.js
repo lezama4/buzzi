@@ -89,7 +89,7 @@ test('Simón: muestra la secuencia antes de admitir entradas y puntúa solo el o
   juego.onPlayerInput(humano.id, color, 1700)
   juego.onPlayerInput(humano.id, color, 1701)
   juego.onPlayerInput(humano.id, { tipo: INPUT.COLOR, valor: 0 }, 1820)
-  assert.equal(puntos.get(humano.id), 20)
+  assert.equal(puntos.get(humano.id), 10)
   assert.equal(juego.getPlayerState(humano.id).mando.hecho, true)
 
   assert.equal(juego.turnoCpu(cpu.id, 'dificil'), null)
@@ -99,7 +99,7 @@ test('Simón: muestra la secuencia antes de admitir entradas y puntúa solo el o
     assert.deepEqual(accion, color)
     juego.onPlayerInput(cpu.id, accion, t)
   }
-  assert.equal(puntos.get(cpu.id), 65)
+  assert.equal(puntos.get(cpu.id), 40)
   entorno.tick(3000)
   assert.deepEqual(juego.getHostState().secuencia, [3, 3])
   entorno.tick(4100)
@@ -113,4 +113,46 @@ test('Simón: con un mando sin respuesta el plazo no bloquea la partida de prueb
   assert.equal(entorno.juego.getHostState().fase, 'repaso')
   entorno.tick(12800)
   assert.equal(entorno.finales, 1)
+})
+
+test('Simón: 5 rondas de 3 a 7 colores, luz más rápida y nunca tres iguales seguidos', () => {
+  const entorno = partida(SimonDice, [humano])
+  const { juego } = entorno
+  const largos = []
+  const pasos = []
+  let t = 0
+  while (entorno.finales === 0 && t < 400000) {
+    if (juego.fase === 'mirar' && juego.desde === t) {
+      largos.push(juego.secuencia.length)
+      pasos.push(juego.pasoMs)
+      assert.ok(juego.luzMs < juego.pasoMs)
+      for (let i = 2; i < juego.secuencia.length; i++) {
+        assert.ok(!(juego.secuencia[i] === juego.secuencia[i - 1] && juego.secuencia[i] === juego.secuencia[i - 2]))
+      }
+    }
+    t += 50
+    entorno.tick(t)
+  }
+  assert.deepEqual(largos, [3, 4, 5, 6, 7])
+  assert.deepEqual(pasos, [800, 730, 660, 590, 520])
+})
+
+test('Cazador: los botones cambian de sitio en cada luz con una permutación válida', () => {
+  let semilla = 7
+  const entorno = partida(Cazador, [humano], false, () => (semilla = (semilla * 16807) % 2147483647) / 2147483647)
+  const { juego } = entorno
+  let anterior = null
+  let t = 0
+  let luces = 0
+  while (entorno.finales === 0 && t < 100000) {
+    t += 50
+    entorno.tick(t)
+    if (juego.fase !== 'luz' || juego.desde !== t) continue
+    const mando = juego.getPlayerState('amets').mando
+    assert.deepEqual([...mando.orden].sort(), [0, 1, 2, 3])
+    assert.notDeepEqual(mando.orden, anterior)
+    anterior = mando.orden
+    luces++
+  }
+  assert.equal(luces, 5)
 })
