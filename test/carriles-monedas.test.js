@@ -19,39 +19,37 @@ function preparar(modo = 'monedas') {
     mover(x) { juego.onPlayerInput('sintetico', { tipo: INPUT.MOVER, x, y: 0 }, hora) } }
 }
 
-test('una carrera real por monedas recoge después de 600 m y en el último segundo', () => {
+test('una carrera real por monedas recoge hasta el último segundo', () => {
   const p = preparar()
   assert.equal(p.solicitadas(), 1)
-  assert.equal(p.juego.pista.meta, 1040)
-  assert.ok(p.juego.pista.meta > 12 * 1.08 * 75)
-  assert.ok(p.juego.pista.monedas.some(moneda => moneda.distancia > 12 * 1.08 * 75))
+  assert.equal(p.juego.pista.meta, 1700)
   assert.equal(JSON.stringify(p.juego.pista).includes('timestamp'), false)
-  p.mover(1)
   p.avanzar(51000)
   assert.ok(p.juego.corredores[0].distancia > 600)
   const monedas600 = p.juego.corredores[0].monedas
   assert.equal(p.juego.corredores[0].llegada, null)
-  p.avanzar(74000)
-  const monedas74 = p.juego.corredores[0].monedas
-  assert.ok(monedas74 > monedas600)
-  p.avanzar(74900)
-  assert.ok(p.juego.corredores[0].monedas > monedas74)
+  p.avanzar(107000)
+  const monedasCasi = p.juego.corredores[0].monedas
+  assert.ok(monedasCasi > monedas600)
+  p.avanzar(109900)
+  assert.ok(p.juego.corredores[0].monedas > monedasCasi)
   assert.equal(p.juego.getPlayerState('sintetico').mando.hecho, false)
   p.mover(1)
-  assert.equal(p.juego.corredores[0].carril, 2)
+  assert.equal(p.juego.corredores[0].carril, 1)
   assert.equal(p.registro.terminado, false)
-  p.avanzar(75000)
+  assert.ok(p.juego.corredores[0].distancia < p.juego.pista.meta - 100, 'la pista no se acaba antes que el tiempo')
+  p.avanzar(110000)
   assert.equal(p.registro.terminado, true)
 })
 
-test('Meta conserva el trazado histórico y no recibe duración de monedas', () => {
+test('Meta usa su propia pista y no recibe duración de monedas', () => {
   const meta = preparar('meta')
   assert.deepEqual(meta.juego.pista, generarPista(() => 0))
-  assert.equal(meta.juego.pista.meta, 600)
+  assert.equal(meta.juego.pista.meta, 1500)
   assert.equal(Object.hasOwn(meta.juego.getHostState().juego.estado, 'duracionMs'), false)
-  meta.avanzar(51000)
+  meta.avanzar(120000)
   assert.equal(meta.registro.terminado, true)
-  assert.equal(meta.juego.corredores[0].distancia, 600)
+  assert.equal(meta.juego.corredores[0].distancia, 1500)
 })
 
 class Elemento {
@@ -100,7 +98,7 @@ test('la tele presenta objetivo y segundos del servidor solo en Monedas', t => {
   const p = preparar()
   vista.actualizar(p.juego.getHostState().juego.estado)
   const [objetivo] = nodos(contenedor, nodo => nodo.className === 'carriles-2d-objetivo')
-  assert.equal(objetivo.textContent, 'Más monedas · 75 s')
+  assert.equal(objetivo.textContent, 'Más monedas · 110 s · Nivel 1 de 5')
   const detalle = () => nodos(contenedor, nodo => nodo.className === 'carriles-2d-datos')[0].textContent
   assert.equal(detalle(), '0 🪙')
   for (const cantidad of [0, 1, 2]) {
@@ -109,22 +107,22 @@ test('la tele presenta objetivo y segundos del servidor solo en Monedas', t => {
     vista.actualizar(estado)
     assert.equal(detalle(), `${cantidad} 🪙`)
   }
-  assert.doesNotMatch(texto(contenedor), /1040 m/)
+  assert.doesNotMatch(texto(contenedor), /1700 m/)
   p.avanzar(12300)
   vista.actualizar(p.juego.getHostState().juego.estado)
-  assert.equal(objetivo.textContent, 'Más monedas · 63 s')
-  p.avanzar(75000)
+  assert.equal(objetivo.textContent, 'Más monedas · 98 s · Nivel 1 de 5')
+  p.avanzar(110000)
   vista.actualizar(p.juego.getHostState().juego.estado)
-  assert.equal(objetivo.textContent, 'Más monedas · 0 s')
+  assert.equal(objetivo.textContent, 'Más monedas · 0 s · Nivel 5 de 5')
   const estadoMonedas = p.juego.getHostState().juego.estado
   estadoMonedas.corredores[0].distancia = estadoMonedas.pista.meta - 5
   vista.actualizar(estadoMonedas)
   assert.equal(nodos(contenedor, nodo => nodo.dataset.tipo === 'meta').length, 0)
-  assert.doesNotMatch(texto(contenedor), /1040 m/)
+  assert.doesNotMatch(texto(contenedor), /1700 m/)
   const meta = preparar('meta')
-  meta.avanzar(49000)
+  meta.avanzar(104500)
   vista.actualizar(meta.juego.getHostState().juego.estado)
-  assert.equal(objetivo.textContent, 'Meta · 600 m')
+  assert.equal(objetivo.textContent, 'Meta · 1500 m · Nivel 5 de 5')
   assert.equal(nodos(contenedor, nodo => nodo.dataset.tipo === 'meta').length, 1)
   vista.desmontar()
   const cajaDemo = new Elemento('div')

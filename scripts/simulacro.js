@@ -31,7 +31,6 @@ export const NOCHE = [
   { id: 'penaltis', app: 'penaltis', nombre: 'Penaltis' },
   { id: 'huida', app: 'carriles', nombre: 'Huida' },
   { id: 'karts', app: 'karts', nombre: 'Karts' },
-  { id: 'obstaculos', app: 'obstaculos', nombre: 'Obstáculos' },
   { id: 'barracas', app: 'barracas', nombre: 'Barracas (2 atracciones + tómbola)' },
   { id: 'buzzi-2', app: 'buzzi', nombre: 'KabiBuzzi rápida (2.ª)' },
   { id: 'caida', app: 'carriles', nombre: 'Huida con caída del servidor', caida: true },

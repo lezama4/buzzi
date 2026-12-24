@@ -96,13 +96,15 @@ test('no persigue monedas con obstáculo antes, encima o inmediatamente después
 })
 
 test('con 100 ms restantes rechaza una moneda a 10 m, pero acepta y recoge una alcanzable', () => {
-  const distancia = 12 * 74.9
+  const medida = preparar()
+  medida.avanzar(109_900)
+  const { distancia } = medida.estado(cpu.id)
   const lejos = preparar({ monedas: [moneda(distancia + 10)] })
-  lejos.avanzar(74_900)
-  assert.equal(lejos.decidir(), null)
+  lejos.avanzar(109_900)
+  assert.notDeepEqual(lejos.decidir(), mover(1))
 
   const cerca = preparar({ monedas: [moneda(distancia + .2)] })
-  cerca.avanzar(74_900)
+  cerca.avanzar(109_900)
   assert.deepEqual(cerca.decidir(), mover(1))
   cerca.enviar(cerca.decidir())
   cerca.avanzar(100)
@@ -169,11 +171,11 @@ test('una visita Monedas de un humano y una CPU llega a resultados y regresa al 
   assert.deepEqual(tele().cpu, [{ dificultad: 'normal' }])
   const rival = tele().jugadores.find(jugador => jugador.cpu).id
   sesion.input(humano.id, normalizarAccion(mover(1)), ahora)
-  while (ahora <= 75_000 && sesion.fase === FASE.JUGANDO) {
+  while (ahora <= 110_000 && sesion.fase === FASE.JUGANDO) {
     ahora += 100
     sesion.tick()
   }
-  assert.equal(ahora, 75_000)
+  assert.equal(ahora, 110_000)
   assert.equal(tele().fase, FASE.RESULTADOS)
   assert.equal(tele().marcador.length, 2)
   assert.ok(tele().marcador.find(({ jugadorId }) => jugadorId === rival).monedas > 0)

@@ -13,7 +13,7 @@ const FASES_DE_MIRAR = [FASE.CORTINILLA, FASE.MARCADOR, FASE.RESULTADOS, FASE.PO
 
 // Los juegos 3D los lleva otro equipo (decisión de Koldo, 2026-12-20): ahí el mando no ofrece
 // reacciones hasta que ese equipo las enganche. Basta quitar su id de esta lista.
-const APPS_SIN_REACCIONES = ['penaltis', 'carriles', 'karts', 'obstaculos', 'barracas', 'carreras']
+const APPS_SIN_REACCIONES = ['penaltis', 'carriles', 'karts', 'barracas', 'carreras']
 
 // ¿Le toca esperar a este jugador? Entonces su mando ofrece las reacciones.
 // Regla de la casa: nadie pasa más de 30 s sin poder hacer nada.

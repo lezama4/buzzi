@@ -102,12 +102,15 @@ Los minijuegos están explicados uno a uno en el apartado 3.
 - **Qué hay que hacer**: tu personaje corre solo por tres carriles. Cambia de
   carril para esquivar y coger monedas. Las vallas se saltan; lo demás hay que
   esquivarlo. Si chocas, vas despacito un momento y pierdes una moneda.
+- **Cinco niveles**: cada vez se corre más rápido y hay más obstáculos.
+- **¡Empujar!**: cuando tienes a un rival al lado, en el móvil sale su nombre.
+  Pulsa y le frenas un momento. Luego hay que esperar 6 segundos para repetir.
 - **Se puede elegir** que gane quien llegue antes a la meta o quien reúna más
   monedas.
 - **En la tele** cada uno tiene su propia ventana, y en el móvil también ves
   tu carrera.
-- **Mando**: «Izquierda», «Derecha» y «¡Saltar!».
-- **Mando sencillo**: solo izquierda y derecha; salta solo.
+- **Mando**: «Izquierda», «Derecha», «¡Saltar!» y «Empujar».
+- **Mando sencillo**: izquierda, derecha y «Empujar»; salta solo.
 
 ### 🏎️ Karts
 
@@ -120,23 +123,13 @@ Los minijuegos están explicados uno a uno en el apartado 3.
 - **Mando**: «Izquierda», «Derecha» y el botón del objeto.
 - **Mando sencillo**: el kart gira solo; tú solo usas el objeto.
 
-### 🏃 Carrera de obstáculos
-
-- **Qué hay que hacer**: corres solo por un circuito con rodillos, martillos,
-  puertas y cintas. Son **cuatro rondas**; la última es la final. Si sois 3 o
-  más, en cada ronda queda eliminado el último.
-- **Nadie se queda mirando**: quien queda eliminado se convierte en fantasma
-  y tiene el botón **«👻 ¡Trampa!»** para frenar al que va primero.
-- **Mando**: «Izquierda», «Derecha» y «¡Saltar!». El móvil vibra un poquito
-  cuando viene un obstáculo.
-- **Mando sencillo**: solo «¡Saltar!».
-
 ### 🎪 Barracas
 
 Una feria con varios puestos. Uno de vosotros (el anfitrión) elige el puesto.
 
-- **Dardos · Globos** y **Dardos · Diana**: tienes **tres tiros**. Toca para
-  apuntar y desliza el dedo hacia arriba para lanzar.
+- **Dardos · Globos** y **Dardos · Diana**: tienes **tres tiros**. Toca
+  donde quieras tirar. La mira se mueve sola: puedes dejar el dedo puesto y
+  levantarlo en el momento justo. ¡Cada dardo tiembla más!
 - **Carrera de camellos**: lanza bolas a los agujeros para que tu camello
   avance. Gana el primero que llega a la meta.
 - **Tómbola**: cada puesto da tickets. Cuando queráis acabar, id a la tómbola
@@ -454,7 +447,7 @@ los juegos de inclinar el móvil (lo dice cada juego).
 - **La tele va a tirones en un juego en 3D**:
   - Si va lento unos segundos, el juego baja la calidad él solo y la partida
     sigue. Si elegís la calidad a mano, se respeta la vuestra.
-  - En *Huida*, *Karts*, *Obstáculos* y *Barracas* hay un botón
+  - En *Huida*, *Karts* y *Barracas* hay un botón
     **«Gráficos»** en la tele. Cada vez que lo pulsas cambia: Alta, Media,
     Baja y 2D. En *Barracas* también vale la **tecla G**.
   - En *Penaltis* es una lista que se llama «Calidad de la vista».
