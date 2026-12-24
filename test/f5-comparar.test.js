@@ -45,14 +45,14 @@ test('generador determinista: dibujos contables, sin cuentas, y combinaciones di
   }
 })
 
-test('diez partidas por juego usan treinta combinaciones distintas y respetan demo', t => {
+test('diez partidas por juego usan cincuenta combinaciones distintas y respetan demo', t => {
   for (const [id, Clase] of [['cual-es-mas', CualEsMas], ['ordenalos', Ordenalos]]) {
     const p = preparar(t, id)
     const vistos = new Set()
     for (let partida = 0; partida < 10; partida++) {
       const juego = new Clase(p.ctx)
       juego.init()
-      for (let ronda = 0; ronda < 3; ronda++) {
+      for (let ronda = 0; ronda < 5; ronda++) {
         assert.equal(vistos.has(juego.elemento.id), false)
         vistos.add(juego.elemento.id)
         const orden = juego.objetos.map((objeto, indice) => ({ indice, valor: objeto.valor }))
@@ -64,13 +64,13 @@ test('diez partidas por juego usan treinta combinaciones distintas y respetan de
       }
       assert.equal(juego.terminado, true)
     }
-    assert.equal(vistos.size, 30)
-    assert.equal(p.ctx.contenido.restante('combinaciones'), 34)
+    assert.equal(vistos.size, 50)
+    assert.equal(p.ctx.contenido.restante('combinaciones'), 14)
     const demo = p.servicio.paraMinijuego(id, true)
     const demostracion = demo.elegir('combinaciones', 1)[0]
     assert.equal(demostracion.id, `demo-${id}`)
     demo.mostrado('combinaciones', demostracion.id)
-    assert.equal(p.ctx.contenido.restante('combinaciones'), 34)
+    assert.equal(p.ctx.contenido.restante('combinaciones'), 14)
   }
 })
 

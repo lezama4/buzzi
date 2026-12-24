@@ -109,7 +109,7 @@ test('Infla el globo, Torre y turnos con reloj: más aire, más puntería y más
 
   const plazo = jugadores => {
     const simon = partida(SimonDice, jugadores)
-    simon.tick(2000)
+    simon.tick(3000)
     return simon.juego.hasta
   }
   assert.equal(plazo([leire, atxitxe]) - plazo([leire, amets]), VENTAJA.RESPUESTA_MS)
