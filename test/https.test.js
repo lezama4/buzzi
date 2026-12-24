@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { io } from 'socket.io-client'
 import { arrancar } from '../core/servidor/index.js'
-import { apuntarNombre, crearHttps, leerCertificado, leerClave } from '../core/servidor/https.js'
+import { apuntarNombre, crearHttps, leerCertificado, leerClave, preguntarFuera } from '../core/servidor/https.js'
 import { EV } from '../core/compartido/eventos.js'
 
 const DOMINIO = 'juegos.ejemplo.test'
@@ -40,14 +40,16 @@ function casa({ clave = CLAVE, certificado } = {}) {
 
 function cloudflare(registros = [], estadoZona = 'active') {
   const llamadas = []
+  const retos = []
   return {
-    llamadas, registros,
+    llamadas, registros, retos,
     async pedir(url, { method = 'GET', body, headers }) {
       const { pathname, searchParams } = new URL(url)
       llamadas.push(`${method} ${pathname.replace('/client/v4', '')}`)
       if (headers.Authorization !== `Bearer ${CLAVE}`) return Response.json({ success: false }, { status: 403 })
       if (pathname.endsWith('/zones')) return Response.json({ success: true, result: searchParams.get('name') === 'ejemplo.test' ? [{ id: 'z1', status: estadoZona, name_servers: ['a.ns', 'b.ns'] }] : [] })
-      if (method === 'GET') return Response.json({ success: true, result: registros })
+      if (method === 'DELETE') { retos.length = 0; return Response.json({ success: true, result: {} }) }
+      if (method === 'GET') return Response.json({ success: true, result: searchParams.get('type') === 'TXT' ? retos : registros })
       registros[0] = { id: 'r1', ...JSON.parse(body) }
       return Response.json({ success: true, result: registros[0] })
     },
@@ -70,11 +72,25 @@ test('el nombre se apunta a la IP y no se toca si ya está bien', async () => {
   assert.deepEqual({ ...cf.registros[0] }, { id: 'r1', type: 'A', name: DOMINIO, content: '192.168.1.5', ttl: 600, proxied: false })
   await apuntarNombre({ ...datos, ip: '192.168.1.5' })
   assert.equal(cf.llamadas.filter(llamada => !llamada.startsWith('GET')).length, 1)
+  cf.retos.push({ id: 'viejo' })
   await apuntarNombre({ ...datos, ip: '192.168.1.9' })
+  assert.equal(cf.retos.length, 0, 'limpia el reto que dejó un cierre a medias')
   assert.equal(cf.registros[0].content, '192.168.1.9')
   await assert.rejects(apuntarNombre({ ...datos, pedir: cloudflare([], 'moved').pedir, ip: '192.168.1.9' }), /moved.*a\.ns, b\.ns/)
   await assert.rejects(apuntarNombre({ ...datos, ip: '192.168.1.9', servidoresDe: async () => ['otra.ns'] }), /apunta a otra\.ns/)
   await assert.rejects(apuntarNombre({ ...datos, clave: 'x'.repeat(30), ip: '192.168.1.9' }), error => error.clave === true)
+})
+
+test('pregunta fuera por HTTPS y prueba el segundo servicio si falla el primero', async () => {
+  const pedidos = []
+  const pedir = async url => {
+    pedidos.push(new URL(url).host)
+    if (pedidos.length === 1) throw new TypeError('fetch failed')
+    return Response.json({ Answer: [{ type: 5, data: 'alias.' }, { type: 1, data: '192.168.1.5' }] })
+  }
+  assert.deepEqual(await preguntarFuera(DOMINIO, 'A', pedir), ['192.168.1.5'])
+  assert.deepEqual(pedidos, ['cloudflare-dns.com', 'dns.google'])
+  assert.deepEqual(await preguntarFuera(DOMINIO, 'A', async () => Response.json({ Status: 3 })), [])
 })
 
 test('solo vale un certificado vigente, de este nombre y con su clave', conOpenssl, async () => {
