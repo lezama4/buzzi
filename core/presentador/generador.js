@@ -24,7 +24,8 @@ const LIMITE = 110
 // La tele se lee desde el sofá: ninguna frase llega a las 20 palabras.
 const MAX_PALABRAS = 19
 const MAX_APORTES = 20
-const CADUCIDAD_APORTE = 3
+// Las frases van atadas a un momento y a un jugador, así que siguen siendo verdad cuando se usan.
+const CADUCIDAD_APORTE = 12
 const RECIENTES = { nucleos: 10, arranques: 6, remates: 6 }
 const TONOS = new Set(['burla', 'animo', 'chiste', 'rima', 'dato'])
 const MARCADOR = /\{([a-z]+)\}/g
@@ -293,11 +294,17 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
   }
 
   // Una frase aportada desde fuera (NaN) tiene preferencia si es de este tipo, de este jugador y aún es reciente.
-  function tomarAporte(tipo, { jugadorId, mencionar = true }) {
+  function buscarAporte(tipo, { jugadorId, mencionar = true } = {}) {
     const vigentes = aportes.filter(aporte => noche.eventos - aporte.evento <= CADUCIDAD_APORTE)
     aportes.splice(0, aportes.length, ...vigentes)
-    const indice = aportes.findIndex(aporte => aporte.tipo === tipo &&
+    return aportes.findIndex(aporte => aporte.tipo === tipo &&
       (!aporte.jugadorId || (mencionar && aporte.jugadorId === jugadorId)))
+  }
+
+  const tieneAporte = (tipo, contexto) => buscarAporte(tipo, contexto) >= 0
+
+  function tomarAporte(tipo, contexto) {
+    const indice = buscarAporte(tipo, contexto)
     if (indice < 0) return undefined
     const [{ texto, tono }] = aportes.splice(indice, 1)
     return { texto, tono, externa: true }
@@ -356,5 +363,5 @@ export function crearGenerador({ aleatorio = Math.random, piezas = cargarPiezas(
     }
   }
 
-  return { anotar, peso, generar, aportar, contexto, exportar, restaurar }
+  return { anotar, peso, generar, aportar, tieneAporte, contexto, exportar, restaurar }
 }
