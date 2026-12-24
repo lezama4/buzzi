@@ -3,29 +3,50 @@ import { INPUT, MANDO } from '../../../../core/compartido/eventos.js'
 import { VENTAJA } from '../../ventaja.js'
 
 const ETIQUETAS = ['Azul', 'Naranja', 'Verde', 'Amarillo']
-const PASO_MS = 850
-const LUZ_MS = 600
-const RESPUESTA_MS = 10000
+// Cada ronda la luz va más rápido: 800, 730, 660, 590 y 520 ms por color.
+const PASO_INICIAL_MS = 800
+const PASO_MENOS_MS = 70
+// La luz está encendida el 70 % del paso.
+const LUZ_PARTE = 0.7
+// Plazo para responder: base más un poco por cada color de la secuencia.
+const RESPUESTA_BASE_MS = 5000
+const RESPUESTA_POR_COLOR_MS = 1300
+// Una partida perfecta (3+4+5+6+7 colores) da 25 x 10 + 5 x 20 = 350 puntos.
+const PUNTOS_COLOR = 10
+const PUNTOS_PREMIO = 20
 const REPASO_MS = 1100
 const RITMO_CPU = { facil: [900, 0.32], normal: [650, 0.16], dificil: [420, 0.05] }
 
 export default class SimonDice extends JuegoBase {
   init() {
     this.ronda = 0
-    this.totalRondas = this.ctx.opciones.prueba ? 1 : 3
+    this.totalRondas = this.ctx.opciones.prueba ? 1 : 5
     this.nuevaRonda(this.ctx.ahora())
   }
 
   nuevaRonda(ahora) {
     this.ronda++
-    this.secuencia = Array.from({ length: this.ronda + 1 }, () => Math.floor(this.ctx.aleatorio() * ETIQUETAS.length))
+    // 3, 4, 5, 6 y 7 colores; la ronda de prueba, solo 2.
+    const longitud = this.ctx.opciones.prueba ? 2 : this.ronda + 2
+    this.pasoMs = PASO_INICIAL_MS - PASO_MENOS_MS * (this.ronda - 1)
+    this.luzMs = Math.round(this.pasoMs * LUZ_PARTE)
+    this.secuencia = []
+    for (let i = 0; i < longitud; i++) this.secuencia.push(this.colorNuevo())
     this.respuestas = new Map(this.ctx.jugadores().map(({ id }) => [id, { aciertos: 0, fin: false, ultimo: -Infinity }]))
     this.turnosCpu = new Map()
     this.fase = 'mirar'
     this.desde = ahora
-    this.hasta = ahora + this.secuencia.length * PASO_MS
+    this.hasta = ahora + this.secuencia.length * this.pasoMs
     this.paso = 0
     this.color = this.secuencia[0]
+  }
+
+  // Nunca tres colores iguales seguidos: si toca, se pasa al siguiente.
+  colorNuevo() {
+    const n = this.secuencia.length
+    let color = Math.floor(this.ctx.aleatorio() * ETIQUETAS.length)
+    if (n >= 2 && this.secuencia[n - 1] === color && this.secuencia[n - 2] === color) color = (color + 1) % ETIQUETAS.length
+    return color
   }
 
   tick(ahora) {
@@ -35,12 +56,12 @@ export default class SimonDice extends JuegoBase {
         this.desde = ahora
         // Con Atxitxe en la mesa hay más tiempo; si todos acaban antes, no se espera.
         const asistido = this.ctx.jugadores().some(({ asistido, conectado }) => asistido && conectado)
-        this.hasta = ahora + RESPUESTA_MS + (asistido ? VENTAJA.RESPUESTA_MS : 0)
+        this.hasta = ahora + RESPUESTA_BASE_MS + RESPUESTA_POR_COLOR_MS * this.secuencia.length + (asistido ? VENTAJA.RESPUESTA_MS : 0)
         this.color = null
       } else {
         const pasado = ahora - this.desde
-        const paso = Math.floor(pasado / PASO_MS)
-        const color = pasado % PASO_MS < LUZ_MS ? this.secuencia[paso] : null
+        const paso = Math.floor(pasado / this.pasoMs)
+        const color = pasado % this.pasoMs < this.luzMs ? this.secuencia[paso] : null
         if (paso === this.paso && color === this.color) return
         this.paso = paso
         this.color = color
@@ -74,7 +95,7 @@ export default class SimonDice extends JuegoBase {
     else {
       respuesta.aciertos++
       const completa = respuesta.aciertos === this.secuencia.length
-      this.ctx.sumarPuntos(id, completa ? 45 : 20, 'Color en orden')
+      this.ctx.sumarPuntos(id, completa ? PUNTOS_COLOR + PUNTOS_PREMIO : PUNTOS_COLOR, 'Color en orden')
       respuesta.fin = completa
     }
     this.ctx.actualizar()

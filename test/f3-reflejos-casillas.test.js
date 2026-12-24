@@ -29,7 +29,8 @@ function partida(Clase, prueba = false, aleatorio = () => 0) {
 const color = valor => ({ tipo: INPUT.COLOR, valor })
 
 test('Cazador: el servidor decide objetivo, ventana y puntos; la CPU usa la misma acción', () => {
-  const tiradas = [0, 0, 0.5, 0]
+  // Preparar, objetivo, tres del reparto de botones, error de la CPU y su demora.
+  const tiradas = [0, 0, 0.9, 0.9, 0.9, 0.5, 0]
   const entorno = partida(Cazador, false, () => tiradas.shift() ?? 0)
   const { juego, puntos } = entorno
   juego.onPlayerInput('amets', color(0), 649)

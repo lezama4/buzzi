@@ -105,7 +105,8 @@ export const FASE = {
 export const MANDO = {
   ESPERA: 'espera',         // "¡Espera!" (gris)
   PULSADOR: 'pulsador',     // pulsador rojo enorme
-  COLORES: 'colores',       // 4 botones: azul, naranja, verde, amarillo (valor 0..3)
+  COLORES: 'colores',       // 4 botones: azul, naranja, verde, amarillo (valor 0..3). Campo opcional `orden`: permutación de [0,1,2,3] que
+                            // solo cambia el sitio de los botones; el valor enviado y su color no cambian.
   ESCRIBIR: 'escribir',     // caja de texto + enviar
   VOTAR: 'votar',           // lista de opciones (jugadores u otras)
   // lienzo (fase 3). Campos opcionales: `dibujo` (trazos ya hechos; los de id "g..." son el fondo rosa),

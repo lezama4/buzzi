@@ -74,7 +74,7 @@ import { INPUT, MANDO } from '../../core/compartido/eventos.js'
 
 const DURACION = 24000
 const DESCANSO = 3000
-const RONDAS = 3
+const RONDAS = 5
 
 function mezclar(lista, azar) {
   const copia = [...lista]

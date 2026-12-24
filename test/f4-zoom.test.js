@@ -20,7 +20,7 @@ function preparar(t, jugadores = [{ id: 'a', conectado: true }], prueba = false)
   return { ctx, registro, servicio, avanzar(juego, ms) { hora += ms; juego.tick(hora) }, ahora: () => hora }
 }
 
-test('banco permite diez partidas de tres imágenes sin repetir', t => {
+test('banco permite diez partidas de cinco imágenes sin repetir', t => {
   const banco = JSON.parse(readFileSync(new URL('../apps/buzzi/data/zoom-extremo/elementos.json', import.meta.url)))
   assert.ok(banco.length >= 30)
   assert.equal(new Set(banco.map(x => x.id)).size, banco.length)
@@ -30,7 +30,7 @@ test('banco permite diez partidas de tres imágenes sin repetir', t => {
   for (let partida = 0; partida < 10; partida++) {
     const juego = new Zoom(p.ctx)
     juego.init()
-    for (let ronda = 0; ronda < 3; ronda++) {
+    for (let ronda = 0; ronda < 5; ronda++) {
       assert.equal(mostrados.has(juego.elemento.id), false)
       mostrados.add(juego.elemento.id)
       const valor = juego.elemento.opciones.indexOf(juego.elemento.respuesta)
@@ -39,7 +39,7 @@ test('banco permite diez partidas de tres imágenes sin repetir', t => {
     }
     assert.equal(juego.terminado, true)
   }
-  assert.equal(mostrados.size, 30)
+  assert.equal(mostrados.size, 50)
 })
 
 test('el banco no repite imágenes ni identificadores de ¿Qué es esto? ni de las demos', () => {

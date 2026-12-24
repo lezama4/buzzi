@@ -200,7 +200,7 @@ Los juegos reciben **acciones**, nunca eventos crudos. Hoy (`jugador:input`):
 
 Se amplían [F2 contrato / F9 implementación] con: `confirmar`, `accion`, `secundaria`, `mover {x:-1..1, y:-1..1}`, `girar {valor:-1..1}`, `saltar`, `apuntar {x:0..1, y:0..1}`, `lanzar {intensidad:0..1}`, `cargar {fase:'inicio'|'fin'}`, `elegir {valor}` (rejilla, ficha, número del cartón). La capa `core/entrada` traduce cada tipo de control (normal, sencillo, movimiento, y teclado de pruebas) a estas acciones; el juego no sabe cuál usó el jugador. `ctx.opciones.asistido[id]` le permite aplicar ayudas discretas.
 
-**Mando** (lo que pinta el móvil, siempre en `EstadoJugador.mando`): `espera`, `pulsador`, `colores {etiquetas?, deshabilitados?}`, `escribir {maxLength, sugerencias?}`, `votar {opciones}`, `dibujar`, `bloqueado`, `fantasma {sabotajes?}`, `entendido {texto, icono}`, y nuevos [F2+]: `cruceta`, `rejilla {opciones}`, `apuntar`, `potencia`, `dado`, `carton {…}`, `tablero {…}`, `reacciones`. Campos comunes: `titulo`, `texto`, `hecho`. El modo `sencillo` reduce cualquier mando a 1-2 botones enormes sin gestos.
+**Mando** (lo que pinta el móvil, siempre en `EstadoJugador.mando`): `espera`, `pulsador`, `colores {etiquetas?, deshabilitados?, orden?}` (`orden`: permutación de [0,1,2,3] que solo recoloca los botones; el valor enviado no cambia), `escribir {maxLength, sugerencias?}`, `votar {opciones}`, `dibujar`, `bloqueado`, `fantasma {sabotajes?}`, `entendido {texto, icono}`, y nuevos [F2+]: `cruceta`, `rejilla {opciones}`, `apuntar`, `potencia`, `dado`, `carton {…}`, `tablero {…}`, `reacciones`. Campos comunes: `titulo`, `texto`, `hecho`. El modo `sencillo` reduce cualquier mando a 1-2 botones enormes sin gestos.
 
 ### 8.1 Dibujo [F4]
 
