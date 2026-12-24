@@ -9,6 +9,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:https'
 import { dirname, join } from 'node:path'
+import { setTimeout as esperar } from 'node:timers/promises'
 
 const DIA = 24 * 60 * 60 * 1000
 const RENOVAR_DIAS = 30
@@ -16,6 +17,8 @@ const RENOVAR_DIAS = 30
 const ESPERA_TRAS_FALLO = 20 * 60 * 1000
 const REVISION = { listo: 60 * 60 * 1000, pendiente: 60 * 1000 }
 const LEGO_MAXIMO = 5 * 60 * 1000
+// Tropiezos de Let's Encrypt que se pasan solos: una cuenta recién creada tarda unos segundos en existir.
+const PASAJERO = /accountDoesNotExist|badNonce|serverInternal/
 const TTL = 600
 const API = 'https://api.cloudflare.com/client/v4'
 
@@ -95,7 +98,7 @@ export function crearHttps({
   carpetaConfig = process.env.KABIGAMES_CONFIG || join(dirname(dirDatos), 'config'),
   programa = join(dirname(carpetaConfig), 'herramientas', process.platform === 'win32' ? 'lego.exe' : 'lego'),
   // Para las pruebas.
-  pedir = fetch, lego = ejecutarLego, ahora = Date.now, servidorAcme = process.env.KABIGAMES_ACME,
+  pausa = 15_000, pedir = fetch, lego = ejecutarLego, ahora = Date.now, servidorAcme = process.env.KABIGAMES_ACME,
   resolver = nombre => dns.lookup(nombre, { family: 4 }).then(({ address }) => address),
   resolverPublico = async nombre => {
     const publico = new dns.Resolver({ timeout: 3000, tries: 2 })
@@ -176,7 +179,12 @@ export function crearHttps({
       else {
         await mkdir(carpeta, { recursive: true })
         try {
-          await lego({ programa, carpeta, dominio, clave, servidor: servidorAcme })
+          const pedirCertificado = () => lego({ programa, carpeta, dominio, clave, servidor: servidorAcme })
+          await pedirCertificado().catch(async error => {
+            if (!PASAJERO.test(error.message)) throw error
+            await esperar(pausa)
+            return pedirCertificado()
+          })
           certificado = await leerCertificado(carpeta, dominio, ahora())
           if (!certificado) throw new Error('lego terminó sin dejar un certificado válido')
           if (!cerrado) await servir(certificado)
