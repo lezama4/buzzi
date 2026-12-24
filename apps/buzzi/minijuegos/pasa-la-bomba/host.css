@@ -1,37 +1,122 @@
-.juego-pasa-la-bomba .pasa-aviso { color: var(--oro); margin: .25em 0 .65em; font-size: clamp(1.2rem, 3vh, 2.2rem); }
-.juego-pasa-la-bomba .pasa-campo {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .35em;
-}
-.juego-pasa-la-bomba .pasa-campo > div {
-  --casilla: #73b9ff;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: clamp(5rem, 15vh, 9rem);
-  padding: .25em .4em;
-  border: .13em solid var(--casilla);
-  border-radius: .65em;
-  background: #192450;
-  font-size: clamp(1.3rem, 3.4vh, 2.4rem);
-  opacity: .55;
-}
-/* Las casillas a las que se puede pasar y donde está la patata se ven de lejos. */
-.juego-pasa-la-bomba .pasa-campo [data-vecina="true"] { opacity: 1; box-shadow: 0 0 1em var(--casilla); }
-.juego-pasa-la-bomba .pasa-campo [data-actual="true"] { opacity: 1; background: #2b3a7c; }
-.juego-pasa-la-bomba .pasa-campo [data-color="1"] { --casilla: #ffaf73; }
-.juego-pasa-la-bomba .pasa-campo [data-color="2"] { --casilla: #adeb93; }
-.juego-pasa-la-bomba .pasa-campo [data-color="3"] { --casilla: #ffe88c; }
-.juego-pasa-la-bomba .pasa-campo [data-estrella="true"] { color: var(--oro); font-weight: 800; }
-.juego-pasa-la-bomba .objeto-pasa {
+/* Escenario «fiesta de cumpleaños» (base común: .decorado, en apps/buzzi/host.css).
+   Todo en cqw: el decorado mide 100 de ancho y unos 51 de alto. */
+.juego-pasa-la-bomba .bomba-pregunta {
   position: absolute;
-  inset: 0 auto auto 0;
-  transform: translate(-50%, -40%);
-  font-size: clamp(2rem, 3vw, 3.4rem);
-  pointer-events: none;
+  z-index: 1;
+  inset: 1.8cqw 4cqw auto;
+  margin: 0;
+  font-size: calc(var(--letra) * 3.4);
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 .06em 0 #05081c, 0 0 .5em #05081c;
 }
-.juego-pasa-la-bomba .pasa-ultimo { margin: .5em 0 0; font-size: clamp(1.1rem, 2.6vh, 2rem); }
-.demo-juego .juego-pasa-la-bomba .pasa-campo > div { min-height: 2em; font-size: 1em; }
-.demo-juego .juego-pasa-la-bomba .objeto-pasa { font-size: 1em; }
+.juego-pasa-la-bomba .bomba-duda {
+  position: absolute;
+  z-index: 1;
+  inset: 8.6cqw 2cqw auto;
+  margin: 0;
+  color: var(--oro);
+  font-size: calc(var(--letra) * 6);
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 .06em 0 #05081c, 0 0 .4em #05081c;
+}
+.juego-pasa-la-bomba [data-fase="dato"] .bomba-duda { color: #adeb93; }
+.juego-pasa-la-bomba [data-fase="estallido"] .bomba-duda { color: #ff8a7a; font-size: calc(var(--letra) * 8); }
+
+/* El globo crece desde abajo, sin tope: --tam sale del aire que lleva y nada más. */
+.juego-pasa-la-bomba .bomba-escenario {
+  --color-jugador: #ff5a4e;
+  position: absolute;
+  inset: 16cqw 0 auto;
+  height: 23.5cqw;
+}
+.juego-pasa-la-bomba .bomba-tamano {
+  --tam: .42;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 18cqw;
+  height: 23.4cqw;
+  margin-left: -9cqw;
+  transform: scale(var(--tam));
+  transform-origin: 50% 100%;
+  transition: transform 500ms linear;
+}
+.juego-pasa-la-bomba .bomba-temblor { --temblor: 0; width: 100%; height: 100%; transform-origin: 50% 100%; }
+.juego-pasa-la-bomba .bomba-temblor svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.juego-pasa-la-bomba .bomba-color { fill: var(--color-jugador); }
+.juego-pasa-la-bomba .bomba-temblor[data-tiembla="true"] { animation: bomba-tiembla 150ms linear infinite; }
+.juego-pasa-la-bomba .bomba-bote .bomba-tamano .bomba-temblor { animation: bomba-bote 420ms ease-out; }
+.juego-pasa-la-bomba [data-fase="estallido"] .bomba-tamano,
+.juego-pasa-la-bomba [data-fase="fin"] .bomba-tamano { visibility: hidden; }
+
+.juego-pasa-la-bomba .bomba-cartel {
+  position: absolute;
+  z-index: 1;
+  inset: 40.2cqw 2cqw auto;
+  margin: 0;
+  font-size: calc(var(--letra) * 2.6);
+  font-weight: 700;
+  text-shadow: 0 .06em 0 #05081c, 0 0 .4em #05081c;
+}
+
+/* Trozos de goma: solo aparecen al estallar. */
+.juego-pasa-la-bomba .bomba-trozos { position: absolute; left: 50%; bottom: 6cqw; width: 0; height: 0; visibility: hidden; }
+.juego-pasa-la-bomba [data-fase="estallido"] .bomba-trozos { visibility: visible; }
+.juego-pasa-la-bomba .bomba-trozo {
+  position: absolute;
+  width: 3.8cqw;
+  height: 3.8cqw;
+  margin: -1.9cqw;
+  background: var(--color-jugador);
+  clip-path: polygon(50% 0, 100% 40%, 80% 100%, 15% 85%, 0 30%);
+}
+.juego-pasa-la-bomba [data-fase="estallido"] .bomba-trozo { animation: bomba-trozo 900ms cubic-bezier(.1, .8, .3, 1) both; }
+
+.juego-pasa-la-bomba .bomba-fila {
+  position: absolute;
+  inset: 44.2cqw 2cqw 1cqw;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1cqw;
+}
+.juego-pasa-la-bomba .bomba-chip {
+  --color-jugador: #73b9ff;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border: .35cqw solid var(--color-jugador);
+  border-radius: 1cqw;
+  background: #1a1240cc;
+  line-height: 1.1;
+}
+.juego-pasa-la-bomba .bomba-avatar { font-size: calc(var(--letra) * 3); }
+.juego-pasa-la-bomba .bomba-nombre { max-width: 100%; overflow: hidden; font-size: calc(var(--letra) * 2.2); text-overflow: ellipsis; white-space: nowrap; }
+.juego-pasa-la-bomba .bomba-chip[data-vivo="false"] { opacity: .55; filter: grayscale(1); border-style: dashed; }
+.juego-pasa-la-bomba .bomba-chip[data-fuera="true"] { opacity: .6; }
+.juego-pasa-la-bomba .bomba-chip[data-titular="true"] { background: #4b2a8c; box-shadow: 0 0 1.6cqw var(--color-jugador); }
+.juego-pasa-la-bomba .bomba-chip[data-caido="true"] { animation: bomba-caido 500ms ease-out; }
+
+@keyframes bomba-tiembla {
+  0%, 100% { transform: translateX(calc(var(--temblor) * -.6cqw)) rotate(calc(var(--temblor) * -3deg)); }
+  50% { transform: translateX(calc(var(--temblor) * .6cqw)) rotate(calc(var(--temblor) * 3deg)); }
+}
+@keyframes bomba-bote { 0% { transform: translateY(-3cqw) scale(1.12); } 60% { transform: translateY(0) scale(.95); } }
+@keyframes bomba-trozo { from { transform: translate(0, 0) scale(.3); } to { transform: translate(var(--dx), var(--dy)) rotate(var(--giro)) scale(1); opacity: 0; } }
+@keyframes bomba-caido { 0% { transform: scale(1.25); } }
+
+/* Sin movimiento: el globo sigue creciendo (sin animación) y el estallido se ve como un cartel. */
+@media (prefers-reduced-motion: reduce) {
+  .juego-pasa-la-bomba .bomba-tamano { transition: none; }
+  .juego-pasa-la-bomba .bomba-temblor,
+  .juego-pasa-la-bomba .bomba-trozo,
+  .juego-pasa-la-bomba .bomba-chip { animation: none !important; }
+  .juego-pasa-la-bomba .bomba-temblor[data-tiembla="true"] { outline: .4cqw dashed var(--oro); }
+  .juego-pasa-la-bomba [data-fase="estallido"] .bomba-trozo { opacity: 0; }
+}
+/* En el plató los concursantes ya están debajo, con su nombre: la fila sobra y el globo gana sitio. */
+.plato[data-escenario="3d"] .juego-pasa-la-bomba:not(#demo-juego *) .bomba-fila { display: none; }
+.plato[data-escenario="3d"] .juego-pasa-la-bomba:not(#demo-juego *) .bomba-escenario { height: 28cqw; }
+.plato[data-escenario="3d"] .juego-pasa-la-bomba:not(#demo-juego *) .bomba-cartel { top: 45cqw; font-size: calc(var(--letra) * 3.4); }

@@ -16,7 +16,8 @@ export const VENTAJA = {
   ATURDIDO: 0.6, // Pulso firme: parada tras tocar el cable, respecto a los demás
   RITMO_MS: 50, // Ritmo loco: error que se le perdona en cada pausa
   PUNTERIA: 1.4, // Torre de tortitas: margen para que caiga dentro, respecto a los demás
-  RESPUESTA_MS: 5000, // Simón dice y Patata caliente: tiempo de más para responder
+  RESPUESTA_MS: 5000, // Simón dice: tiempo de más para responder
+  GLOBO: 0.7, // Patata caliente: el globo se hincha más despacio (por tanto, aguanta más) mientras piensa
 }
 
 export function esAsistido(ctx, id) {

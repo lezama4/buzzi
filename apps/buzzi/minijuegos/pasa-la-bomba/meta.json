@@ -1,21 +1,22 @@
 {
   "id": "pasa-la-bomba",
   "nombre": "Patata caliente",
-  "tipo": "reflejos",
-  "jugadores_min": 1,
+  "tipo": "eliminacion",
+  "jugadores_min": 2,
   "jugadores_max": 5,
-  "duracion_aprox": 35,
+  "duracion_aprox": 150,
   "admite_cpu": true,
   "admite_equipos": false,
-  "admite_eliminacion": false,
-  "icono": "🥔",
-  "frase_mando": "Cuando sea tu turno, elige una casilla vecina para pasarla.",
+  "admite_eliminacion": true,
+  "usa_contenido": true,
+  "icono": "🎈",
+  "frase_mando": "Di si el dato es mayor o menor y pasa el globo antes de que explote.",
   "explicacion": [
-    "Cada persona juega dos turnos. Cuando tengas la patata, pásala a una casilla vecina.",
-    "Cada pase suma puntos; la casilla con estrella vale más.",
-    "No hay explosión: si no pasas, el turno va a la siguiente persona."
+    "Quien tiene el globo contesta: ¿el dato es MAYOR o MENOR que el número que sale? Mientras piensa, el globo se hincha.",
+    "Si aciertas, eliges a quién se lo pasas. Si fallas, sigues con el globo y otro dato.",
+    "El globo explota cuando menos te lo esperas. Quien lo tiene, se queda fuera. ¡Gana el último!"
   ],
-  "explicacion_corta": "Pásala a una casilla vecina; la estrella suma más.",
-  "consejo_nino": "Busca la estrella antes de que llegue tu turno.",
-  "demo": { "segundos": 6 }
+  "explicacion_corta": "Mayor o menor, y pasa el globo antes de que explote.",
+  "consejo_nino": "Contesta rápido: el globo solo se hincha mientras piensas.",
+  "demo": { "segundos": 8 }
 }

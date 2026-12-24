@@ -320,7 +320,28 @@ export function validarCantes(lista) {
   return errores
 }
 
+// Datos de Patata caliente: una pregunta con respuesta numérica y referencias a ambos lados para «mayor o menor».
+export function validarPatata(lista) {
+  return validarLista(lista, 'id', (elemento, error) => {
+    for (const campo of ['pregunta', 'unidad', 'fuente']) validarCampo(elemento, campo, error)
+    if (elemento.verificado !== true) error('dato sin verificar')
+    const { respuesta, referencias } = elemento
+    if (!Number.isSafeInteger(respuesta)) return error('respuesta debe ser un número entero')
+    if (!Array.isArray(referencias) || referencias.length < 3 || referencias.length > 5 ||
+        !referencias.every(Number.isSafeInteger) || new Set(referencias).size !== referencias.length) {
+      return error('referencias debe tener de 3 a 5 enteros distintos')
+    }
+    if (referencias.includes(respuesta)) error('una referencia no puede ser igual que la respuesta')
+    // Con números a los dos lados la verdad puede ser «mayor» o «menor» y se reparte.
+    if (!referencias.some(n => n < respuesta) || !referencias.some(n => n > respuesta)) {
+      error('hacen falta referencias menores y mayores que la respuesta')
+    }
+  })
+}
+
 export const VALIDADORES = {
+  'pasa-la-bomba/datos.json': validarPatata,
+  'pasa-la-bomba/demo.json': validarPatata,
   'dibujo-a-ciegas/cosas.json': validarCosasDibujo,
   'dibujo-a-ciegas/demo.json': validarCosasDibujo,
   'calca-la-forma/formas.json': validarFormas,

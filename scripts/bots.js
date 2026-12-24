@@ -267,6 +267,9 @@ export function crearOcio(ocupado = puedeActuar) {
   }
 }
 
+// En Patata caliente el globo solo se hincha mientras se piensa: el bot tarda lo que tardaría una persona en leer el dato.
+const pensando = mando => mando.modo === MANDO.VOTAR && mando.opciones?.some(opcion => opcion.valor === 'mayor')
+
 // Cerebro de un mando simulado: con cada estado decide qué enviar y cuándo.
 // Lo comparten `jugarPartida` y el simulacro de la noche (scripts/simulacro.js).
 // `app` es una función porque en una noche completa la app cambia sin cambiar de bot.
@@ -322,7 +325,7 @@ export function crearBot({ indice, semilla, azar, lento = false, dormido = false
     if (!entendido && !dibujo && !grabacion && !input) return
     const espera = input?.tipo === INPUT.CARGAR && input.fase === FASE_CARGA.FIN ? 400 + Math.floor(azar() * 800)
       : pulsador ? reaccion(reintento) + (lento ? 200 : 0)
-      : lento ? 300 + Math.floor(azar() * 1701) : 50 + Math.floor(azar() * 351)
+      : lento ? 300 + Math.floor(azar() * 1701) : pensando(mando) ? 1500 + Math.floor(azar() * 2501) : 50 + Math.floor(azar() * 351)
     bot.pendiente = programar(() => {
       bot.pendiente = null
       if (entendido) emitir(EV.JUGADOR_ENTENDIDO, {})
