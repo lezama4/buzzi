@@ -385,6 +385,15 @@ export const VALIDADORES = {
 // Comprueba los recursos SVG y avisa si faltan elementos por nivel.
 function revisarContenido(raiz, ruta, datos, errores, avisos) {
   if (!Array.isArray(datos)) return
+  if (ruta.endsWith('/que-suena/sonidos.json')) {
+    datos.forEach((elemento, posicion) => {
+      if (!esObjeto(elemento) || elemento.audio === undefined) return
+      if (!/^[\w-]+\.mp3$/.test(elemento.audio) || !existsSync(resolve(raiz, `${RUTA_DATOS}/que-suena/audios`, elemento.audio))) {
+        errores.push(`${ruta} [${posicion}]: no existe el audio "${elemento.audio}"`)
+      }
+      if (!esTexto(elemento.credito)) errores.push(`${ruta} [${posicion}]: el sonido no cita a su autor`)
+    })
+  }
   const [, juego] = ruta.match(/\/(que-es-esto|zoom-extremo)\/elementos\.json$/) ?? []
   if (juego) {
     datos.forEach((elemento, posicion) => {

@@ -107,13 +107,15 @@ export async function arrancar({
     if (!ID_JUEGO.test(id) || !/^[\w-]+\.svg$/i.test(archivo)) return res.sendStatus(404)
     res.sendFile(`${id}/svg/${archivo}`, { root: join(buzzi, 'data') })
   })
-  app.get('/apps/buzzi/data/:id/fotos/:archivo', (req, res) => {
-    const { id, archivo } = req.params
-    if (!ID_JUEGO.test(id) || !/^[\w-]+\.jpg$/.test(archivo)) return res.sendStatus(404)
-    res.sendFile(`${id}/fotos/${archivo}`, { root: join(buzzi, 'data') }, error => {
-      if (error && !res.headersSent) res.sendStatus(404)
+  for (const [carpeta, forma] of [['fotos', /^[\w-]+\.jpg$/], ['audios', /^[\w-]+\.mp3$/]]) {
+    app.get(`/apps/buzzi/data/:id/${carpeta}/:archivo`, (req, res) => {
+      const { id, archivo } = req.params
+      if (!ID_JUEGO.test(id) || !forma.test(archivo)) return res.sendStatus(404)
+      res.sendFile(`${id}/${carpeta}/${archivo}`, { root: join(buzzi, 'data') }, error => {
+        if (error && !res.headersSent) res.sendStatus(404)
+      })
     })
-  })
+  }
   app.get('/apps/:id/:archivo', (req, res, next) => {
     const { id, archivo } = req.params
     if (!apps.has(id) || !archivosApp.has(archivo)) return res.sendStatus(404)
