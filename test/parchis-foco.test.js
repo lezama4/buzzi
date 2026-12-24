@@ -50,7 +50,7 @@ function estado(control, dado, legales, opciones) {
   return {
     yo: { control },
     estado: { dado, numeroTirada: dado === null ? 0 : 1, dadoPropio: dado !== null,
-      color: 'azul', fichas: [-1, -1, -1, -1], legales, anillo: 68, meta: 75 },
+      color: 'azul', fichas: [-1, -1, -1, -1], legales, pasillo: 64, meta: 71 },
     mando: { modo: opciones.length ? MANDO.VOTAR : MANDO.ESPERA, opciones: opciones.map(valor => ({ valor })) },
   }
 }

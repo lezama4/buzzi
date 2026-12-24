@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import test from 'node:test'
@@ -78,6 +78,11 @@ test('reabrir Parchís mantiene tirada y turno solo para el mismo grupo, sin exp
   const [nombre] = readdirSync(archivos)
   assert.doesNotMatch(readFileSync(join(archivos, nombre), 'utf8'), /alias-|Prueba|foto|token/)
   assert.equal(preparar(dir, 3).s.opciones.hayPartida, false)
+  // Una partida del tablero anterior, con otro recorrido, no se ofrece para continuar.
+  const completa = JSON.parse(readFileSync(join(archivos, nombre), 'utf8'))
+  writeFileSync(join(archivos, nombre), JSON.stringify({ ...completa, recorrido: undefined }))
+  assert.equal(preparar(dir, 2).s.opciones.hayPartida, false)
+  writeFileSync(join(archivos, nombre), JSON.stringify(completa))
   const vuelta = preparar(dir, 2)
   assert.equal(vuelta.s.estadoJugador('alias-0').preparacion.reanudar, true)
   assert.equal(vuelta.s.estadoHost().opciones.rapido, true)

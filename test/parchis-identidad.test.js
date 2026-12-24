@@ -7,6 +7,7 @@ class ElementoFalso {
     this.tipo = tipo
     this.children = []
     this.atributos = {}
+    this.dataset = {}
     this.style = {}
     this.classList = { add() {}, remove() {} }
     this.textContent = ''
@@ -33,7 +34,7 @@ test('la forma y descripción identifican al propietario sin alterar las fichas'
     const jugadores = Array.from({ length: cantidad }, (_, i) => ({
       id: 's' + i, nombre: 'Jugador ' + (i + 1), fichas: i === 0 ? [17, -1] : i === 1 ? [0, -1] : i === 2 ? [7, 7] : [-1, -1],
     }))
-    const estado = { colores, anillo, meta: anillo + 7, turno: 0, fase: 'elegir', dado: 5,
+    const estado = { colores, anillo, pasillo: anillo - 4, meta: anillo + 3, turno: 0, fase: 'elegir', dado: 5,
       bono: 0, ganador: null, reglas: { seguras: true }, jugadores }
     const original = structuredClone(estado)
     const raiz = new ElementoFalso('div')
@@ -43,15 +44,15 @@ test('la forma y descripción identifican al propietario sin alterar las fichas'
     const tablero = escena.children[0].children[0]
     const panel = escena.children[1]
     const lista = panel.children[4].children.map(fila => fila.children[0])
-    const fichas = tablero.children.flatMap((elemento, indice, todos) =>
-      elemento.tipo === 'circle' && elemento.atributos.r === '10'
+    const fichas = tablero.children[1].children.flatMap((elemento, indice, todos) =>
+      elemento.atributos.role === 'img'
         ? [{ base: elemento, forma: todos[indice + 1], numero: todos[indice + 2] }] : [])
     const pareja = fichas.slice(0, 2)
     const barrera = fichas.slice(4, 6)
     assert.deepEqual(pareja.map(ficha => ficha.numero.textContent), ['1', '1'])
     assert.deepEqual(barrera.map(ficha => ficha.numero.textContent), ['1', '2'])
-    assert.equal(Number(pareja[1].base.atributos.cx) - Number(pareja[0].base.atributos.cx), 21)
-    assert.equal(pareja[0].base.atributos.cy, pareja[1].base.atributos.cy)
+    const separadas = ([a, b]) => Math.hypot(a.base.atributos.cx - b.base.atributos.cx, a.base.atributos.cy - b.base.atributos.cy)
+    for (const dos of [pareja, barrera]) assert.ok(separadas(dos) > 2 * pareja[0].base.atributos.r)
     for (const [indice, ficha] of pareja.entries()) {
       const nombre = ficha.forma.atributos['data-forma']
       assert.equal(nombre, lista[indice].children[1].atributos['data-forma'])
@@ -84,7 +85,7 @@ test('cada ficha mantiene dueño, forma y número sin taparse en casa, barrera y
   const vista = montar(raiz)
   for (const colores of [4, 6]) {
     const anillo = colores * 17
-    const meta = anillo + 7
+    const meta = anillo + 3
     const cantidad = Math.min(5, colores)
     // Rotar los cuatro números por casa, pareja en barrera y meta, y probar varias llegadas.
     const posiciones = [-1, 7, 7, meta]
@@ -94,12 +95,10 @@ test('cada ficha mantiene dueño, forma y número sin taparse en casa, barrera y
       const jugadores = Array.from({ length: cantidad }, (_, i) => ({
         nombre: 'Alias ' + (i + 1), fichas: [...caso],
       }))
-      vista.actualizar({ jugadores, colores, anillo, meta, turno: 0, fase: 'tirar', ganador: null })
+      vista.actualizar({ jugadores, colores, anillo, pasillo: anillo - 4, meta, turno: 0, fase: 'tirar', ganador: null })
       const [mesa, panel] = raiz.children[0].children
-      const nodos = mesa.children[0].children
+      const nodos = mesa.children[0].children[1].children
       const fichas = nodos.filter(n => n.atributos.role === 'img')
-      const enlaces = nodos.filter(n => n.tipo === 'line')
-      assert.equal(enlaces.length, cantidad)
       assert.equal(fichas.length, cantidad * 4)
       const centros = []
       for (const [i, jugador] of jugadores.entries()) {
@@ -115,10 +114,6 @@ test('cada ficha mantiene dueño, forma y número sin taparse en casa, barrera y
           assert.equal(nodos[indice + 1].atributos['data-forma'], simbolo)
           assert.equal(nodos[indice + 2].textContent, String(numero))
           const { cx, cy, r } = base.atributos
-          if (numero === caso.lastIndexOf(meta) + 1) {
-            assert.equal(enlaces[i].atributos.x2, cx)
-            assert.equal(enlaces[i].atributos.y2, cy)
-          }
           for (const otra of centros) {
             const distancia = Math.hypot(cx - otra.cx, cy - otra.cy)
             assert.ok(distancia >= Number(r) + Number(otra.r),

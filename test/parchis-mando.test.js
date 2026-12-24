@@ -100,7 +100,7 @@ function instalarDom(t, reducido = false) {
 
 function estadoMando(cambios = {}) {
   return { yo: { control: 'sencillo' }, estado: { dado: null, numeroTirada: 0, dadoPropio: false,
-    color: 'azul', fichas: [-1, 4, 68, 75], legales: [0, 2], anillo: 68, meta: 75, ...cambios },
+    color: 'azul', fichas: [-1, 4, 64, 71], legales: [0, 2], pasillo: 64, meta: 71, ...cambios },
     mando: { modo: MANDO.VOTAR, texto: 'Elige una ficha', opciones: [
       { valor: 'ficha-0', etiqueta: 'Ficha 1' }, { valor: 'ficha-2', etiqueta: 'Ficha 3' },
     ] } }

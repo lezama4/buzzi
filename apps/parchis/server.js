@@ -8,7 +8,12 @@ const PLAZO = 20000
 // Si a quien le toca se le cae el móvil a mitad de turno, se le espera esto y después se juega por él.
 const AUSENTE_MS = 5000
 const PASILLO = 7
+// Como en el tablero de siempre: se sale de la casilla 5 y se entra al pasillo desde la 68, sin pisar
+// las cuatro que hay entre su entrada y su salida (1 a 4).
+const SIN_PISAR = 4
 const PUNTOS_VICTORIA = 100
+// Va en las partidas guardadas. 2: el recorrido acaba en la casilla 68; las del recorrido anterior no se pueden continuar.
+export const RECORRIDO = 2
 // Ritmo de la CPU, pensado para seguirla en la tele a velocidad normal. Antes tiraba y movía a los 0,7 s:
 // con dos o tres robots seguidos pasaban varios turnos antes de poder leer el dado.
 const PENSAR_CPU = 1000
@@ -37,7 +42,9 @@ export default class Parchis extends JuegoBase {
     }
     this.colores = this.jugadores.length > 4 ? 6 : 4
     this.anillo = this.colores * 17
-    this.meta = this.anillo + PASILLO
+    // Progreso de una ficha: 0 en su salida, `pasillo` en la primera casilla de color y `meta` al llegar.
+    this.pasillo = this.anillo - SIN_PISAR
+    this.meta = this.pasillo + PASILLO
     this.fichas = this.jugadores.map(() => Array(this.reglas.rapido ? 2 : 4).fill(-1))
     this.turno = 0
     this.ronda = 1
@@ -85,7 +92,7 @@ export default class Parchis extends JuegoBase {
     const ocupantes = []
     this.fichas.forEach((fichas, jugador) => fichas.forEach((posicion, ficha) => {
       if (jugador === excluidoJugador && ficha === excluidaFicha) return
-      if (posicion >= 0 && posicion < this.anillo && this.casilla(jugador, posicion) === casilla) {
+      if (posicion >= 0 && posicion < this.pasillo && this.casilla(jugador, posicion) === casilla) {
         ocupantes.push({ jugador, ficha })
       }
     }))
@@ -102,7 +109,7 @@ export default class Parchis extends JuegoBase {
     }
     const destino = posicion + pasos
     if (destino > this.meta) return null
-    for (let avance = posicion + 1; avance <= Math.min(destino, this.anillo - 1); avance++) {
+    for (let avance = posicion + 1; avance <= Math.min(destino, this.pasillo - 1); avance++) {
       const ocupantes = this.ocupantes(this.casilla(jugador, avance), jugador, ficha)
       if (ocupantes.length >= 2 && (this.reglas.barreras || avance === destino)) return null
     }
@@ -172,7 +179,7 @@ export default class Parchis extends JuegoBase {
     this.animadoHasta = Math.max(this.animadoHasta, this.ctx.ahora()) + pasosAnimacion.length * MS_POR_CASILLA
     this.cpuDesde = Math.max(this.cpuDesde, this.animadoHasta + TRAS_MOVER)
     let comido = false
-    if (destino < this.anillo) {
+    if (destino < this.pasillo) {
       const casilla = this.casilla(this.turno, destino)
       const ocupantes = this.ocupantes(casilla, this.turno, ficha)
       if (this.reglas.barreras && ocupantes.length === 1 && ocupantes[0].jugador === this.turno) {
@@ -275,7 +282,7 @@ export default class Parchis extends JuegoBase {
   amenazasTrasMover(ficha, destino, captura) {
     const jugador = this.turno
     const casilla = this.casilla(jugador, destino)
-    if (destino >= this.anillo || this.segura(casilla)) return 0
+    if (destino >= this.pasillo || this.segura(casilla)) return 0
 
     // Proyecta el tablero, no el turno real: una tirada rival no hereda nuestro bono.
     const fichas = this.fichas.map(fila => [...fila])
@@ -292,7 +299,7 @@ export default class Parchis extends JuegoBase {
         for (const { ficha, pasos } of hipotetico.movimientos(dado)) {
           if (amenazas.has(ficha)) continue
           const llegada = hipotetico.destino(rival, ficha, pasos)
-          if (llegada !== null && llegada < this.anillo && this.casilla(rival, llegada) === casilla) amenazas.add(ficha)
+          if (llegada !== null && llegada < this.pasillo && this.casilla(rival, llegada) === casilla) amenazas.add(ficha)
         }
       }
       total += amenazas.size
@@ -311,7 +318,7 @@ export default class Parchis extends JuegoBase {
     else {
       const valorar = movimiento => {
         const destino = this.destino(this.turno, movimiento.ficha, movimiento.pasos)
-        const casilla = destino < this.anillo ? this.casilla(this.turno, destino) : null
+        const casilla = destino < this.pasillo ? this.casilla(this.turno, destino) : null
         const enemigos = casilla !== null && !this.segura(casilla)
           ? this.ocupantes(casilla, this.turno, movimiento.ficha).filter(x => x.jugador !== this.turno) : []
         const seguridad = dificultad === 'dificil' && casilla !== null && this.segura(casilla) ? 80 : 0
@@ -326,7 +333,7 @@ export default class Parchis extends JuegoBase {
 
   serializar() {
     if (this.finalizada) return null
-    return { formato: 1, numeroJugadores: this.jugadores.length, colores: this.colores, reglas: { ...this.reglas },
+    return { formato: 1, recorrido: RECORRIDO, numeroJugadores: this.jugadores.length, colores: this.colores, reglas: { ...this.reglas },
       fichas: this.fichas.map(fichas => [...fichas]), turno: this.turno, ronda: this.ronda, fase: this.fase,
       dado: this.dado, bono: this.bono, repite: this.repite, seises: this.seises, ultima: this.ultima,
       restante: Math.max(0, Math.min(PLAZO, Math.ceil(this.hasta - this.ctx.ahora()))) }
@@ -338,9 +345,10 @@ export default class Parchis extends JuegoBase {
       barreras: this.ctx.opciones.barreras !== false, seguras: this.ctx.opciones.seguras !== false }
     const colores = jugadores.length > 4 ? 6 : 4
     const anillo = colores * 17
-    const meta = anillo + PASILLO
+    const pasillo = anillo - SIN_PISAR
+    const meta = pasillo + PASILLO
     const fichas = reglas.rapido ? 2 : 4
-    if (!datos || datos.formato !== 1 || jugadores.length < 1 || jugadores.length > 5 ||
+    if (!datos || datos.formato !== 1 || datos.recorrido !== RECORRIDO || jugadores.length < 1 || jugadores.length > 5 ||
         datos.numeroJugadores !== jugadores.length || datos.colores !== colores ||
         !datos.reglas || Object.keys(reglas).some(clave => datos.reglas[clave] !== reglas[clave]) ||
         !Array.isArray(datos.fichas) || datos.fichas.length !== jugadores.length ||
@@ -361,7 +369,7 @@ export default class Parchis extends JuegoBase {
         datos.fichas.some(lista => lista.every(posicion => posicion === meta))) return false
     const ocupadas = new Map()
     datos.fichas.forEach((lista, jugador) => lista.forEach(posicion => {
-      if (posicion < 0 || posicion >= anillo) return
+      if (posicion < 0 || posicion >= pasillo) return
       const casilla = (jugador * 17 + posicion) % anillo
       const jugadoresEnCasilla = ocupadas.get(casilla) ?? []
       jugadoresEnCasilla.push(jugador)
@@ -373,13 +381,14 @@ export default class Parchis extends JuegoBase {
       if (!segura && new Set(jugadoresEnCasilla).size > 1) return false
     }
     const simulacion = new Parchis(this.ctx)
-    Object.assign(simulacion, { jugadores, reglas, colores, anillo, meta, fichas: datos.fichas,
+    Object.assign(simulacion, { jugadores, reglas, colores, anillo, pasillo, meta, fichas: datos.fichas,
       turno: datos.turno, dado: datos.dado, bono: datos.bono })
     if (datos.fase === 'elegir' && !simulacion.movimientos().length) return false
     this.jugadores = jugadores
     this.reglas = reglas
     this.colores = colores
     this.anillo = anillo
+    this.pasillo = pasillo
     this.meta = meta
     this.fichas = datos.fichas.map(lista => [...lista])
     this.turno = datos.turno
@@ -411,7 +420,7 @@ export default class Parchis extends JuegoBase {
     const jugadores = this.jugadores.map((jugador, indice) => ({ id: jugador.id, nombre: jugador.nombre,
       avatar: jugador.avatar, color: COLORES[indice], fichas: [...this.fichas[indice]], cpu: jugador.cpu }))
     return { fase: FASE.JUGANDO, juego: { id: 'parchis', meta: this.ctx.meta, estado: {
-      colores: this.colores, anillo: this.anillo, meta: this.meta, reglas: { ...this.reglas }, jugadores,
+      colores: this.colores, anillo: this.anillo, pasillo: this.pasillo, meta: this.meta, reglas: { ...this.reglas }, jugadores,
       turno: this.turno, fase: this.fase, dado: this.dado ?? this.ultimoDado, bono: this.bono, ganador: this.ganador,
       coloresAtril: Object.fromEntries(this.jugadores.map((jugador, indice) => [jugador.id, TONOS[indice]])),
     } } }
@@ -424,7 +433,7 @@ export default class Parchis extends JuegoBase {
     const legales = esTurno && this.fase === 'elegir' ? this.movimientos().map(({ ficha }) => ficha) : []
     const estado = { dado: this.ultimoDado, numeroTirada: this.numeroTirada,
       dadoPropio: this.ultimoTirador === indice, color: COLORES[indice], fichas: [...this.fichas[indice]],
-      legales, anillo: this.anillo, meta: this.meta }
+      legales, pasillo: this.pasillo, meta: this.meta }
     if (!esTurno) return { fase: FASE.JUGANDO, estado, mando: { modo: MANDO.ESPERA, texto: 'Espera tu turno' } }
     const opciones = this.fase === 'tirar' ? [{ valor: 'tirar', etiqueta: '🎲 Tirar dado' }]
       : legales.map(ficha => ({ valor: 'ficha-' + ficha, etiqueta: 'Ficha ' + (ficha + 1) }))
