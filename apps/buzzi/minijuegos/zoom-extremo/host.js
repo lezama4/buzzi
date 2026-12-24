@@ -1,3 +1,5 @@
+import { pintarFigura, textoCredito } from '/apps/buzzi/minijuegos/que-es-esto/host.js'
+
 function nodo(tipo, clase, texto) {
   const elemento = document.createElement(tipo)
   if (clase) elemento.className = clase
@@ -16,7 +18,10 @@ export function montar(contenedor) {
   const imagen = nodo('div', 'zoom-imagen')
   ventana.append(imagen)
   const opciones = nodo('div', 'zoom-opciones')
-  contenido.append(ventana, opciones)
+  const credito = nodo('small', 'foto-credito')
+  const marco = nodo('div', 'foto-marco')
+  marco.append(ventana, credito)
+  contenido.append(marco, opciones)
   escena.append(cabecera, contenido)
   contenedor.replaceChildren(escena)
   let rondaAnterior
@@ -28,13 +33,11 @@ export function montar(contenedor) {
       const nuevaRonda = rondaAnterior !== estado.ronda
       rondaAnterior = estado.ronda
       if (nuevaRonda) imagen.style.transition = 'none'
-      imagen.textContent = estado.emoji || '❔'
-      if (estado.svg) {
-        const foto = document.createElement('img')
-        foto.src = `/apps/buzzi/data/zoom-extremo/svg/${encodeURIComponent(estado.svg)}`
-        foto.alt = ''
-        imagen.replaceChildren(foto)
-      }
+      pintarFigura(imagen, 'zoom-extremo', estado)
+      credito.textContent = textoCredito(estado)
+      // El acercamiento empieza en la zona con más detalle de la foto, no siempre en el centro.
+      const [x, y] = estado.foto && estado.foco ? estado.foco : [50, 50]
+      imagen.style.transformOrigin = `${x}% ${y}%`
       imagen.style.transform = `scale(${Number.isFinite(estado.zoom) ? estado.zoom : 1})`
       if (nuevaRonda) {
         void imagen.offsetWidth
