@@ -54,9 +54,22 @@ function preparar({ cantidad, cpu = [], azar = () => 0.999, recorrido }) {
       assert.equal(validaInput(entrada), true)
       juego.onPlayerInput(id, entrada, ahora)
     },
+    // Sin reloj, el turno solo pasa si se juega: uno pregunta y el otro contesta la verdad.
+    jugarTurno(id) {
+      const { duelo } = juego.partidaDe(id)
+      const [atacante, defensor] = [duelo.atacante, duelo.defensor].map(({ miembros }) => miembros[0].id)
+      if (duelo.etapa === 'preguntar') {
+        p.enviar(atacante, p.jugador(atacante).mando.opciones.find(({ valor }) => valor.startsWith('pregunta:')).valor)
+      }
+      for (const valor of ['respuesta:si', 'respuesta:no']) if (duelo.etapa === 'responder') p.enviar(defensor, valor)
+    },
+    hastaSuTurno(id) {
+      for (let i = 0; i < 4 && !p.jugador(id).estado.puedeAdivinar; i++) p.jugarTurno(id)
+      assert.ok(p.jugador(id).estado.puedeAdivinar)
+    },
     // Gana el duelo quien adivina: espera a su turno y acierta el secreto del rival.
     ganar(id, rival) {
-      for (let i = 0; i < 400 && !p.jugador(id).estado.puedeAdivinar; i++) p.avanzar(100)
+      p.hastaSuTurno(id)
       p.enviar(id, 'adivinar:' + p.jugador(rival).estado.secreto)
     },
   }
@@ -164,7 +177,7 @@ test('desconexión a mitad de duelo: quien falta dos veces seguidas pierde y el 
   p.avanzar(6000)
   const inicio = p.reloj()
   p.jugadores[1].conectado = false
-  // Semifinal m0-m1: a m1 se le salta una vez (4 s de margen) y a la segunda pierde.
+  // Semifinal m0-m1: a m1 se le salta una vez (15 s de margen) y a la segunda pierde.
   for (let i = 0; i < 600 && !p.host().cuadro[0].duelos[0].ganador; i++) {
     p.avanzar(100)
     const { mando } = p.jugador('m0')
@@ -184,14 +197,15 @@ test('sin acierto, el duelo corto lo gana quien tiene menos caras en pie sin tum
   p.enviar('m2', 'descartar:' + sobra.id)
   // m1 tumba más caras, pero entre ellas la buena: no le vale.
   for (const { id } of p.jugador('m1').estado.tablero.slice(0, 16)) p.enviar('m1', 'descartar:' + id)
-  p.avanzar(10 * 15000)
+  for (let i = 0; i < 10; i++) p.jugarTurno('m2')
   assert.equal(p.host().duelos[0].motivo, 'caras')
   assert.equal(p.host().cuadro[0].duelos[0].ganador, 'Perfil 2')
 })
 
-test('con CPU y sin que nadie toque el mando, el torneo de 5 acaba solo en menos de 12 minutos', () => {
+test('si todos sueltan el móvil, el torneo acaba solo: a los desconectados no se les espera sin fin', () => {
   for (const [cantidad, cpu] of [[3, [2]], [4, [3]], [5, [4]], [5, []]]) {
     const p = preparar({ cantidad, cpu })
+    for (const jugador of p.jugadores) if (!jugador.cpu) jugador.conectado = false
     p.avanzar(12 * 60000)
     assert.equal(p.finales.length, 1, 'jugadores: ' + cantidad)
     assert.deepEqual(p.finales[0].map(({ puesto }) => puesto), [1, 2, ...Array(cantidad - 2).fill(3)])
@@ -238,19 +252,19 @@ test('en el torneo cada duelo resuelto se comenta una sola vez y nadie habla del
   p.avanzar(6000)
   // Con dos duelos a la vez no se comentan las preguntas: no se sabría de cuál se habla.
   p.enviar(p.host().duelos[0].jugador === 'Perfil 0' ? 'm0' : 'm1', 'pregunta:gafas')
-  p.avanzar(7100)
+  p.jugarTurno('m0')
   assert.equal(p.host().duelos[0].turno, 2)
   assert.ok(!p.avisos.some(([tipo]) => tipo.includes('pregunta')))
   p.ganar('m0', 'm1')
   // Fallar al adivinar da el duelo al rival: m3 pasa de ronda.
-  for (let i = 0; i < 400 && !p.jugador('m2').estado.puedeAdivinar; i++) p.avanzar(100)
+  p.hastaSuTurno('m2')
   const fallo = p.jugador('m2').estado.tablero.find(({ id }) => id !== p.jugador('m3').estado.secreto).id
   p.enviar('m2', 'adivinar:' + fallo)
   const deDuelo = p.avisos.map(([tipo]) => tipo).filter(tipo => !tipo.includes('pregunta') && tipo !== 'quien-cuadro')
   assert.deepEqual(deDuelo, ['quien-duelo', 'quien-duelo'])
   // En la final no hay «quien-duelo» (el campeón lo celebra el podio): se comenta el acierto o el fallo.
   p.avanzar(4000 + 6000)
-  for (let i = 0; i < 400 && !p.jugador('m0').estado.puedeAdivinar; i++) p.avanzar(100)
+  p.hastaSuTurno('m0')
   const otro = p.jugador('m0').estado.tablero.find(({ id }) => id !== p.jugador('m3').estado.secreto).id
   p.enviar('m0', 'adivinar:' + otro)
   assert.deepEqual(p.avisos.at(-1), ['quien-fallo', 'm0'])

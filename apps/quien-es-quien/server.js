@@ -9,8 +9,7 @@ const CUADRO_MS = 6000
 // Las apuestas siguen abiertas al empezar los duelos, pero se cierran antes de que se vea quién va a ganar.
 const APUESTA_MS = 20000
 // Duelo corto: 16 caras y 5 turnos por lado (4 preguntas buenas dejan una cara y el quinto turno la adivina).
-// Responder sí o no es rápido: 7 s. Como mucho 10 × (15 + 7) s = 3 min 40 s por duelo.
-const DUELO_CORTO = { caras: 16, turnos: 10, responder: 7000 }
+const DUELO_CORTO = { caras: 16, turnos: 10 }
 const PODIO = [100, 60, 30]
 const PUNTOS_APUESTA = 10
 // Lo que cada duelo dice al acabar. En el torneo lo sustituye «quien-duelo», que nombra a quien pasa de ronda.
