@@ -368,7 +368,7 @@ select {
 .tarjeta-perfil > small { margin-inline-start: auto; font-size: 1rem; color: #aab4d4; }
 
 /* Dentro de la ficha, a la derecha del nombre: en una fila propia quitaba 52 px a todos los mandos. */
-.mando #cambiar-perfil {
+.mando :is(#cambiar-perfil, #cambiar-foto) {
   flex: none;
   align-self: center;
   max-width: 7.5rem;
@@ -514,3 +514,6 @@ select {
 /* Fotos de familia del anfitrión: ventana a pantalla completa con su propio desplazamiento. */
 .dialogo-familia { box-sizing: border-box; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: .8rem; border: 0; background: #111522; color: #f4f1ea; overflow-y: auto; }
 .dialogo-familia > button { width: 100%; min-height: 3rem; margin-bottom: .8rem; }
+
+#avatar-jugador img { display: block; width: 3.4rem; height: 3.4rem; border: 3px solid var(--color-jugador); border-radius: 50%; object-fit: cover; }
+.ficha-botones { display: grid; gap: .4rem; margin-inline-start: auto; }

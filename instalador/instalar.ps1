@@ -3,6 +3,20 @@ $ErrorActionPreference = 'Stop'
 $Raiz = [IO.Path]::GetFullPath($Raiz)
 $utf8 = New-Object Text.UTF8Encoding($false)
 
+# Puede haber varios Git (Cygwin, MSYS2...) y solo Git for Windows entiende rutas como C:\KabiGames.
+function Buscar-Git {
+  $rutas = @()
+  foreach ($registro in @('HKLM:\SOFTWARE\GitForWindows', 'HKCU:\SOFTWARE\GitForWindows')) {
+    $instalado = Get-ItemProperty -Path $registro -ErrorAction SilentlyContinue
+    if ($instalado -and $instalado.InstallPath) { $rutas += (Join-Path $instalado.InstallPath 'cmd') }
+  }
+  $rutas += "$env:ProgramFiles\Git\cmd", "${env:ProgramFiles(x86)}\Git\cmd", "$env:LOCALAPPDATA\Programs\Git\cmd"
+  $rutas | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'git.exe') } | Select-Object -First 1
+}
+# Se ponen delante en esta ventana y en lo que abra: el resto del equipo no cambia.
+$carpetaGit = Buscar-Git
+$env:Path = (@($carpetaGit, "$env:SystemRoot\System32") | Where-Object { $_ }) -join ';' | ForEach-Object { $_ + ';' + $env:Path }
+
 try {
   $faltan = $false
   $node = Get-Command node.exe -ErrorAction SilentlyContinue
@@ -16,8 +30,8 @@ try {
       $faltan = $true
     }
   }
-  if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) {
-    Write-Host 'Falta Git for Windows. Instálalo con: winget install Git.Git'
+  if (-not $carpetaGit) {
+    Write-Host 'Falta Git for Windows (otros Git, como el de Cygwin, no sirven). Instálalo con: winget install Git.Git'
     $faltan = $true
   }
   $chrome = @("${env:ProgramFiles}\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1

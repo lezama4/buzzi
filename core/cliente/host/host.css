@@ -695,3 +695,25 @@ footer small { font-size: 1em; }
 .plato[data-fase="jugando"] footer:has(#aviso-audio:is([hidden], [data-motivo="sin-voz"])) { display: none; }
 /* El título ya está en la cabecera: aquí queda solo para lectores de pantalla. */
 #titulo-partida { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* Panel de jugadores: el QR y los perfiles, a mano desde cualquier pantalla. */
+.tarjeta-app:not([aria-disabled="true"]) { cursor: pointer; }
+.tarjeta-app:not([aria-disabled="true"], [aria-current="true"]):hover { border-color: var(--cian); }
+#ayuda-teclado { padding: .2em .8em; border: 2px solid var(--borde); border-radius: .5em; color: var(--suave); background: var(--panel); font-size: var(--tam-pequeno); cursor: pointer; }
+#ayuda-teclado:disabled { padding: 0; border: 0; background: none; cursor: default; }
+.panel-jugadores { width: min(90vw, 74rem); max-height: 92vh; padding: 1.2rem 2rem 1.5rem; overflow: auto; border: .3rem solid var(--oro); border-radius: 1.4rem; color: var(--tinta); background: var(--noche); }
+.panel-jugadores::backdrop { background: #050818cc; }
+.panel-jugadores h2 { font-size: clamp(2rem, 3vw, 3.4rem); }
+.panel-jugadores p { margin: .3rem 0 .8rem; font-size: clamp(1rem, 1.4vw, 1.6rem); }
+.panel-jugadores-cuerpo { display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1fr); gap: 2rem; margin-top: .8rem; }
+.panel-jugadores-entrar { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: .3rem; }
+.panel-jugadores-entrar img { box-sizing: border-box; width: min(100%, 38vh); height: auto; padding: .8rem; border-radius: 1rem; background: white; }
+#codigo-panel { color: var(--oro); font-size: 3.4rem; line-height: 1.1; letter-spacing: .1em; }
+#url-panel, .panel-jugadores-ayuda, #lista-panel small { color: var(--suave); font-size: clamp(.9rem, 1.2vw, 1.4rem); }
+#url-panel { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+#lista-panel { display: grid; gap: .5rem; margin: 0 0 .8rem; padding: 0; list-style: none; }
+#lista-panel li { display: grid; grid-template-columns: 3.4rem 1fr auto auto; align-items: center; gap: .8rem; padding: .35rem .8rem; border-radius: .8rem; background: var(--panel); }
+#lista-panel .avatar { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; font-size: 2.2rem; }
+#lista-panel .avatar img { width: 100%; height: 100%; object-fit: contain; }
+#lista-panel .boton-escena { font-size: 1.3rem; }
+.panel-jugadores form { margin-top: 1rem; text-align: end; }

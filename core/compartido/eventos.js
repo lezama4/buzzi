@@ -12,6 +12,7 @@ export const EV = {
   JUGADOR_PERFILES: 'jugador:perfiles',   // datos: { sala } -> ack { ok, perfiles }
   JUGADOR_UNIRSE: 'jugador:unirse',       // datos: { sala, perfilId, dispositivoId } -> ack { ok, error? }
   JUGADOR_FOTO: 'jugador:foto',           // datos: { datos } -> ack { ok, foto?, error? }
+  JUGADOR_MI_FOTO: 'jugador:mi-foto',     // sin datos -> ack { ok, datos? } (JPEG; cada mando solo recibe la de su perfil)
   JUGADOR_SALIR: 'jugador:salir',
   JUGADOR_ENTENDIDO: 'jugador:entendido', // datos: {}
   JUGADOR_INPUT: 'jugador:input',         // datos: Input (ver ARQUITECTURA.md §4)
@@ -48,7 +49,7 @@ export const EV = {
 // Acciones del anfitrión (móvil del primer jugador) y del teclado de la tele.
 export const ACCION = {
   MENU_MOVER: 'menu-mover',
-  MENU_OK: 'menu-ok',
+  MENU_OK: 'menu-ok',                 // datos opcionales: { id } (clic en una carátula de la tele: abre ese juego)
   VOLVER_MENU: 'volver-menu',
   ELEGIR_JUGADORES: 'elegir-jugadores',
   OPCIONES_APP: 'opciones-app',

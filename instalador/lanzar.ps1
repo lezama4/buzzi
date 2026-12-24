@@ -4,6 +4,19 @@
 )
 $ErrorActionPreference = 'Stop'
 $Raiz = [IO.Path]::GetFullPath($Raiz)
+# Puede haber varios Git (Cygwin, MSYS2...) y solo Git for Windows entiende rutas como C:\KabiGames.
+function Buscar-Git {
+  $rutas = @()
+  foreach ($registro in @('HKLM:\SOFTWARE\GitForWindows', 'HKCU:\SOFTWARE\GitForWindows')) {
+    $instalado = Get-ItemProperty -Path $registro -ErrorAction SilentlyContinue
+    if ($instalado -and $instalado.InstallPath) { $rutas += (Join-Path $instalado.InstallPath 'cmd') }
+  }
+  $rutas += "$env:ProgramFiles\Git\cmd", "${env:ProgramFiles(x86)}\Git\cmd", "$env:LOCALAPPDATA\Programs\Git\cmd"
+  $rutas | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'git.exe') } | Select-Object -First 1
+}
+# Se ponen delante en esta ventana y en lo que abra: el resto del equipo no cambia.
+$carpetaGit = Buscar-Git
+$env:Path = (@($carpetaGit, "$env:SystemRoot\System32") | Where-Object { $_ }) -join ';' | ForEach-Object { $_ + ';' + $env:Path }
 $nombreMutex = 'Local\KabiGames-' + ([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Raiz))).Replace('/', '_').Replace('+', '-')
 $mutex = New-Object Threading.Mutex($false, $nombreMutex)
 if (-not $mutex.WaitOne(0)) {
@@ -43,7 +56,10 @@ try {
   $coordinador = Join-Path $Raiz 'ejecutar.cjs'
   $argumentos = @($coordinador, $Raiz, $entrada, $senal) | ForEach-Object { '"' + $_ + '"' }
   $supervisor = Start-Process -FilePath $nodo -ArgumentList ($argumentos + $PID) -WindowStyle Minimized -PassThru
-  $fin = [DateTime]::UtcNow.AddSeconds(60)
+  # La primera vez descarga el juego y el antivirus lo revisa entero: puede tardar varios minutos.
+  $segundos = if (Test-Path -LiteralPath $estado) { 60 } else { 300 }
+  if ($segundos -gt 60) { Write-Host 'Descargando el juego. Puede tardar unos minutos...' }
+  $fin = [DateTime]::UtcNow.AddSeconds($segundos)
   $sano = $false
   while ([DateTime]::UtcNow -lt $fin) {
     if ($supervisor.HasExited) { throw 'El supervisor terminó antes de iniciar KabiGames.' }
@@ -53,7 +69,7 @@ try {
     } catch { }
     Start-Sleep -Milliseconds 500
   }
-  if (-not $sano) { throw 'KabiGames no respondió en 60 segundos. Revisa la conexión y vuelve a intentarlo.' }
+  if (-not $sano) { throw "KabiGames no respondió en $segundos segundos. Revisa la conexión y vuelve a intentarlo." }
   if ($SoloComprobar) {
     Write-Host 'KabiGames ha arrancado correctamente.'
   } else {
@@ -65,6 +81,15 @@ try {
   }
 } catch {
   Write-Host $_.Exception.Message
+  # El motivo de verdad lo sabe el supervisor, que corre en otra ventana.
+  $motivo = Join-Path $Raiz 'datos\ultimo-error.txt'
+  $registro = Join-Path $Raiz 'datos\supervisor.log'
+  Write-Host "`n--- Detalle técnico (cópialo o hazle una foto) ---"
+  if (Test-Path -LiteralPath $motivo) { Write-Host ("Motivo: " + (Get-Content -LiteralPath $motivo -Raw -Encoding UTF8)) }
+  if (Test-Path -LiteralPath $registro) { Get-Content -LiteralPath $registro -Tail 6 -Encoding UTF8 | ForEach-Object { Write-Host $_ } }
+  $nodoError = Get-Command node.exe -ErrorAction SilentlyContinue
+  if ($nodoError) { Write-Host ("Node " + (& $nodoError.Source --version)) }
+  Write-Host '--------------------------------------------------'
   exit 1
 } finally {
   if ($supervisor) { Detener-Supervisor $supervisor $senal }

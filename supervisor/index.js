@@ -5,6 +5,7 @@ import { createServer } from 'node:net'
 import { setTimeout as esperar } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { crearAlmacen } from './almacen.js'
+import { explicar } from './archivos.js'
 import { crearCopia } from './copias.js'
 import { evitarSuspension } from './energia.js'
 import { compararVersiones, crearReleases } from './releases.js'
@@ -13,6 +14,8 @@ const RAIZ = fileURLToPath(new URL('../', import.meta.url))
 const VIGENCIA_CHECKPOINT = 12 * 60 * 60 * 1000
 const LIMITE_RESERVA = 12_000
 const TIEMPOS = {
+  // Al abrir se busca una versión nueva antes de arrancar. El lanzador da 60 s en total: esto cabe de sobra.
+  alAbrir: 20_000,
   consulta: 10_000,
   reintentoMaximo: 300_000,
   checkpoint: 10_000,
@@ -393,9 +396,9 @@ export async function iniciarSupervisor({
     try {
       sha = await releases.detectar()
       if (!sha || sha === shaAnterior) proximaConsultaMs = reloj.consulta
-    } catch {
+    } catch (error) {
       proximaConsultaMs = Math.min(proximaConsultaMs * 2, reloj.reintentoMaximo)
-      await registrar('No se pudo consultar la rama estable.')
+      await registrar(`No se pudo consultar la rama estable. ${explicar(error)}`)
       return
     }
     if (cancelado()) return
@@ -416,10 +419,11 @@ export async function iniciarSupervisor({
           shaFallido = sha
         }
         proximaConsultaMs = Math.min(proximaConsultaMs * 2, reloj.reintentoMaximo)
-        await registrar('Se descartó una preparación que no pudo verificarse.')
+        await registrar(`Se descartó una preparación que no pudo verificarse. ${explicar(error)}`)
       }
     }
-    if (!operacion && !cancelado() && !bloqueado) {
+    // Durante el arranque no se limpia: podría borrar la versión que se está activando.
+    if (listo && !operacion && !cancelado() && !bloqueado) {
       await ejecutar(() => releases.limpiar(disco, preparada?.version ?? null))
     }
   }
@@ -444,6 +448,14 @@ export async function iniciarSupervisor({
       })()
     }
     return cerrando
+  }
+
+  // Sin Internet, o si tarda, se abre con la versión instalada; la descarga sigue sola y se aplica en el menú.
+  async function buscarAlAbrir() {
+    consultando = buscarRelease()
+    const espera = new AbortController()
+    await Promise.race([consultando, esperar(reloj.alAbrir, undefined, { signal: espera.signal }).catch(() => {})])
+    espera.abort()
   }
 
   async function arrancar() {
@@ -487,6 +499,10 @@ export async function iniciarSupervisor({
       if (!actual) throw new Error('No se pudo verificar la versión instalada')
     }
     let candidata = (await releases.listar()).find(elegible)
+    if (actual && !cancelado()) {
+      await buscarAlAbrir()
+      if (preparada && (!candidata || compararVersiones(preparada.version, candidata.version) > 0)) candidata = preparada
+    }
     if (!actual && !candidata && !cancelado()) {
       const sha = await releases.detectar()
       if (sha && !cancelado()) {
@@ -520,7 +536,8 @@ export async function iniciarSupervisor({
       await releases.limpiar(disco, preparada?.version ?? null).catch(() => registrar('No se pudo limpiar las versiones antiguas.'))
       listo = true
       programarAccion()
-      programarConsulta()
+      // La búsqueda de la apertura puede seguir en marcha: nunca hay dos a la vez.
+      void Promise.resolve(consultando).then(programarConsulta)
     }
     return { cerrar, estado }
   } catch (error) {
