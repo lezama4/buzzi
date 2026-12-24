@@ -1,3 +1,4 @@
+import { crearPlato3d } from './plato3d.js'
 import { ACCION, EV, FASE } from '/core/compartido/eventos.js'
 import { animarPuntosMarcador, pintarEquipos, textoPlanBuzzi } from '/apps/buzzi/host.js'
 import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
@@ -296,8 +297,11 @@ function pintarCasillas(lista, filas, seleccionados, cambiar) {
   for (const entrada of lista.querySelectorAll('input')) entrada.checked = seleccionados.includes(entrada.value)
 }
 
-const COLUMNAS_FICHAS = 4
-let grupoAbierto
+// «Todos» enseña los minijuegos de una vez, con desplazamiento; las demás pestañas, un grupo que cabe entero.
+const TODOS = 'todos'
+const columnasFichas = () => grupoAbierto === TODOS ? 5 : 4
+const deGrupo = (id, resto) => el('lista-minijuegos').querySelectorAll((id === TODOS ? '[data-grupo]' : `[data-grupo="${id}"]`) + ' ' + resto)
+let grupoAbierto = TODOS
 
 // Fichas con dibujo repartidas en pestañas. Todas están en la página: cambiar de grupo no pierde lo marcado.
 function pintarFichas(juegos, seleccionados) {
@@ -344,7 +348,7 @@ function pintarFichas(juegos, seleccionados) {
       }))
       return panel
     }))
-    pestanas.replaceChildren(...grupos.map(grupo => {
+    pestanas.replaceChildren(...[{ id: TODOS, nombre: 'Todos (' + juegos.length + ')' }, ...grupos].map(grupo => {
       const pestana = nodo('button', 'pestana-grupo')
       pestana.type = 'button'
       pestana.dataset.grupo = grupo.id
@@ -353,7 +357,7 @@ function pintarFichas(juegos, seleccionados) {
       pestana.addEventListener('click', () => abrirGrupo(grupo.id))
       return pestana
     }))
-    if (!grupos.some(({ id }) => id === grupoAbierto)) grupoAbierto = grupos[0]?.id
+    if (!grupos.some(({ id }) => id === grupoAbierto)) grupoAbierto = TODOS
   }
   for (const entrada of lista.querySelectorAll('input')) entrada.checked = seleccionados.includes(entrada.value)
   for (const boton of lista.querySelectorAll('.ficha-veces')) {
@@ -372,23 +376,24 @@ function ponerVeces(minijuego, veces) {
 function abrirGrupo(id) {
   grupoAbierto = id
   const lista = el('lista-minijuegos')
-  for (const panel of lista.children) panel.hidden = panel.dataset.grupo !== id
+  lista.dataset.todos = id === TODOS
+  for (const panel of lista.children) panel.hidden = id !== TODOS && panel.dataset.grupo !== id
   for (const pestana of el('pestanas-minijuegos').children) {
     const { grupo } = pestana.dataset
     pestana.setAttribute('aria-selected', String(grupo === id))
-    const marcados = lista.querySelectorAll(`[data-grupo="${grupo}"] input:checked`).length
+    const marcados = deGrupo(grupo, 'input:checked').length
     pestana.lastElementChild.textContent = marcados || ''
   }
   const elegidos = seleccionadas(lista)
   const partidas = elegidos.reduce((suma, juego) => suma + vecesDe(estado?.planBuzzi?.veces, juego), 0)
   el('cuenta-minijuegos').textContent = (elegidos.length === 1 ? '1 juego' : elegidos.length + ' juegos') +
     ' · ' + (partidas === 1 ? '1 partida' : partidas + ' partidas')
-  const entradas = [...lista.querySelectorAll(`[data-grupo="${id}"] input`)]
-  el('grupo-entero').textContent = entradas.every(({ checked }) => checked) ? 'Quitar estos' : 'Marcar estos'
+  const entradas = [...deGrupo(id, 'input')]
+  el('grupo-entero').textContent = entradas.every(({ checked }) => checked) ? 'Quitar' : 'Marcar'
 }
 
 el('grupo-entero').addEventListener('click', () => {
-  const entradas = [...el('lista-minijuegos').querySelectorAll(`[data-grupo="${grupoAbierto}"] input`)]
+  const entradas = [...deGrupo(grupoAbierto, 'input')]
   const marcar = !entradas.every(({ checked }) => checked)
   for (const entrada of entradas) entrada.checked = marcar
   cambiarMinijuegos()
@@ -398,7 +403,7 @@ el('grupo-entero').addEventListener('click', () => {
 function navegarFichas(tecla, activo) {
   const pestanas = [...el('pestanas-minijuegos').children]
   const abierta = pestanas.findIndex(({ dataset }) => dataset.grupo === grupoAbierto)
-  const fichas = () => [...el('lista-minijuegos').querySelectorAll(`[data-grupo="${grupoAbierto}"] input`)]
+  const fichas = () => [...deGrupo(grupoAbierto, 'input')]
   if (pestanas.includes(activo)) {
     if (tecla === 'ArrowDown') return fichas()[0]
     const otra = pestanas[pestanas.indexOf(activo) + ({ ArrowLeft: -1, ArrowRight: 1 }[tecla] ?? NaN)]
@@ -407,7 +412,7 @@ function navegarFichas(tecla, activo) {
   }
   const indice = fichas().indexOf(activo)
   if (indice < 0) return undefined
-  const destino = moverEnRejilla(indice, fichas().length, COLUMNAS_FICHAS, tecla)
+  const destino = moverEnRejilla(indice, fichas().length, columnasFichas(), tecla)
   if (destino.indice !== undefined) return fichas()[destino.indice]
   if (destino.vertical) return destino.salir < 0 ? pestanas[abierta] : el('preparar-empezar')
   const vecina = pestanas[abierta + destino.salir]
@@ -704,8 +709,35 @@ function pintarAtriles() {
     const estadoAtril = espectador ? ' · Espectador' : atril.dataset.listo === 'true' ? ' · Entendido' : ''
     atril.setAttribute('aria-label', texto + estadoAtril)
   }
-  el('zona-atriles').hidden = ![FASE.SALA, FASE.MENU, FASE.EXPLICACION, FASE.JUGANDO].includes(escena)
+  const conPlato = plato3d && estado.app?.id === 'buzzi'
+  el('zona-atriles').hidden = ![FASE.SALA, FASE.MENU, FASE.EXPLICACION, FASE.JUGANDO,
+    ...(conPlato ? [FASE.CORTINILLA, FASE.MARCADOR] : [])].includes(escena)
   if (enExplicacion) pintarEntendidos()
+}
+
+// El plató en 3D es el escenario de KabiBuzzi. Los demás juegos tienen el suyo.
+let plato3d
+try {
+  plato3d = crearPlato3d(el('plato-3d'))
+} catch {
+  // Sin WebGL 2 se queda el plató plano: los atriles con el avatar.
+}
+const ESCENAS_PLATO = [FASE.CORTINILLA, FASE.EXPLICACION, FASE.JUGANDO, FASE.MARCADOR, FASE.PODIO]
+
+function pintarPlato3d() {
+  if (!plato3d) return
+  const escena = escenaActual()
+  const visible = estado.app?.id === 'buzzi' && ESCENAS_PLATO.includes(escena)
+  plato.dataset.escenario = visible ? '3d' : ''
+  if (visible) {
+    const participan = estado.jugadores.filter(({ id }) => estado.participantes.includes(id) || atriles.get(id)?.dataset.espectador === 'false')
+    plato3d.actualizar(participan.map(({ id, color, puntos, cpu, conectado }) => {
+      const atril = atriles.get(id)
+      return { id, color, puntos, cpu, presente: conectado, placa: atril,
+        listo: atril.dataset.listo === 'true', lider: atril.dataset.lider === 'true' }
+    }), escena === FASE.JUGANDO)
+  }
+  plato3d.mostrar(visible)
 }
 
 const entendidos = () => estado.juego?.entendidos ?? estado.entendidos ?? []
@@ -1013,6 +1045,7 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
     claveVista = clave
     cambiarVista(juego)
   }
+  pintarPlato3d()
   pintarFotosMarcadores()
   pintarPanelJugadores()
   if (fase === FASE.SALA) pintarSala(estado)
@@ -1084,6 +1117,7 @@ socket.on(EV.HOST_EVENTO, ({ tipo, datos }) => {
     case 'atril': {
       const atril = atriles.get(datos?.jugadorId)
       if (atril && Object.hasOwn(duracionAtril, datos.efecto)) animar(atril, datos.efecto, duracionAtril[datos.efecto])
+      if (atril) plato3d?.reaccionar(datos.jugadorId, datos.efecto === 'apagar' ? 'fallar' : 'celebrar')
       break
     }
     case ACCION.REPETIR_EXPLICACION:
