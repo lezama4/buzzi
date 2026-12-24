@@ -5,6 +5,7 @@ import { createServer } from 'node:net'
 import { setTimeout as esperar } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { crearAlmacen } from './almacen.js'
+import { explicar } from './archivos.js'
 import { crearCopia } from './copias.js'
 import { evitarSuspension } from './energia.js'
 import { compararVersiones, crearReleases } from './releases.js'
@@ -393,9 +394,9 @@ export async function iniciarSupervisor({
     try {
       sha = await releases.detectar()
       if (!sha || sha === shaAnterior) proximaConsultaMs = reloj.consulta
-    } catch {
+    } catch (error) {
       proximaConsultaMs = Math.min(proximaConsultaMs * 2, reloj.reintentoMaximo)
-      await registrar('No se pudo consultar la rama estable.')
+      await registrar(`No se pudo consultar la rama estable. ${explicar(error)}`)
       return
     }
     if (cancelado()) return
@@ -416,7 +417,7 @@ export async function iniciarSupervisor({
           shaFallido = sha
         }
         proximaConsultaMs = Math.min(proximaConsultaMs * 2, reloj.reintentoMaximo)
-        await registrar('Se descartó una preparación que no pudo verificarse.')
+        await registrar(`Se descartó una preparación que no pudo verificarse. ${explicar(error)}`)
       }
     }
     if (!operacion && !cancelado() && !bloqueado) {
