@@ -1,6 +1,7 @@
 {
   "plataforma": "KabiGames",
   "puerto": 3000,
+  "https": { "dominio": "juegos.kbika.com", "puerto": 443 },
   "maxJugadores": 5,
   "presentador": {
     "charla": "normal"

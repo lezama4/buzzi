@@ -99,7 +99,10 @@ function crearFlechas(girar, enviar, vertical) {
   return caja
 }
 
-// Mando de movimiento: sensores si el jugador usa ese control y el móvil los da; si no, flechas.
+// Quien prefiere las flechas las conserva en todos los juegos de esta noche.
+let prefiereFlechas = false
+
+// Mando de movimiento: sensores si el móvil los da y el jugador no prefiere flechas; si no, flechas.
 function pintarInclinar(contenedor, mando, enviar) {
   const girar = mando.eje === 'girar'
   const aviso = elemento('p')
@@ -112,21 +115,40 @@ function pintarInclinar(contenedor, mando, enviar) {
     accion.className = 'mando-accion-grande'
     contenedor.append(accion)
   }
-  if (!mando.sensores) {
+  // Sin la puerta con candado Chrome no da sensores: se pintan las flechas sin más avisos.
+  if (!mando.sensores || !window.isSecureContext) {
     aviso.hidden = true
     return () => {}
   }
-  flechas.hidden = true
-  aviso.textContent = girar ? 'Gira el móvil un poco' : 'Inclina el móvil un poco'
-  const sensores = activarSensores({
-    eje: girar ? 'girar' : 'mover',
-    enviar,
-    alFallar() {
-      flechas.hidden = false
-      aviso.textContent = 'Tu móvil no nota el movimiento: usa las flechas'
-    },
+  let sensores
+  const cambiar = boton('', () => {
+    prefiereFlechas = !prefiereFlechas
+    empezar()
   })
-  return () => sensores.parar()
+  cambiar.className = 'mando-cambiar-sensores'
+  contenedor.append(cambiar)
+
+  function empezar() {
+    sensores?.parar()
+    sensores = undefined
+    // Al cambiar de forma de jugar no se queda pulsado lo último que se envió.
+    enviar(girar ? { tipo: INPUT.GIRAR, valor: 0 } : { tipo: INPUT.MOVER, x: 0, y: 0 })
+    flechas.hidden = !prefiereFlechas
+    cambiar.textContent = prefiereFlechas ? '📱 Jugar moviendo el móvil' : 'Prefiero las flechas'
+    aviso.textContent = prefiereFlechas ? 'Usa las flechas' : girar ? 'Gira el móvil un poco' : 'Inclina el móvil un poco'
+    if (prefiereFlechas) return
+    sensores = activarSensores({
+      eje: girar ? 'girar' : 'mover',
+      enviar,
+      alFallar() {
+        flechas.hidden = false
+        cambiar.hidden = true
+        aviso.textContent = 'Tu móvil no nota el movimiento: usa las flechas'
+      },
+    })
+  }
+  empezar()
+  return () => sensores?.parar()
 }
 
 function pintarSencillo(contenedor, sencillo, enviar, entendido, omitir) {

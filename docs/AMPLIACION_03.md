@@ -142,7 +142,7 @@ Si el supervisor no puede publicar nada en el portátil, lo indica en `/admin`. 
 
 **Certificado:**
 - Let's Encrypt con DNS-01 en Cloudflare para `juegos.kbika.com`.
-- Lo pide y lo renueva el portátil cuando hay Internet, con `lego`, un binario único para Linux y Windows. Se descarga una vez en la instalación (**pendiente de autorizar**).
+- Lo pide y lo renueva el portátil cuando hay Internet, con `lego`, un binario único para Linux y Windows. Se descarga una vez en la instalación (autorizado por Koldo el 2026-12-24).
 - El token de Cloudflare va en `config/.env` del portátil, con permiso solo para editar el DNS de la zona `kbika.com`.
 - El certificado dura 90 días y se renueva a los 30 que le quedan. Si caduca estando sin Internet, se pasa solo al modo HTTP.
 
@@ -162,6 +162,14 @@ Si el supervisor no puede publicar nada en el portátil, lo indica en `/admin`. 
   - `http://<IP>:3000`, con la IP metida en el QR; no necesita DNS;
   - el mando detecta lo que el dispositivo puede hacer (contexto seguro, sensores, vibración, Wake Lock) y ofrece controles táctiles;
   - la sala muestra "⚠ Movimiento no disponible".
+- **Hecho (2026-12-24), con un cambio sobre la propuesta:** el QR lleva **siempre** a la dirección HTTP, que funciona en
+  cualquier red, y **cada móvil** prueba por su cuenta la dirección con candado (`core/cliente/play/conexion.js`): si le
+  responde este mismo portátil (`/api/conexion`, mismo `id`), pasa a ella con su perfil; si no, sigue por HTTP. Así un
+  router que filtra o un móvil raro no dejan a nadie fuera. Si el candado falla a mitad de la noche, el mando ofrece
+  «Entrar sin micro ni movimiento» y conserva el perfil.
+  - `core/servidor/https.js`: certificado (lego), registro A y segunda puerta en el 443, todo en segundo plano. Lee
+    `config/.env` y `herramientas/lego.exe` junto al directorio de datos. Se activa con `instalador/https.ps1`.
+  - Los sensores se ofrecen a todos menos al mando sencillo, con el botón «Prefiero las flechas».
 - **Descartado:**
   - instalar una CA propia en cada móvil (mkcert), porque D+ no quiere configuración manual;
   - Cloudflare Tunnel;

@@ -345,11 +345,11 @@ export class Sesion {
   }
 
   estadoHost() {
-    const { codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId } = this.sala
+    const { codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId, seguro } = this.sala
     const partida = this.fase === FASE.JUGANDO && this.llamar('getHostState', juego => juego.getHostState())
     const plan = this.fase === FASE.PREPARAR && this.planBuzzi(this.jugadoresElegidos.filter(({ conectado }) => conectado).length)
     return {
-      sala: codigo, urls, ips, ipElegida, nombreJuego, plataforma, anfitrionId,
+      sala: codigo, urls, ips, ipElegida, seguro, nombreJuego, plataforma, anfitrionId,
       fase: this.fase, faseJuego: partida?.fase ?? null, juego: partida?.juego ?? null, ronda: this.ronda,
       marcador: partida?.marcador ?? this.marcador,
       ...(carreraSinVictoria(partida?.juego?.estado?.tickets ?? this.marcador) ? { carreraSinVictoria: true } : {}),

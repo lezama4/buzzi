@@ -9,3 +9,6 @@ datos/
 releases/
 dist/
 diseno/
+# HTTPS en desarrollo: certificados y lego
+config/https/
+herramientas/

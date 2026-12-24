@@ -169,10 +169,10 @@ código de respuesta (200 bien; 413 pesa demasiado; 415 formato no admitido).
 
 ## 6. Sensores (Equilibrio y Caja fuerte)
 
-Solo se usan con un perfil de control **movimiento** y Chrome solo los da en
-contexto seguro (HTTPS). Con el servidor actual (HTTP) lo esperado es el aviso
-**«Sin sensores: usa las flechas»**. Prueba con un perfil en movimiento y otro
-en normal.
+Los tienen todos los perfiles menos el mando sencillo, si el móvil ha entrado por
+la dirección con candado (`juegos.kbika.com`, ver el LEEME del instalador). Sin
+candado salen las flechas. En la tele, la sala dice «🔒 Micro y movimiento de los
+móviles, listos». Anota qué móviles muestran el candado y cuáles no.
 
 | # | Qué probar | Cómo | Resultado | Notas |
 |---|---|---|---|---|

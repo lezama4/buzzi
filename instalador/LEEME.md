@@ -17,6 +17,28 @@ arranque automático: para jugar, hay que abrir KabiGames desde el escritorio.
 5. Abre **KabiGames** en el escritorio. Cierra Chrome para terminar la sesión.
    Sin Internet se puede jugar después de la primera instalación.
 
+## Activar el micro y los sensores de los móviles
+
+Chrome solo da el micro directo y los sensores a páginas con candado (HTTPS). Se
+activa una vez y se renueva solo. Sin esto se juega igual, con botones.
+
+1. En Cloudflare: **Mi perfil → Tokens de API → Crear token → Crear token
+   personalizado**. Permisos: **Zona · Zona · Leer** y **Zona · DNS · Editar**.
+   Recursos de zona: **Incluir · Zona específica · kbika.com**. Copia el token:
+   solo se enseña una vez.
+2. En la carpeta del instalador, ejecuta
+   `powershell -ExecutionPolicy Bypass -File .\instalador\https.ps1` y pega el
+   token cuando lo pida. No lo mandes por chat ni por correo.
+3. Cierra y vuelve a abrir KabiGames, con Internet. En un par de minutos la tele
+   dirá «🔒 Micro y movimiento de los móviles, listos».
+4. Entra desde cada móvil con el QR de siempre. Si arriba sale un candado y
+   `juegos.kbika.com`, ese móvil ya tiene micro y sensores.
+
+Si algo no va, en el portátil abre `http://localhost:3000/admin` y mira el
+apartado **Micro y movimiento de los móviles**. Si dice que el router esconde la
+dirección, en cada móvil: **Ajustes → Red e Internet → DNS privado → Nombre de
+host** y escribe `dns.google`.
+
 Se guarda una copia diaria en `datos\copias`, con un máximo de 14. La primera
 vez se usa el supervisor incluido con el instalador; en las siguientes aperturas
 se usa el de la versión instalada. No hay tareas programadas ni servicios.
