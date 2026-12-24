@@ -415,7 +415,10 @@ export class Sesion {
         break
       case FASE.MENU:
         if (accion === ACCION.MENU_MOVER) this.moverMenu(datos)
-        else if (accion === ACCION.MENU_OK) this.preparar()
+        else if (accion === ACCION.MENU_OK) {
+          if (this.apps.has(datos?.id)) this.seleccion = datos.id
+          this.preparar()
+        }
         break
       case FASE.PREPARAR:
         if (accion === ACCION.ELEGIR_JUGADORES) {

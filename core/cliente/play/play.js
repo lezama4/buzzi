@@ -29,6 +29,7 @@ const archivoFoto = porId('archivo-foto')
 const hacerFoto = porId('hacer-foto')
 const saltarFoto = porId('saltar-foto')
 const estadoFoto = porId('estado-foto')
+const cambiarFoto = porId('cambiar-foto')
 const salaUrl = new URLSearchParams(location.search).get('sala')?.trim().toUpperCase()
 const claveSala = 'jec:sala'
 const clavePerfil = 'jec:perfilId'
@@ -59,7 +60,7 @@ let paginaActiva = true
 let consulta = 0
 let fotoOmitida = false
 let seleccionFoto
-let envioFoto
+let fotoPendiente
 
 codigo.value = salaUrl || sessionStorage.getItem(claveSala) || localStorage.getItem(claveSala) || ''
 
@@ -166,11 +167,6 @@ function desactivarMando() {
   estado = null
   faseAnfitrion = undefined
   editorPreparacion = undefined
-  seleccionFoto = undefined
-  envioFoto = undefined
-  archivoFoto.value = ''
-  estadoFoto.textContent = ''
-  pintarFoto()
   partida.hidden = true
   desmontarVista()
   pintarReacciones()
@@ -181,6 +177,9 @@ function soltarPerfil(mensaje = '') {
   const anterior = identidad
   identidad = null
   olvidarIdentidad(anterior)
+  seleccionFoto = undefined
+  fotoPendiente = undefined
+  estadoFoto.textContent = ''
   desactivarMando()
   pedirPerfiles(anterior?.sala ?? salaActual(), mensaje)
 }
@@ -242,12 +241,80 @@ function permiteFoto() {
 
 function pintarFoto() {
   opcionesFoto.hidden = !permiteFoto() || fotoOmitida
+  cambiarFoto.hidden = !permiteFoto() || !fotoOmitida
   if (opcionesFoto.hidden) return
   opcionesFoto.dataset.control = estado.yo.control
   hacerFoto.textContent = estado.yo.foto ? 'Repetir foto' : '📸 Hazte una foto'
   saltarFoto.textContent = estado.yo.foto ? 'Seguir' : 'Saltar foto'
-  hacerFoto.disabled = !!envioFoto
-  saltarFoto.disabled = !!envioFoto
+  hacerFoto.disabled = !!fotoPendiente
+}
+
+hacerFoto.addEventListener('click', () => {
+  if (!identidad || !permiteFoto() || fotoPendiente) return
+  seleccionFoto = identidad.perfilId
+  archivoFoto.click()
+})
+
+archivoFoto.addEventListener('cancel', () => {
+  seleccionFoto = undefined
+})
+
+saltarFoto.addEventListener('click', () => {
+  fotoOmitida = true
+  pintarFoto()
+})
+
+cambiarFoto.addEventListener('click', () => {
+  fotoOmitida = false
+  estadoFoto.textContent = ''
+  pintarFoto()
+})
+
+// Abrir la cámara deja Chrome en segundo plano y la conexión suele cortarse: la foto queda pendiente
+// del perfil (no de la conexión) y se envía en cuanto el móvil vuelve a estar dentro.
+archivoFoto.addEventListener('change', async () => {
+  const archivo = archivoFoto.files[0]
+  const perfilId = seleccionFoto
+  seleccionFoto = undefined
+  if (!archivo || !perfilId) return
+  const pendiente = { perfilId }
+  fotoPendiente = pendiente
+  estadoFoto.textContent = 'Guardando la foto…'
+  hacerFoto.disabled = true
+  let error
+  try {
+    pendiente.datos = await reducirFoto(archivo)
+    if (!pendiente.datos) error = erroresFoto['foto-demasiado-grande']
+  } catch {
+    error = 'No se pudo leer la imagen. Prueba con otra foto.'
+  }
+  archivoFoto.value = ''
+  if (fotoPendiente !== pendiente) return
+  if (error) terminarFoto(error)
+  else enviarFoto()
+})
+
+function terminarFoto(mensaje) {
+  fotoPendiente = undefined
+  estadoFoto.textContent = mensaje
+  if (estado) pintarFoto()
+}
+
+async function enviarFoto() {
+  const pendiente = fotoPendiente
+  if (!pendiente?.datos || pendiente.enviando || !socket.connected || estado?.yo.id !== pendiente.perfilId) return
+  pendiente.enviando = true
+  let respuesta
+  try {
+    respuesta = await socket.timeout(5000).emitWithAck(EV.JUGADOR_FOTO, { datos: pendiente.datos })
+  } catch { /* Sin respuesta: la foto sigue pendiente. */ }
+  pendiente.enviando = false
+  if (fotoPendiente !== pendiente) return
+  if (respuesta?.ok) return terminarFoto('¡Foto guardada!')
+  if (respuesta && !['foto-frecuencia', 'no-autorizado'].includes(respuesta.error)) {
+    return terminarFoto(erroresFoto[respuesta.error] ?? 'No se pudo guardar la foto. Inténtalo otra vez.')
+  }
+  setTimeout(enviarFoto, 3000)
 }
 
 function operacionFoto() {
@@ -259,56 +326,30 @@ function fotoVigente(operacion) {
     socket.connected && estado?.yo.id === identidad.perfilId
 }
 
-hacerFoto.addEventListener('click', () => {
-  if (!identidad || !socket.connected || !permiteFoto() || envioFoto) return
-  seleccionFoto = operacionFoto()
-  archivoFoto.click()
-})
-
-archivoFoto.addEventListener('cancel', () => {
-  seleccionFoto = undefined
-})
-
-saltarFoto.addEventListener('click', () => {
-  fotoOmitida = true
-  seleccionFoto = undefined
-  pintarFoto()
-})
-
-archivoFoto.addEventListener('change', async () => {
-  const archivo = archivoFoto.files[0]
-  const operacion = seleccionFoto
-  seleccionFoto = undefined
-  archivoFoto.value = ''
-  if (!archivo || !fotoVigente(operacion) || !permiteFoto() || envioFoto) return
-  envioFoto = operacion
-  estadoFoto.textContent = 'Preparando foto…'
-  pintarFoto()
-  let mensajeError = 'No se pudo leer la imagen. Prueba con otra foto.'
+// La foto propia en la ficha. El móvil no puede abrir la dirección de la tele: la pide por su conexión.
+let fotoPintada
+async function pintarAvatarPropio() {
+  const { id, avatar, foto } = estado.yo
+  const clave = foto ? id + foto : id + avatar
+  if (fotoPintada === clave) return
+  fotoPintada = clave
+  const marco = porId('avatar-jugador')
+  marco.textContent = avatar
+  if (!foto) return
   try {
-    const datos = await reducirFoto(archivo)
-    if (!fotoVigente(operacion)) return
-    if (!permiteFoto()) {
-      estadoFoto.textContent = ''
-      return
-    }
-    if (!datos) {
-      estadoFoto.textContent = erroresFoto['foto-demasiado-grande']
-      return
-    }
-    mensajeError = 'No se pudo enviar la foto. Inténtalo otra vez.'
-    const respuesta = await socket.timeout(5000).emitWithAck(EV.JUGADOR_FOTO, { datos })
-    if (!fotoVigente(operacion)) return
-    estadoFoto.textContent = respuesta?.ok ? '¡Foto lista!' : erroresFoto[respuesta?.error] ?? mensajeError
+    const respuesta = await socket.timeout(5000).emitWithAck(EV.JUGADOR_MI_FOTO)
+    if (fotoPintada !== clave) return
+    if (!respuesta?.ok) throw new Error('Sin foto')
+    const imagen = document.createElement('img')
+    imagen.alt = ''
+    imagen.src = URL.createObjectURL(new Blob([respuesta.datos], { type: 'image/jpeg' }))
+    imagen.onload = () => URL.revokeObjectURL(imagen.src)
+    marco.replaceChildren(imagen)
   } catch {
-    if (fotoVigente(operacion)) estadoFoto.textContent = mensajeError
-  } finally {
-    if (envioFoto === operacion) {
-      envioFoto = undefined
-      pintarFoto()
-    }
+    // Se vuelve a pedir con el siguiente estado; mientras, el emoji.
+    if (fotoPintada === clave) fotoPintada = undefined
   }
-})
+}
 
 function vibrar(ms = 35) {
   const duracion = Number.isFinite(ms) ? Math.min(ms, 40) : 0
@@ -971,11 +1012,11 @@ socket.on('connect_error', () => {
 socket.on(EV.JUGADOR_ESTADO, nuevo => {
   if (!nuevo || nuevo.yo.id !== identidad?.perfilId) return
   const pantallaAnterior = necesitaPantalla()
-  if (estado?.yo.foto && !nuevo.yo.foto && !envioFoto) estadoFoto.textContent = ''
+  if (estado?.yo.foto && !nuevo.yo.foto && !fotoPendiente) estadoFoto.textContent = ''
   estado = nuevo
   partida.hidden = false
   ficha.style.setProperty('--color-jugador', nuevo.yo.color)
-  porId('avatar-jugador').textContent = nuevo.yo.avatar
+  pintarAvatarPropio()
   porId('nombre-jugador').textContent = nuevo.yo.apodo || nuevo.yo.nombre
   porId('puntos-jugador').textContent = nuevo.yo.puntos + ' puntos'
   const { fase, faseJuego, juego } = nuevo
@@ -994,6 +1035,7 @@ socket.on(EV.JUGADOR_ESTADO, nuevo => {
   porId('ronda').textContent = [equipo, etiqueta, ronda || nuevo.app?.nombre].filter(Boolean).join(' · ') ||
     'Mira la tele para empezar.'
   pintarFoto()
+  enviarFoto()
   pintarAnfitrion()
   pintarControles()
   pintarReacciones()

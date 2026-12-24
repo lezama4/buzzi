@@ -95,6 +95,9 @@ test('La foto del perfil se guarda, se publica y se conserva al volver a abrir',
   assert.equal(subida.ok, true)
   assert.match(enTele, /^\/fotos\/leire\.jpg\?v=\d+$/)
   assert.equal(enMando, enTele)
+  const propia = await mando.timeout(5000).emitWithAck(EV.JUGADOR_MI_FOTO)
+  assert.deepEqual(Buffer.from(propia.datos), FOTO, 'cada móvil puede ver la foto de su perfil')
+  assert.equal((await tele.timeout(5000).emitWithAck(EV.JUGADOR_MI_FOTO)).ok, false, 'sin perfil no hay foto')
   assert.deepEqual(await readdir(join(e.dirDatos, 'fotos')), ['leire.jpg'])
   assert.deepEqual(await readFile(join(e.dirDatos, 'fotos', 'leire.jpg')), FOTO)
 

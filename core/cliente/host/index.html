@@ -20,6 +20,7 @@
         <h1 id="nombre-juego"></h1>
       </div>
       <div class="ajustes">
+        <button id="ver-jugadores" type="button" hidden>📱 Jugadores</button>
         <button id="silencio" type="button" aria-label="Silenciar sonido" aria-pressed="false">🔊</button>
         <button id="musica" type="button" aria-label="Quitar la música" aria-pressed="true">🎵</button>
         <button id="pantalla-completa" type="button" hidden>Pantalla completa</button>
@@ -163,9 +164,25 @@
       <span class="micro" role="img" aria-label="Presentador: un micrófono con gafas"></span>
       <p id="mensaje-presentador" class="bocadillo" role="status" hidden></p>
     </aside>
+    <dialog id="panel-jugadores" class="panel-jugadores" aria-labelledby="titulo-jugadores">
+      <h2 id="titulo-jugadores">Jugadores</h2>
+      <div class="panel-jugadores-cuerpo">
+        <div class="panel-jugadores-entrar">
+          <img id="qr-panel" width="300" height="300" alt="Código QR para abrir el mando">
+          <strong id="codigo-panel"></strong>
+          <span id="url-panel"></span>
+        </div>
+        <div>
+          <p>Para entrar o volver a entrar, escanea el código con el móvil.</p>
+          <ul id="lista-panel"></ul>
+          <p class="panel-jugadores-ayuda">Desde su móvil, cada uno puede cambiar de jugador o de foto. Si un perfil sale ocupado, libéralo aquí.</p>
+        </div>
+      </div>
+      <form method="dialog"><button class="boton-escena">Cerrar</button></form>
+    </dialog>
     <div id="celebracion" class="confeti" aria-hidden="true" hidden></div>
     <footer>
-      <small id="ayuda-teclado">Pulsa la barra espaciadora para avanzar.</small>
+      <button id="ayuda-teclado" type="button">Avanzar (barra espaciadora)</button>
       <small id="aviso-audio" role="status">Pulsa cualquier tecla para activar el sonido</small>
     </footer>
   </main>

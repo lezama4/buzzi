@@ -511,6 +511,13 @@ export async function arrancar({
       sala.sesion.notificar()
     })
 
+    // El móvil no puede abrir /fotos (solo la tele): aquí recibe la de su propio perfil y ninguna otra.
+    socket.on(EV.JUGADOR_MI_FOTO, ack => {
+      if (!esMando() || !permiteAccion(performance.now())) return responder(ack, { ok: false })
+      const datos = fotos.leerFoto(jugadorId)
+      responder(ack, datos ? { ok: true, datos } : { ok: false })
+    })
+
     socket.on(EV.ANFITRION_BORRAR_FOTO, (datos, ack) => {
       if (!esTele() && !(esMando() && jugadorId === sala.anfitrionId)) {
         return responder(ack, { ok: false, error: 'no-autorizado' })

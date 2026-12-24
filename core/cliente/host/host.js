@@ -184,22 +184,89 @@ function pintarSala({ sala, urls, ips, ipElegida, jugadores, seguro = 'sin-confi
   el('abrir-menu').disabled = !jugadores.some(({ conectado }) => conectado)
 }
 
+function crearTarjeta(app) {
+  const tarjeta = nodo('li', 'tarjeta-app')
+  tarjeta.dataset.app = app.id
+  tarjeta.setAttribute('aria-disabled', app.estado !== 'disponible')
+  const caratula = nodo('span', 'caratula-app')
+  const dibujo = caratulaDe(app.id)
+  if (dibujo) caratula.innerHTML = dibujo
+  else caratula.append(nodo('span', 'icono-app', app.icono))
+  tarjeta.append(caratula, nodo('strong', '', app.nombre))
+  if (app.estado !== 'disponible') tarjeta.append(nodo('small', '', 'Próximamente'))
+  return tarjeta
+}
+
+el('lista-apps').addEventListener('click', evento => {
+  const tarjeta = evento.target.closest('.tarjeta-app')
+  if (tarjeta && tarjeta.getAttribute('aria-disabled') !== 'true') enviarAccion(ACCION.MENU_OK, { id: tarjeta.dataset.app })
+})
+
+// Quién está dentro, el QR para volver a entrar y liberar perfiles: a mano en cualquier momento,
+// sin volver a la sala ni parar la partida.
+const panelJugadores = el('panel-jugadores')
+el('ver-jugadores').addEventListener('click', () => {
+  panelJugadores.showModal()
+  pintarPanelJugadores()
+})
+panelJugadores.addEventListener('close', () => el('ver-jugadores').blur())
+panelJugadores.addEventListener('click', evento => {
+  // Un clic en el fondo oscuro llega al propio diálogo.
+  if (evento.target === panelJugadores) panelJugadores.close()
+})
+
+function pintarPanelJugadores() {
+  el('ver-jugadores').hidden = estado.fase === FASE.SALA
+  if (estado.fase === FASE.SALA) panelJugadores.close()
+  if (!panelJugadores.open) return
+  const { sala, urls, jugadores, perfilesOcupados = [] } = estado
+  const qr = '/qr.svg?texto=' + encodeURIComponent(urls.play)
+  if (el('qr-panel').getAttribute('src') !== qr) el('qr-panel').src = qr
+  el('codigo-panel').textContent = sala
+  el('url-panel').textContent = urls.play
+  const lista = el('lista-panel')
+  const personas = jugadores.filter(({ cpu }) => !cpu)
+  const clave = JSON.stringify(personas.map(({ id, conectado }) => [id, conectado, perfilesOcupados.includes(id)]))
+  if (lista.dataset.clave !== clave) {
+    lista.dataset.clave = clave
+    lista.replaceChildren(...personas.map(({ id, nombre, conectado }) => {
+      const fila = nodo('li')
+      const avatar = nodo('span', 'avatar')
+      avatar.dataset.jugadorId = id
+      fila.append(avatar, nodo('strong', '', nombre), nodo('small', '', conectado ? 'Conectado' : 'Sin conexión'))
+      if (perfilesOcupados.includes(id)) fila.append(botonLiberar(id, nombre, 'Liberar'))
+      return fila
+    }))
+  }
+  for (const avatar of lista.querySelectorAll('.avatar')) {
+    const jugador = personas.find(({ id }) => id === avatar.dataset.jugadorId)
+    pintarAvatar(avatar, jugador, jugador.avatar)
+  }
+}
+
+function botonLiberar(id, nombre, texto) {
+  const boton = nodo('button', 'boton-escena', texto)
+  boton.type = 'button'
+  boton.setAttribute('aria-label', 'Liberar a ' + nombre)
+  boton.addEventListener('click', () => {
+    if (window.confirm('¿Liberar el perfil de ' + nombre + '?')) enviarAccion(ACCION.LIBERAR_PERFIL, { perfilId: id })
+  })
+  return boton
+}
+
 function pintarMenu(desplazar) {
   const { apps, seleccion } = estado
   const lista = el('lista-apps')
   const posicion = lista.scrollTop
-  lista.replaceChildren(...apps.map(app => {
-    const tarjeta = nodo('li', 'tarjeta-app')
-    tarjeta.setAttribute('aria-current', seleccion === app.id ? 'true' : 'false')
-    tarjeta.setAttribute('aria-disabled', app.estado !== 'disponible')
-    const caratula = nodo('span', 'caratula-app')
-    const dibujo = caratulaDe(app.id)
-    if (dibujo) caratula.innerHTML = dibujo
-    else caratula.append(nodo('span', 'icono-app', app.icono))
-    tarjeta.append(caratula, nodo('strong', '', app.nombre))
-    if (app.estado !== 'disponible') tarjeta.append(nodo('small', '', 'Próximamente'))
-    return tarjeta
-  }))
+  // Solo se rehace si cambia el catálogo: si una tarjeta desaparece a mitad de un clic, el clic se pierde.
+  const clave = JSON.stringify(apps.map(({ id, nombre, estado: disponible }) => [id, nombre, disponible]))
+  if (lista.dataset.clave !== clave) {
+    lista.dataset.clave = clave
+    lista.replaceChildren(...apps.map(crearTarjeta))
+  }
+  for (const tarjeta of lista.children) {
+    tarjeta.setAttribute('aria-current', seleccion === tarjeta.dataset.app ? 'true' : 'false')
+  }
   // Solo se desplaza el catálogo: la cabecera y los controles quedan a la vista.
   lista.scrollTop = posicion
   if (desplazar) {
@@ -463,16 +530,7 @@ function pintarPerfilesOcupados(jugadores, ocupados) {
   const clave = JSON.stringify(perfiles.map(({ id, nombre }) => [id, nombre]))
   if (lista.dataset.clave === clave) return
   lista.dataset.clave = clave
-  lista.replaceChildren(...perfiles.map(({ id, nombre }) => {
-    const boton = nodo('button', 'boton-escena', 'Liberar a ' + nombre)
-    boton.type = 'button'
-    boton.addEventListener('click', () => {
-      if (window.confirm('¿Liberar el perfil de ' + nombre + '?')) {
-        enviarAccion(ACCION.LIBERAR_PERFIL, { perfilId: id })
-      }
-    })
-    return boton
-  }))
+  lista.replaceChildren(...perfiles.map(({ id, nombre }) => botonLiberar(id, nombre, 'Liberar a ' + nombre)))
 }
 
 const actualizarParchis = opcionesParchis(el('opciones-parchis'), datos => enviarAccion(ACCION.OPCIONES_APP, datos))
@@ -807,10 +865,12 @@ function cambiarVista(juego) {
   reiniciarAjuste()
   for (const [fase, seccion] of Object.entries(vistas)) seccion.hidden = fase !== escena
   plato.dataset.fase = escena
+  // En el menú y al preparar solo informa: allí se elige con los botones de la pantalla.
+  el('ayuda-teclado').disabled = [FASE.MENU, FASE.PREPARAR].includes(escena)
   el('ayuda-teclado').textContent = [FASE.MENU, FASE.PREPARAR].includes(escena)
     ? escena === FASE.PREPARAR && estado.app?.id === 'buzzi'
-      ? 'Flechas e Intro para elegir. Del 1 al 9: partidas.' : 'Usa las flechas y pulsa Intro para elegir.'
-    : 'Pulsa la barra espaciadora para avanzar.'
+      ? 'Flechas e Intro para elegir. Del 1 al 9: partidas.' : 'Elige con el ratón o con las flechas e Intro.'
+    : 'Avanzar (barra espaciadora)'
   ponerMusica()
   const titulo = juego?.meta.nombre
   switch (escena) {
@@ -951,6 +1011,7 @@ socket.on(EV.HOST_ESTADO, (nuevoEstado) => {
     cambiarVista(juego)
   }
   pintarFotosMarcadores()
+  pintarPanelJugadores()
   if (fase === FASE.SALA) pintarSala(estado)
   if (fase === FASE.MENU) pintarMenu(desplazarMenu)
   if (fase === FASE.PREPARAR && estado.app) {
@@ -1049,6 +1110,14 @@ function confirmarVuelta() {
   if (estado && window.confirm('¿Volver al menú?')) enviarAccion(ACCION.VOLVER_MENU)
 }
 
+function avanzar() {
+  enviarAccion(estado?.fase === FASE.EXPLICACION ? ACCION.SALTAR : ACCION.SIGUIENTE)
+}
+
+el('ayuda-teclado').addEventListener('click', evento => {
+  evento.currentTarget.blur()
+  avanzar()
+})
 el('abrir-menu').addEventListener('click', () => enviarAccion(ACCION.EMPEZAR))
 el('menu-anterior').addEventListener('click', () => enviarAccion(ACCION.MENU_MOVER, { dx: -1, dy: 0 }))
 el('menu-elegir').addEventListener('click', () => enviarAccion(ACCION.MENU_OK))
@@ -1144,7 +1213,8 @@ document.addEventListener('pointerdown', activarAudio)
 document.addEventListener('keydown', (evento) => {
   if (evento.repeat) return
   activarAudio()
-  if (!estado) return
+  // Con el panel de jugadores abierto, el teclado es suyo (Escape lo cierra).
+  if (!estado || panelJugadores.open) return
   const { fase } = estado
   if (fase === FASE.PREPARAR && navegarPreparacion(evento)) return
   if (evento.target.closest?.('input, select, textarea, [contenteditable]')) return
@@ -1176,7 +1246,7 @@ document.addEventListener('keydown', (evento) => {
     enviarAccion(ACCION.MENU_OK)
   } else if (evento.code === 'Space') {
     evento.preventDefault()
-    enviarAccion(fase === FASE.EXPLICACION ? ACCION.SALTAR : ACCION.SIGUIENTE)
+    avanzar()
   }
 })
 
