@@ -4,12 +4,13 @@ import { coincide, crearBancoPersonajes, nombrarPersonajes, PREGUNTAS, PREGUNTAS
 import { MAX_CARAS_QUIEN } from '../../core/compartido/familia.js'
 
 const ID = 'quien-es-quien'
-const LIMITES = { preguntar: 15000, responder: 9000, resolver: 4000 }
+// Se piensa sin prisa (Koldo, 2026-12-24): ni preguntar ni responder tienen tiempo. Solo lo tiene enseñar el final.
+const LIMITES = { preguntar: Infinity, responder: Infinity, resolver: 4000 }
 const MAX_TURNOS = 24
 const CARAS = 24
 // Margen para que vuelva un móvil que se ha quedado sin conexión antes de saltar el turno de su equipo.
 // Si el equipo sigue sin aparecer en sus turnos siguientes, el margen es mínimo: nadie espera por un equipo vacío.
-const AUSENTE_MS = 4000
+const AUSENTE_MS = 15000
 const AUSENTE_REPETIDO_MS = 1000
 const PUNTOS = 100
 // Dos CPU se contestan en un segundo y medio: en la tele no daba tiempo a leer la pregunta. Si el duelo
@@ -49,7 +50,7 @@ function formarEquipos(jugadores, secretos, tablero, enOrden) {
 }
 
 // Un duelo de Quién es quién. Con 2 jugadores es la partida entera; con 3 a 5, server.js monta un torneo
-// de duelos cortos y pasa sus reglas en ctx.duelo ({ caras, turnos, responder }): tablero más pequeño, menos turnos,
+// de duelos cortos y pasa sus reglas en ctx.duelo ({ caras, turnos }): tablero más pequeño, menos turnos,
 // desempate si se acaban y derrota de quien se queda sin conexión.
 export default class Duelo extends JuegoBase {
   init() {
@@ -62,7 +63,6 @@ export default class Duelo extends JuegoBase {
     this.corto = this.ctx.duelo ?? null
     this.caras = this.corto?.caras ?? CARAS
     this.maxTurnos = this.corto?.turnos ?? MAX_TURNOS
-    this.limites = { ...LIMITES, responder: this.corto?.responder ?? LIMITES.responder }
     this.coleccion = 'quien-es-quien/personajes'
     this.preguntas = PREGUNTAS
     if (this.ctx.opciones?.coleccion === 'familia') return this.iniciarFamilia(jugadores)
@@ -151,10 +151,15 @@ export default class Duelo extends JuegoBase {
     this.etapa = etapa
     this.ronda++
     this.desde = ahora
-    this.hasta = ahora + this.limites[etapa]
-    this.segundos = Math.ceil(this.limites[etapa] / 1000)
+    this.hasta = ahora + LIMITES[etapa]
+    this.segundos = this.segundosHasta(ahora)
     this.cpuDesde = ahora + 1100 + Math.floor(this.ctx.aleatorio() * 700) + (this.soloRobots() ? CALMA_ROBOTS : 0)
     this.ctx.actualizar()
+  }
+
+  // null mientras no hay reloj: ni la tele ni el móvil pintan una cuenta atrás.
+  segundosHasta(ahora) {
+    return Number.isFinite(this.hasta) ? Math.ceil((this.hasta - ahora) / 1000) : null
   }
 
   soloRobots() {
@@ -187,7 +192,7 @@ export default class Duelo extends JuegoBase {
   tick(ahora) {
     if (this.terminado) return
     // El tablero se fija al publicar el primer mando, y a dos CPU no se les publica ninguno:
-    // sin esto no preguntaban nunca y el duelo se iba entero en turnos de 15 s vacíos.
+    // sin esto no preguntaban nunca y el duelo no avanzaba.
     if (this.bolsaPendiente && this.soloRobots()) this.fijarTablero()
     if (ahora >= this.hasta || this.equipoAusente(ahora)) {
       if (this.etapa === 'resolver') return this.finalizar()
@@ -197,7 +202,7 @@ export default class Duelo extends JuegoBase {
       }
       return this.siguienteTurno(ahora)
     }
-    const segundos = Math.ceil((this.hasta - ahora) / 1000)
+    const segundos = this.segundosHasta(ahora)
     if (segundos === this.segundos) return
     this.segundos = segundos
     this.ctx.actualizar()
@@ -290,19 +295,27 @@ export default class Duelo extends JuegoBase {
   responder(respuesta, ahora) {
     const equipo = this.atacante
     let comentario
+    let tumbadas = 0
     if (this.enCurso) {
       const pregunta = this.enCurso
       comentario = comentarioPregunta(this.tablero, pregunta)
       equipo.usadas.add(pregunta.id)
       equipo.posibles = equipo.posibles.filter(personaje => coincide(personaje, pregunta) === respuesta)
-      if (equipo.miembros.every(({ cpu }) => cpu)) {
-        const quedan = new Set(equipo.posibles.map(({ id }) => id))
-        equipo.descartados = new Set(this.tablero.filter(({ id }) => !quedan.has(id)).map(({ id }) => id))
-      }
+      tumbadas = this.tumbar(equipo, pregunta, respuesta)
     }
-    this.ultima = { pregunta: this.enCurso?.etiqueta ?? 'Pregunta en voz alta', respuesta }
+    this.ultima = { pregunta: this.enCurso?.etiqueta ?? 'Pregunta en voz alta', respuesta, ...(tumbadas ? { tumbadas } : {}) }
     this.siguienteTurno(ahora)
     if (comentario) this.ctx.presentador?.(comentario, { prioridad: 'baja' })
+  }
+
+  // Las caras que la respuesta descarta se tumban solas. Lo que el jugador tumbó a mano se queda como estaba,
+  // y siempre puede levantarlas. Una pregunta en voz alta no se puede comprobar: ahí se tumban a mano.
+  tumbar(equipo, pregunta, respuesta) {
+    const antes = equipo.descartados.size
+    for (const personaje of this.tablero) {
+      if (coincide(personaje, pregunta) !== respuesta) equipo.descartados.add(personaje.id)
+    }
+    return equipo.descartados.size - antes
   }
 
   resolver(ganador, motivo, ahora) {

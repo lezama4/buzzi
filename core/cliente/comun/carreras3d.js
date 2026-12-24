@@ -1,4 +1,4 @@
-// Base común de la vista 3D de las carreras (Huida por carriles, Karts y Carrera de obstáculos).
+// Base común de la vista 3D de las carreras (Huida por carriles y Karts).
 // Vive en core/cliente/comun porque el servidor solo publica el host.js/host.css de cada app, y las tres
 // teles necesitan compartir este código. El servidor sigue mandando: aquí solo se dibuja.
 import * as THREE from '/core/cliente/vendor/three/three.module.js'
@@ -224,7 +224,7 @@ export function crearEtiquetas(caja, escena) {
   }
 }
 
-// ───────── Cámara de seguimiento y pista de carriles (Huida y Obstáculos) ─────────
+// ───────── Cámara de seguimiento y pista de carriles (Huida) ─────────
 
 export const ANCHO_CARRIL = 2.6
 export const carrilX = carril => (carril - 1) * ANCHO_CARRIL

@@ -111,3 +111,20 @@ test('la rápida sortea diez y la siguiente prefiere los que no salieron', () =>
   // Con menos de diez compatibles se juegan todos.
   assert.equal(sortearRapida(juegos.slice(0, 4), crearAzar(7)).length, 4)
 })
+
+test('partida tras partida no se repite ningún juego hasta haberlos jugado todos', () => {
+  const juegos = Array.from({ length: 37 }, (_, i) => ({ meta: { id: 'j' + i } }))
+  const azar = crearAzar(11)
+  let jugados = []
+  const partidas = Array.from({ length: 12 }, () => {
+    const ids = sortearRapida(juegos, azar, jugados).map(j => j.meta.id)
+    jugados = [...jugados.filter(id => !ids.includes(id)), ...ids]
+    return ids
+  })
+  assert.equal(new Set(partidas.slice(0, 3).flat()).size, 30)
+  assert.equal(new Set(partidas.slice(0, 4).flat()).size, 37)
+  for (let i = 2; i < partidas.length; i++) {
+    const anteriores = [...partidas[i - 1], ...partidas[i - 2]]
+    assert.ok(partidas[i].every(id => !anteriores.includes(id)), 'partida ' + (i + 1))
+  }
+})

@@ -190,3 +190,19 @@ test('una visita entra por la sesión, entrega tickets en resultados y vuelve al
   sesion.accion(ACCION.SIGUIENTE)
   assert.equal(sesion.fase, FASE.MENU)
 })
+
+test('la mira tiembla: apuntar al globo no basta, hay que soltar cuando está encima', () => {
+  const disposicion = { tipo: 'globos', globos: [{ id: 'g', x: 0, y: 0, radio: .15, puntos: 10 }] }
+  const tirar = espera => {
+    const juego = new Dardos({ jugadores: [{ id: 'a' }], disposicion, ahora: 0, aleatorio: () => .5 })
+    juego.entrada('a', apuntarNormal, espera)
+    const { pulso } = juego.estadoMando('a', espera).estado
+    juego.entrada('a', lanzar(1), espera)
+    const { ultimo } = juego.puestos.get('a')
+    assert.deepEqual([ultimo.x, ultimo.y], [pulso.x, pulso.y], 'cae justo donde se ve la mira')
+    return ultimo.puntos > 0
+  }
+  const apuntarNormal = { tipo: INPUT.APUNTAR, x: .5, y: .5 }
+  const aciertos = Array.from({ length: 80 }, (_, i) => tirar(100 * i)).filter(Boolean).length
+  assert.ok(aciertos > 20 && aciertos < 56, 'aciertos sin mirar el momento: ' + aciertos)
+})

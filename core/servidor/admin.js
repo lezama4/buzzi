@@ -9,7 +9,7 @@ const hostLocal = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
 const versionValida = valor => typeof valor === 'string' && /^(?:v\d{4}\.\d{2}\.\d{2}-[1-9]\d{0,15}|\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.test(valor)
 const versionSegura = valor => versionValida(valor) ? valor : null
 
-export function montarAdmin(app, { dirDatos, version, obtenerEstado, obtenerSala, obtenerHttps = () => null, supervisor, enviar }) {
+export function montarAdmin(app, { dirDatos, version, obtenerEstado, obtenerSala, obtenerHttps = () => null, obtenerNan = () => null, supervisor, enviar }) {
   const proteger = (req, res, next) => {
     res.set('Cache-Control', 'no-store')
     if (!puedeSerTele(req.socket.remoteAddress) || !hostLocal.test(req.headers.host || '')) return res.sendStatus(403)
@@ -46,7 +46,7 @@ export function montarAdmin(app, { dirDatos, version, obtenerEstado, obtenerSala
         jitter: medida?.jitter ?? null, aviso: medida?.p95 > 60 }
     })
     res.json({ version: versionSegura(version.version), anterior: versionSegura(estado.anterior),
-      preparada: versionSegura(estado.preparada), fallidas, aviso, copias, dispositivos, https: obtenerHttps(), supervisor: enviar.disponible() })
+      preparada: versionSegura(estado.preparada), fallidas, aviso, copias, dispositivos, https: obtenerHttps(), nan: obtenerNan(), supervisor: enviar.disponible() })
   })
   app.post('/api/admin/rollback', proteger, (req, res) => {
     if (req.get('X-KabiGames-Admin') !== '1' || (req.get('Origin') && req.get('Origin') !== `http://${req.get('Host')}`)) {

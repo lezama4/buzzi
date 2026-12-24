@@ -73,7 +73,7 @@ test('el instalador lleva todo lo que el supervisor lee de su carpeta en la prim
 })
 
 test('los .cmd de doble clic no se cierran sin dejar leer el error', async () => {
-  for (const nombre of ['INSTALAR.cmd', 'ACTIVAR-SENSORES.cmd']) {
+  for (const nombre of ['INSTALAR.cmd', 'ACTIVAR-SENSORES.cmd', 'ACTIVAR-NAN.cmd']) {
     const texto = await readFile(new URL(`../../instalador/${nombre}`, import.meta.url), 'latin1')
     assert.match(texto, /\r\npause\r\n$/)
     // Sin tildes ni saltos de línea de Linux: la consola de Windows los estropea.
@@ -113,4 +113,14 @@ test('instalar y lanzar usan Git for Windows aunque haya otro Git delante', asyn
   assert.ok(instalar.indexOf('$env:Path = ') < instalar.indexOf('git.exe ls-remote'))
   assert.ok(lanzar.indexOf('$env:Path = ') < lanzar.indexOf('Start-Process -FilePath $nodo'))
   assert.doesNotMatch(instalar, /Get-Command git/)
+})
+
+test('activar una clave conserva las demás y nunca la escribe en pantalla', async () => {
+  for (const [nombre, clave] of [['https.ps1', 'CLOUDFLARE_DNS_API_TOKEN'], ['nan.ps1', 'NAN_API_KEY']]) {
+    const texto = await readFile(new URL(`../../instalador/${nombre}`, import.meta.url), 'utf8')
+    assert.ok(texto.includes(`-notmatch '^\\s*${clave}\\s*='`), nombre)
+    assert.ok(texto.includes(`(@($otras) + "${clave}=$clave")`), nombre)
+    assert.ok(texto.includes('-AsSecureString') && texto.includes('icacls.exe'), nombre)
+    assert.doesNotMatch(texto, /Write-Host[^\n]*\$clave/)
+  }
 })

@@ -14,10 +14,10 @@ const modoDeJuego = cantidad => cantidad === 1 ? 'reto' : cantidad === 2 ? 'duel
 // La rápida juega unos pocos minijuegos distintos, al azar.
 export const MINIJUEGOS_RAPIDA = 10
 
-// Elige al azar los de la rápida, primero los que no salieron la última vez. Son diez juegos distintos y cada
-// uno se juega las veces que se haya puesto, sin recortar (decisión de Koldo).
-export function sortearRapida(juegos, aleatorio, ultima = [], veces = () => 1) {
-  const ultimaRapida = new Set(ultima)
+// Elige al azar los de la rápida. `jugados` son los ids ya jugados, del más antiguo al más reciente, también
+// de otras noches: primero salen los que no se han jugado y no vuelve ninguno hasta dar la vuelta a todos.
+// Son diez juegos distintos y cada uno se juega las veces que se haya puesto, sin recortar (decisión de Koldo).
+export function sortearRapida(juegos, aleatorio, jugados = [], veces = () => 1) {
   const barajar = lista => {
     const copia = [...lista]
     for (let i = copia.length - 1; i > 0; i--) {
@@ -28,9 +28,13 @@ export function sortearRapida(juegos, aleatorio, ultima = [], veces = () => 1) {
     }
     return copia
   }
-  const nuevos = barajar(juegos.filter(({ meta }) => !ultimaRapida.has(meta.id)))
-  const repetidos = barajar(juegos.filter(({ meta }) => ultimaRapida.has(meta.id)))
-  const elegidos = [...nuevos, ...repetidos].slice(0, MINIJUEGOS_RAPIDA)
+  const orden = ({ meta }) => jugados.indexOf(meta.id)
+  const nuevos = barajar(juegos.filter(juego => orden(juego) < 0))
+  const vistos = juegos.filter(juego => orden(juego) >= 0).sort((a, b) => orden(a) - orden(b))
+  // Los que falten se sortean entre los más antiguos, dejando fuera las dos últimas partidas si se puede.
+  const faltan = Math.max(0, MINIJUEGOS_RAPIDA - nuevos.length)
+  const antiguos = barajar(vistos.slice(0, Math.max(faltan, vistos.length - 2 * MINIJUEGOS_RAPIDA)))
+  const elegidos = [...nuevos, ...antiguos].slice(0, MINIJUEGOS_RAPIDA)
   // Se juegan en el orden de la lista de la rápida, para que el ritmo de la noche no cambie.
   return juegos.filter(juego => elegidos.includes(juego)).flatMap(juego => Array(veces(juego.meta.id)).fill(juego))
 }
@@ -276,10 +280,7 @@ export default class Partida extends JuegoBase {
     const veces = id => plan.veces[id] ?? 1
     this.secuencia = plan.juegos.flatMap(juego => Array(veces(juego.meta.id)).fill(juego))
     if (datos?.modo === 'rapida') {
-      // La última rápida se guarda en el directorio de datos para no repetirla la noche siguiente.
-      const ultima = this.ctx.recuerdos?.leer('ultimaRapida') ?? []
-      this.secuencia = sortearRapida(plan.juegos, this.aleatorio ?? (() => 0), Array.isArray(ultima) ? ultima : [], veces)
-      this.ctx.recuerdos?.guardar('ultimaRapida', [...new Set(this.secuencia.map(({ meta }) => meta.id))])
+      this.secuencia = sortearRapida(plan.juegos, this.aleatorio ?? (() => 0), this.leerJugados(), veces)
     }
     // Qué partida es de las seguidas del mismo juego. Una lista que trae el juego escrito dos veces no cuenta.
     this.repeticiones = this.secuencia.map(({ meta }, indice) => {
@@ -321,8 +322,20 @@ export default class Partida extends JuegoBase {
     this.notificar()
   }
 
+  leerJugados() {
+    const jugados = this.ctx.recuerdos?.leer('ultimaRapida')
+    return Array.isArray(jugados) ? jugados : []
+  }
+
+  // Se apunta cada juego al salir (también los elegidos a mano), no la partida entera: si se deja a medias,
+  // los que no llegaron a salir siguen contando como nuevos.
+  apuntarJugado(id) {
+    this.ctx.recuerdos?.guardar('ultimaRapida', [...this.leerJugados().filter(otro => otro !== id), id])
+  }
+
   cortinilla() {
     this.indice++
+    this.apuntarJugado(this.actual.meta.id)
     // Un único sorteo por partida: ni reconectar ni repetir la explicación cambia el reparto.
     const necesitaEquipos = this.porEquipos || this.actual.meta.id === DIBUJO_EQUIPOS
     this.sorteo = necesitaEquipos && !this.cooperativo && !this.equipos

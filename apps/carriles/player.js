@@ -26,8 +26,12 @@ export function montar(contenedor, api) {
   const izquierda = boton('← Izquierda', 'carriles-izquierda', { tipo: INPUT.MOVER, x: -1, y: 0 })
   const derecha = boton('Derecha →', 'carriles-derecha', { tipo: INPUT.MOVER, x: 1, y: 0 })
   const saltar = boton('¡Saltar!', 'carriles-saltar', { tipo: INPUT.SALTAR })
+  const empujar = boton('Empujar', 'carriles-empujar', { tipo: INPUT.SABOTAJE, valor: 'empujar' })
+  const acciones = document.createElement('div')
+  acciones.className = 'carriles-acciones'
+  acciones.append(saltar, empujar)
   mitades.append(izquierda, derecha)
-  contenedor.replaceChildren(titulo, texto, mitades, saltar, vistaCarrera, estado3d)
+  contenedor.replaceChildren(titulo, texto, mitades, acciones, vistaCarrera, estado3d)
   let vision
   let carrera
   let intentado = false
@@ -62,13 +66,18 @@ export function montar(contenedor, api) {
       if (!mando || mando.modo !== 'cruceta') {
         titulo.textContent = 'Huida por carriles'
         texto.textContent = mando?.texto || 'Mira la tele'
-        mitades.hidden = saltar.hidden = true
+        mitades.hidden = acciones.hidden = true
         return
       }
-      titulo.textContent = mando.hecho ? '¡Has llegado!' : '¡Corre y esquiva!'
+      const { rival, espera } = mando.empujon ?? {}
+      titulo.textContent = mando.hecho ? '¡Has llegado!'
+        : mando.empujadoPor ? `¡${mando.empujadoPor} te ha empujado!` : '¡Corre y esquiva!'
       texto.textContent = `Carril ${mando.carril + 1} · ${Math.round(mando.distancia)} m · 🪙 ${mando.monedas}`
       mitades.hidden = Boolean(mando.hecho)
-      saltar.hidden = Boolean(mando.hecho || mando.control === 'sencillo')
+      acciones.hidden = Boolean(mando.hecho)
+      saltar.hidden = mando.control === 'sencillo'
+      empujar.disabled = Boolean(espera) || !rival
+      empujar.textContent = espera ? `Empujar en ${espera}` : rival ? `¡Empuja a ${rival}!` : 'Empujar'
       izquierda.disabled = mando.carril === 0
       derecha.disabled = mando.carril === 2
       if (mando.control === 'sencillo' && !mando.hecho) texto.textContent += ' · Salto automático'

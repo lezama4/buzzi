@@ -2,24 +2,53 @@ import JuegoBase from '../../core/compartido/JuegoBase.js'
 import { FASE, INPUT, MANDO } from '../../core/compartido/eventos.js'
 import { MotorCarrera } from '../carreras/motor.js'
 
-const META = 600
-const VELOCIDAD = 12
-const DISTANCIA_IMPULSO = 40
-const LIMITE_MONEDAS_MS = 75000
+const META = 1500
+// Cada 300 m sube un nivel: se corre más deprisa, las filas llegan antes y dejan menos huecos.
+const TRAMO_NIVEL = 300
+const NIVELES = [
+  { velocidad: 12, separacion: 34, segundo: 0, vallas: 0 },
+  { velocidad: 13, separacion: 32, segundo: 0.35, vallas: 0 },
+  { velocidad: 14.2, separacion: 30, segundo: 0.6, vallas: 0.12 },
+  { velocidad: 15.5, separacion: 29, segundo: 0.8, vallas: 0.16 },
+  { velocidad: 17, separacion: 28, segundo: 1, vallas: 0.2 },
+]
+// Quien se queda atrás recupera un poco: así los corredores se vuelven a juntar y se pueden empujar.
+const DISTANCIA_IMPULSO = 15
+const LIMITE_MONEDAS_MS = 110000
 const ESPERA_META_MS = 15000
 const TIPOS = ['valla', 'barrera', 'tren', 'tunel']
-// Cubre la velocidad máxima con impulso y dos separaciones de objetos.
-const LONGITUD_MONEDAS = Math.ceil(VELOCIDAD * 108 * LIMITE_MONEDAS_MS / 100000) + 68
+// En 110 s, sin chocar nunca, se recorren unos 1560 m: la pista no se acaba antes que el tiempo.
+const LONGITUD_MONEDAS = 1700
+// Empujón: frena un momento a un rival que esté al lado. Quien lo recibe queda a salvo unos segundos
+// para que no le empujen todos seguidos.
+const ALCANCE_EMPUJON = 8
+const ESPERA_EMPUJON_MS = 6000
+const PROTECCION_MS = 4000
+const EMPUJADO_S = 1.2
+const CHOQUE_S = 1.4
+const ESPERA_CPU = { facil: 20000, normal: 12000, dificil: 8000 }
+
+export function nivelEn(distancia) {
+  return Math.min(NIVELES.length, 1 + Math.floor(distancia / TRAMO_NIVEL))
+}
 
 export function generarPista(azar, meta = META) {
   const obstaculos = []
   const monedas = []
-  for (let distancia = 38; distancia < meta - 18; distancia += 34) {
-    const carril = Math.floor(azar() * 3)
-    const tipo = TIPOS[Math.floor(azar() * TIPOS.length)]
-    const ladoSeguro = (carril + 1 + Math.floor(azar() * 2)) % 3
-    obstaculos.push({ distancia, carril, tipo })
-    monedas.push({ distancia: distancia + 10, carril: ladoSeguro })
+  const sortearTipo = () => TIPOS[Math.floor(azar() * TIPOS.length)]
+  for (let distancia = 38; distancia < meta - 18;) {
+    const { separacion, segundo, vallas } = NIVELES[nivelEn(distancia) - 1]
+    const seguro = Math.floor(azar() * 3)
+    const lado = 1 + Math.floor(azar() * 2)
+    if (azar() < vallas) {
+      // Fila entera de vallas: no hay hueco, solo se pasa saltando.
+      for (let carril = 0; carril < 3; carril++) obstaculos.push({ distancia, carril, tipo: 'valla' })
+    } else {
+      obstaculos.push({ distancia, carril: (seguro + lado) % 3, tipo: sortearTipo() })
+      if (azar() < segundo) obstaculos.push({ distancia, carril: (seguro + 3 - lado) % 3, tipo: sortearTipo() })
+    }
+    monedas.push({ distancia: distancia + 10, carril: seguro })
+    distancia += separacion
   }
   return { meta, obstaculos, monedas }
 }
@@ -34,6 +63,7 @@ export default class Carriles extends JuegoBase {
     this.corredores = this.ctx.jugadores().map((jugador, indice) => ({
       jugador, carril: indice % 3, distancia: 0, monedas: 0, choques: 0, penalizacion: 0,
       saltoHasta: 0, llegada: null, objetos: new Set(), ultimoMovimiento: -Infinity,
+      empujonListo: 0, ultimoEmpujon: 0, protegidoHasta: 0, empujadoHasta: 0, empujadoPor: null,
     }))
     this.primeraMeta = null
     this.finalizada = false
@@ -41,9 +71,44 @@ export default class Carriles extends JuegoBase {
     this.ctx.actualizar()
   }
 
+  // El nivel lo marca quien va primero: todos corren a la misma velocidad y nadie se queda descolgado.
+  nivel() {
+    return nivelEn(Math.max(0, ...this.corredores.map(corredor => corredor.distancia)))
+  }
+
+  velocidad() {
+    return NIVELES[this.nivel() - 1].velocidad
+  }
+
+  // El rival más cercano que se puede empujar: en tu carril o en el de al lado, y casi a tu altura.
+  rivalCerca(corredor) {
+    const tiempo = this.motor.transcurrido
+    const cerca = otro => Math.abs(otro.distancia - corredor.distancia)
+    return this.corredores
+      .filter(otro => otro !== corredor && otro.llegada === null && otro.protegidoHasta <= tiempo &&
+        Math.abs(otro.carril - corredor.carril) <= 1 && cerca(otro) <= ALCANCE_EMPUJON)
+      .sort((a, b) => cerca(a) - cerca(b))[0] ?? null
+  }
+
+  empujar(corredor) {
+    const tiempo = this.motor.transcurrido
+    if (corredor.empujonListo > tiempo) return
+    const rival = this.rivalCerca(corredor)
+    if (!rival) return
+    corredor.empujonListo = tiempo + ESPERA_EMPUJON_MS
+    corredor.ultimoEmpujon = tiempo
+    const segundos = rival.jugador.asistido ? 0.7 : EMPUJADO_S
+    rival.penalizacion = Math.max(rival.penalizacion, segundos)
+    rival.protegidoHasta = tiempo + PROTECCION_MS
+    rival.empujadoHasta = tiempo + 1500
+    rival.empujadoPor = corredor.jugador.id
+    this.ctx.actualizar()
+  }
+
   paso(dt, tiempo) {
     if (this.finalizada) return
     const primero = Math.max(0, ...this.corredores.map(corredor => corredor.distancia))
+    const base = this.velocidad()
     for (const corredor of this.corredores) {
       if (corredor.llegada !== null) continue
       if (corredor.jugador.control === 'sencillo' && corredor.saltoHasta <= tiempo) {
@@ -53,7 +118,7 @@ export default class Carriles extends JuegoBase {
       }
       const anterior = corredor.distancia
       const impulso = primero - anterior > DISTANCIA_IMPULSO ? 1.08 : 1
-      const velocidad = corredor.penalizacion > 0 ? VELOCIDAD * 0.3 : VELOCIDAD * impulso
+      const velocidad = corredor.penalizacion > 0 ? base * 0.3 : base * impulso
       corredor.penalizacion = Math.max(0, corredor.penalizacion - dt)
       corredor.distancia = Math.min(this.pista.meta, anterior + velocidad * dt)
       for (let i = 0; i < this.pista.obstaculos.length; i++) {
@@ -61,7 +126,7 @@ export default class Carriles extends JuegoBase {
         if (objeto.carril !== corredor.carril || objeto.distancia <= anterior || objeto.distancia > corredor.distancia || corredor.objetos.has(`o${i}`)) continue
         corredor.objetos.add(`o${i}`)
         if (objeto.tipo === 'valla' && corredor.saltoHasta > tiempo) continue
-        corredor.penalizacion = 1.4
+        corredor.penalizacion = corredor.jugador.asistido ? 0.9 : CHOQUE_S
         corredor.choques++
         corredor.monedas = Math.max(0, corredor.monedas - 1)
         this.ctx.presentador?.('fallo-tonto', { jugadorId: corredor.jugador.id })
@@ -101,12 +166,26 @@ export default class Carriles extends JuegoBase {
       if (corredor.saltoHasta > this.motor.transcurrido) return
       corredor.saltoHasta = this.motor.transcurrido + 1000
       this.ctx.actualizar()
+    } else if (input?.tipo === INPUT.SABOTAJE && input.valor === 'empujar') {
+      this.empujar(corredor)
     }
   }
 
   turnoCpu(id, dificultad) {
     const corredor = this.corredores.find(entrada => entrada.jugador.id === id && entrada.jugador.cpu)
     if (!corredor || this.finalizada || corredor.llegada !== null) return null
+    return this.correrCpu(corredor, dificultad) ?? this.empujarCpu(corredor, dificultad)
+  }
+
+  // La CPU solo empuja cuando no tiene nada que esquivar, y mucho menos a menudo que una persona.
+  empujarCpu(corredor, dificultad) {
+    const espera = ESPERA_CPU[dificultad] ?? ESPERA_CPU.normal
+    if (this.motor.transcurrido - corredor.ultimoEmpujon < espera || !this.rivalCerca(corredor)) return null
+    return { tipo: INPUT.SABOTAJE, valor: 'empujar' }
+  }
+
+  correrCpu(corredor, dificultad) {
+    const velocidad = this.velocidad()
     const alcance = dificultad === 'dificil' ? 30 : dificultad === 'facil' ? 12 : 22
     const obstaculo = this.pista.obstaculos.find(objeto => objeto.carril === corredor.carril &&
       objeto.distancia > corredor.distancia && objeto.distancia - corredor.distancia <= alcance)
@@ -115,9 +194,9 @@ export default class Carriles extends JuegoBase {
       const { carril, distancia } = corredor
       // La velocidad mínima permite comprobar el cierre sin consultar penalizaciones.
       const tiempoRestante = Math.max(0, LIMITE_MONEDAS_MS - this.motor.transcurrido)
-      const alcanceMonedas = Math.min(alcance, VELOCIDAD * 0.3 * tiempoRestante / 1000)
+      const alcanceMonedas = Math.min(alcance, velocidad * 0.3 * tiempoRestante / 1000)
       // Cubre los 180 ms sin poder girar de nuevo, más un paso del motor.
-      const hastaPoderGirar = distancia + VELOCIDAD * 1.08 * (180 + this.motor.pasoMs) / 1000
+      const hastaPoderGirar = distancia + velocidad * 1.08 * (180 + this.motor.pasoMs) / 1000
       let cercana
       for (const moneda of this.pista.monedas) {
         if (moneda.distancia <= distancia || moneda.distancia - distancia > alcanceMonedas ||
@@ -139,11 +218,15 @@ export default class Carriles extends JuegoBase {
     if (obstaculo.tipo === 'valla' && corredor.saltoHasta <= this.motor.transcurrido && obstaculo.distancia - corredor.distancia <= 9) {
       return { tipo: INPUT.SALTAR }
     }
-    const disponibles = [corredor.carril - 1, corredor.carril + 1].filter(carril => carril >= 0 && carril <= 2)
-    const seguro = disponibles.find(carril => !this.pista.obstaculos.some(objeto => objeto.carril === carril &&
-      Math.abs(objeto.distancia - obstaculo.distancia) < 14))
+    // El hueco puede estar dos carriles más allá: se va hacia él de uno en uno, sin meterse en otro obstáculo.
+    const seguro = [0, 1, 2].filter(carril => carril !== corredor.carril &&
+      !this.pista.obstaculos.some(objeto => objeto.carril === carril && Math.abs(objeto.distancia - obstaculo.distancia) < 14))
+      .sort((a, b) => Math.abs(a - corredor.carril) - Math.abs(b - corredor.carril))[0]
     if (seguro === undefined) return null
-    return { tipo: INPUT.MOVER, x: Math.sign(seguro - corredor.carril), y: 0 }
+    const x = Math.sign(seguro - corredor.carril)
+    const estorba = this.pista.obstaculos.some(objeto => objeto.carril === corredor.carril + x &&
+      objeto.distancia > corredor.distancia && objeto.distancia - corredor.distancia < 4)
+    return estorba ? null : { tipo: INPUT.MOVER, x, y: 0 }
   }
 
   resultados() {
@@ -171,13 +254,21 @@ export default class Carriles extends JuegoBase {
     this.ctx.terminar(resultados)
   }
 
+  nombreEmpujon({ empujadoHasta, empujadoPor }) {
+    if (empujadoHasta <= this.motor.transcurrido) return null
+    return this.corredores.find(({ jugador }) => jugador.id === empujadoPor)?.jugador.nombre ?? 'Un rival'
+  }
+
   getHostState() {
     return { fase: FASE.JUGANDO, juego: { id: 'carriles', meta: this.ctx.meta, estado: {
       fase: this.fase, modo: this.modo, pista: this.pista, transcurrido: this.motor.transcurrido,
+      nivel: this.nivel(), niveles: NIVELES.length,
       ...(this.modo === 'monedas' ? { duracionMs: LIMITE_MONEDAS_MS } : {}),
-      corredores: this.corredores.map(({ jugador, carril, distancia, monedas, choques, saltoHasta, llegada }, plaza) => ({
+      corredores: this.corredores.map(({ jugador, carril, distancia, monedas, choques, saltoHasta, llegada, ...corredor }, plaza) => ({
         id: jugador.id, plaza, cpu: Boolean(jugador.cpu), nombre: jugador.nombre, avatar: jugador.avatar, color: jugador.color,
         carril, distancia, monedas, choques, saltando: saltoHasta > this.motor.transcurrido, llegada,
+        empujadoPor: this.nombreEmpujon(corredor),
+        empujando: corredor.ultimoEmpujon > 0 && this.motor.transcurrido - corredor.ultimoEmpujon < 500,
       })),
     } } }
   }
@@ -188,6 +279,9 @@ export default class Carriles extends JuegoBase {
     // Cada mando recibe la misma carrera pública que la TV.
     const carrera = this.getHostState().juego.estado
     return { fase: FASE.JUGANDO, estado: { carrera }, mando: { modo: MANDO.CRUCETA, carril: corredor.carril, monedas: corredor.monedas,
-      distancia: corredor.distancia, control: corredor.jugador.control, hecho: corredor.llegada !== null } }
+      distancia: corredor.distancia, control: corredor.jugador.control, hecho: corredor.llegada !== null,
+      empujon: { rival: this.rivalCerca(corredor)?.jugador.nombre ?? null,
+        espera: Math.ceil(Math.max(0, corredor.empujonListo - this.motor.transcurrido) / 1000) },
+      empujadoPor: this.nombreEmpujon(corredor) } }
   }
 }

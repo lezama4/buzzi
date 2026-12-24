@@ -731,7 +731,7 @@ function crearCamellos(motor, calles, estado, zona) {
     const suelo = caja(1, .06, 1, lambert(i % 2 ? '#286979' : '#337e84'))
     const guia = caja(1, .035, .045, lambert('#3d3140'))
     guia.name = 'guia-mecanica'
-    const referencias = [0, 1, 2].map(() => caja(.025, .02, 1, lambert('#f5dfb3')))
+    const referencias = Array.from({ length: 9 }, () => caja(.025, .02, 1, lambert('#f5dfb3')))
     referencias.forEach(marca => { marca.name = 'referencia-carrera' })
     const frontal = caja(1, .14, .09, borde)
     frontal.name = 'marco-relieve-frontal'
@@ -739,7 +739,7 @@ function crearCamellos(motor, calles, estado, zona) {
     posterior.name = 'marco-relieve-posterior'
     const laterales = [0, 1].map(() => caja(.09, .16, 1, madera))
     const { grupo, piernas } = dromedarioCarrera(colores[i], moldes)
-    const bombillas = Array.from({ length: 5 }, () => {
+    const bombillas = Array.from({ length: 10 }, () => {
       const bombilla = new THREE.Mesh(geometriaBombilla, materialBombilla)
       bombilla.name = 'luz-camellos'
       return bombilla
@@ -805,11 +805,11 @@ function crearCamellos(motor, calles, estado, zona) {
         pieza.position.set(indice ? der - .045 : izq + .045, .10, c.zfila)
       })
       c.referencias.forEach((marca, indice) => {
-        marca.position.set(izq + (der - izq) * (indice + 1) / 4, .06, c.zfila)
+        marca.position.set(izq + (der - izq) * (indice + 1) / 10, .06, c.zfila)
         marca.scale.z = Math.max(.15, alto - .16)
       })
       c.bombillas.forEach((bombilla, indice) => {
-        bombilla.position.set(izq + (der - izq) * (.08 + indice * .21), .12, c.zfila + alto * .45)
+        bombilla.position.set(izq + (der - izq) * (.05 + indice * .1), .12, c.zfila + alto * .45)
       })
       // Se limita también por ancho para que queden salida y meta aunque solo corran dos.
       const altura = Math.min(2.12, pista.height / PIXELES_POR_UNIDAD / 1.2)

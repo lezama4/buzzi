@@ -482,9 +482,15 @@ function crearVistaPuerto(escena, calidad, movil = false) {
         proporcion = aspecto
         escena.scene.background = cielo
       }
-      // La cámara personal nunca queda detrás de un rival coincidente o de un tren pasado.
-      for (const [otro, g] of figuras) g.visible = otro === id
+      // Los rivales cercanos se ven, para saber a quién empujar. El que va detrás en el mismo carril se
+      // oculta: quedaría entre la cámara y el corredor.
       const d = actual.distancia
+      const propio = figuras.get(id).position
+      for (const [otro, g] of figuras) {
+        const delante = -g.position.z - d
+        g.visible = otro === id || (delante > -3 && delante < 45 &&
+          (delante > 1.6 || Math.abs(g.position.x - propio.x) > .9))
+      }
       sombra.position.set(figuras.get(id).position.x, 0, -d)
       meta.position.z = -estado.pista.meta
       meta.visible = estado.modo === 'meta' && estado.pista.meta - d < 72
@@ -681,7 +687,11 @@ function crearMundo(contenedor, calidad, alPerder, movil = false, alPintar) {
       const actual = interpolador.leer(c.id, ahora)
       const malla = corredores.get(c.id)
       if (!actual || !malla) continue
-      const x = carrilX(actual.carril)
+      // Dos corredores en el mismo sitio se apartan un poco para que se vean los dos.
+      const juntos = estado.corredores.filter(otro => otro.carril === c.carril && Math.abs(otro.distancia - c.distancia) < 1.6)
+      const lado = (juntos.indexOf(c) - (juntos.length - 1) / 2) * 1.15
+      malla.userData.lado = suavizar(malla.userData.lado ?? lado, lado, dtActual, 8)
+      const x = carrilX(actual.carril) + malla.userData.lado
       let y = 0
       const inicio = saltos.get(c.id)
       if (inicio !== undefined) {
@@ -695,6 +705,7 @@ function crearMundo(contenedor, calidad, alPerder, movil = false, alPintar) {
       const golpe = !movimiento?.matches && tiempo - (choques.get(c.id) ?? -9) < .5
       animarMensajero(malla, paso * (1 - y/1.4), y/1.4, c.carril-actual.carril,
         golpe ? Math.sin(tiempo*29)*.25 : 0)
+      if (c.empujando) for (const { brazo } of malla.userData.miembros) brazo.rotation.x = 1.5
       if (parado && estado.modo === 'meta') {
         for (const { brazo, lado } of malla.userData.miembros) brazo.rotation.z = lado * 2.55
       }
@@ -729,7 +740,7 @@ function crearMundo(contenedor, calidad, alPerder, movil = false, alPintar) {
       }
       const previo = estado?.corredores.find(p => p.id === c.id)
       if (c.saltando && !previo?.saltando) saltos.set(c.id, tiempo)
-      if (previo && c.choques > previo.choques) choques.set(c.id, tiempo)
+      if (previo && (c.choques > previo.choques || (c.empujadoPor && !previo.empujadoPor))) choques.set(c.id, tiempo)
       interpolador.fijar(c.id, { distancia: c.distancia, carril: c.carril }, ahora)
     }
     interpolador.conservar(ids)
@@ -814,7 +825,7 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
         celda.nombre.textContent = c.nombre || 'Jugador'
         celda.avance.textContent = `Plaza ${posicion}  ·  Carril ${c.carril + 1}  ·  ${Math.round(c.distancia)} m`
         const proximo = estado.pista.obstaculos.find(o => o.carril === c.carril && o.distancia > c.distancia && o.distancia - c.distancia < 19)
-        const aviso = proximo && c.llegada === null ? (proximo.tipo === 'valla' ? '↑ Valla' : '⇄ Cambia') : ''
+        const aviso = c.empujadoPor ? `¡Empujón de ${c.empujadoPor}!` : proximo && c.llegada === null ? (proximo.tipo === 'valla' ? '↑ Valla' : '⇄ Cambia') : ''
         celda.dato.dataset.alerta = String(Boolean(aviso))
         celda.dato.textContent = aviso || (estado.modo === 'monedas' ? '🪙 ' + c.monedas : Math.round(c.distancia) + ' m')
       }
@@ -829,7 +840,8 @@ export default function montar3d(contenedor, _api, calidad, alPerder) {
         }))
       }
       const segundos = Math.ceil(Math.max(0, (estado.duracionMs ?? 0) - estado.transcurrido) / 1000)
-      objetivo.textContent = estado.modo === 'monedas' ? `🪙 MÁS MONEDAS · ${segundos} s` : 'Llega primero a la meta'
+      objetivo.textContent = (estado.modo === 'monedas' ? `🪙 MÁS MONEDAS · ${segundos} s` : 'Llega primero a la meta') +
+        (estado.nivel ? ` · Nivel ${estado.nivel} de ${estado.niveles}` : '')
       mundo.actualizar(estado)
     },
     desmontar() { mundo.desmontar(); raiz.remove() },

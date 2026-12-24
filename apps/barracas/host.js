@@ -304,11 +304,9 @@ function montarCamellos(estado, api, motor) {
   const titulo = nodo('div', 'barracas-caseta-titulo', motor
     ? `Meta: ${estado.disposicion.meta} pasos` : 'Carrera de camellos')
   caseta.append(titulo, circuito)
-  if (motor) {
-    const puntos = nodo('section', 'barracas-agujeros')
-    puntos.append(nodo('strong', '', 'Pasos por bola'), tablero.svg)
-    panel.append(caseta, puntos)
-  } else panel.append(tablero.svg, caseta)
+  // En 3D la pista ocupa todo el ancho: los agujeros ya se ven en cada móvil.
+  if (motor) panel.append(caseta)
+  else panel.append(tablero.svg, caseta)
   const calles = new Map(estado.jugadores.map((jugador, i) => {
     const zona = nodo('div', 'barracas-calle')
     zona.dataset.plaza = String(i)

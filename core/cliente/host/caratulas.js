@@ -49,30 +49,6 @@ const DIBUJOS = {
 <g fill="#fffaf0" stroke="#b9a784" stroke-width="2"><circle cx="137" cy="28" r="9"/><circle cx="137" cy="50" r="9"/><circle cx="137" cy="72" r="9"/><circle cx="58" cy="107" r="9"/><circle cx="80" cy="107" r="9"/><circle cx="102" cy="107" r="9"/><circle cx="216" cy="107" r="9"/><circle cx="194" cy="107" r="9"/><circle cx="172" cy="107" r="9"/><circle cx="137" cy="186" r="9"/><circle cx="137" cy="164" r="9"/><circle cx="137" cy="142" r="9"/></g><circle cx="137" cy="107" r="19" fill="#ffd447" stroke="#aa8154" stroke-width="4"/>
 <g stroke="#fff" stroke-width="3"><circle cx="78" cy="52" r="10" fill="#e7bd30"/><circle cx="97" cy="62" r="10" fill="#e7bd30"/><circle cx="188" cy="56" r="10" fill="#328ce0"/><circle cx="180" cy="162" r="10" fill="#e75250"/><circle cx="198" cy="152" r="10" fill="#e75250"/><circle cx="102" cy="107" r="10" fill="#43a869"/></g></g>
 <g transform="rotate(14 258 134)"><rect x="216" y="92" width="84" height="84" rx="18" fill="#fff" stroke="#2b1638" stroke-width="5"/><g fill="#e5453d"><circle cx="237" cy="113" r="9"/><circle cx="279" cy="113" r="9"/><circle cx="258" cy="134" r="9"/><circle cx="237" cy="155" r="9"/><circle cx="279" cy="155" r="9"/></g></g>`,
-  'obstaculos': `<defs><linearGradient id="car-obst" x2="0" y2="1"><stop stop-color="#50bee4"/><stop offset="1" stop-color="#edfff9"/></linearGradient></defs>
-<path fill="url(#car-obst)" d="M0 0h320v124H0z"/><path fill="#f3ffff" d="M-5 58q7-15 19-9 13-24 34-3 15-1 20 12zM165 47q10-14 22-10 15-18 33 0 11-2 16 10z"/>
-<path fill="#498093" d="M0 110V91l38-29 17 17 31-31 45 43 27-16 31 16 48-37 34 29 36-25 13 9v43z"/>
-<path fill="#265b72" d="M0 87l46 14 61-28 85 36 42-29 48 16 38-21v68H0z"/>
-<path fill="#715387" d="M80 96h160l220 119H-140z"/><path fill="#9573a9" d="M56 110h208l31 17H25zM0 151h320v32H0z"/>
-<path stroke="#ffbf52" fill="none" stroke-width="10" d="M-8 135l91-42h154l94 42"/><path stroke="#fff2bb" stroke-width="4" d="M0 125l82-37M320 125l-82-37"/>
-<path stroke="#f4def4" stroke-dasharray="14 12" stroke-width="4" d="M133 100L53 215M188 100l80 115"/>
-<path fill="#f54158" d="M43 68V34l35 9-35 13M212 89V55l32 9-32 13"/><path stroke="#fff8dc" stroke-width="4" d="M43 88V34M212 93V55"/>
-<g transform="translate(257 82) rotate(25)" stroke="#192745" stroke-width="5"><path d="M0-76V0" stroke-width="12"/><rect x="-41" y="-16" width="82" height="41" rx="11" fill="#ff863b"/><path stroke="#ffe8ac" stroke-width="8" d="M-22-13v36M22-13v36"/><circle cy="3" r="7" fill="#182744"/></g>
-<path d="M295 125q18-12 21-32M301 135q11-7 18-17" stroke="#fff9cc" fill="none" stroke-width="4" stroke-linecap="round"/>
-<ellipse cx="135" cy="179" rx="90" ry="12" fill="#352454" opacity=".55"/>
-<g transform="translate(140 162) rotate(6)"><rect x="-95" y="-18" width="190" height="36" rx="17" fill="#ff7237" stroke="#242740" stroke-width="5"/><path stroke="#fff2c7" stroke-width="10" d="M-66 15l15-30M-31 15l15-30M4 15l15-30M39 15l15-30"/><ellipse cx="78" rx="16" ry="18" fill="#f3ac3a" stroke="#242740" stroke-width="4"/><circle cx="78" r="7" fill="#242740"/></g>
-<g transform="translate(125 94) rotate(-12)" stroke-linejoin="round" stroke-linecap="round">
-<path fill="none" stroke="#1b2144" stroke-width="23" d="M-12 16l-19 11-14-5M9 15l28-7 8 18"/>
-<path fill="none" stroke="#f44761" stroke-width="14" d="M-12 16l-19 11-14-5M9 15l28-7 8 18"/>
-<path stroke="#152140" stroke-width="14" d="M-45 19l-5 11M44 26l11 2"/>
-<path fill="none" stroke="#222443" stroke-width="21" d="M-15-8l-33-23M15-8l32-21"/><path fill="none" stroke="#ff5165" stroke-width="13" d="M-15-8l-33-23M15-8l32-21"/>
-<g fill="#fff2c4" stroke="#212346" stroke-width="4"><circle cx="-49" cy="-32" r="10"/><circle cx="48" cy="-30" r="10"/></g>
-<rect x="-20" y="-16" width="40" height="45" rx="15" fill="#f64560" stroke="#222443" stroke-width="5"/>
-<rect x="-13" y="-4" width="26" height="24" rx="7" fill="#202c50"/><path stroke="#fff5c9" stroke-width="5" d="M-6 8H6"/>
-<rect x="-33" y="-56" width="66" height="49" rx="23" fill="#ff455e" stroke="#1b2144" stroke-width="5"/>
-<path d="M-19-42q5-7 15-6" fill="none" stroke="#ffb193" stroke-width="5"/><rect x="-24" y="-30" width="48" height="12" rx="6" fill="#1b2840"/><path stroke="#fff8d7" stroke-width="4" d="M-16-24h32"/>
-<path d="M0-70l11 10L0-50l-11-10z" fill="#fff6c7" stroke="#1b2144" stroke-width="4"/></g>
-<path d="M44 138q-8-16 5-33M31 133q-4-11 1-19" stroke="#fff4c4" stroke-width="5" stroke-linecap="round" fill="none"/>`,
   'carriles': `<defs><linearGradient id="car-carril" x2="0" y2="1"><stop stop-color="#278bce"/><stop offset="1" stop-color="#a8f0fc"/></linearGradient></defs>
 <path fill="url(#car-carril)" d="M0 0h320v112H0z"/><circle fill="#fff4b6" cx="187" cy="48" r="20"/>
 <path fill="#fff" d="M80 53q6-14 20-10 10-24 34-3 15-3 22 13zM246 39q6-11 20-10 8-10 21 0 15-3 24 10z"/>

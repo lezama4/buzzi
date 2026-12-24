@@ -75,9 +75,8 @@ test('el mando normal envía coordenadas 0–1 y el sencillo de Camellos carga y
   const svg = taller.hijos[0]
   svg.eventos.pointerdown({ pointerId: 1, clientX: 25, clientY: 70, button: 0 })
   svg.eventos.pointerup({ pointerId: 1, clientX: 30, clientY: 20 })
-  assert.deepEqual(entradas[0], { tipo: INPUT.APUNTAR, x: .25, y: .70 })
-  assert.equal(entradas[1].tipo, INPUT.LANZAR)
-  assert.ok(entradas[1].intensidad > .9 && entradas[1].intensidad <= 1)
+  assert.deepEqual(entradas, [{ tipo: INPUT.APUNTAR, x: .3, y: .2 }, { tipo: INPUT.LANZAR, intensidad: 1 }],
+    'el dardo sale al levantar el dedo, donde esté')
 
   vista.actualizar({ estado: { etapa: 'camellos', sencillo: true, disposicion: crearCamellos(() => .5), pasos: 0 },
     mando: { puedeTirar: true, cargando: false } })

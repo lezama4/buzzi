@@ -97,12 +97,14 @@ test('duelo: pregunta No, descarte propio y confirmación de adivinanza hasta me
     const [, panelActual, , tablero] = raiz.hijos[0].hijos
     assert.match(panelActual.hijos[3].textContent, /gafas.*No/i)
     assert.equal(tablero.hijos.length, 24)
-    assert.equal(accionVisible(tablero.hijos[23]), 'Tumbar')
+    const { descartado } = sesion.estadoJugador(ids[i]).estado.tablero[23]
+    assert.equal(accionVisible(tablero.hijos[23]), descartado ? 'Levantar' : 'Tumbar')
     assert.ok(tablero.hijos.every(ficha => ficha.hijos[0].tipo === 'svg'))
   }
   const tableroEstado = sesion.estadoJugador(ids[activo]).estado.tablero
-  const indice = tableroEstado.findIndex(personaje => personaje.rasgos.gafas && !personaje.descartado)
-  assert.ok(indice >= 0, 'Debe haber una cara incompatible con No')
+  assert.ok(tableroEstado.every(({ rasgos, descartado }) => descartado === rasgos.gafas), 'Con No caen solas las que llevan gafas')
+  const indice = tableroEstado.findIndex(({ id, descartado }) => !descartado && id !== sesion.estadoJugador(ids[defensor]).estado.secreto)
+  assert.ok(indice >= 0, 'Debe quedar alguna en pie para tumbarla a mano')
   const tableroPropio = raices[activo].hijos[0].hijos[3]
   const ficha = tableroPropio.hijos[indice]
   assert.match(ficha.atributos['aria-label'], /^Tumbar /)

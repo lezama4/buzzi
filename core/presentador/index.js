@@ -146,7 +146,8 @@ export function crearPresentador({
 
   // Compone una frase nueva con lo que está pasando. Si ya se dijo esta noche, prueba con otra.
   function generar(tipo, contexto) {
-    if (!compositor || aleatorio() >= compositor.peso()) return undefined
+    // Una frase recién llegada de la IA no se sortea: se dice.
+    if (!compositor || (!compositor.tieneAporte?.(tipo, contexto) && aleatorio() >= compositor.peso())) return undefined
     for (let intento = 0; intento < INTENTOS_GENERADA; intento++) {
       const candidata = compositor.generar(tipo, contexto)
       if (!candidata) return undefined
@@ -173,8 +174,9 @@ export function crearPresentador({
     const propia = mencionar && colecciones.has(coleccion(rimaPropia)) &&
       (NOMBRA_SIEMPRE.has(tipo) || aleatorio() < 0.5) && elegir(rimaPropia, filtro)
     const rimar = tipo === 'bingo' || (CON_RIMA.has(tipo) && aleatorio() < 0.2)
-    const rima = propia || (mencionar && rimar && elegir(`rima:${jugadorId}`, filtro))
-    const chiste = !rima && Object.hasOwn(CHISTES, tipo) && elegir(CHISTES[tipo], filtro)
+    const externa = compositor?.tieneAporte?.(tipo, { jugadorId, mencionar })
+    const rima = !externa && (propia || (mencionar && rimar && elegir(`rima:${jugadorId}`, filtro)))
+    const chiste = !externa && !rima && Object.hasOwn(CHISTES, tipo) && elegir(CHISTES[tipo], filtro)
     // Sin banco propio del bingo (bancos antiguos o inyectados), el bingo se celebra como un gran acierto.
     const tipoBanco = tipo === 'bingo' && !colecciones.has(coleccion('bingo')) ? 'acierto-espectacular' : tipo
     const generada = !rima && !chiste && generar(tipoBanco, { jugadorId, mencionar, perfiles, datos, partida: partida() })

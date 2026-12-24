@@ -14,7 +14,7 @@ test('todos los juegos del menú tienen carátula propia y sin nada de fuera', (
     assert.doesNotMatch(dibujo, /https?:|<image|<script|\son\w+=/i, id)
     dibujos.add(dibujo)
   }
-  assert.ok(dibujos.size >= 9)
+  assert.ok(dibujos.size >= 8)
   assert.equal(caratulaDe('nuevo'), null)
   assert.equal(caratulaDe('toString'), null)
 })

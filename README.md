@@ -36,10 +36,9 @@ Apps de la plataforma (`apps/<id>/`):
 | ⚽ Penaltis | `penaltis` | Tandas de penaltis en 3D; liguilla con 3-5 |
 | 🛤️ Huida por carriles | `carriles` | Carrera por tres carriles esquivando y cogiendo monedas, en 3D |
 | 🏎️ Karts | `karts` | Tres vueltas con objetos, en 3D |
-| 🏃 Carrera de obstáculos | `obstaculos` | Cuatro rondas con eliminados que vuelven como fantasmas, en 3D |
 | 🎪 Barracas | `barracas` | Feria en 3D: dardos, camellos y tómbola |
 
-Huida, Karts y Obstáculos comparten el motor de `apps/carreras/`. Las escenas
+Huida y Karts comparten el motor de `apps/carreras/`. Las escenas
 3D usan three.js incluido en el repo y se pueden bajar a 2D desde la tele.
 
 Minijuegos de KabiBuzzi (`apps/buzzi/minijuegos/<id>/`), 24 en total:

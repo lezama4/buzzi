@@ -83,8 +83,10 @@ Los minijuegos están explicados uno a uno en el apartado 3.
 
 - **Qué hay que hacer**: tienes un personaje secreto que solo sale en tu
   móvil. Por turnos, pregunta cosas del personaje del rival que se contesten
-  con sí o no. Toca una cara para tumbarla cuando sepas que no es; tócala otra
-  vez para levantarla. Cuando lo sepas, pulsa **«¡Ya lo sé!»** y elige la cara.
+  con sí o no. Cuando te contestan, las caras que no son **se tumban solas**
+  (también puedes tumbarlas o levantarlas tocándolas). Cuando lo sepas, pulsa
+  **«¡Ya lo sé!»** y elige la cara.
+- **No hay tiempo**: piensa todo lo que quieras.
 - **Ojo**: si fallas al adivinar, gana el otro lado.
 - **Antes de empezar** podéis elegir un futbolista del Athletic o jugar con
   vuestro perfil. No cambia nada: es solo por gusto. Pulsad **«¡Listo!»**.
@@ -102,12 +104,15 @@ Los minijuegos están explicados uno a uno en el apartado 3.
 - **Qué hay que hacer**: tu personaje corre solo por tres carriles. Cambia de
   carril para esquivar y coger monedas. Las vallas se saltan; lo demás hay que
   esquivarlo. Si chocas, vas despacito un momento y pierdes una moneda.
+- **Cinco niveles**: cada vez se corre más rápido y hay más obstáculos.
+- **¡Empujar!**: cuando tienes a un rival al lado, en el móvil sale su nombre.
+  Pulsa y le frenas un momento. Luego hay que esperar 6 segundos para repetir.
 - **Se puede elegir** que gane quien llegue antes a la meta o quien reúna más
   monedas.
 - **En la tele** cada uno tiene su propia ventana, y en el móvil también ves
   tu carrera.
-- **Mando**: «Izquierda», «Derecha» y «¡Saltar!».
-- **Mando sencillo**: solo izquierda y derecha; salta solo.
+- **Mando**: «Izquierda», «Derecha», «¡Saltar!» y «Empujar».
+- **Mando sencillo**: izquierda, derecha y «Empujar»; salta solo.
 
 ### 🏎️ Karts
 
@@ -120,25 +125,17 @@ Los minijuegos están explicados uno a uno en el apartado 3.
 - **Mando**: «Izquierda», «Derecha» y el botón del objeto.
 - **Mando sencillo**: el kart gira solo; tú solo usas el objeto.
 
-### 🏃 Carrera de obstáculos
-
-- **Qué hay que hacer**: corres solo por un circuito con rodillos, martillos,
-  puertas y cintas. Son **cuatro rondas**; la última es la final. Si sois 3 o
-  más, en cada ronda queda eliminado el último.
-- **Nadie se queda mirando**: quien queda eliminado se convierte en fantasma
-  y tiene el botón **«👻 ¡Trampa!»** para frenar al que va primero.
-- **Mando**: «Izquierda», «Derecha» y «¡Saltar!». El móvil vibra un poquito
-  cuando viene un obstáculo.
-- **Mando sencillo**: solo «¡Saltar!».
-
 ### 🎪 Barracas
 
 Una feria con varios puestos. Uno de vosotros (el anfitrión) elige el puesto.
 
-- **Dardos · Globos** y **Dardos · Diana**: tienes **tres tiros**. Toca para
-  apuntar y desliza el dedo hacia arriba para lanzar.
-- **Carrera de camellos**: lanza bolas a los agujeros para que tu camello
-  avance. Gana el primero que llega a la meta.
+- **Dardos · Globos** y **Dardos · Diana**: tienes **tres tiros**. Toca
+  donde quieras tirar. La mira se mueve sola: puedes dejar el dedo puesto y
+  levantarlo en el momento justo. ¡Cada dardo tiembla más!
+- **Carrera de camellos**: haz el **gesto de lanzar con el móvil** (sin
+  soltarlo) o desliza el dedo hacia arriba. Cuanto más
+  fuerte, más lejos rueda la bola. Cada agujero hace avanzar a tu camello de 1 a
+  3 pasos. Gana el primero que da 30 pasos.
 - **Tómbola**: cada puesto da tickets. Cuando queráis acabar, id a la tómbola
   y cambiadlos por premios de broma. Al abrir la tómbola se termina la feria.
 - **Mando sencillo**: en dardos, la mira se mueve sola y tú pulsas «Fijar
@@ -454,7 +451,7 @@ los juegos de inclinar el móvil (lo dice cada juego).
 - **La tele va a tirones en un juego en 3D**:
   - Si va lento unos segundos, el juego baja la calidad él solo y la partida
     sigue. Si elegís la calidad a mano, se respeta la vuestra.
-  - En *Huida*, *Karts*, *Obstáculos* y *Barracas* hay un botón
+  - En *Huida*, *Karts* y *Barracas* hay un botón
     **«Gráficos»** en la tele. Cada vez que lo pulsas cambia: Alta, Media,
     Baja y 2D. En *Barracas* también vale la **tecla G**.
   - En *Penaltis* es una lista que se llama «Calidad de la vista».

@@ -29,7 +29,7 @@ test('el mando ofrece reacciones solo a quien no tiene nada que hacer', () => {
   assert.equal(puedeReaccionar(estado(MANDO.ESPERA, { fase: FASE.MENU, faseJuego: null })), false)
   assert.equal(puedeReaccionar(null), false)
   // Los juegos 3D son de otro equipo: allí no se enganchan (todavía).
-  for (const id of ['penaltis', 'carriles', 'karts', 'obstaculos', 'barracas']) {
+  for (const id of ['penaltis', 'carriles', 'karts', 'barracas']) {
     assert.equal(puedeReaccionar(estado(MANDO.ESPERA, { app: { id } })), false, id)
   }
   assert.equal(puedeReaccionar(estado(MANDO.ESPERA, { app: { id: 'parchis' } })), true)

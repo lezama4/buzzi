@@ -103,18 +103,19 @@ test('duelo completo: pregunta oral, sí, descarta/restaura, adivina y devuelve 
   assert.deepEqual(p.finales, [[{ jugadorId: 'm0', puesto: 1, puntos: 100 }, { jugadorId: 'm1', puesto: 2, puntos: 0 }]])
 })
 
-test('descartar y restaurar no reinicia reloj ni ronda; un fallo da la victoria inmediata al rival', () => {
+test('descartar y restaurar no cambia el turno ni la ronda, y se piensa sin tiempo; un fallo da la victoria inmediata al rival', () => {
   const p = preparar()
   const { id } = p.jugador('m0').estado.tablero[0]
   const inicio = p.juego.ronda
-  p.avanzar(14000)
+  p.avanzar(60 * 60_000)
   for (const accion of ['descartar', 'restaurar', 'descartar', 'descartar']) p.enviar('m0', accion + ':' + id)
-  assert.equal(p.host().segundos, 1)
+  assert.equal(p.host().segundos, null)
   assert.equal(p.juego.ronda, inicio)
   assert.equal(p.host().equipos[0].levantadas, 23)
   p.enviar('m0', 'adivinar:no-es-personaje')
   assert.equal(p.host().etapa, 'preguntar')
-  p.avanzar(1000)
+  p.enviar('m0', 'pregunta:gafas')
+  for (const valor of ['respuesta:si', 'respuesta:no']) p.enviar('m1', valor)
   assert.equal(p.host().jugador, 'Perfil 1')
   p.enviar('m1', 'adivinar:' + p.jugador('m1').estado.secreto)
   assert.equal(p.host().ganador, 'lupa')
@@ -140,13 +141,32 @@ test('la CPU contesta por rasgos, deduce del tablero y acaba un duelo sin leer e
     assert.ok(entrada)
     p.enviar('m1', entrada.valor)
     if (p.host().etapa === 'resolver') break
-    // Sin contestación del humano, resuelve el rasgo verdadero al vencer el plazo.
-    p.avanzar(9000)
-    p.avanzar(15000)
+    for (const valor of ['respuesta:si', 'respuesta:no']) p.enviar('m0', valor)
+    p.enviar('m0', p.jugador('m0').mando.opciones.find(({ valor }) => valor.startsWith('pregunta:')).valor)
+    p.avanzar(1900)
+    p.enviar('m1', p.juego.turnoCpu('m1', 'normal').valor)
   }
   assert.equal(p.host().ganador, 'faro')
   assert.equal(p.host().motivo, 'acierto')
   assert.equal(p.host().equipos[1].levantadas, 1)
   p.avanzar(4000)
   assert.equal(p.finales.length, 1)
+})
+
+test('la respuesta tumba sola las caras que no son y respeta lo que se toca a mano', () => {
+  const p = preparar()
+  const tumbadas = id => p.jugador(id).estado.tablero.filter(({ descartado }) => descartado).map(cara => cara.id)
+  const { tablero } = p.jugador('m0').estado
+  const secretoRival = tablero.find(({ id }) => id === p.jugador('m1').estado.secreto)
+  const caen = tablero.filter(({ rasgos }) => rasgos.gafas !== secretoRival.rasgos.gafas).map(({ id }) => id)
+  const manual = tablero.find(({ id, rasgos }) => id !== secretoRival.id && rasgos.gafas === secretoRival.rasgos.gafas).id
+  p.enviar('m0', 'descartar:' + manual)
+  p.enviar('m0', 'pregunta:gafas')
+  assert.deepEqual(tumbadas('m0'), [manual], 'antes de contestar no cae ninguna')
+  p.enviar('m1', secretoRival.rasgos.gafas ? 'respuesta:si' : 'respuesta:no')
+  assert.deepEqual(new Set(tumbadas('m0')), new Set([manual, ...caen]))
+  assert.equal(p.host().ultima.tumbadas, caen.length)
+  assert.deepEqual(tumbadas('m1'), [], 'el tablero del rival no se toca')
+  p.enviar('m0', 'restaurar:' + caen[0])
+  assert.equal(tumbadas('m0').includes(caen[0]), false, 'se puede levantar a mano')
 })

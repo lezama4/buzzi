@@ -1,7 +1,8 @@
 import { FASE_CARGA, INPUT, MANDO } from '../../../../core/compartido/eventos.js'
 
-const META = 15
-const PLAZO = 45000
+// Carrera larga, como en la feria (Koldo, 2026-12-24).
+const META = 30
+const PLAZO = 90000
 const RODAR_MS = 640
 const REPOSO_MS = 850
 const TOPE_CARGA = 4000
@@ -141,7 +142,7 @@ export class Camellos {
   }
 
   tickets() {
-    return [...this.calles.values()].map(({ id, pasos }) => ({ id, tickets: pasos + (this.ganadores.includes(id) ? 5 : 0) }))
+    return [...this.calles.values()].map(({ id, pasos }) => ({ id, tickets: Math.ceil(pasos / 2) + (this.ganadores.includes(id) ? 5 : 0) }))
   }
 
   segundosRestantes(ahora) {
@@ -172,7 +173,7 @@ export class Camellos {
       },
       mando: {
         modo: calle.sencillo ? MANDO.POTENCIA : MANDO.APUNTAR,
-        texto: calle.sencillo ? 'Toca para lanzar una bola' : 'Apunta y rueda una bola',
+        texto: calle.sencillo ? 'Toca para lanzar una bola' : 'Lanza la bola con un gesto',
         puedeTirar: this.disponible(calle, ahora), apuntado: calle.objetivo !== null,
         disparos: calle.disparos, cargando,
       },
