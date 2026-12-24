@@ -28,17 +28,17 @@
 .juego-pasa-la-bomba .bomba-escenario {
   --color-jugador: #ff5a4e;
   position: absolute;
-  inset: 17.5cqw 0 auto;
-  height: 22cqw;
+  inset: 16cqw 0 auto;
+  height: 23.5cqw;
 }
 .juego-pasa-la-bomba .bomba-tamano {
-  --tam: .45;
+  --tam: .42;
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: 10cqw;
-  height: 13cqw;
-  margin-left: -5cqw;
+  width: 18cqw;
+  height: 23.4cqw;
+  margin-left: -9cqw;
   transform: scale(var(--tam));
   transform-origin: 50% 100%;
   transition: transform 500ms linear;
@@ -116,3 +116,7 @@
   .juego-pasa-la-bomba .bomba-temblor[data-tiembla="true"] { outline: .4cqw dashed var(--oro); }
   .juego-pasa-la-bomba [data-fase="estallido"] .bomba-trozo { opacity: 0; }
 }
+/* En el plató los concursantes ya están debajo, con su nombre: la fila sobra y el globo gana sitio. */
+.plato[data-escenario="3d"] .juego-pasa-la-bomba:not(#demo-juego *) .bomba-fila { display: none; }
+.plato[data-escenario="3d"] .juego-pasa-la-bomba:not(#demo-juego *) .bomba-escenario { height: 28cqw; }
+.plato[data-escenario="3d"] .juego-pasa-la-bomba:not(#demo-juego *) .bomba-cartel { top: 45cqw; font-size: calc(var(--letra) * 3.4); }

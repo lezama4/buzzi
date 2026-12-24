@@ -629,7 +629,7 @@
   },
   {
     "id": "baraja-espanola",
-    "pregunta": "¿Cuántas cartas tiene la baraja española?",
+    "pregunta": "¿Cuántas cartas tiene la baraja española más corriente, sin ochos ni nueves?",
     "unidad": "cartas",
     "respuesta": 40,
     "referencias": [

@@ -208,6 +208,7 @@ export default class PasaLaBomba extends JuegoBase {
     this.vivos.delete(caido)
     this.caidos.push(caido)
     this.ultimoCaido = caido
+    this.ctx.eventoHost('atril', { jugadorId: caido, efecto: 'apagar' })
     this.acertaron = [...this.apuestas].filter(([, apostado]) => apostado === caido).map(([id]) => id)
     for (const id of this.acertaron) this.ctx.sumarPuntos(id, PUNTOS_APUESTA, 'Apuesta acertada')
     this.cambiarFase('estallido', ahora, PAUSA_MS)

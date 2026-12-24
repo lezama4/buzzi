@@ -145,7 +145,7 @@ function crearVista(contenedor) {
       cartel.textContent = abajo
       escena.dataset.fase = estado.fase
       // El tamaño sale solo del aire que lleva: crece siempre y no marca ningún tope.
-      tamano.style.setProperty('--tam', (0.45 + estado.aire * 0.02).toFixed(3))
+      tamano.style.setProperty('--tam', (0.42 + estado.aire * 0.014).toFixed(3))
       temblor.style.setProperty('--temblor', Math.min(1.3, estado.aire / 40).toFixed(2))
       temblor.dataset.tiembla = estado.aire >= 6 && estado.fase === 'pregunta'
       escenario.style.setProperty('--color-jugador', titular?.color ?? '#ff5a4e')

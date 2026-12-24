@@ -453,7 +453,7 @@ export function crearPlato3d(canvas) {
     if (figura.hasta && ahora >= figura.hasta) ponerPose(figura, null, ahora)
     // Sin nada que celebrar, cada cual alterna a su ritmo entre esperar y pensar.
     const pensando = figura.jugando && Math.sin(t * .45 + figura.fase) > -.2
-    const pose = figura.pose ?? (pensando ? 'pensar' : 'neutro')
+    const pose = figura.pose ?? (figura.eliminado ? 'fallar' : pensando ? 'pensar' : 'neutro')
     if (pose !== figura.poseAnterior) {
       figura.poseAnterior = pose
       figura.desde = ahora
@@ -485,7 +485,7 @@ export function crearPlato3d(canvas) {
   }
 
   return {
-    // `jugadores`: [{ id, color, puntos, cpu, presente, listo, lider, placa }]
+    // `jugadores`: [{ id, color, puntos, cpu, presente, eliminado, listo, lider, placa }]
     actualizar(jugadores, jugando) {
       for (const id of figuras.keys()) if (!jugadores.some(jugador => jugador.id === id)) figuras.delete(id)
       jugadores.forEach((jugador, indice) => {
