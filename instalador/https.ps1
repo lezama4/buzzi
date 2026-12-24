@@ -45,7 +45,10 @@ try {
   $configuracion = Join-Path $Raiz 'config'
   New-Item -ItemType Directory -Force -Path $configuracion | Out-Null
   $archivo = Join-Path $configuracion '.env'
-  [IO.File]::WriteAllText($archivo, "CLOUDFLARE_DNS_API_TOKEN=$clave`n", $utf8)
+  # El archivo guarda varias claves: solo se cambia la línea de esta.
+  $otras = @()
+  if (Test-Path -LiteralPath $archivo) { $otras = @(Get-Content -LiteralPath $archivo -Encoding UTF8 | Where-Object { $_.Trim() -and $_ -notmatch '^\s*CLOUDFLARE_DNS_API_TOKEN\s*=' }) }
+  [IO.File]::WriteAllText($archivo, ((@($otras) + "CLOUDFLARE_DNS_API_TOKEN=$clave") -join "`n") + "`n", $utf8)
   $usuario = [Security.Principal.WindowsIdentity]::GetCurrent().Name
   & icacls.exe $archivo /inheritance:r /grant:r ("${usuario}:(R,W)") | Out-Null
   if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $archivo -Force; throw 'No se pudo proteger el archivo de la clave.' }

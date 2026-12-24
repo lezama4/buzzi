@@ -203,7 +203,7 @@ test('enganche externo: una frase aportada va primero, se valida y caduca; sin e
   assert.deepEqual(generador.generar('empate', { perfiles }), { texto: 'Empate de película.', tono: 'chiste', externa: true })
   assert.equal(generador.generar('empate', { perfiles }).externa, undefined)
   assert.equal(generador.aportar({ tipo: 'empate', texto: 'Llega tarde.' }), true)
-  for (let i = 0; i < 4; i++) generador.anotar('casi', undefined, perfiles)
+  for (let i = 0; i < 13; i++) generador.anotar('casi', undefined, perfiles)
   assert.equal(generador.generar('empate', { perfiles }).externa, undefined)
   assert.equal(generador.contexto(perfiles).jugadores.length, 5)
 })
