@@ -22,10 +22,23 @@ const PASAJERO = /accountDoesNotExist|badNonce|serverInternal/
 const TTL = 600
 const API = 'https://api.cloudflare.com/client/v4'
 
-function publico() {
-  const resolutor = new dns.Resolver({ timeout: 3000, tries: 2 })
-  resolutor.setServers(['1.1.1.1', '8.8.8.8'])
-  return resolutor
+// Hay routers que interceptan el DNS normal y contestan ellos, con respuestas viejas, aunque se pregunte
+// a 1.1.1.1. Preguntando por HTTPS no pueden: esta es la única forma de saber qué ve Internet.
+const SERVICIOS_DNS = ['https://cloudflare-dns.com/dns-query', 'https://dns.google/resolve']
+export async function preguntarFuera(nombre, tipo, pedir = fetch) {
+  let ultimo
+  for (const servicio of SERVICIOS_DNS) {
+    try {
+      const respuesta = await pedir(`${servicio}?name=${encodeURIComponent(nombre)}&type=${tipo}`, {
+        headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(5000),
+      })
+      const numero = { A: 1, NS: 2 }[tipo]
+      return ((await respuesta.json()).Answer ?? []).filter(({ type }) => type === numero).map(({ data }) => data.replace(/\.$/, ''))
+    } catch (error) {
+      ultimo = error
+    }
+  }
+  throw ultimo
 }
 
 export function leerClave(texto) {
@@ -64,6 +77,9 @@ export async function apuntarNombre({ dominio, zona, ip, clave, pedir = fetch, s
   const [actual] = registros
   if (!actual) await llamar(base, 'POST', registro)
   else if (actual.content !== ip || actual.proxied || actual.ttl !== TTL) await llamar(`${base}/${actual.id}`, 'PUT', registro)
+  // Si KabiGames se cerró mientras pedía un certificado queda un reto a medias, y Cloudflare rechaza el siguiente.
+  const retos = await llamar(`${base}?type=TXT&name=${encodeURIComponent('_acme-challenge.' + dominio)}`)
+  for (const { id } of retos) await llamar(`${base}/${id}`, 'DELETE')
 }
 
 // lego guarda <nombre>.crt y <nombre>.key en alguna subcarpeta según la versión: se busca, no se supone.
@@ -88,8 +104,9 @@ export async function leerCertificado(carpeta, dominio, ahora = Date.now()) {
 function ejecutarLego({ programa, carpeta, dominio, clave, servidor }) {
   const argumentos = ['--log.format', 'text', 'run', '--accept-tos', '--dns', 'cloudflare', '--domains', dominio,
     '--account-id', 'kabigames', '--key-type', 'EC256', '--path', carpeta, '--renew-days', String(RENOVAR_DIAS),
-    // Resolutores públicos: el del router puede guardar respuestas viejas o filtrar.
-    '--dns.resolvers', '1.1.1.1:53', '--dns.resolvers', '8.8.8.8:53', '--no-random-sleep',
+    // Sin comprobar la propagación desde aquí: un router que intercepta el DNS la daría por fallida siempre.
+    // Cloudflare publica en segundos y quien lo comprueba de verdad es Let's Encrypt, desde fuera.
+    '--dns.propagation.wait', '30s', '--dns.resolvers', '1.1.1.1:53', '--dns.resolvers', '8.8.8.8:53', '--no-random-sleep',
     ...(servidor ? ['--server', servidor] : [])]
   return new Promise((bien, mal) => {
     execFile(programa, argumentos, {
@@ -112,8 +129,8 @@ export function crearHttps({
   // Para las pruebas.
   pausa = 15_000, pedir = fetch, lego = ejecutarLego, ahora = Date.now, servidorAcme = process.env.KABIGAMES_ACME,
   resolver = nombre => dns.lookup(nombre, { family: 4 }).then(({ address }) => address),
-  resolverPublico = async nombre => (await publico().resolve4(nombre))[0],
-  servidoresDe = nombre => publico().resolveNs(nombre),
+  resolverPublico = async nombre => (await preguntarFuera(nombre, 'A'))[0] ?? null,
+  servidoresDe = async nombre => { const lista = await preguntarFuera(nombre, 'NS'); return lista.length ? lista : null },
 }) {
   const carpeta = join(carpetaConfig, 'https')
   const marcaFallo = join(carpeta, 'ultimo-fallo.txt')
