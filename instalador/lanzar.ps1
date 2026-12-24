@@ -4,6 +4,19 @@
 )
 $ErrorActionPreference = 'Stop'
 $Raiz = [IO.Path]::GetFullPath($Raiz)
+# Puede haber varios Git (Cygwin, MSYS2...) y solo Git for Windows entiende rutas como C:\KabiGames.
+function Buscar-Git {
+  $rutas = @()
+  foreach ($registro in @('HKLM:\SOFTWARE\GitForWindows', 'HKCU:\SOFTWARE\GitForWindows')) {
+    $instalado = Get-ItemProperty -Path $registro -ErrorAction SilentlyContinue
+    if ($instalado -and $instalado.InstallPath) { $rutas += (Join-Path $instalado.InstallPath 'cmd') }
+  }
+  $rutas += "$env:ProgramFiles\Git\cmd", "${env:ProgramFiles(x86)}\Git\cmd", "$env:LOCALAPPDATA\Programs\Git\cmd"
+  $rutas | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'git.exe') } | Select-Object -First 1
+}
+# Se ponen delante en esta ventana y en lo que abra: el resto del equipo no cambia.
+$carpetaGit = Buscar-Git
+$env:Path = (@($carpetaGit, "$env:SystemRoot\System32") | Where-Object { $_ }) -join ';' | ForEach-Object { $_ + ';' + $env:Path }
 $nombreMutex = 'Local\KabiGames-' + ([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Raiz))).Replace('/', '_').Replace('+', '-')
 $mutex = New-Object Threading.Mutex($false, $nombreMutex)
 if (-not $mutex.WaitOne(0)) {
