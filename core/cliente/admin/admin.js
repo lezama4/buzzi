@@ -7,7 +7,7 @@ const HTTPS = {
   'sin-configurar': 'Sin activar. Ejecuta instalador\\https.ps1 una vez (mira el LEEME del instalador).',
   preparando: 'Pidiendo el certificado. Puede tardar un par de minutos.',
   listo: 'Funciona en esta red.',
-  router: 'Tu router esconde la dirección del juego. En cada móvil: Ajustes → Red → DNS privado → dns.google.',
+  router: 'Tu router todavía no da la dirección del juego. La primera vez, espera media hora. Si sigue igual, en cada móvil: Ajustes → Red → DNS privado → dns.google.',
   propagando: 'La dirección acaba de cambiar. Espera unos diez minutos.',
   'sin-internet': 'No hay Internet o no responde. Se volverá a intentar solo.',
   'sin-certificado': 'No se pudo conseguir el certificado. Se volverá a intentar solo.',

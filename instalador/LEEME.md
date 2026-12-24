@@ -35,8 +35,8 @@ activa una vez y se renueva solo. Sin esto se juega igual, con botones.
    `juegos.kbika.com`, ese móvil ya tiene micro y sensores.
 
 Si algo no va, en el portátil abre `http://localhost:3000/admin` y mira el
-apartado **Micro y movimiento de los móviles**. Si dice que el router esconde la
-dirección, en cada móvil: **Ajustes → Red e Internet → DNS privado → Nombre de
+apartado **Micro y movimiento de los móviles**. Si dice que el router no da la
+dirección, espera media hora; si sigue igual, en cada móvil: **Ajustes → Red e Internet → DNS privado → Nombre de
 host** y escribe `dns.google`.
 
 Se guarda una copia diaria en `datos\copias`, con un máximo de 14. La primera
