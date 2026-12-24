@@ -1,7 +1,21 @@
 const versiones = document.querySelector('#versiones')
 const copias = document.querySelector('#copias')
 const dispositivos = document.querySelector('#dispositivos')
+const https = document.querySelector('#https')
 const boton = document.querySelector('#rollback')
+const HTTPS = {
+  'sin-configurar': 'Sin activar. Ejecuta instalador\\https.ps1 una vez (mira el LEEME del instalador).',
+  preparando: 'Pidiendo el certificado. Puede tardar un par de minutos.',
+  listo: 'Funciona en esta red.',
+  router: 'Tu router todavía no da la dirección del juego. La primera vez, espera media hora. Si sigue igual, en cada móvil: Ajustes → Red → DNS privado → dns.google.',
+  propagando: 'La dirección acaba de cambiar. Espera unos diez minutos.',
+  'sin-internet': 'No hay Internet o no responde. Se volverá a intentar solo.',
+  'sin-certificado': 'No se pudo conseguir el certificado. Se volverá a intentar solo.',
+  'sin-lego': 'Falta el programa lego. Ejecuta otra vez instalador\\https.ps1.',
+  clave: 'La clave de Cloudflare no vale o no tiene permiso para el dominio.',
+  dominio: 'El dominio no está activo en la cuenta de Cloudflare de esta clave.',
+  puerto: 'Otro programa usa el puerto 443. Ciérralo y vuelve a abrir KabiGames.',
+}
 const mensaje = document.querySelector('#mensaje')
 
 function linea(contenedor, texto, alerta = false) {
@@ -25,6 +39,11 @@ async function actualizar() {
     if (datos.aviso) linea(versiones, datos.aviso, true)
     if (!datos.supervisor) linea(versiones, 'No hay supervisor')
     boton.disabled = !datos.supervisor || !datos.anterior
+    https.replaceChildren()
+    const { estado, detalle, caduca } = datos.https ?? {}
+    linea(https, HTTPS[estado] ?? 'Sin datos', !['listo', 'preparando', 'propagando', 'sin-configurar'].includes(estado))
+    if (caduca) linea(https, `Certificado válido hasta el ${new Date(caduca).toLocaleDateString('es')}. Se renueva solo.`)
+    if (detalle) linea(https, `Detalle técnico: ${detalle}`)
     copias.replaceChildren()
     if (!datos.copias.length) linea(copias, 'Todavía no hay copias.')
     for (const copia of datos.copias) {

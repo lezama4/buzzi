@@ -38,8 +38,9 @@ function opcionesTexto(mando) {
 
 export function adaptarMando(mando, control) {
   if (mando?.modo === MANDO.INCLINAR) {
-    // Los sensores solo se encienden para quien eligió el control movimiento.
-    return control === 'movimiento' ? { ...mando, sensores: mando.eje } : mando
+    // Mover el móvil es lo divertido: se ofrece a todos menos al mando sencillo, que lleva flechas grandes.
+    // Si el móvil no da sensores, o el jugador lo prefiere, el propio mando enseña las flechas.
+    return control === 'sencillo' ? mando : { ...mando, sensores: mando.eje }
   }
   if (control !== 'sencillo') return mando
   switch (mando?.modo) {

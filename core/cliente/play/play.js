@@ -4,6 +4,10 @@ import { opcionesParchis } from '/core/cliente/comun/opciones-parchis.js'
 import { crearGrabadora } from './grabadora.js'
 import { INTERVALO_REACCION, puedeReaccionar, REACCIONES } from '/core/compartido/reacciones.js'
 import { montarFotosFamilia, reducirFoto } from '/core/cliente/comun/fotos-familia.js'
+import { elegirPuerta, salidaSinCandado } from './conexion.js'
+
+// Antes de leer nada guardado: si este móvil puede usar la puerta con candado, la página cambia aquí.
+const puerta = await elegirPuerta()
 
 const socket = window.io({ autoConnect: false })
 socket.on(EV.PING, (_datos, ack) => ack())
@@ -938,12 +942,29 @@ socket.on('disconnect', motivo => {
   desactivarMando()
   formulario.hidden = true
   perfiles.hidden = true
+  if (motivo !== 'io server disconnect') ofrecerSalida()
   aviso.textContent = motivo === 'io server disconnect'
     ? 'Tu mando está abierto en otra pestaña. Usa aquella o recarga esta página.'
     : 'Tu móvil se ha soltado del juego. Volviendo a entrar… Espera sin tocar nada.'
 })
 
+// Con candado hace falta que el nombre se resuelva. Si Internet se cae y no se puede volver a entrar,
+// se ofrece la dirección normal, que solo necesita el wifi. El perfil se conserva.
+const salida = porId('salida-sin-candado')
+let esperaSalida
+function ofrecerSalida() {
+  if (!puerta.salida || esperaSalida) return
+  esperaSalida = setTimeout(() => { salida.hidden = false }, 6000)
+}
+salida.addEventListener('click', () => { location.href = salidaSinCandado(puerta.salida) })
+socket.on('connect', () => {
+  clearTimeout(esperaSalida)
+  esperaSalida = undefined
+  salida.hidden = true
+})
+
 socket.on('connect_error', () => {
+  ofrecerSalida()
   aviso.textContent = 'Buscando la sala… Mira que tu móvil siga en el wifi del juego.'
 })
 
@@ -993,4 +1014,4 @@ window.addEventListener('pageshow', () => {
   paginaActiva = true
   mantenerPantalla()
 })
-socket.connect()
+if (!puerta.cambiando) socket.connect()
