@@ -45,7 +45,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecha` · `bloqueada`
 | QUIÉN ES QUIÉN | F8 |
 | PENALTIS (elegir sitio y fuerza; el niño juega al mismo nivel) | F10 |
 | PARCHÍS | F11 |
-| CARRERA DE OBSTÁCULOS (controles fáciles) | F12-F15 |
+| CARRERA DE OBSTÁCULOS (controles fáciles) | Retirada el 2026-12-24: se une a Huida |
 | HUIDA POR CARRILES | F12-F15 |
 | KARTS SENCILLOS (aceleración automática, girar y objetos) | F12-F15 |
 | BARRACAS (Dardos, Carrera de camellos) | F12-F15 |
@@ -279,3 +279,4 @@ Al cierre de F2: D0-D4 y D6 integradas. Quedan D5 (HTTPS, trasladado desde F3; p
 - 2026-12-24 — Publicada `v2026.12.24-1` con el HTTPS (sí de Koldo). Ensayada la actualización desde la 12.23-2 en Linux: 13 s y puerta segura abierta. Los móviles de Koldo están en otra red que el PC de desarrollo: la prueba real es en casa, con el portátil, tras ejecutar `instalador/https.ps1`.
 
 - 2026-12-24 — Primera prueba de Koldo en casa. El plató 3D («DV1», 17-18 dic) se había quedado sin integrar: ya es el escenario de KabiBuzzi. Hecho: ratón, panel de jugadores, foto, muñecos de Penaltis, tablero de Parchís, recarga al actualizar, pestaña «Todos». En marcha: rondas, Patata caliente nueva. Pendiente: imágenes de ¿Qué es esto? y Zoom, NaN.
+- 2026-12-24 — Correcciones de Koldo jugando en casa: Quién es quién sin tiempo y las caras caen solas; Huida con cinco niveles, el doble de larga y empujones, y se retira la Carrera de obstáculos (era casi lo mismo); la mira de los dardos tiembla y se tira al tocar; camellos con el gesto de lanzar y 30 pasos; KabiBuzzi al azar no repite hasta jugarlos todos; 43 sonidos reales. Pendiente de Koldo: probar el gesto en un móvil, decir qué sonidos no gustan y cómo quiere los Karts.
